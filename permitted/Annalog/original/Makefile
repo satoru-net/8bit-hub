@@ -43,6 +43,10 @@ rom: $(ROMFILE)
 run: $(ROMFILE)
 	fceux $<
 
+.PHONY: test
+test:
+	python tests/all.py
+
 .PHONY: clean
 clean:
 	rm -rf $(OUTDIR)
