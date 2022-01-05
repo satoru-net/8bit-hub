@@ -21,6 +21,16 @@ kSizeofChr = 16
 
 ;;;=========================================================================;;;
 
+.SEGMENT "CHR_Cave"
+
+.EXPORT Ppu_ChrCave
+Ppu_ChrCave:
+    .incbin "out/data/tiles/cave.chr"
+    .res 49 * kSizeofChr
+    .assert * - Ppu_ChrCave = kSizeofChr * 64, error
+
+;;;=========================================================================;;;
+
 .SEGMENT "CHR_Font"
 
 .EXPORT Ppu_ChrFont
