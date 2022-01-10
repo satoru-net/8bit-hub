@@ -23,6 +23,8 @@
 ;;; nametable by (kTallRoomHeightBlocks - kScreenHeightBlocks) = 9 blocks.
 kTallRoomHeightBlocks = 24
 
+kTallRoomHeightTiles = kTallRoomHeightBlocks * 2
+
 ;;;=========================================================================;;;
 
 ;;; Stores basic information about a single room.
