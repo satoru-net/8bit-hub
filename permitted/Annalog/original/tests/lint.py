@@ -28,17 +28,9 @@ import sys
 PATTERNS = [
     ('incorrect ZP export', re.compile(r'\.EXPORT +Zp')),
     ('incorrect ZP import', re.compile(r'\.IMPORT +Zp')),
-    ('indented .DIRECTIVE', re.compile(r'^ +\.[A-Z]')),
-    ('over-long line', re.compile(r'^.{80,}\n$')),
     ('suspicious address', re.compile(
         r'^ *(ad[cd]|and|cmp|cp[xy]|eor|ora|sub|sbc|ld[a-z]+) +[a-z0-9$%.]')),
-    ('tab character', re.compile(r'\t')),
-    ('unindented .directive', re.compile(r'^\.[a-z]')),
-    ('wrong comment style',
-     re.compile(r'^ +;;;|^;; |^ *; |^[^;]*[^; ][^;]*;;')),
 ]
-
-IMPORT_PATTERN = re.compile(r'^\.IMPORT(?:ZP)? +(.+)$')
 
 #=============================================================================#
 
@@ -73,31 +65,6 @@ def run_tests():
                     print('  {}:{}:'.format(filepath, line_number + 1))
                     print('    ' + line.strip())
         if num_matches == 0: num_passed += 1
-        else: num_failed += 1
-    # Check imports within each ASM file.
-    for filepath in src_and_test_filepaths('.asm'):
-        imports = []
-        for line in open(filepath):
-            match = IMPORT_PATTERN.match(line)
-            if match:
-                imports.append(match.group(1))
-        # Check that the imports are sorted.
-        if imports == sorted(imports):
-            num_passed += 1
-        else:
-            num_failed += 1
-            print('LINT: unsorted imports in ' + filepath)
-        # Check that all imports are used.
-        num_unused = 0
-        for identifier in imports:
-            for line in open(filepath):
-                if not IMPORT_PATTERN.match(line) and identifier in line:
-                    break
-            else:
-                num_unused += 1
-                print('LINT: unused import {} in {}'
-                      .format(identifier, filepath))
-        if num_unused == 0: num_passed += 1
         else: num_failed += 1
     print('lint: {} passed, {} failed'.format(num_passed, num_failed))
     return (num_passed, num_failed)
