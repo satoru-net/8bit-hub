@@ -47,8 +47,9 @@ Ppu_ChrFont:
 .EXPORT Ppu_ChrPlayer
 Ppu_ChrPlayer:
 :   .incbin "out/data/tiles/cursor.chr"
+    .incbin "out/data/tiles/screen.chr"
     .incbin "out/data/tiles/player.chr"
-    .res $68 * kSizeofChr
+    .res $66 * kSizeofChr
     .assert * - :- = kSizeofChr * 128, error
 
 ;;;=========================================================================;;;
