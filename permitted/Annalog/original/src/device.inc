@@ -27,8 +27,8 @@ kMaxDevices = 8
 .ENUM eDevice
     None
     Console
-    Sign
     Lever
+    Sign
 .ENDENUM
 
 ;;;=========================================================================;;;
