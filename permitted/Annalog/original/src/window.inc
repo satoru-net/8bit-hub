@@ -29,6 +29,15 @@ kWindowStartRow = 18
 ;;; The largest number of tile rows that we ever draw to the window.
 kWindowMaxNumRows = 12
 
+;;; How many pixels of blank space we keep between the bottom of the window's
+;;; bottom border and the bottom of the screen.  This margin should be at least
+;;; 12 pixels to avoid any of the window border being hidden by TV overscan
+;;; (see https://wiki.nesdev.org/w/index.php/Overscan).  However, it must be
+;;; less than 16 pixels in order to prevent the explore mode scroll-Y from
+;;; leaving the upper nametable when the window is fully open and the player is
+;;; at the bottom of a tall room.
+kWindowMarginBottomPx = 12
+
 ;;; Tile IDs for drawing pieces of the window border.
 kWindowTileIdBlank       = $00
 kWindowTileIdTopLeft     = $3a
