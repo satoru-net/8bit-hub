@@ -38,3 +38,21 @@ kLeverHandleTileIdUp    = $21
 .ENDENUM
 
 ;;;=========================================================================;;;
+
+;;; Static information about a given device.
+.STRUCT sDevice
+    ;; The type of this device.
+    Type_eDevice .byte
+    ;; The room block row for this device.
+    BlockRow_u8  .byte
+    ;; The room block column for this device.
+    BlockCol_u8  .byte
+    ;; The "target" for this device, whose meaning depends on the device type:
+    ;;   * For consoles, this is the machine index.
+    ;;   * For levers, this is the byte offset into Ram_MachineState for the
+    ;;     lever's state value (0 or 1).
+    ;;   * For signs, this is the dialog index.
+    Target_u8    .byte
+.ENDSTRUCT
+
+;;;=========================================================================;;;
