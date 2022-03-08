@@ -17,6 +17,15 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
+;;; How far the player avatar's bounding box extends in each direction from the
+;;; avatar's position.
+kAvatarBoundingBoxUp = 7
+kAvatarBoundingBoxDown = 8
+kAvatarBoundingBoxLeft = 5
+kAvatarBoundingBoxRight = 5
+
+;;;=========================================================================;;;
+
 ;;; Modes that the player avatar can be in.  The number for each of these enum
 ;;; values is the starting tile ID to use for the avatar objects when the
 ;;; avatar is in that mode.
