@@ -31,18 +31,20 @@
 .EXPORT DataC_Prison_AreaCells_u8_arr2_arr
 .PROC DataC_Prison_AreaCells_u8_arr2_arr
     .byte 1, 5
-    .byte 2, 1
-    .byte 2, 2
+    .byte 1, 6
+    .byte 1, 7
     .byte 2, 3
     .byte 2, 4
     .byte 2, 5
     .byte 2, 6
     .byte 2, 7
     .byte 2, 8
-    .byte 3, 1
-    .byte 3, 2
+    .byte 2, 9
     .byte 3, 3
     .byte 3, 4
+    .byte 3, 5
+    .byte 3, 6
+    .byte 4, 6
     .byte $ff
 .ENDPROC
 
