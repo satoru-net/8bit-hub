@@ -17,6 +17,8 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
+.INCLUDE "cpu.inc"
+
 .IMPORT Int_Irq
 .IMPORT Int_Nmi
 .IMPORT Main_Reset
@@ -24,8 +26,11 @@
 ;;;=========================================================================;;;
 
 .SEGMENT "PRGE_Vector"
-    .addr Int_Nmi    ; See https://wiki.nesdev.org/w/index.php/NMI
+    .assert * = Data_NmiVector_ptr, error
+    .addr Int_Nmi  ; See https://www.nesdev.org/wiki/NMI
+    .assert * = Data_ResetVector_ptr, error
     .addr Main_Reset
-    .addr Int_Irq    ; See https://wiki.nesdev.org/w/index.php/IRQ
+    .assert * = Data_IrqVector_ptr, error
+    .addr Int_Irq  ; See https://www.nesdev.org/wiki/IRQ
 
 ;;;=========================================================================;;;
