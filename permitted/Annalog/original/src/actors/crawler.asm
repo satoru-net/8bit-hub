@@ -59,20 +59,17 @@ kCrawlerFirstTileId3 = $a4
     and #bObj::FlipH
     bne _MoveLeft
 _MoveRight:
-    lda Ram_ActorPosX_i16_0_arr, x
-    add #1
-    sta Ram_ActorPosX_i16_0_arr, x
-    lda Ram_ActorPosX_i16_1_arr, x
-    adc #0
-    sta Ram_ActorPosX_i16_1_arr, x
+    inc Ram_ActorPosX_i16_0_arr, x
+    bne @noCarry
+    inc Ram_ActorPosX_i16_1_arr, x
+    @noCarry:
     jmp FuncA_Actor_HarmAvatarIfCollision  ; preserves X
 _MoveLeft:
     lda Ram_ActorPosX_i16_0_arr, x
-    sub #1
-    sta Ram_ActorPosX_i16_0_arr, x
-    lda Ram_ActorPosX_i16_1_arr, x
-    sbc #0
-    sta Ram_ActorPosX_i16_1_arr, x
+    bne @noBorrow
+    dec Ram_ActorPosX_i16_1_arr, x
+    @noBorrow:
+    dec Ram_ActorPosX_i16_0_arr, x
 _DetectCollision:
     jmp FuncA_Actor_HarmAvatarIfCollision  ; preserves X
 _StartMove:
