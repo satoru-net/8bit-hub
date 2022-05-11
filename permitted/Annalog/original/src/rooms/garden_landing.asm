@@ -64,7 +64,7 @@ _Ext_sRoomExt:
     d_addr Devices_sDevice_arr_ptr, _Devices_sDevice_arr
     d_addr Dialogs_sDialog_ptr_arr_ptr, _Dialogs_sDialog_ptr_arr
     d_addr Passages_sPassage_arr_ptr, _Passages_sPassage_arr
-    d_addr Init_func_ptr, _Init
+    d_addr Init_func_ptr, Func_Noop
     D_END
 _TerrainData:
 :   .incbin "out/data/garden_landing.room"
@@ -104,16 +104,14 @@ _Dialog0_sDialog:
 _Passages_sPassage_arr:
     D_STRUCT sPassage
     d_byte Exit_bPassage, ePassage::Eastern | 1
-    d_word PositionAdjust_i16, $ffff & -$50
-    d_byte Destination_eRoom, eRoom::PrisonCell  ; TODO
+    d_word PositionAdjust_i16, $ffff & -$70
+    d_byte Destination_eRoom, eRoom::GardenShrine
     D_END
     D_STRUCT sPassage
     d_byte Exit_bPassage, ePassage::Top | 0
     d_word PositionAdjust_i16, $110
     d_byte Destination_eRoom, eRoom::PrisonCell
     D_END
-_Init:
-    rts
 .ENDPROC
 
 ;;;=========================================================================;;;
