@@ -26,8 +26,8 @@
 .STRUCT sMenu
     ;; The (width - 1) of each menu item, in tiles.
     WidthsMinusOne_u8_arr   .res kMaxMenuItems
-    ;; Pointers to the label string for each menu item.  Each string is assumed
-    ;; to have length equal to the corresponding value in Widths_u8_arr.
+    ;; Pointers to the label string for each menu item.  Each string must have
+    ;; length equal to 1 plus the corresponding value in WidthsMinusOne_u8_arr.
     Labels_u8_arr_ptr_arr   .res kMaxMenuItems * 2
     ;; Pointers to the functions to be called when the player presses various
     ;; directions on the D-pad; each function should update Zp_MenuItem_u8
