@@ -128,7 +128,7 @@ _Platforms_sPlatform_arr:
     D_STRUCT sPlatform
     d_byte Type_ePlatform, ePlatform::Solid
     d_byte WidthPx_u8,  $10
-    d_byte HeightPx_u8, $0e
+    d_byte HeightPx_u8, $10
     d_word Left_i16,  $0040
     d_word Top_i16,   $0010
     D_END
@@ -208,7 +208,7 @@ _Passages_sPassage_arr:
     D_END
     D_STRUCT sPassage
     d_byte Exit_bPassage, ePassage::Western | 1
-    d_byte Destination_eRoom, eRoom::CryptSouth  ; TODO
+    d_byte Destination_eRoom, eRoom::CryptTomb
     d_byte SpawnBlock_u8, 19
     D_END
 _Winch_Init:
