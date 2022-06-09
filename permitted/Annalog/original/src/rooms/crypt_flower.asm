@@ -165,6 +165,7 @@ _Platforms_sPlatform_arr:
     d_word Left_i16,  $0084
     d_word Top_i16, kUpperGirderInitPlatformTop + $28
     D_END
+    ;; Terrain spikes:
     D_STRUCT sPlatform
     d_byte Type_ePlatform, ePlatform::Harm
     d_byte WidthPx_u8,  $2f
