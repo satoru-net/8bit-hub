@@ -250,7 +250,7 @@ _Devices_sDevice_arr:
     d_byte Type_eDevice, eDevice::Door
     d_byte BlockRow_u8, 12
     d_byte BlockCol_u8, 7
-    d_byte Target_u8, eRoom::CryptTomb  ; TODO
+    d_byte Target_u8, eRoom::CryptBoss
     D_END
     .byte eDevice::None
 _Passages_sPassage_arr:
