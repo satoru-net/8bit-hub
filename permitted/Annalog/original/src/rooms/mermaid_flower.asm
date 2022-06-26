@@ -26,7 +26,7 @@
 
 .IMPORT DataA_Pause_MermaidAreaCells_u8_arr2_arr
 .IMPORT DataA_Pause_MermaidAreaName_u8_arr
-.IMPORT DataA_Room_Prison_sTileset
+.IMPORT DataA_Room_Mermaid_sTileset
 .IMPORT Func_Noop
 .IMPORT Ppu_ChrUpgrade
 
@@ -55,7 +55,7 @@ _Ext_sRoomExt:
     D_STRUCT sRoomExt
     d_addr AreaName_u8_arr_ptr, DataA_Pause_MermaidAreaName_u8_arr
     d_addr AreaCells_u8_arr2_arr_ptr, DataA_Pause_MermaidAreaCells_u8_arr2_arr
-    d_addr Terrain_sTileset_ptr, DataA_Room_Prison_sTileset
+    d_addr Terrain_sTileset_ptr, DataA_Room_Mermaid_sTileset
     d_addr Platforms_sPlatform_arr_ptr, _Platforms_sPlatform_arr
     d_addr Actors_sActor_arr_ptr, _Actors_sActor_arr
     d_addr Devices_sDevice_arr_ptr, _Devices_sDevice_arr
@@ -70,10 +70,24 @@ _TerrainData:
 _Platforms_sPlatform_arr:
     D_STRUCT sPlatform
     d_byte Type_ePlatform, ePlatform::Water
-    d_byte WidthPx_u8,  $b0
+    d_byte WidthPx_u8,  $c0
     d_byte HeightPx_u8, $40
-    d_word Left_i16,  $0060
+    d_word Left_i16,  $0050
     d_word Top_i16,   $00b4
+    D_END
+    D_STRUCT sPlatform
+    d_byte Type_ePlatform, ePlatform::Solid
+    d_byte WidthPx_u8,  $10
+    d_byte HeightPx_u8, $08
+    d_word Left_i16,  $0010
+    d_word Top_i16,   $00a8
+    D_END
+    D_STRUCT sPlatform
+    d_byte Type_ePlatform, ePlatform::Solid
+    d_byte WidthPx_u8,  $10
+    d_byte HeightPx_u8, $08
+    d_word Left_i16,  $0080
+    d_word Top_i16,   $00d8
     D_END
     .byte ePlatform::None
 _Actors_sActor_arr:
