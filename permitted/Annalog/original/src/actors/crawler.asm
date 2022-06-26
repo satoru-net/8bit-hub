@@ -21,14 +21,14 @@
 .INCLUDE "../oam.inc"
 .INCLUDE "../terrain.inc"
 
+.IMPORT FuncA_Actor_GetRoomBlockRow
+.IMPORT FuncA_Actor_GetRoomTileColumn
 .IMPORT FuncA_Actor_HarmAvatarIfCollision
 .IMPORT FuncA_Objects_Draw2x2Actor
 .IMPORT Func_Terrain_GetColumnPtrForTileIndex
 .IMPORT Ram_ActorFlags_bObj_arr
 .IMPORT Ram_ActorPosX_i16_0_arr
 .IMPORT Ram_ActorPosX_i16_1_arr
-.IMPORT Ram_ActorPosY_i16_0_arr
-.IMPORT Ram_ActorPosY_i16_1_arr
 .IMPORT Ram_ActorState_byte_arr
 .IMPORTZP Zp_TerrainColumn_u8_arr_ptr
 .IMPORTZP Zp_Tmp1_byte
@@ -75,13 +75,7 @@ _DetectCollision:
 _StartMove:
     ;; Compute the room tile column index for the center of the crawler,
     ;; storing it in Y.
-    lda Ram_ActorPosX_i16_1_arr, x
-    sta Zp_Tmp1_byte
-    lda Ram_ActorPosX_i16_0_arr, x
-    .repeat 3
-    lsr Zp_Tmp1_byte
-    ror a
-    .endrepeat
+    jsr FuncA_Actor_GetRoomTileColumn  ; preserves X, returns A
     tay
     ;; If the crawler is facing right, increment Y (so as to check the tile
     ;; column to the right of the crawler); if the crawler is facing left,
@@ -101,18 +95,9 @@ _StartMove:
     tya  ; param: room tile column index
     jsr Func_Terrain_GetColumnPtrForTileIndex  ; preserves Zp_Tmp*
     ldx Zp_Tmp1_byte
-    ;; Compute the room block row index for the center of the crawler, storing
-    ;; it in Y.
-    lda Ram_ActorPosY_i16_1_arr, x
-    sta Zp_Tmp1_byte
-    lda Ram_ActorPosY_i16_0_arr, x
-    .repeat 4
-    lsr Zp_Tmp1_byte
-    ror a
-    .endrepeat
-    tay
     ;; Check the terrain block just in front of the crawler.  If it's solid,
     ;; the crawler has to turn around.
+    jsr FuncA_Actor_GetRoomBlockRow  ; preserves X, returns Y
     lda (Zp_TerrainColumn_u8_arr_ptr), y
     cmp #kFirstSolidTerrainType
     bge @turnAround
