@@ -119,21 +119,14 @@ _SetVelocity:
 .EXPORT FuncA_Objects_DrawFishActor
 .PROC FuncA_Objects_DrawFishActor
     lda Ram_ActorState_byte_arr, x
-    and #$08
-    bne @frame2
-    lda Ram_ActorState_byte_arr, x
-    and #$10
-    bne @frame3
-    @frame1:
-    lda #kFishFirstTileId1
-    bne @draw  ; unconditional
-    @frame2:
-    lda #kFishFirstTileId2
-    bne @draw  ; unconditional
-    @frame3:
-    lda #kFishFirstTileId3
-    @draw:
+    div #8
+    and #$03
+    tay
+    lda _TileIds_u8_arr4, y  ; param: first tile ID
     jmp FuncA_Objects_Draw2x2Actor  ; preserves X
+_TileIds_u8_arr4:
+    .byte kFishFirstTileId1, kFishFirstTileId2
+    .byte kFishFirstTileId3, kFishFirstTileId2
 .ENDPROC
 
 ;;;=========================================================================;;;
