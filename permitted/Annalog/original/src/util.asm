@@ -47,4 +47,29 @@ Zp_Tmp_ptr: .res 2
     .endrepeat
 .ENDPROC
 
+;;; Computes floor(A / Y) and (A mod Y) for unsigned inputs.
+;;; @param A The 8-bit unsigned dividend.
+;;; @param Y The 8-bit unsigned divisor (must be nonzero).
+;;; @return A The remainder.
+;;; @return Y The quotient (rounded down).
+;;; @preserve X
+.EXPORT Func_DivMod
+.PROC Func_DivMod
+    sta Zp_Tmp1_byte  ; dividend
+    sty Zp_Tmp2_byte  ; divisor
+    ;; The below comes from http://6502org.wikidot.com/software-math-intdiv
+    lda #0
+    ldy #8
+    asl Zp_Tmp1_byte  ; dividend/quotient
+L1: rol a
+    cmp Zp_Tmp2_byte  ; divisor
+    bcc L2
+    sbc Zp_Tmp2_byte  ; divisor
+L2: rol Zp_Tmp1_byte  ; dividend/quotient
+    dey
+    bne L1
+    ldy Zp_Tmp1_byte  ; quotient
+    rts
+.ENDPROC
+
 ;;;=========================================================================;;;
