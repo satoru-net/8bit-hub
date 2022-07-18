@@ -37,6 +37,7 @@ kMaxActors = 8
     Spider
     Spike
     Toddler
+    Vinebug
     NUM_VALUES
 .ENDENUM
 
