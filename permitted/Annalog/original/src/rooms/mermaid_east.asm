@@ -143,7 +143,7 @@ _Devices_sDevice_arr:
     d_byte Type_eDevice, eDevice::OpenDoorway
     d_byte BlockRow_u8, 18
     d_byte BlockCol_u8, 24
-    d_byte Target_u8, eRoom::MermaidEast  ; TODO
+    d_byte Target_u8, eRoom::MermaidHut6
     D_END
     .byte eDevice::None
 _Passages_sPassage_arr:
