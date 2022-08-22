@@ -33,31 +33,25 @@
 .IMPORT DataA_Pause_LavaAreaCells_u8_arr2_arr
 .IMPORT DataA_Pause_LavaAreaName_u8_arr
 .IMPORT DataA_Room_Crypt_sTileset
-.IMPORT FuncA_Objects_Alloc1x1Shape
-.IMPORT FuncA_Objects_GetMachineLightTileId
-.IMPORT FuncA_Objects_SetShapePosToMachineTopLeft
+.IMPORT FuncA_Machine_FieldTick
+.IMPORT FuncA_Machine_FieldTryAct
+.IMPORT FuncA_Objects_DrawFieldMachine
 .IMPORT Func_MachineError
-.IMPORT Func_MachineFinishResetting
+.IMPORT Func_MachineFieldReadRegT
 .IMPORT Func_Noop
 .IMPORT Ppu_ChrObjUpgrade
-.IMPORT Ram_MachineParam1_u8_arr
-.IMPORT Ram_Oam_sObj_arr64
-.IMPORTZP Zp_MachineIndex_u8
 
 ;;;=========================================================================;;;
 
-;;; The machine index for the LavaTeleportTeleporter machine in this room.
-kTeleporterMachineIndex = 0
+;;; The machine index for the LavaTeleportField machine in this room.
+kFieldMachineIndex = 0
 
-;;; The primary platform index for the LavaTeleportTeleporter machine.
-kTeleporterPlatformIndex = 0
+;;; The primary platform index for the LavaTeleportField machine.
+kFieldPlatformIndex = 0
 
 ;;; The device index for the device where the player avatar should spawn when
 ;;; teleporting into this room.
 kTeleportSpawnDeviceIndex = 0
-
-;;; How many frames a teleporter machine spends per act operation.
-kTeleporterActCooldown = $80
 
 ;;;=========================================================================;;;
 
@@ -98,28 +92,28 @@ _TerrainData:
 :   .incbin "out/data/lava_teleport.room"
     .assert * - :- = 17 * 16, error
 _Machines_sMachine_arr:
-:   .assert * - :- = kTeleporterMachineIndex * .sizeof(sMachine), error
+:   .assert * - :- = kFieldMachineIndex * .sizeof(sMachine), error
     D_STRUCT sMachine
-    d_byte Code_eProgram, eProgram::LavaTeleportTeleporter
+    d_byte Code_eProgram, eProgram::LavaTeleportField
     d_byte Breaker_eFlag, eFlag::BreakerCity
     d_byte Flags_bMachine, bMachine::Act
     d_byte Status_eDiagram, eDiagram::Winch  ; TODO
     d_word ScrollGoalX_u16, $0
     d_byte ScrollGoalY_u8, $0
     d_byte RegNames_u8_arr4, "T", 0, 0, 0
-    d_byte MainPlatform_u8, kTeleporterPlatformIndex
+    d_byte MainPlatform_u8, kFieldPlatformIndex
     d_addr Init_func_ptr, Func_Noop
-    d_addr ReadReg_func_ptr, FuncC_Lava_TeleportTeleporter_ReadReg
+    d_addr ReadReg_func_ptr, Func_MachineFieldReadRegT
     d_addr WriteReg_func_ptr, Func_MachineError
     d_addr TryMove_func_ptr, Func_MachineError
-    d_addr TryAct_func_ptr, FuncC_Lava_TeleportTeleporter_TryAct
-    d_addr Tick_func_ptr, FuncC_Lava_TeleportTeleporter_Tick
-    d_addr Draw_func_ptr, FuncA_Objects_LavaTeleportTeleporter_Draw
+    d_addr TryAct_func_ptr, FuncA_Machine_FieldTryAct
+    d_addr Tick_func_ptr, FuncA_Machine_FieldTick
+    d_addr Draw_func_ptr, FuncA_Objects_DrawFieldMachine
     d_addr Reset_func_ptr, Func_Noop
     D_END
     .assert * - :- <= kMaxMachines * .sizeof(sMachine), error
 _Platforms_sPlatform_arr:
-:   .assert * - :- = kTeleporterPlatformIndex * .sizeof(sPlatform), error
+:   .assert * - :- = kFieldPlatformIndex * .sizeof(sPlatform), error
     D_STRUCT sPlatform
     d_byte Type_ePlatform, ePlatform::Solid
     d_word WidthPx_u16, $10
@@ -151,7 +145,7 @@ _Devices_sDevice_arr:
     d_byte Type_eDevice, eDevice::Console
     d_byte BlockRow_u8, 10
     d_byte BlockCol_u8, 11
-    d_byte Target_u8, kTeleporterMachineIndex
+    d_byte Target_u8, kFieldMachineIndex
     D_END
     .assert * - :- <= kMaxDevices * .sizeof(sDevice), error
     .byte eDevice::None
@@ -161,53 +155,6 @@ _Passages_sPassage_arr:
     d_byte Destination_eRoom, eRoom::LavaTeleport  ; TODO
     d_byte SpawnBlock_u8, 9
     D_END
-.ENDPROC
-
-.PROC FuncC_Lava_TeleportTeleporter_ReadReg
-    ldx Zp_MachineIndex_u8
-    lda Ram_MachineParam1_u8_arr, x
-    .assert kTeleporterActCooldown + $1f < $100, error
-    add #$1f
-    div #$20
-    .assert (kTeleporterActCooldown + $1f) / $20 <= 9, error
-    rts
-.ENDPROC
-
-.PROC FuncC_Lava_TeleportTeleporter_TryAct
-    ;; TODO: do teleport if avatar is within the teleportor
-    ldx Zp_MachineIndex_u8
-    lda #kTeleporterActCooldown
-    sta Ram_MachineParam1_u8_arr, x
-    clc  ; success
-    rts
-.ENDPROC
-
-.PROC FuncC_Lava_TeleportTeleporter_Tick
-    ldx Zp_MachineIndex_u8
-    lda Ram_MachineParam1_u8_arr, x
-    jeq Func_MachineFinishResetting
-    dec Ram_MachineParam1_u8_arr, x
-    rts
-.ENDPROC
-
-;;;=========================================================================;;;
-
-.SEGMENT "PRGA_Objects"
-
-;;; Allocates and populates OAM slots for the LavaTeleportTeleporter machine.
-.PROC FuncA_Objects_LavaTeleportTeleporter_Draw
-    jsr FuncA_Objects_SetShapePosToMachineTopLeft
-_Light:
-    jsr FuncA_Objects_Alloc1x1Shape  ; returns C and Y
-    bcs @done
-    lda #kMachineLightPalette
-    sta Ram_Oam_sObj_arr64 + sObj::Flags_bObj, y
-    jsr FuncA_Objects_GetMachineLightTileId  ; preserves Y, returns A
-    sta Ram_Oam_sObj_arr64 + sObj::Tile_u8, y
-    @done:
-    ;; TODO: draw rest of machine
-    ;; TODO: draw teleportation effect
-    rts
 .ENDPROC
 
 ;;;=========================================================================;;;
