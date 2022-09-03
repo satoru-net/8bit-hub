@@ -23,6 +23,7 @@
 .INCLUDE "../dialog.inc"
 .INCLUDE "../flag.inc"
 .INCLUDE "../machine.inc"
+.INCLUDE "../machines/boiler.inc"
 .INCLUDE "../macros.inc"
 .INCLUDE "../oam.inc"
 .INCLUDE "../platform.inc"
@@ -33,27 +34,18 @@
 .IMPORT DataA_Pause_LavaAreaCells_u8_arr2_arr
 .IMPORT DataA_Pause_LavaAreaName_u8_arr
 .IMPORT DataA_Room_Lava_sTileset
+.IMPORT FuncA_Machine_EmitSteamUpFromPipe
 .IMPORT FuncA_Objects_Alloc1x1Shape
 .IMPORT FuncA_Objects_DrawBoilerValve
 .IMPORT FuncA_Objects_GetMachineLightTileId
 .IMPORT FuncA_Objects_SetShapePosToMachineTopLeft
-.IMPORT Func_FindEmptyActorSlot
-.IMPORT Func_InitActorProjSteamUp
 .IMPORT Func_MachineError
 .IMPORT Func_MachineFinishResetting
 .IMPORT Func_Noop
 .IMPORT Ppu_ChrObjUpgrade
-.IMPORT Ram_ActorPosX_i16_0_arr
-.IMPORT Ram_ActorPosX_i16_1_arr
-.IMPORT Ram_ActorPosY_i16_0_arr
-.IMPORT Ram_ActorPosY_i16_1_arr
 .IMPORT Ram_MachineGoalVert_u8_arr
 .IMPORT Ram_MachineParam1_u8_arr
 .IMPORT Ram_Oam_sObj_arr64
-.IMPORT Ram_PlatformLeft_i16_0_arr
-.IMPORT Ram_PlatformLeft_i16_1_arr
-.IMPORT Ram_PlatformTop_i16_0_arr
-.IMPORT Ram_PlatformTop_i16_1_arr
 .IMPORTZP Zp_MachineIndex_u8
 
 ;;;=========================================================================;;;
@@ -66,13 +58,6 @@ kBoilerPlatformIndex = 0
 kValvePlatformIndex  = 1
 kPipe1PlatformIndex  = 2
 kPipe2PlatformIndex  = 3
-
-;;; The number of frames between valve angles when animating a boiler valve.
-.DEFINE kValveAnimSlowdown 2
-
-;;; How many frames a boiler machine spends for various operations.
-kBoilerActCountdown = 32
-kBoilerWriteCountdown = 24
 
 ;;;=========================================================================;;;
 
@@ -154,17 +139,17 @@ _Platforms_sPlatform_arr:
     D_STRUCT sPlatform
     d_byte Type_ePlatform, ePlatform::Zone
     d_word WidthPx_u16, $08
-    d_byte HeightPx_u8, $10
+    d_byte HeightPx_u8, $08
     d_word Left_i16,  $00e0
     d_word Top_i16,   $0050
     D_END
     .assert * - :- = kPipe2PlatformIndex * .sizeof(sPlatform), error
     D_STRUCT sPlatform
-    d_byte Type_ePlatform, ePlatform::Zone
+    d_byte Type_ePlatform, ePlatform::Solid
     d_word WidthPx_u16, $08
-    d_byte HeightPx_u8, $10
+    d_byte HeightPx_u8, $08
     d_word Left_i16,  $0070
-    d_word Top_i16,   $00d0
+    d_word Top_i16,   $00c8
     D_END
     ;; Lava:
     D_STRUCT sPlatform
@@ -227,6 +212,11 @@ _Passages_sPassage_arr:
     rts
 .ENDPROC
 
+;;; TryAct implemention for the LavaFlowerBoiler machine.
+;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+;;; @prereq PRGA_Machine is loaded.
+;;; @return C Set if there was an error, cleared otherwise.
+;;; @return A How many frames to wait before advancing the PC.
 .PROC FuncC_Lava_FlowerBoiler_TryAct
     ;; Determine which pipe the steam should exit out of (or fail if both pipes
     ;; are blocked).
@@ -234,33 +224,14 @@ _Passages_sPassage_arr:
     ldx Ram_MachineGoalVert_u8_arr, y  ; valve angle (0-9)
     ldy _ValvePipePlatformIndex_u8_arr10, x  ; pipe platform index
     cpy #kMaxPlatforms
-    blt _SpawnSteam
-    sec  ; failure
-    rts
-_SpawnSteam:
-    ;; At this point, Y holds the platform index for the pipe that the steam
-    ;; should shoot from.  Set X to the actor index for the steam.
-    jsr Func_FindEmptyActorSlot  ; preserves Y, returns C and X
-    bcs @done
-    ;; Calculate the steam's X-position.
-    lda Ram_PlatformLeft_i16_0_arr, y
-    add #kTileWidthPx / 2
-    sta Ram_ActorPosX_i16_0_arr, x
-    lda Ram_PlatformLeft_i16_1_arr, y
-    adc #0
-    sta Ram_ActorPosX_i16_1_arr, x
-    ;; Calculate the steam's Y-position.
-    lda Ram_PlatformTop_i16_0_arr, y
-    sub #kTileHeightPx
-    sta Ram_ActorPosY_i16_0_arr, x
-    lda Ram_PlatformTop_i16_1_arr, y
-    sbc #0
-    sta Ram_ActorPosY_i16_1_arr, x
-    ;; Spawn the steam.
-    jsr Func_InitActorProjSteamUp
-    @done:
+    bge _Failure
+    ;; Emit upward steam from the chosen pipe.
+    jsr FuncA_Machine_EmitSteamUpFromPipe
     lda #kBoilerActCountdown
     clc  ; success
+    rts
+_Failure:
+    sec  ; failure
     rts
 _ValvePipePlatformIndex_u8_arr10:
 :   .byte kPipe1PlatformIndex
@@ -279,7 +250,7 @@ _ValvePipePlatformIndex_u8_arr10:
 .PROC FuncC_Lava_FlowerBoiler_Tick
     ldx Zp_MachineIndex_u8
     lda Ram_MachineGoalVert_u8_arr, x
-    mul #kValveAnimSlowdown
+    mul #kBoilerValveAnimSlowdown
     cmp Ram_MachineParam1_u8_arr, x
     blt @decrement
     bne @increment
@@ -310,7 +281,7 @@ _Light:
 _Valve:
     ldx Zp_MachineIndex_u8
     lda Ram_MachineParam1_u8_arr, x
-    div #kValveAnimSlowdown  ; param: valve angle
+    div #kBoilerValveAnimSlowdown  ; param: valve angle
     ldx #kValvePlatformIndex  ; param: platform index
     jmp FuncA_Objects_DrawBoilerValve
 .ENDPROC

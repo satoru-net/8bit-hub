@@ -38,6 +38,7 @@ kMaxActors = 8
     ProjGrenade
     ProjSmoke
     ProjSpike
+    ProjSteamHorz
     ProjSteamUp
     NUM_VALUES
 .ENDENUM
