@@ -28,6 +28,8 @@ kMaxActors = 8
     BadCrab
     BadCrawler
     BadFish
+    BadHotheadHorz
+    BadHotheadVert
     BadSpider
     BadVinebug
     NpcAdult
@@ -56,6 +58,7 @@ kMaxActors = 8
     ;; The room tile column for this actor.
     TileCol_u8  .byte
     ;; Type-specific initialization parameter.
+    ;;   * For BadHothead*, this is the actor flip flags to set.
     ;;   * For NpcAdult, this is the first tile ID (of six).
     ;;   * For NpcChild, this is the first tile ID (of four).
     ;;   * For NpcMermaid, this is the first tile ID (of six).
