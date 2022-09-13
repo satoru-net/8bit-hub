@@ -32,4 +32,9 @@ kWinchMoveHorzCooldown = 16
 ;;; destroy it.
 kNumWinchHitsToBreakFloor = 3
 
+;;; Tile IDs for drawing winch machines.
+kTileIdCrusherFirst   = $b4
+kTileIdWeakFloorFirst = $c3
+kTileIdWinchFirst     = $bc
+
 ;;;=========================================================================;;;
