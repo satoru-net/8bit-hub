@@ -46,7 +46,6 @@
 .IMPORT FuncA_Objects_DrawWinchMachine
 .IMPORT FuncA_Objects_MoveShapeLeftHalfTile
 .IMPORT FuncA_Objects_MoveShapeUpOneTile
-.IMPORT FuncA_Objects_SetShapePosToPlatformTopLeft
 .IMPORT Func_MachineError
 .IMPORT Func_MachineFinishResetting
 .IMPORT Func_MovePlatformHorz
@@ -57,6 +56,8 @@
 .IMPORT Func_ResetWinchMachineParams
 .IMPORT Func_SetFlag
 .IMPORT Ppu_ChrObjCrypt
+.IMPORT Ram_MachineGoalHorz_u8_arr
+.IMPORT Ram_MachineGoalVert_u8_arr
 .IMPORT Ram_PlatformLeft_i16_0_arr
 .IMPORT Ram_PlatformTop_i16_0_arr
 .IMPORT Ram_PlatformTop_i16_1_arr
@@ -79,10 +80,10 @@ kCrusherUpperPlatformIndex = 1
 kCrusherSpikePlatformIndex = 2
 kWeakFloorPlatformIndex    = 3
 
-;;; The initial and maximum permitted values for sState::WinchGoalX_u8.
+;;; The initial and maximum permitted values for the winch's X-goal.
 kWinchInitGoalX = 0
 kWinchMaxGoalX  = 9
-;;; The initial and maximum permitted values for sState::WinchGoalZ_u8.
+;;; The initial and maximum permitted values for the winch's Z-goal.
 kWinchInitGoalZ = 5
 kWinchMaxGoalZ  = 17
 
@@ -117,9 +118,6 @@ kCrusherInitPlatformTop = \
 
 ;;; Defines room-specific state data for this particular room.
 .STRUCT sState
-    ;; The goal values for the CryptSouthWinch machine's X and Z registers.
-    WinchGoalX_u8 .byte
-    WinchGoalZ_u8 .byte
     ;; Which step of its reset sequence the CryptSouthWinch machine is on.
     WinchReset_eResetSeq .byte
     ;; How many more hits the weak floor can take before breaking.
@@ -344,7 +342,7 @@ _ReadZ:
 .ENDPROC
 
 .PROC FuncC_Crypt_SouthWinch_TryMove
-    ldy Ram_RoomState + sState::WinchGoalX_u8
+    ldy Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     .assert eDir::Up = 0, error
     txa
     beq _MoveUp
@@ -364,24 +362,24 @@ _MoveHorz:
     dey
     @checkFloor:
     jsr FuncC_Crypt_GetSouthFloorZ  ; returns A
-    cmp Ram_RoomState + sState::WinchGoalZ_u8
+    cmp Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     blt _Error
-    sty Ram_RoomState + sState::WinchGoalX_u8
+    sty Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     lda #kWinchMoveHorzCooldown
     clc  ; success
     rts
 _MoveUp:
-    lda Ram_RoomState + sState::WinchGoalZ_u8
+    lda Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     beq _Error
-    dec Ram_RoomState + sState::WinchGoalZ_u8
+    dec Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     lda #kWinchMoveUpCooldown
     clc  ; success
     rts
 _MoveDown:
     jsr FuncC_Crypt_GetSouthFloorZ  ; returns A
-    cmp Ram_RoomState + sState::WinchGoalZ_u8
+    cmp Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     beq _Error
-    inc Ram_RoomState + sState::WinchGoalZ_u8
+    inc Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     lda #kWinchMoveDownCooldown
     clc  ; success
     rts
@@ -392,9 +390,8 @@ _Error:
 
 ;;; @prereq PRGA_Machine is loaded.
 .PROC FuncC_Crypt_SouthWinch_TryAct
-    ldy Ram_RoomState + sState::WinchGoalX_u8  ; param: goal X
-    jsr FuncC_Crypt_GetSouthFloorZ  ; returns A
-    sta Ram_RoomState + sState::WinchGoalZ_u8
+    ldy Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex  ; param: goal X
+    jsr FuncC_Crypt_GetSouthFloorZ  ; returns A (param: new Z-goal)
     jmp FuncA_Machine_WinchStartFalling  ; returns C and A
 .ENDPROC
 
@@ -405,7 +402,7 @@ _MoveVert:
     ;; the crusher, storing it in Zp_PlatformGoal_i16.
     lda #0
     sta Zp_PlatformGoal_i16 + 1
-    lda Ram_RoomState + sState::WinchGoalZ_u8
+    lda Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     mul #16
     .assert kWinchMaxGoalZ >= 16, error  ; The multiplication may carry.
     .assert kWinchMaxGoalZ < 32, error  ; There can only be one carry bit.
@@ -431,7 +428,7 @@ _MoveVert:
     ;; Check if we just hit the breakable floor.
     jsr FuncA_Machine_IsWinchFallingFast  ; sets C if falling fast
     bcc @stopFalling
-    lda Ram_RoomState + sState::WinchGoalX_u8
+    lda Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     cmp #kWeakFloorGoalX
     bne @stopFalling  ; not over the breakable floor
     lda Ram_RoomState + sState::WeakFloorHp_u8
@@ -449,7 +446,7 @@ _MoveVert:
     ;; Keep falling past where the breakable floor was.
     ldy #kWeakFloorGoalX  ; param: goal X
     jsr FuncC_Crypt_GetSouthFloorZ  ; returns A
-    sta Ram_RoomState + sState::WinchGoalZ_u8
+    sta Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     rts
     @stopFalling:
     jsr FuncA_Machine_WinchStopFalling
@@ -458,7 +455,7 @@ _MoveHorz:
     ;; room-space pixels, storing it in Zp_PlatformGoal_i16.
     lda #0
     sta Zp_PlatformGoal_i16 + 1
-    lda Ram_RoomState + sState::WinchGoalX_u8
+    lda Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     mul #kBlockWidthPx
     add #kWinchMinPlatformLeft
     sta Zp_PlatformGoal_i16 + 0
@@ -483,17 +480,17 @@ _Finished:
 
 .PROC FuncC_Crypt_SouthWinch_Reset
     ;; TODO: heal breakable floor if not totally broken
-    lda Ram_RoomState + sState::WinchGoalX_u8
+    lda Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     .assert kWinchInitGoalX = 0, error
     beq FuncC_Crypt_SouthWinch_Init
     lda #kWinchInitGoalX
-    sta Ram_RoomState + sState::WinchGoalX_u8
-    lda Ram_RoomState + sState::WinchGoalZ_u8
+    sta Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
+    lda Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     cmp #3
     blt @left
     @up:
     lda #2
-    sta Ram_RoomState + sState::WinchGoalZ_u8
+    sta Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     @left:
     lda #eResetSeq::UpLeft
     sta Ram_RoomState + sState::WinchReset_eResetSeq
@@ -502,9 +499,9 @@ _Finished:
 
 .PROC FuncC_Crypt_SouthWinch_Init
     lda #kWinchInitGoalX
-    sta Ram_RoomState + sState::WinchGoalX_u8
+    sta Ram_MachineGoalHorz_u8_arr + kWinchMachineIndex
     lda #kWinchInitGoalZ
-    sta Ram_RoomState + sState::WinchGoalZ_u8
+    sta Ram_MachineGoalVert_u8_arr + kWinchMachineIndex
     lda #0
     sta Ram_RoomState + sState::WinchReset_eResetSeq
     rts
@@ -532,12 +529,10 @@ _SolidFloor_u8_arr:
 
 .SEGMENT "PRGA_Objects"
 
-;;; Allocates and populates OAM slots for the CryptSouthWinch machine.
+;;; Draws the CryptSouthWinch machine.
 .PROC FuncA_Objects_CryptSouthWinch_Draw
     ;; Draw winch:
-    ldx #kWinchPlatformIndex  ; param: platform index
-    jsr FuncA_Objects_SetShapePosToPlatformTopLeft
-    ldx Ram_PlatformTop_i16_0_arr + kCrusherUpperPlatformIndex  ; param: chain
+    lda Ram_PlatformTop_i16_0_arr + kCrusherUpperPlatformIndex  ; param: chain
     jsr FuncA_Objects_DrawWinchMachine
     ;; Draw crusher:
     ldx #kCrusherUpperPlatformIndex  ; param: platform index
