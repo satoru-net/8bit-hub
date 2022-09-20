@@ -22,6 +22,6 @@ kFieldMachineWidth = $10
 kFieldMachineHeight = $10
 
 ;;; The width, in pixels, of a teleport field machine's teleportation field.
-kTeleportFieldWidth = $30
+kTeleportFieldWidth = $40
 
 ;;;=========================================================================;;;
