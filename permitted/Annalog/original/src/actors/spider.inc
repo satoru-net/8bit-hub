@@ -17,7 +17,12 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
+;;; State bytes for spider baddies:
+;;;   * State1: Counter that decrements each frame; when it's zero, the spider
+;;;     starts another movement cycle and resets the counter.
+;;;   * State2: Unused.
+
 ;;; Tile IDs for drawing spider baddie actors.
-kTileIdSpiderFirst = $b0
+kTileIdObjSpiderFirst = $b0
 
 ;;;=========================================================================;;;
