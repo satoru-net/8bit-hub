@@ -23,7 +23,7 @@
 ;;;   * State2: Unused.
 
 ;;; Tile IDs for drawing beetle actors.
-kTileIdObjBeetleFirst = $a8
+kTileIdObjBeetleFirst = $e0
 kTileIdObjBeetleHorzFirst = kTileIdObjBeetleFirst + $00
 kTileIdObjBeetleVertFirst = kTileIdObjBeetleFirst + $08
 
