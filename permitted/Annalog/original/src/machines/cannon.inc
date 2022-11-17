@@ -18,7 +18,7 @@
 ;;;=========================================================================;;;
 
 ;;; The first tile ID use for drawing cannon machines.
-kTileIdCannonFirst = $b8
+kTileIdCannonFirst = $88
 
 ;;; How many frames a cannon machine spends per move/act operation.
 kCannonMoveCountdown = $20
