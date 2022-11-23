@@ -18,7 +18,6 @@
 ;;;=========================================================================;;;
 
 ;;; OBJ tile IDs for drawing the the garden tower room.
-kTileIdObjCrateFirst        = $d8
 kTileIdObjGardenBricksFirst = $aa
 
 ;;;=========================================================================;;;
