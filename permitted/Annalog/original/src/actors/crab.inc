@@ -23,6 +23,6 @@
 ;;;   * State2: Unused.
 
 ;;; Tile IDs for drawing crab baddie actors.
-kTileIdObjCrabFirst = $d5
+kTileIdObjCrabFirst = $c8
 
 ;;;=========================================================================;;;
