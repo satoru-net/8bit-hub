@@ -57,7 +57,7 @@ kTileIdObjGirder = $7f
     bne @startLoop
     rts
     @loop:
-    jsr FuncA_Objects_MoveShapeRightOneTile
+    jsr FuncA_Objects_MoveShapeRightOneTile  ; preserves X
     @startLoop:
     jsr FuncA_Objects_Alloc1x1Shape  ; preserves X, returns C and Y
     bcs @continue
