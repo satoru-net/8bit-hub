@@ -110,7 +110,7 @@ _InitVelY:
     lda Ram_ActorState1_byte_arr, x
     div #2
     and #$01
-    add #kTileIdObjFireballFirst
+    add #kTileIdObjFireballFirst  ; param: tile ID
     ldy #kPaletteObjFireball  ; param: palette
     jmp FuncA_Objects_Draw1x1Actor  ; preserves X
 .ENDPROC
