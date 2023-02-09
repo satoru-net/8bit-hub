@@ -17,6 +17,9 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
+;;; How many frames a launcher machine spends per act operation.
+kLauncherActFrames = $40
+
 ;;; OBJ tile IDs used for drawing launcher machines.
 kTileIdObjLauncherFirst = $b8
 
