@@ -20,6 +20,12 @@
 ;;; The maximum number of selectable items in a menu.
 .DEFINE kMaxMenuItems 16
 
+;;; The topmost window row in the menu area of the console.
+kMenuStartWindowRow = 1
+
+;;; The leftmost nametable tile column in the menu area of the console.
+kMenuStartTileColumn = 22
+
 ;;;=========================================================================;;;
 
 ;;; Represents static data about a console instruction field editing menu.
