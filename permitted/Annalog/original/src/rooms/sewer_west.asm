@@ -35,19 +35,12 @@
 .IMPORT FuncA_Machine_Error
 .IMPORT FuncA_Machine_ReachedGoal
 .IMPORT FuncA_Machine_StartWorking
-.IMPORT FuncA_Objects_Alloc2x2Shape
-.IMPORT FuncA_Objects_Draw1x1Shape
-.IMPORT FuncA_Objects_GetMachineLightTileId
-.IMPORT FuncA_Objects_MoveShapeDownAndRightOneTile
-.IMPORT FuncA_Objects_MoveShapeDownOneTile
-.IMPORT FuncA_Objects_SetShapePosToMachineTopLeft
-.IMPORT FuncA_Objects_SetShapePosToPlatformTopLeft
+.IMPORT FuncA_Objects_DrawMultiplexerMachine
 .IMPORT Func_MovePlatformLeftTowardPointX
 .IMPORT Func_Noop
 .IMPORT Ppu_ChrObjSewer
 .IMPORT Ram_MachineGoalVert_u8_arr
 .IMPORT Ram_MachineStatus_eMachine_arr
-.IMPORT Ram_Oam_sObj_arr64
 .IMPORT Ram_PlatformLeft_i16_0_arr
 .IMPORTZP Zp_PointX_i16
 .IMPORTZP Zp_RoomState
@@ -70,7 +63,7 @@ kMultiplexerInitGoalX = 0
 .LINECONT +
 kMultiplexerMinPlatformLeft = $0034
 kMultiplexerInitPlatformLeft = \
-    kMultiplexerMinPlatformLeft - kMultiplexerInitGoalX * kBlockWidthPx
+    kMultiplexerMinPlatformLeft + kMultiplexerInitGoalX * kBlockWidthPx
 .LINECONT -
 
 ;;;=========================================================================;;;
@@ -127,14 +120,14 @@ _Machines_sMachine_arr:
     d_byte ScrollGoalY_u8, $c0
     d_byte RegNames_u8_arr4, "J", 0, "X", 0
     d_byte MainPlatform_u8, kMultiplexerMainPlatformIndex
-    d_addr Init_func_ptr, FuncC_Sewer_WestMultiplexer_Init
+    d_addr Init_func_ptr, FuncC_Sewer_WestMultiplexer_InitReset
     d_addr ReadReg_func_ptr, FuncC_Sewer_WestMultiplexer_ReadReg
     d_addr WriteReg_func_ptr, FuncC_Sewer_WestMultiplexer_WriteReg
     d_addr TryMove_func_ptr, FuncC_Sewer_WestMultiplexer_TryMove
     d_addr TryAct_func_ptr, FuncA_Machine_Error
     d_addr Tick_func_ptr, FuncC_Sewer_WestMultiplexer_Tick
     d_addr Draw_func_ptr, FuncA_Objects_SewerWestMultiplexer_Draw
-    d_addr Reset_func_ptr, FuncC_Sewer_WestMultiplexer_Reset
+    d_addr Reset_func_ptr, FuncC_Sewer_WestMultiplexer_InitReset
     D_END
     .assert * - :- <= kMaxMachines * .sizeof(sMachine), error
 _Platforms_sPlatform_arr:
@@ -143,7 +136,7 @@ _Platforms_sPlatform_arr:
     d_byte Type_ePlatform, ePlatform::Solid
     d_word WidthPx_u16, $08
     d_byte HeightPx_u8, $10
-    d_word Left_i16, kMultiplexerMinPlatformLeft
+    d_word Left_i16, kMultiplexerInitPlatformLeft
     d_word Top_i16, $0130 - $10 * index
     D_END
     .endrepeat
@@ -187,13 +180,10 @@ _Passages_sPassage_arr:
     .assert * - :- <= kMaxPassages * .sizeof(sPassage), error
 .ENDPROC
 
-.PROC FuncC_Sewer_WestMultiplexer_Init
-    .assert * = FuncC_Sewer_WestMultiplexer_Reset, error, "fallthrough"
-.ENDPROC
-
-.PROC FuncC_Sewer_WestMultiplexer_Reset
+.PROC FuncC_Sewer_WestMultiplexer_InitReset
     lda #0
     sta Ram_MachineGoalVert_u8_arr + kMultiplexerMachineIndex  ; J register
+    .assert kMultiplexerInitGoalX = 0, error
     ldx #kMultiplexerNumPlatforms - 1
     @loop:
     sta Zp_RoomState + sState::MultiplexerGoalHorz_u8_arr, x
@@ -293,37 +283,8 @@ _Finish:
 .SEGMENT "PRGA_Objects"
 
 .PROC FuncA_Objects_SewerWestMultiplexer_Draw
-_MainPlatform:
-    jsr FuncA_Objects_SetShapePosToMachineTopLeft
-    jsr FuncA_Objects_MoveShapeDownAndRightOneTile
-    lda #kPaletteObjMachineLight  ; param: objects flags
-    jsr FuncA_Objects_Alloc2x2Shape  ; returns C and Y
-    bcs @done
-    lda #kPaletteObjMachineLight | bObj::FlipH
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 1 + sObj::Flags_bObj, y
-    lda #kPaletteObjMachineLight | bObj::FlipV
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 2 + sObj::Flags_bObj, y
-    jsr FuncA_Objects_GetMachineLightTileId  ; preserves Y, returns A
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 0 + sObj::Tile_u8, y
-    lda #kTileIdObjMachineCorner
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 1 + sObj::Tile_u8, y
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 2 + sObj::Tile_u8, y
-    sta Ram_Oam_sObj_arr64 + .sizeof(sObj) * 3 + sObj::Tile_u8, y
-    @done:
-_MovingPlatforms:
-    ldx #kMultiplexerNumPlatforms - 1
-    @loop:
-    jsr FuncA_Objects_SetShapePosToPlatformTopLeft  ; preserves X
-    lda #kTileIdObjMultiplexerFirst  ; param: tile ID
-    ldy #kPaletteObjMachineLight  ; param: object flags
-    jsr FuncA_Objects_Draw1x1Shape  ; preserves X
-    jsr FuncA_Objects_MoveShapeDownOneTile  ; preserves X
-    lda #kTileIdObjMultiplexerFirst  ; param: tile ID
-    ldy #kPaletteObjMachineLight | bObj::FlipV  ; param: object flags
-    jsr FuncA_Objects_Draw1x1Shape  ; preserves X
-    dex
-    bpl @loop
-    rts
+    ldx #kMultiplexerNumPlatforms  ; param: num platforms
+    jmp FuncA_Objects_DrawMultiplexerMachine
 .ENDPROC
 
 ;;;=========================================================================;;;
