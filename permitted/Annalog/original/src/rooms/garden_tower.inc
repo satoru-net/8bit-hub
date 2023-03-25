@@ -17,7 +17,7 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
-;;; OBJ tile IDs for drawing the the garden tower room.
+;;; OBJ tile IDs for drawing the GardenTower room.
 kTileIdObjGardenBricksFirst = $aa
 
 ;;;=========================================================================;;;
