@@ -29,8 +29,9 @@
 
 ;;; The duration of a Func_SfxBeep sound, in frames.
 kBeepDurationFrames = 15
-;;; The initial volume of a Func_SfxBeep sound (0-15).
-kBeepInitVolume = 3
+
+;;; How slowly the envelope volume decreases (0-15).
+kBeepEnvPeriod = 3
 
 ;;;=========================================================================;;;
 
@@ -51,7 +52,7 @@ kBeepInitVolume = 3
     sec  ; set C to indicate that the sound is finished
     rts
 _Initialize:
-    lda #bEnvelope::Duty12 | bEnvelope::NoLength | kBeepInitVolume
+    lda #bEnvelope::Duty12 | bEnvelope::NoLength | kBeepEnvPeriod
     sta Hw_Channels_sChanRegs_arr5 + sChanRegs::Envelope_wo, x
     lda #0
     sta Hw_Channels_sChanRegs_arr5 + sChanRegs::Sweep_wo, x
