@@ -22,6 +22,7 @@
 ;;;     wraps back around to zero before the bullet hits anything, then the
 ;;;     bullet is removed.
 ;;;   * State2: Unused.
+;;;   * State3: Unused.
 
 ;;; OBJ tile IDs for bullet projectile actors:
 kTileIdObjBulletFirst = $92
