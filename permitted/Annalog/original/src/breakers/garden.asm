@@ -18,49 +18,25 @@
 ;;;=========================================================================;;;
 
 .INCLUDE "../charmap.inc"
+.INCLUDE "../cutscene.inc"
 .INCLUDE "../dialog.inc"
 .INCLUDE "../macros.inc"
 .INCLUDE "../mmc3.inc"
 
-.IMPORT FuncA_Actor_TickAllActors
-.IMPORT FuncA_Objects_DrawObjectsForRoom
-.IMPORT FuncA_Terrain_ScrollTowardsGoal
-.IMPORT Func_ClearRestOfOamAndProcessFrame
-.IMPORT Func_ShakeRoom
 .IMPORT Main_Breaker_FadeBackToBreakerRoom
-.IMPORT Main_Dialog_OpenWindow
-.IMPORTZP Zp_NextCutscene_main_ptr
 
 ;;;=========================================================================;;;
 
-.SEGMENT "PRG8"
+.SEGMENT "PRGA_Cutscene"
 
-.EXPORT Main_BreakerCutscene_Garden
-.PROC Main_BreakerCutscene_Garden
-    lda #120
-_GameLoop:
-    pha
-    jsr_prga FuncA_Objects_DrawObjectsForRoom
-    jsr Func_ClearRestOfOamAndProcessFrame
-    jsr_prga FuncA_Actor_TickAllActors
-    jsr_prga FuncA_Terrain_ScrollTowardsGoal
-    pla
-    tax
-    dex
-    cpx #60
-    bne @noShake
-    ;; TODO: play a sound
-    lda #30  ; param: num shake frames
-    jsr Func_ShakeRoom  ; preserves X
-    @noShake:
-    txa
-    bne _GameLoop
-_StartDialog:
-    ;; TODO: wait a bit more after dialog before fading back
-    ldax #Main_Breaker_FadeBackToBreakerRoom
-    stax Zp_NextCutscene_main_ptr
-    ldy #eDialog::MermaidHut1Cutscene  ; param: eDialog value
-    jmp Main_Dialog_OpenWindow
+.EXPORT DataA_Cutscene_MermaidHut1BreakerGarden_arr
+.PROC DataA_Cutscene_MermaidHut1BreakerGarden_arr
+    .byte eAction::WaitFrames, 60
+    .byte eAction::ShakeRoom, 30
+    .byte eAction::WaitFrames, 60
+    .byte eAction::RunDialog, eDialog::MermaidHut1Cutscene
+    .byte eAction::JumpToMain
+    .addr Main_Breaker_FadeBackToBreakerRoom
 .ENDPROC
 
 ;;;=========================================================================;;;
