@@ -22,6 +22,6 @@ kGatePlatformWidthPx  = $0d
 kGatePlatformHeightPx = $20
 
 ;;; OBJ tile IDs for drawing prison gate platforms.
-kTileIdObjGateFirst = $e1
+kTileIdObjGateFirst = $85
 
 ;;;=========================================================================;;;
