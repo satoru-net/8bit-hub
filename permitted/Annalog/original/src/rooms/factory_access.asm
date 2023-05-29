@@ -20,6 +20,7 @@
 .INCLUDE "../actor.inc"
 .INCLUDE "../charmap.inc"
 .INCLUDE "../device.inc"
+.INCLUDE "../flag.inc"
 .INCLUDE "../machine.inc"
 .INCLUDE "../machines/rotor.inc"
 .INCLUDE "../macros.inc"
@@ -95,7 +96,7 @@ _Machines_sMachine_arr:
 :   .assert * - :- = kRotorMachineIndex * .sizeof(sMachine), error
     D_STRUCT sMachine
     d_byte Code_eProgram, eProgram::FactoryAccessRotor
-    d_byte Breaker_eFlag, 0
+    d_byte Breaker_eFlag, eFlag::BreakerCrypt
     d_byte Flags_bMachine, bMachine::MoveH
     d_byte Status_eDiagram, eDiagram::Winch  ; TODO
     d_word ScrollGoalX_u16, $10
@@ -161,7 +162,7 @@ _Devices_sDevice_arr:
 _Passages_sPassage_arr:
 :   D_STRUCT sPassage
     d_byte Exit_bPassage, ePassage::Western | 0
-    d_byte Destination_eRoom, eRoom::FactoryAccess  ; TODO
+    d_byte Destination_eRoom, eRoom::FactoryUpper
     d_byte SpawnBlock_u8, 5
     D_END
     D_STRUCT sPassage
@@ -220,7 +221,7 @@ _Passages_sPassage_arr:
 .PROC FuncC_Factory_AccessRotor_Tick
     jsr FuncA_Machine_RotorTick
 _MoveCarriage:
-    lda Ram_MachineParam1_u8_arr, x
+    lda Ram_MachineParam1_u8_arr + kRotorMachineIndex
     add #$40  ; param: carriage angle
     ldx #kLargeWheelCenterPlatformIndex  ; param: center platform index
     ldy #kRotorCarriagePlatformIndex  ; param: carriage platform index
