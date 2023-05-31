@@ -17,6 +17,10 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
+;;; The size of a minigun machine's main platform, in pixels.
+kMinigunMachineWidthPx  = $20
+kMinigunMachineHeightPx = $10
+
 ;;; Various OBJ tile IDs used for drawing minigun machines.
 kTileIdObjMinigunHorzFirst = $d0
 kTileIdObjMinigunVertFirst = $d8
