@@ -24,7 +24,26 @@
     Explode
     Quest
     Sample
+    Sequence
     NUM_VALUES
 .ENDENUM
+
+;;;=========================================================================;;;
+
+;;; Sound effects that use the eSound::Sequence function can be specified as an
+;;; sSfxSeq_arr that describes the APU register values to set.  The array must
+;;; be terminated by a zero byte.
+.STRUCT sSfxSeq
+    ;; The duration of this part of the SFX sequence, in frames.  Must be
+    ;; nonzero (except for the last entry in the array, where the zero byte
+    ;; signals the end of the array).
+    Duration_u8   .byte
+    ;; The 8-bit value to set in the channel's envelope register.
+    Env_bEnvelope .byte
+    ;; The 8-bit value to set in the channel's sweep register.
+    Sweep_byte    .byte
+    ;; The 16-bit value to set in the channel's TimerLo/TimerHi registers.
+    Timer_u16     .word
+.ENDSTRUCT
 
 ;;;=========================================================================;;;
