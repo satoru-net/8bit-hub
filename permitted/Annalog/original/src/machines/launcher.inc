@@ -21,9 +21,6 @@
 kLauncherMachineWidthPx  = $10
 kLauncherMachineHeightPx = $10
 
-;;; How many frames a launcher machine spends per act operation.
-kLauncherActFrames = $40
-
 ;;; OBJ tile IDs used for drawing launcher machines.
 kTileIdObjLauncherHorzFirst = $94
 kTileIdObjLauncherVertFirst = $90
