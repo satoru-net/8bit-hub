@@ -55,7 +55,7 @@
 
 .SEGMENT "PRGA_Machine"
 
-;;; Starts playing the sound for when all machines SYNC up.
+;;; Starts playing the sound for when a machine encounters an error.
 ;;; @preserve T0+
 .EXPORT FuncA_Machine_PlaySfxError
 .PROC FuncA_Machine_PlaySfxError
