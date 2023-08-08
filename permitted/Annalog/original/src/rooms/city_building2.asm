@@ -155,6 +155,7 @@ _Unlocked_sDialog:
 
 .SEGMENT "PRGA_Text0"
 
+.EXPORT DataA_Text0_CityBuilding2Screen_Unlocked_u8_arr
 .PROC DataA_Text0_CityBuilding2Screen_Unlocked_u8_arr
     .byte "   SECURITY STATUS$"
     .byte "Eastern door: UNLOCKED$"
@@ -162,6 +163,7 @@ _Unlocked_sDialog:
     .byte "randomization:     N/A#"
 .ENDPROC
 
+.EXPORT DataA_Text0_CityBuilding2Screen_Locked_u8_arr
 .PROC DataA_Text0_CityBuilding2Screen_Locked_u8_arr
     .byte "   SECURITY STATUS$"
     .byte "Eastern door:   LOCKED$"
