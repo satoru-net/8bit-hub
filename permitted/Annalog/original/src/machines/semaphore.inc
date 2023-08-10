@@ -25,6 +25,10 @@
 ;;;   * State3: The current upward vertical offset of the movable actuator, in
 ;;;     pixels (0-16).
 
+;;; The number of digits in the combination key that must be transferred by
+;;; semaphore.
+.DEFINE kNumSemaphoreKeyDigits 5
+
 ;;; OBJ tile IDs used for drawing semaphore machines.
 kTileIdObjSemaphoreFirst = $c0
 
