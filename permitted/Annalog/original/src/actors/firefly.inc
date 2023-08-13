@@ -18,7 +18,7 @@
 ;;;=========================================================================;;;
 
 ;;; State bytes for firefly baddies:
-;;;   * State1: Tthe number of cooldown frames before the firefly can shoot
+;;;   * State1: The number of cooldown frames before the firefly can shoot
 ;;;     another fireball.
 ;;;   * State2: The firefly's current angle within its sinusoidal flight
 ;;;     pattern.
