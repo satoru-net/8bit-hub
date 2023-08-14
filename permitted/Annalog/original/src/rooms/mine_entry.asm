@@ -19,7 +19,6 @@
 
 .INCLUDE "../actor.inc"
 .INCLUDE "../actors/wasp.inc"
-.INCLUDE "../device.inc"
 .INCLUDE "../macros.inc"
 .INCLUDE "../platform.inc"
 .INCLUDE "../room.inc"
@@ -40,7 +39,7 @@
     d_word MaxScrollX_u16, $10
     d_byte Flags_bRoom, eArea::Mine
     d_byte MinimapStartRow_u8, 12
-    d_byte MinimapStartCol_u8, 20
+    d_byte MinimapStartCol_u8, 21
     d_addr TerrainData_ptr, _TerrainData
     d_byte NumMachines_u8, 0
     d_addr Machines_sMachine_arr_ptr, 0
