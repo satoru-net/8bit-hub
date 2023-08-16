@@ -96,13 +96,13 @@ _Devices_sDevice_arr:
     d_byte Target_byte, bMousehole::OnLeft | bMousehole::RunEither
     D_END
     D_STRUCT sDevice
-    d_byte Type_eDevice, eDevice::Door1Unlocked
+    d_byte Type_eDevice, eDevice::Door1Open
     d_byte BlockRow_u8, 2
     d_byte BlockCol_u8, 10
     d_byte Target_byte, eRoom::CityOutskirts
     D_END
     D_STRUCT sDevice
-    d_byte Type_eDevice, eDevice::Door2Open  ; TODO Door2Unlocked
+    d_byte Type_eDevice, eDevice::Door2Open
     d_byte BlockRow_u8, 12
     d_byte BlockCol_u8, 5
     d_byte Target_byte, eRoom::CityOutskirts
