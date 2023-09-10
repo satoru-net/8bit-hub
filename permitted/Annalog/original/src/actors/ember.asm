@@ -18,11 +18,11 @@
 ;;;=========================================================================;;;
 
 .INCLUDE "../actor.inc"
-.INCLUDE "../avatar.inc"
 .INCLUDE "../macros.inc"
 .INCLUDE "../oam.inc"
 .INCLUDE "ember.inc"
 
+.IMPORT FuncA_Actor_ApplyGravity
 .IMPORT FuncA_Actor_CenterHitsTerrain
 .IMPORT FuncA_Actor_HarmAvatarIfCollision
 .IMPORT FuncA_Objects_Draw1x1Actor
@@ -30,8 +30,6 @@
 .IMPORT Ram_ActorFlags_bObj_arr
 .IMPORT Ram_ActorState1_byte_arr
 .IMPORT Ram_ActorType_eActor_arr
-.IMPORT Ram_ActorVelY_i16_0_arr
-.IMPORT Ram_ActorVelY_i16_1_arr
 
 ;;;=========================================================================;;;
 
@@ -73,13 +71,7 @@ _FlipHorz:
     and #bObj::FlipH
     sta Ram_ActorFlags_bObj_arr, x
 _ApplyGravity:
-    lda #kAvatarGravity
-    add Ram_ActorVelY_i16_0_arr, x
-    sta Ram_ActorVelY_i16_0_arr, x
-    lda #0
-    adc Ram_ActorVelY_i16_1_arr, x
-    sta Ram_ActorVelY_i16_1_arr, x
-    rts
+    jmp FuncA_Actor_ApplyGravity  ; preserves X
 _Expire:
     lda #eActor::None
     sta Ram_ActorType_eActor_arr, x
