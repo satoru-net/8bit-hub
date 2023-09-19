@@ -21,6 +21,8 @@
 kTileIdObjMachineCorner      = $3a
 kTileIdObjMachineSurfaceHorz = $3b
 kTileIdObjMachineSurfaceVert = $3c
+kTileIdObjMachineLightOff = $3e
+kTileIdObjMachineLightOn  = $3f
 
 ;;; The OBJ palette number used for the blinking error light on machines.
 kPaletteObjMachineLight = 1
