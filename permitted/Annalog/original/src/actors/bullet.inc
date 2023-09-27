@@ -25,6 +25,6 @@
 ;;;   * State3: Unused.
 
 ;;; OBJ tile IDs for bullet projectile actors:
-kTileIdObjBulletFirst = $92
+kTileIdObjBulletFirst = $8e
 
 ;;;=========================================================================;;;
