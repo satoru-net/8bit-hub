@@ -18,9 +18,11 @@
 ;;;=========================================================================;;;
 
 ;;; State bytes for ember projectiles:
+;;;   * Flags: Toggles automatically between bObj::FlipH and zero to animate
+;;;     the projectile.
 ;;;   * State1: Counter that starts at zero and increments every frame; if it
-;;;     wraps back around to zero before the spike hits anything, then the
-;;;     spike is removed.
+;;;     wraps back around to zero before the ember hits anything, then the
+;;;     ember is removed.
 ;;;   * State2: Unused.
 ;;;   * State3: Unused.
 
