@@ -28,9 +28,6 @@
 ;;; The number of frames between valve angles when animating a boiler valve.
 .DEFINE kBoilerValveAnimSlowdown 4
 
-;;; How many frames a boiler machine spends for various operations.
-kBoilerActCountdown = 32
-
 ;;; The CHR bank number containing the diagram for boiler machines.
 kChrBankDiagramBoiler = $0e
 
