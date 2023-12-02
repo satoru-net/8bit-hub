@@ -43,6 +43,9 @@ Zp_NextIrq_int_ptr: .res 2
 .EXPORTZP Zp_PpuTransferLen_u8
 Zp_PpuTransferLen_u8: .res 1
 
+.GLOBALZP Zp_MainSelect_bMmc3Bank
+Zp_MainSelect_bMmc3Bank: .res 1
+
 ;;;=========================================================================;;;
 
 .BSS
