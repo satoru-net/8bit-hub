@@ -27,7 +27,7 @@
 ;;; BG tile IDs for numbers, from 0 through 15.
 .EXPORT DataA_Console_NumberLabels_u8_arr
 .PROC DataA_Console_NumberLabels_u8_arr
-    .byte "0123456789", $1a, $1b, $1c, $1d, $1e, $1f
+    .byte "0123456789", $5a, $5b, $5c, $5d, $5e, $5f
 .ENDPROC
 .ASSERT .sizeof(DataA_Console_NumberLabels_u8_arr) = kMaxMenuItems, error
 
