@@ -18,10 +18,13 @@
 ;;;=========================================================================;;;
 
 ;;; State bytes for breakfire projectiles:
-;;;   * State1: Counter that starts at zero and increments every frame; if it
-;;;     wraps back around to zero before the breakfire hits a wall, then the
-;;;     breakfire is removed.
-;;;   * State2: How many times the breakfire has bounced off a wall.
+;;;   * Flags: Unused.
+;;;   * State1: Counter that decrements every frame until it reaches zero.  If
+;;;     the breakfire would bounce after this has reached zero, it expires
+;;;     instead.
+;;;   * State2: Counter that starts at zero and increments every frame.  If it
+;;;     somehow wraps back around to zero without the breakfire bouncing, then
+;;;     the breakfire will expire.  Resets to zero when the breakfire bounces.
 ;;;   * State3: Unused.
 
 ;;; The first tile ID for drawing breakfire projectile actors.
