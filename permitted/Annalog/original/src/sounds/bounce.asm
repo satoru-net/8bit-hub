@@ -33,7 +33,7 @@
     D_STRUCT sSfxSeq
     d_byte Duration_u8, 6
     d_byte Env_bEnvelope, bEnvelope::Duty18 | bEnvelope::NoLength | 3
-    d_byte Sweep_byte, %10000011
+    d_byte Sweep_byte, pulse_sweep +5, 0
     d_word Timer_u16, $0180
     D_END
     .byte 0
