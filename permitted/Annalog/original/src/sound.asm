@@ -23,6 +23,7 @@
 .IMPORT Func_Noop
 .IMPORT Func_SfxBeep
 .IMPORT Func_SfxExplode
+.IMPORT Func_SfxLaunch
 .IMPORT Func_SfxQuest
 .IMPORT Func_SfxSample
 .IMPORT Func_SfxSequence
@@ -62,6 +63,7 @@
     d_entry table, None,     Func_Noop
     d_entry table, Beep,     Func_SfxBeep
     d_entry table, Explode,  Func_SfxExplode
+    d_entry table, Launch,   Func_SfxLaunch
     d_entry table, Quest,    Func_SfxQuest
     d_entry table, Sample,   Func_SfxSample
     d_entry table, Sequence, Func_SfxSequence
