@@ -40,6 +40,7 @@ kTileIdCorraSwimmingUp2       = kTileIdCorraSwimmingUpFirst + 8
 kTileIdMermaidCorraFirst      = $aa
 kTileIdMermaidFloristFirst    = $94
 kTileIdMermaidDaphneFirst     = $9a
+kTileIdMermaidGhostFirst      = $c0
 kTileIdMermaidGuardFFirst     = $a0
 kTileIdMermaidGuardMFirst     = $82
 kTileIdMermaidPhoebeFirst     = $88
