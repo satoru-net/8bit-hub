@@ -21,8 +21,8 @@
 kFlowerDeviceIndex = 0
 
 ;;; OBJ tile IDs used for drawing flower devices.
-kTileIdObjFlowerTop    = $0c
-kTileIdObjFlowerBottom = $0d
+kTileIdObjFlowerTop    = $0a
+kTileIdObjFlowerBottom = $0b
 
 ;;; OBJ palette numbers used for drawing flower devices.
 kPaletteObjFlowerTop    = 1
