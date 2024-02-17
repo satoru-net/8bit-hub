@@ -25,6 +25,6 @@ kGlassPlatformWidthPx  = $08
 kGlassPlatformHeightPx = $10
 
 ;;; OBJ tile IDs for drawing glass tank platforms.
-kTileIdObjGlassFirst = $98
+kTileIdObjGlassFirst = $80
 
 ;;;=========================================================================;;;
