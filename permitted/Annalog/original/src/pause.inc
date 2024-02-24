@@ -23,5 +23,6 @@ kTileIdBgUpgradeRamFirst    = $82
 
 ;;; OBJ tile IDs for drawing the pause screen.
 kTileIdObjPauseFirst = $b0
+kTileIdObjArrowCursor = kTileIdObjPauseFirst + $0d
 
 ;;;=========================================================================;;;
