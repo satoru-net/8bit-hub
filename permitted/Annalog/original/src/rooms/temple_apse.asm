@@ -130,7 +130,7 @@ _Devices_sDevice_arr:
     d_byte Type_eDevice, eDevice::Paper
     d_byte BlockRow_u8, 7
     d_byte BlockCol_u8, 2
-    d_byte Target_byte, eFlag::PaperJerome28
+    d_byte Target_byte, eFlag::PaperManual9
     D_END
     .assert * - :- <= kMaxDevices * .sizeof(sDevice), error
     .byte eDevice::None
@@ -148,10 +148,10 @@ _Passages_sPassage_arr:
 
 .SEGMENT "PRGA_Dialog"
 
-.EXPORT DataA_Dialog_PaperJerome28_sDialog
-.PROC DataA_Dialog_PaperJerome28_sDialog
-    dlg_Text Paper, DataA_Text0_PaperJerome28_Page1_u8_arr
-    dlg_Text Paper, DataA_Text0_PaperJerome28_Page2_u8_arr
+.EXPORT DataA_Dialog_PaperManual9_sDialog
+.PROC DataA_Dialog_PaperManual9_sDialog
+    dlg_Text Paper, DataA_Text0_PaperManual9_Page1_u8_arr
+    dlg_Text Paper, DataA_Text0_PaperManual9_Page2_u8_arr
     dlg_Done
 .ENDPROC
 
@@ -159,18 +159,18 @@ _Passages_sPassage_arr:
 
 .SEGMENT "PRGA_Text0"
 
-.PROC DataA_Text0_PaperJerome28_Page1_u8_arr
-    .byte "Day 28: We tried to$"
-    .byte "make peace with them,$"
-    .byte "of course. In the end$"
-    .byte "it wasn't possible.#"
+.PROC DataA_Text0_PaperManual9_Page1_u8_arr
+    .byte "CPU FIELD MANUAL p.9:$"
+    .byte "An IF can guard a TIL$"
+    .byte "loop whose condition$"
+    .byte "is already met.#"
 .ENDPROC
 
-.PROC DataA_Text0_PaperJerome28_Page2_u8_arr
-    .byte "But after all, that's$"
-    .byte "why we and they were$"
-    .byte "different in the first$"
-    .byte "place, isn't it?#"
+.PROC DataA_Text0_PaperManual9_Page2_u8_arr
+    .byte "For example:$"
+    .byte "  :IF X<5$"
+    .byte "  :MOVE ", kTileIdBgArrowRight, "$"
+    .byte "  :TIL X", kTileIdBgCmpGe, "5#"
 .ENDPROC
 
 ;;;=========================================================================;;;
