@@ -18,13 +18,18 @@
 ;;;=========================================================================;;;
 
 ;;; State bytes for spike projectiles:
+;;;   * Flags: Unused.
 ;;;   * State1: Counter that starts at zero and increments every frame; if it
 ;;;     wraps back around to zero before the spike hits anything, then the
 ;;;     spike is removed.
 ;;;   * State2: Unused.
 ;;;   * State3: Unused.
+;;;   * State4: Unused.
 
 ;;; The OBJ tile ID for spike projectile actors.
-kTileIdObjSpike = $87
+kTileIdObjSpike = $80
+
+;;; The OBJ palette number used for spike projectile actors.
+kPaletteObjSpike = 0
 
 ;;;=========================================================================;;;
