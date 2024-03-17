@@ -100,7 +100,7 @@ _Passages_sPassage_arr:
     D_END
     D_STRUCT sPassage
     d_byte Exit_bPassage, ePassage::Bottom | 0
-    d_byte Destination_eRoom, eRoom::SewerAscent  ; TODO SewerEast
+    d_byte Destination_eRoom, eRoom::SewerEast
     d_byte SpawnBlock_u8, 8
     d_byte SpawnAdjust_byte, $29
     D_END
