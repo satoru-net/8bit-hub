@@ -20,7 +20,7 @@
 .INCLUDE "../actor.inc"
 .INCLUDE "../macros.inc"
 .INCLUDE "../oam.inc"
-.INCLUDE "blood.inc"
+.INCLUDE "dirt.inc"
 
 .IMPORT FuncA_Actor_ApplyGravity
 .IMPORT FuncA_Objects_Draw1x1Actor

@@ -26,7 +26,4 @@
 ;;;   * State3: Unused.
 ;;;   * State4: Unused.
 
-;;; Tile IDs for drawing blood smoke actors.
-kTileIdObjBloodFirst = $a9
-
 ;;;=========================================================================;;;
