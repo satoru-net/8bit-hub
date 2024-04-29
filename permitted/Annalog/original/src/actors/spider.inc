@@ -20,7 +20,7 @@
 ;;; State bytes for spider baddies:
 ;;;   * Param: Unused.
 ;;;   * Flags: The FlipV bit is set if the spider is hanging from a thread, or
-;;;     cleared otherwise.  The FlipH bit is set of the spider is moving to the
+;;;     cleared otherwise.  The FlipH bit is set if the spider is moving to the
 ;;;     left, or cleared if the spider is moving to the right.
 ;;;   * State1: Counter that decrements each frame; when it's zero, the spider
 ;;;     starts another movement cycle and resets the counter.
@@ -32,6 +32,6 @@
 ;;;   * State4: Unused.
 
 ;;; Tile IDs for drawing spider baddie actors.
-kTileIdObjBadSpiderFirst = $a8
+kTileIdObjBadSpiderFirst = $c8
 
 ;;;=========================================================================;;;
