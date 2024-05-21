@@ -25,6 +25,7 @@
 ;;;     starts another movement cycle and resets the counter.
 ;;;   * State2: Unused.
 ;;;   * State3: Unused.
+;;;   * State4: Unused.
 
 ;;; How far a grub baddie actor's bounding box extends in each direction from
 ;;; the actor's center position.
