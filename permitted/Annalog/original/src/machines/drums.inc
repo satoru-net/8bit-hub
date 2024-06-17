@@ -17,10 +17,16 @@
 ;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
 ;;;=========================================================================;;;
 
-;;; State bytes for trombone machines:
+;;; State bytes for drums machines:
 ;;;   * State1: Unused.
 ;;;   * State2: Unused.
 ;;;   * State3: Unused.
+
+;;; The CHR bank number containing the diagram for drums machines.
+kChrBankDiagramDrums = $11
+
+;;; BG tile IDs for drums machine diagrams.
+kTileIdBgDiagramDrumsFirst = $f0
 
 ;;; OBJ tile IDs used for drawing trombone machines.
 kTileIdObjMachineDrumsFirst = $8e
