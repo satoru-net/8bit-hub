@@ -31,7 +31,7 @@
 ;;;   * State4: Unused.
 
 ;;; Tile IDs for drawing firefly baddie actors.
-kTileIdObjBadFireflyFirst = $a0
+kTileIdObjBadFireflyFirst = $b8
 
 ;;;=========================================================================;;;
 
