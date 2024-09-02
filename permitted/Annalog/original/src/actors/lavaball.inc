@@ -31,6 +31,6 @@ kLavaballStartYShort = $d4
 kLavaballStartYTall = $164
 
 ;;; Tile IDs for drawing lavaball baddie actors.
-kTileIdObjBadLavaballFirst = $b0
+kTileIdObjBadLavaballFirst = $90
 
 ;;;=========================================================================;;;
