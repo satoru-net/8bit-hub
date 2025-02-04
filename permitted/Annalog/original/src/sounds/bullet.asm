@@ -22,7 +22,7 @@
 .INCLUDE "../macros.inc"
 .INCLUDE "../sound.inc"
 
-.IMPORT Func_PlaySfxOnNoiseChannel
+.IMPORT Func_PlaySfxOnPulse2Channel
 
 ;;;=========================================================================;;;
 
@@ -30,9 +30,12 @@
 
 ;;; SFX data for the "shoot bullet" sound effect.
 .PROC Data_ShootBullet_sSfx
-    sfx_SetEnvTimer bEnvelope::NoLength | 1, $0003
+    .linecont +
+    sfx_SetAll (bEnvelope::Duty14 | bEnvelope::NoLength | 3), \
+               (pulse_sweep +5, 0), $008c
     sfx_Wait 8
     sfx_End
+    .linecont -
 .ENDPROC
 
 ;;;=========================================================================;;;
@@ -44,7 +47,7 @@
 .EXPORT FuncA_Machine_PlaySfxShootBullet
 .PROC FuncA_Machine_PlaySfxShootBullet
     ldya #Data_ShootBullet_sSfx
-    jmp Func_PlaySfxOnNoiseChannel  ; preserves T0+
+    jmp Func_PlaySfxOnPulse2Channel  ; preserves T0+
 .ENDPROC
 
 ;;;=========================================================================;;;
