@@ -24,4 +24,14 @@ kConsoleAnimCountdown = 31
 ;;; player avatar should be positioned at when using a console.
 kConsoleAvatarOffset = $06
 
+;;; OBJ tile IDs used for drawing console devices.
+kTileIdObjConsoleOk  = $08
+kTileIdObjConsoleErr = $09
+kTileIdObjScreen     = kTileIdObjConsoleOk
+
+;;; OBJ palette numbers used for drawing console/screen devices.
+kPaletteObjConsoleOk  = 2
+kPaletteObjConsoleErr = 1
+kPaletteObjScreen     = 1
+
 ;;;=========================================================================;;;
