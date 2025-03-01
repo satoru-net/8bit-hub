@@ -61,7 +61,7 @@ _Func:
 
 ;;; SFX data for a clicking sound effect.
 .PROC Data_Click_sSfx
-    sfx_SetEnvTimer (bEnvelope::NoLength | 0), $08a
+    sfx_SetEnvTimer bEnvelope::NoLength | 0, $008a
     sfx_Wait 3
     sfx_SetTimerLo $88
     sfx_Wait 3
