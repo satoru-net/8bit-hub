@@ -95,7 +95,7 @@ _SetItem:
     ;; Store the starting row in T0.
     lda Zp_ConsoleNumInstRows_u8
     sub #3
-    lsr a
+    div #2
     sta T0  ; starting row
     ;; Check if this machine supports moving vertically.
     ldy #sMachine::Flags_bMachine
