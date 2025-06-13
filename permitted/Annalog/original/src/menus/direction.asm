@@ -47,6 +47,7 @@
 ;;; +--------+
 .PROC DataA_Console_Direction_sMenu
     D_STRUCT sMenu
+    d_byte Type_eField, eField::Direction
     d_byte WidthsMinusOne_u8_arr
     .byte 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     d_addr Labels_u8_arr_ptr_arr
