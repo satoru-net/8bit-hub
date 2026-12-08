@@ -82,12 +82,25 @@
 @media (max-width: 700px) { .zunda { width: 114px; height: 166px; bottom: -79px; right: 0; } }
 @media (prefers-reduced-motion: reduce) { .zunda { transition: opacity .3s; transform: none; } .zunda i { animation: none; } }
 </style>
+<style>
+  /* ブラウン管の 見た目: 画面の 上に すじ・すみの 暗さ・ガラスの ふくらみを 重ね、絵は 少し にじませる */
+  #crt { position: absolute; z-index: 5; pointer-events: none; overflow: hidden; border-radius: 6px; display: none; }
+  html.crt #crt { display: block; }
+  #crt i { position: absolute; inset: 0; }
+  #crt .sl { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 45%, rgba(0,0,0,.42) 55%, rgba(0,0,0,.42) 100%); background-size: 100% calc(100% / 240); }
+  #crt .ag { background: repeating-linear-gradient(to right, rgba(255,40,40,.07) 0 1px, rgba(40,255,40,.07) 1px 2px, rgba(60,60,255,.07) 2px 3px); mix-blend-mode: screen; }
+  #crt .vg { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); box-shadow: inset 0 0 28px 6px rgba(0,0,0,.75); }
+  #crt .gl { background: radial-gradient(ellipse 60% 35% at 32% 18%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); animation: crtf .12s steps(2) infinite; }
+  @keyframes crtf { 50% { opacity: .85; } }
+  html.crt #cv { image-rendering: auto; filter: blur(.45px) saturate(1.25) contrast(1.12) brightness(1.12) drop-shadow(0 0 2px rgba(255,255,255,.35)); }
+  #crtb[aria-pressed=true] { background: #ffd23f; }
+</style>
 </head>
 <body>
 <div class="wrap">
   <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
   <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept=".nes" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><button id="crtb" aria-pressed="false" title="ブラウン管の 見た目">📺</button><input id="rom" type="file" accept=".nes,image/png" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -117,7 +130,7 @@
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
   <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く…</button></div>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button data-rom="~photo">いまの ROM を 写真に 入れる…</button></div>
 <script src="acorn.js"></script>
 <script src="jsnes.min.js"></script>
 <script src="font8.js?v=6137326a"></script>
@@ -243,8 +256,9 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-let curRom = null;
+let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
+  lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg;
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
@@ -356,7 +370,7 @@ async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err')
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
-  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); pickGame(b); };
+  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~photo') return photoPick(); if (k === '~cart') return cartSave(); pickGame(b); };
 addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); }, true);
 // 公開ゲームの 一覧は list.json (同意 管理 /admin/ で 作る。同意を 得た もの、または「全部 公開」の ときは 全部)。
 // 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
@@ -369,7 +383,10 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
   if (m && m[1] === 's' && SAMPLES[m[2]]) pickSample(m[2]);
   else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
 loadGames().then(route);
-$('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = new Uint8Array(await f.arrayBuffer()); if (u[0] !== 0x4E || u[1] !== 0x45 || u[2] !== 0x53 || u[3] !== 0x1A) { $('err').textContent = 'ROM ファイル (.nes) では ありません'; return; } setHash(''); markGame(null); runRom(u, f.name); };
+$('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
+async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer());
+  if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r; }
+  setHash(''); markGame(null); runRom(u, f.name); }
 $('mgo').onclick = () => { const p = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nsound.chip("' + $('mchip').value + '");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
 // ゲームパッド (ブラウザに つないだ 本物の パッド)。1 つめ = 1 人目、2 つめ = 2 人目 (stick(1)・strig(1)・pad(1))。ボタンを 一度 押すと ブラウザに 見える
 const GPK = { 0: 'A', 1: 'B', 2: 'B', 3: 'A', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' }, gpWas = [{}, {}];
@@ -410,6 +427,81 @@ const typing = e => e.target.closest && e.target.closest('textarea, input, selec
 addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k, 0); } });
 addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { btn(k, 0); lit(k, 0); } });
+</script>
+<script>
+/* ---- ブラウン管: #cv の 上に 重ねる (はばや 位置が かわったら ついて いく)。はじめは オン ---- */
+(() => {
+  const cv = document.getElementById('cv'), d = document.createElement('div'), b = document.getElementById('crtb'); d.id = 'crt'; d.innerHTML = '<i class="sl"></i><i class="ag"></i><i class="vg"></i><i class="gl"></i>'; document.body.appendChild(d);
+  const on = () => { try { return localStorage.getItem('re8-crt') !== '0'; } catch (_) { return true; } };
+  const set = v => { document.documentElement.classList.toggle('crt', v); b.setAttribute('aria-pressed', v); };
+  b.onclick = () => { const v = !on(); try { localStorage.setItem('re8-crt', v ? '1' : '0'); } catch (_) {} set(v); };
+  set(on()); let last = '';
+  (function place() { const r = cv.getBoundingClientRect(), k = [r.left + scrollX + cv.clientLeft, r.top + scrollY + cv.clientTop, cv.clientWidth, cv.clientHeight].map(Math.round), key = k.join();
+    if (key !== last) { last = key; Object.assign(d.style, { left: k[0] + 'px', top: k[1] + 'px', width: k[2] + 'px', height: k[3] + 'px', visibility: k[2] ? '' : 'hidden' }); }
+    requestAnimationFrame(place); })();
+})();
+/* ---- 写真の 中に ROM: 色 (R・G・B) の いちばん 下の けたに 1 ビットずつ かくす。見た目は ほぼ かわらない ----
+   はじめの 12 バイト: "RE8P"・長さ (4)・CRC32 (4)。PNG で 保存する (JPEG に すると こわれる) */
+const PHOTO = (() => {
+  const crc = u => { let c = -1; for (let i = 0; i < u.length; i++) { c ^= u[i]; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (0xEDB88320 & -(c & 1)); } return (c ^ -1) >>> 0; };
+  const bmp = f => createImageBitmap(f, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => createImageBitmap(f));
+  async function make(photo, rom) {
+    const img = await bmp(photo), need = (12 + rom.length) * 8 / 3, sc = Math.max(Math.sqrt(need / (img.width * img.height)) * 1.02, Math.min(1, 1280 / Math.max(img.width, img.height)));
+    const w = Math.ceil(img.width * sc), h = Math.ceil(img.height * sc), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    return hide(c, g, rom);
+  }
+  function hide(c, g, rom) {
+    const head = new Uint8Array(12), all = new Uint8Array(12 + rom.length), w = c.width, h = c.height;
+    head.set([0x52, 0x45, 0x38, 0x50]); new DataView(head.buffer).setUint32(4, rom.length); new DataView(head.buffer).setUint32(8, crc(rom)); all.set(head); all.set(rom, 12);
+    const id = g.getImageData(0, 0, w, h), p = id.data; let bit = 0;
+    for (let i = 0; i < p.length; i += 4) { p[i + 3] = 255; for (let ch = 0; ch < 3; ch++, bit++) { if (bit >= all.length * 8) continue; p[i + ch] = p[i + ch] & 0xFE | all[bit >> 3] >> (7 - (bit & 7)) & 1; } }
+    g.putImageData(id, 0, 0);
+    return new Promise(ok => c.toBlob(ok, 'image/png'));
+  }
+  async function take(f) {
+    const img = await bmp(f), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const p = g.getImageData(0, 0, img.width, img.height).data;
+    const read = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = from * 8 + j, px = Math.floor(b / 3) * 4 + b % 3; if (px >= p.length) return null; o[j >> 3] |= (p[px] & 1) << (7 - (j & 7)); } return o; };
+    const h = read(0, 12); if (!h || String.fromCharCode(...h.slice(0, 4)) !== 'RE8P') return null;
+    const v = new DataView(h.buffer), n = v.getUint32(4); if (n < 16 || n > 1 << 20) return null;
+    const rom = read(12, n); if (!rom || crc(rom) !== v.getUint32(8)) throw new Error('crc');
+    return rom;
+  }
+  // カセットの 絵: 一覧の カセットと 同じ 形。ラベルは いまの 画面、下に 名前。この 絵の 中に ROM が 入る
+  function cart(rom, title, col, screen) {
+    const W = 640, BH = Math.round(W * 0.74), H = BH + 46, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true }), rr = (x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    g.fillStyle = '#1d1b17'; g.fillRect(0, 0, W, H);
+    g.fillStyle = col; rr(W * .07, BH - 8, W * .86, 46, [0, 0, 10, 10]); g.fill(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fill();
+    g.fillStyle = col; rr(0, 0, W, BH, [36, 36, 12, 12]); g.fill();
+    let gr = g.createLinearGradient(0, 0, 0, BH); gr.addColorStop(0, 'rgba(255,255,255,.28)'); gr.addColorStop(.14, 'rgba(255,255,255,0)'); gr.addColorStop(.72, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.32)'); g.fillStyle = gr; g.fill();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.6)'; g.stroke();
+    for (let y = 10; y < 34; y += 6) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(W * .27, y, W * .46, 2); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(W * .27, y + 2, W * .46, 2); }
+    const lx = W * .11, ly = BH * .135, lw = W * .78, lh = lw * 3 / 4;
+    g.fillStyle = '#f4efe2'; g.fillRect(lx - 8, ly - 8, lw + 16, lh + 16); g.imageSmoothingEnabled = false; g.drawImage(screen, lx, ly, lw, lh);
+    g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(lx, ly + lh - 58, lw, 58);
+    g.fillStyle = '#fff'; g.font = 'bold 30px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textBaseline = 'middle';
+    let t = title; while (g.measureText(t).width > lw - 110 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
+    g.fillStyle = '#ffd23f'; g.font = 'bold 22px sans-serif'; g.textAlign = 'right'; g.fillText('RE-8', lx + lw - 16, ly + lh - 29); g.textAlign = 'left';
+    return hide(c, g, rom);
+  }
+  return { make, take, cart };
+})();
+function saveBlob(b, name, what) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  $('err').textContent = what + 'に ROM を 入れました (' + Math.round(b.size / 1024) + ' KB)。PNG の まま 送って ください (JPEG に すると こわれます)。「ROM を 開く」で えらぶか、画面に 落とすと 遊べます'; }
+const romName = () => (document.querySelector('#games button.cur span') || {}).textContent || lastLabel || 'ROM';
+const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
+async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
+  const cur = document.querySelector('#games button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
+  try { saveBlob(await PHOTO.cart(lastRom, t, col, document.getElementById('cv')), fileName(t) + '-cart', 'カセットの 絵'); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
+function photoPick() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; } $('photo').click(); }
+$('photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lastRom) return;
+  try { saveBlob(await PHOTO.make(f, lastRom), fileName(romName()) + '-re8', '写真'); }
+  catch (_) { $('err').textContent = '写真に 入れられませんでした'; } };
+// 画面に ファイルを 落としても 開ける (ROM も 写真も)
+document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
 </body>
 </html>
