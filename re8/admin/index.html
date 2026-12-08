@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>同意 管理 | RE-8</title>
+<style>
+  body { margin: 0; background: #1d1b17; color: #f1ecdf; font: 14px/1.6 system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 18px; margin: 4px 0; } h1 a { color: #ffd23f; font-size: 13px; margin-left: 8px; font-weight: 400; }
+  p.lead { color: #cfc8b8; font-size: 13px; margin: 4px 0 10px; }
+  #sum { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  #sum button, .bar button, .row button { font: 700 12px system-ui, sans-serif; border-radius: 999px; border: 1px solid #5a554b; background: #2b2924; color: #f1ecdf; padding: 5px 11px; cursor: pointer; }
+  #sum button[aria-pressed=true] { background: #ffd23f; color: #000; border-color: #ffd23f; }
+  #q { width: 100%; box-sizing: border-box; background: #111; color: #f1ecdf; border: 1px solid #5a554b; border-radius: 8px; padding: 7px 10px; font: inherit; margin: 4px 0 10px; }
+  .row { display: grid; grid-template-columns: 76px 1fr; gap: 10px; background: #2b2924; border: 1px solid #3d3a34; border-left: 5px solid #5a554b; border-radius: 10px; padding: 10px; margin: 0 0 10px; }
+  .row[data-s=ok] { border-left-color: #6fcf6f; } .row[data-s=asked] { border-left-color: #ffd23f; } .row[data-s=no] { border-left-color: #ff6b5e; } .row[data-s=noreply] { border-left-color: #8f8878; }
+  .row img { width: 76px; height: 71px; image-rendering: pixelated; border-radius: 4px; background: #000; }
+  .nm { font-weight: 700; font-size: 15px; } .nm small { color: #8f8878; font-weight: 400; margin-left: 6px; }
+  .tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 4px; background: #ffd23f; color: #000; margin-left: 6px; font-weight: 700; }
+  .pubtag { background: #6fcf6f; } .meta { color: #cfc8b8; font-size: 12px; word-break: break-all; } .meta a { color: #8fc7ff; }
+  .f { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 10px; margin-top: 8px; }
+  .f label { display: flex; flex-direction: column; font-size: 11px; color: #a9a290; gap: 2px; } .f label.w { grid-column: 1 / -1; }
+  .f input, .f select, .f textarea { background: #111; color: #f1ecdf; border: 1px solid #5a554b; border-radius: 6px; padding: 5px 7px; font: 13px system-ui, sans-serif; min-width: 0; }
+  .f textarea { min-height: 40px; resize: vertical; }
+  .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+  .acts .save { background: #ffd23f; color: #000; border-color: #ffd23f; }
+  .acts .msg { font-size: 12px; color: #9fe870; } .acts .msg.ng { color: #ff8a80; }
+  .row.dirty { box-shadow: 0 0 0 2px #ffd23f55; }
+  dialog { background: #2b2924; color: #f1ecdf; border: 1px solid #ffd23f; border-radius: 10px; width: min(680px, calc(100vw - 24px)); box-sizing: border-box; }
+  dialog textarea { width: 100%; box-sizing: border-box; height: 300px; background: #111; color: #f1ecdf; border: 1px solid #5a554b; border-radius: 6px; padding: 8px; font: 13px/1.5 ui-monospace, monospace; }
+  dialog .bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } dialog .bar a { color: #8fc7ff; font-size: 13px; align-self: center; }
+  #err { color: #ff8a80; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>同意 管理 <a href="/">← RE-8 に もどる</a></h1>
+  <p class="lead">ゲームは、作者の 同意が「同意」に なった ものだけ 公開されます (保存すると すぐ 反映)。それ 以外は id/pw を 知って いる 人にしか 見えません。この 端末で RE-8 を 開くと、非公開の ものも「(非公開)」と して 出ます。</p>
+  <div id="sum"></div>
+  <input id="q" type="search" placeholder="名前・作者・ID で しぼる">
+  <div id="err"></div>
+  <div id="list"></div>
+</div>
+<dialog id="dlg">
+  <div class="nm" id="dt"></div>
+  <p class="meta">作者に 送る 依頼文の ひな形 (英語)。[あなたの 名前] を 書きかえて、GitHub の issue か メールで 送って ください。</p>
+  <textarea id="dx"></textarea>
+  <div class="bar"><button id="dcopy">コピー</button><a id="dissue" target="_blank" rel="noopener noreferrer">GitHub で issue を 作る</a><button id="dclose">閉じる</button></div>
+</dialog>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let CAT = [], CON = {}, ST = {}, filt = 'all';
+const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+async function load() {
+  const r = await fetch('/admin/api', { cache: 'no-store' });
+  if (!r.ok) { $('err').textContent = '読みこめません (' + r.status + ')'; return; }
+  const d = await r.json(); CAT = d.catalog.games; CON = d.consent; ST = d.status;
+  localStorage.setItem('re8-admin', '1');
+  draw();
+}
+
+function summary() {
+  const n = { all: CAT.length }; for (const k in ST) n[k] = 0;
+  for (const g of CAT) n[(CON[g.id] || {}).status || 'none']++;
+  $('sum').innerHTML = [['all', 'ぜんぶ'], ...Object.entries(ST)].map(([k, t]) => `<button data-f="${k}" aria-pressed="${filt === k}">${esc(t)} ${n[k]}</button>`).join('');
+}
+
+function draw() {
+  summary();
+  const q = $('q').value.trim().toLowerCase();
+  $('list').innerHTML = CAT.filter(g => (filt === 'all' || ((CON[g.id] || {}).status || 'none') === filt) && (!q || (g.name + ' ' + g.by + ' ' + g.id).toLowerCase().includes(q))).map(g => {
+    const c = CON[g.id] || {}, s = c.status || 'none', thumb = (g.html.match(/<img src="([^"]+)"/) || [])[1] || '';
+    return `<div class="row" data-id="${esc(g.id)}" data-s="${s}"><img src="/${esc(thumb)}" alt="" loading="lazy"><div>
+      <div class="nm">${esc(g.name)}<small>${esc(g.id)}</small>${g.ja ? '<span class="tag">日本語版</span>' : ''}${g.own ? '<span class="tag pubtag">自作・いつも 公開</span>' : s === 'ok' ? '<span class="tag pubtag">公開中</span>' : ''}</div>
+      <div class="meta">作者: ${esc(g.by)} ／ ${esc(g.lic)} ／ <a href="${esc(g.src)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>${g.howto && g.howto.mod ? '<br>' + esc(g.howto.mod) : ''}</div>
+      <div class="f">
+        <label>同意<select name="status">${Object.entries(ST).map(([k, t]) => `<option value="${k}"${k === s ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>
+        <label>連絡した 日<input name="asked" type="date" value="${esc(c.asked)}"></label>
+        <label>返事の 日<input name="answered" type="date" value="${esc(c.answered)}"></label>
+        <label>連絡先 (issue・メール など)<input name="contact" value="${esc(c.contact)}"></label>
+        <label class="w">同意の 証拠 (返事の URL・メールの 件名 など)<input name="proof" value="${esc(c.proof)}"></label>
+        <label class="w">メモ<textarea name="memo">${esc(c.memo)}</textarea></label>
+      </div>
+      <div class="acts"><button class="save">保存</button><button class="ask">依頼文</button><a class="meta" href="/#g=${esc(g.id)}" target="_blank">▶ 遊んで みる</a><span class="msg">${c.updated ? '最後の 保存: ' + esc(c.updated) : ''}</span></div>
+    </div></div>`;
+  }).join('') || '<p class="lead">ありません。</p>';
+}
+
+$('sum').onclick = e => { const b = e.target.closest('button'); if (b) { filt = b.dataset.f; draw(); } };
+$('q').oninput = draw;
+$('list').addEventListener('input', e => { const row = e.target.closest('.row'); if (!row) return; row.classList.add('dirty');
+  if (e.target.name === 'status' && e.target.value !== 'none' && e.target.value !== 'asked' && !row.querySelector('[name=answered]').value) row.querySelector('[name=answered]').value = today();
+  if (e.target.name === 'status' && e.target.value === 'asked' && !row.querySelector('[name=asked]').value) row.querySelector('[name=asked]').value = today(); });
+$('list').onclick = async e => {
+  const row = e.target.closest('.row'); if (!row) return; const id = row.dataset.id, g = CAT.find(x => x.id === id);
+  if (e.target.classList.contains('ask')) return openAsk(g);
+  if (!e.target.classList.contains('save')) return;
+  const body = { id }; row.querySelectorAll('[name]').forEach(x => body[x.name] = x.value);
+  if (body.status === 'ok' && !body.proof && !confirm('同意の 証拠が 空です。公開して よいですか？')) return;
+  const msg = row.querySelector('.msg'); msg.className = 'msg'; msg.textContent = '保存中…';
+  try {
+    const r = await fetch('/admin/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Req': '1' }, body: JSON.stringify(body) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status);
+    CON[id] = d.record; row.classList.remove('dirty'); row.dataset.s = d.record.status; summary();
+    msg.textContent = '保存しました (公開中 ' + d.public + ' 本)';
+    row.querySelector('.pubtag')?.remove(); if (d.record.status === 'ok') row.querySelector('.nm').insertAdjacentHTML('beforeend', '<span class="tag pubtag">公開中</span>');
+  } catch (x) { msg.className = 'msg ng'; msg.textContent = '保存できません: ' + x.message; }
+};
+addEventListener('beforeunload', e => { if (document.querySelector('.row.dirty')) { e.preventDefault(); e.returnValue = ''; } });
+
+function letter(g) {
+  const mod = g.ja ? `
+
+We have also made an unofficial Japanese translation of the game (only the text was changed${g.howto && g.howto.modsrc ? '; the modified source is here: ' + g.howto.modsrc : ''}). Would you be OK with us publishing that version as well, clearly marked as an unofficial translation?` : '';
+  return `Subject: May I host "${g.name}" on a small browser game page?
+
+Hello ${g.by},
+
+I run a small, non-commercial experimental website, https://emu.satoru.net/ , where visitors can play freely licensed homebrew games in the browser (it runs the open-source JSNES emulator; there are no commercial ROMs on the site).
+
+I would love to include "${g.name}". It is released under ${g.lic || 'a free license'}, so I believe this is allowed, but I would like to ask for your permission before putting it on the page. The ROM would be served unchanged, and the page would show your name, the license and a link to ${g.src}.${mod}
+
+Please note that parts of this site (the page itself, the short Japanese how-to-play text${g.ja ? ', and the translation' : ''}) were made with the help of an AI assistant. If you prefer that your game not be used in such a project, that is completely fine.
+
+If you would rather not have the game listed, I will not list it. If you agree, a short reply to this message is enough.
+
+Thank you for making the game!
+
+[あなたの 名前]`;
+}
+function openAsk(g) {
+  $('dt').textContent = g.name; $('dx').value = letter(g);
+  const gh = /\/tree\//.test(g.src || '') ? null : /^https:\/\/github\.com\/([^/]+\/[^/]+)/.exec(g.src || '');
+  const a = $('dissue'); a.hidden = !gh;
+  if (gh) { const t = $('dx').value, i = t.indexOf('\n'); a.href = `https://github.com/${gh[1]}/issues/new?title=${encodeURIComponent(t.slice(9, i))}&body=${encodeURIComponent(t.slice(i).trim())}`; }
+  $('dlg').showModal();
+}
+$('dx').oninput = () => openAskLink();
+function openAskLink() { const a = $('dissue'); if (a.hidden) return; const t = $('dx').value, i = t.indexOf('\n'); a.href = a.href.replace(/\?.*$/, '') + `?title=${encodeURIComponent(t.slice(9, i))}&body=${encodeURIComponent(t.slice(i).trim())}`; }
+$('dcopy').onclick = async () => { try { await navigator.clipboard.writeText($('dx').value); $('dcopy').textContent = 'コピーしました'; } catch (_) { $('dx').select(); document.execCommand('copy'); } setTimeout(() => $('dcopy').textContent = 'コピー', 1500); };
+$('dclose').onclick = () => $('dlg').close();
+load();
+</script>
+</body>

@@ -1,4 +1,4 @@
 title = "emu-bit8-game"
-summary = "RE-8 (emu.satoru.net) の 8 ビット ゲームの サンプル。JavaScript で 書いて 6502 の ROM に する"
-description = "ブラウザの 中の 8 ビット ゲーム機 RE-8 で 動く ゲームの ソース"
+summary = "RE-8 (emu.satoru.net) の ソースと 8 ビット ゲームの サンプル。JavaScript を 6502 の ROM に する コンパイラ"
+description = "ブラウザの 中の 8 ビット ゲーム機 RE-8 と、その 上で 動く ゲームの ソース"
 license = "MIT License"

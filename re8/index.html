@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>じっけん: RE-8 (かりの 名前) | BASIC-HUB</title>
+<style>
+  .wrap, .wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .wrap textarea, .wrap input { -webkit-user-select: text; user-select: text; }
+  body { margin: 0; background: #1d1b17; color: #f1ecdf; font: 15px/1.6 system-ui, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 18px; margin: 4px 0 2px; } h1 small { color: #ffd23f; font-size: 12px; margin-left: 6px; }
+  p { margin: 4px 0 10px; color: #cfc8b8; font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
+  button { font: 700 14px system-ui, sans-serif; border-radius: 8px; border: 1px solid #5a554b; background: #3d3a34; color: #f1ecdf; padding: 8px 12px; }
+  body.rom-mode .prog { display: none; }
+  #howto { background: #2b2924; border: 1px solid #5a554b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
+  #howto h3 { margin: 0 0 4px; font-size: 14px; color: #ffd23f; } #howto p { margin: 4px 0; color: #f1ecdf; } #howto ul { margin: 4px 0; padding-left: 1.2em; } #howto .k { color: #9fe870; } #howto .n { color: #cfc8b8; font-size: 12px; } #howto .s { color: #a9a290; font-size: 12px; border-top: 1px solid #5a554b; padding-top: 6px; margin-top: 8px; word-break: break-all; } #howto .s a { color: #8fc7ff; }
+  .gh { font-size: 14px; color: #ffd23f; margin: 18px 0 6px; }
+  #games { margin-bottom: 14px; }
+  #games.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; }
+  #games button[hidden], #gtabs button[hidden] { display: none; } #gnone { color: #cfc8b8; font-size: 13px; }
+  #games button[data-priv] img { opacity: .55; } #games button[data-priv] span::after { content: " (非公開)"; color: #ff8a80; }
+  #gtabs[hidden], #gsort[hidden] { display: none; } #gsort { font-size: 12px; color: #cfc8b8; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; } #gsort button { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gsort button[aria-pressed=true] { background: #5a554b; color: #fff; font-weight: 700; }
+  #gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
+  #gtabs button { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gtabs button small { color: #8f8878; margin-left: 2px; }
+  #gtabs button[aria-selected=true] { background: #ffd23f; color: #000; border-color: #ffd23f; font-weight: 700; } #gtabs button[aria-selected=true] small { color: #5a4a00; }
+  /* カセット風 (横長): 本体 ::before、下の 差しこむ 所 ::after、ラベルは 絵、名前は 下に */
+  #games button, button.flycart { --c: #c8412f; position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; text-align: left; font-weight: 400; font-size: 10px; line-height: 1.3; color: #d8d1c0; background: none; border: 0; border-radius: 4px; box-shadow: none; }
+  #games button::before, button.flycart::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 100 / 74; border-radius: 6% 6% 2% 2% / 8% 8% 3% 3%; border: 1px solid rgba(0,0,0,.6); box-sizing: border-box;
+    background: repeating-linear-gradient(180deg, rgba(0,0,0,.35) 0 1px, rgba(255,255,255,.2) 1px 2px, transparent 2px 3px) 50% 3% / 46% 6% no-repeat, linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,0) 14%, rgba(0,0,0,0) 72%, rgba(0,0,0,.3)), var(--c);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 3px rgba(0,0,0,.5); }
+  #games button::after, button.flycart::after { content: ""; position: absolute; left: 7%; right: 7%; top: 0; margin-top: 74%; height: 0; padding-top: 6%; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0)), var(--c); filter: brightness(.7); border: 1px solid rgba(0,0,0,.6); border-top: 0; border-radius: 0 0 3px 3px; box-sizing: border-box; }
+  #games button img, button.flycart img { position: relative; z-index: 1; width: 78%; margin: 10% 11% 0; height: auto; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 2px solid #f4efe2; border-radius: 2px; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.2); }
+  #games button span { display: block; margin-top: 17%; padding: 0 2px; font-weight: 700; }
+  #games button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
+  #games button[data-own] span::before { content: "サンプル"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #9fe870; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
+  #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
+  button.flycart { position: fixed; z-index: 60; margin: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+  .tvfx { position: absolute; z-index: 59; overflow: hidden; border-radius: 6px; background: #000; pointer-events: none; } .tvfx canvas { display: block; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; image-rendering: pixelated; } .tvfx div { position: absolute; box-shadow: 0 0 0 9999px #000, 0 0 14px 4px rgba(255,255,255,.7); }
+  .cslot { position: fixed; z-index: 61; height: 6px; margin-top: -3px; background: #0b0a08; border-radius: 3px; box-shadow: 0 0 0 1px #5a554b, inset 0 2px 2px rgba(0,0,0,.8); pointer-events: none; }
+  #games button:active { transform: translateY(1px); }
+  #menub { font-size: 18px; line-height: 1; padding: 7px 12px; }
+  #menu { position: absolute; z-index: 50; width: min(300px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; background: #2b2924; border: 1px solid #ffd23f; border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.6); box-sizing: border-box; }
+  #menu button img { width: 64px; height: 60px; border-radius: 4px; image-rendering: pixelated; flex: none; background: #000; }
+  #menu button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; font-weight: 400; padding: 9px 10px; border-radius: 6px; }
+  #menu button:hover, #menu button:active { background: #3d3a34; }
+  #menu .mh0 { border-top: 0; margin-top: 0; }
+  #menu #toprog[hidden] + .mh { border-top: 0; margin-top: 0; }
+  #menu .mh { color: #ffd23f; font-size: 12px; padding: 8px 10px 2px; border-top: 1px solid #5a554b; margin-top: 4px; }
+  #go { background: #ffd23f; color: #000; border-color: #ffd23f; }
+  #st { margin-left: auto; font: 12px ui-monospace, monospace; color: #9fe870; }
+  canvas { display: block; width: 100%; aspect-ratio: 256 / 240; border: 2px solid #ffd23f; border-radius: 8px; background: #000; image-rendering: pixelated; box-sizing: border-box; }
+  .pad { display: flex; justify-content: space-between; align-items: center; margin: 12px 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .dp { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
+  .dp button, .ab button { padding: 0; font-size: 20px; touch-action: none; }
+  .dp button.on, .ab button.on { background: #ffd23f; color: #000; }
+  .pad { position: relative; padding-bottom: 14px; }
+  .ss { position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); display: flex; flex-direction: row; gap: 8px; } .ss button { font-size: 10px; padding: 8px 6px; touch-action: none; } .ss button.on { background: #ffd23f; color: #000; }
+  .ab { display: flex; gap: 12px; } .ab button { width: 68px; height: 68px; border-radius: 50%; background: #7a2a22; border-color: #a8443a; }
+  textarea { width: 100%; box-sizing: border-box; height: 320px; background: #111; color: #e8e2d2; border: 1px solid #5a554b; border-radius: 8px; padding: 8px; font: 13px/1.45 ui-monospace, Menlo, monospace; tab-size: 2; }
+  #err { color: #ff8a80; font: 13px ui-monospace, monospace; white-space: pre-wrap; min-height: 1.4em; }
+  .snd { margin: 8px 0; } .snd summary { cursor: pointer; color: #ffd23f; } .snd input { width: 100%; box-sizing: border-box; margin: 3px 0; background: #111; color: #e8e2d2; border: 1px solid #5a554b; border-radius: 6px; padding: 7px; font: 13px ui-monospace, monospace; }
+  small.c a { color: #9fc5ff; }
+  code { background: #111; padding: 1px 5px; border-radius: 4px; } small.c { color: #8f8878; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
+  <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept=".nes" hidden><span id="st"></span></div>
+  <canvas id="cv" width="256" height="240"></canvas>
+  <div class="pad" id="pad">
+    <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
+    <div class="ss"><button data-k="SELECT">セレクト</button><button data-k="START">スタート</button></div>
+    <div class="ab"><button data-k="B">B</button><button data-k="A">A</button></div>
+  </div>
+  <div id="err"></div>
+  <div id="howto" hidden></div>
+  <details class="snd prog"><summary>音だけ 試す (MML)</summary>
+    <p>ここに 書いた 曲は この 画面の 中だけで 鳴ります。サーバーには 送りません。</p>
+    <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value="">
+    <div class="bar"><button id="mgo">♪ 鳴らす</button></div>
+  </details>
+  <textarea id="src" class="prog" spellcheck="false" aria-label="プログラム"></textarea>
+  <p class="prog">使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
+  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>frame()</code> <code>vsync()</code><br>
+  字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
+  画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
+  <h2 class="gh">公開ゲーム (<span id="gcount">0</span> 本)</h2>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="own" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG・育てる <small>0</small></button><button role="tab" data-g="1" aria-selected="false">シューティング <small>0</small></button><button role="tab" data-g="5" aria-selected="false">ヘビ・ブロックくずし <small>0</small></button><button role="tab" data-g="ja" aria-selected="false" hidden>日本語版 <small>0</small></button></div>
+  <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
+  <div id="games" class="gl"></div>
+  <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
+  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めて いて、さらに 掲載の 同意を いただいた もので、ROM は そのまま 置いて います。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
+</div>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く…</button></div>
+<script src="acorn.js"></script>
+<script src="jsnes.min.js"></script>
+<script src="font8.js?v=6137326a"></script>
+<script src="asm.js?v=6137326a"></script>
+<script src="fcjs.js?v=dded2bc5"></script>
+<script src="chip.js?v=d445c0fb"></script>
+<script src="howto.js?v=ef8b72ee"></script>
+<script src="fit.js?v=315be43b"></script>
+<script>
+'use strict';
+const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
+tile.set(1, ["11111111","12111211","11111111","11211121","11111111","12111211","11111111","11121112"]);   // じめん
+tile.set(2, ["22222222","11111111","12111211","11111111","11211121","11111111","12111211","11111111"]);   // じめんの 上
+tile.set(3, ["00033000","00333300","03333330","33333333","33333333","03333330","00000000","00000000"]);   // くも
+sprite.set(1, ["00333300","03333330","03131330","03333330","00222200","02222220","00200200","01100110"]);  // キャラ
+sprite.set(2, ["00022000","00222200","02233220","22333322","22333322","02233220","00222200","00022000"]);  // コイン
+sprite.set(3, ["00011000","00111100","01111110","11311311","11111111","01100110","11000011","10000001"]);  // てき
+const cx = new Array(8).fill(0);
+const cy = new Array(8).fill(0);
+let x = 40, y = 200, vy = 0, cam = 0, score = 0, t = 0, i = 0, sx = 0, d = 0;
+function drawMap() {
+  let c = 0;
+  for (c = 0; c < 64; c++) {
+    let hole = 0;
+    if (c === 20 || c === 21 || c === 44 || c === 45) hole = 1;
+    if (hole === 0) { tile.put(c, 26, 2); tile.put(c, 27, 1); tile.put(c, 28, 1); tile.put(c, 29, 1); }
+    if (c % 9 === 3) tile.put(c, 5 + c % 4, 3);
+  }
+}
+drawMap();
+for (i = 0; i < 8; i++) { cx[i] = 90 + i * 60; cy[i] = 150 + (i % 3) * 16; }
+print(2, 2, "てんすう");
+print(18, 2, "RE-8 じっけん");
+bgm("T132L8V9O5[CEG>C<GE CEG>C<GE <B>DG B GD <B>DGBGD]0", "T132L4O3[CGCG CGCG <G>D<G>D <G>D<G>D]0", "T132L2V5O4[EE DD]0");
+while (true) {
+  d = stick(0);
+  if (d === 3 || d === 2 || d === 4) x += 2;
+  if (d === 7 || d === 6 || d === 8) x -= 2;
+  if (x < 8) x = 8;
+  if (x > 500) x = 8;
+  let col = (x + 4) / 8;
+  let ground = 1;
+  if (col === 20 || col === 21 || col === 44 || col === 45) ground = 0;
+  if (strig(0) && y === 200 && ground) { vy = -9; beep(120); }
+  t++;
+  if (t % 2 === 0) vy += 1;
+  y += vy;
+  if (ground && y >= 200 && y < 212) { y = 200; vy = 0; }
+  if (y > 236) { beep(600); x = 40; y = 100; vy = 0; score = 0; print(11, 2, score); }
+  cam = x - 100;
+  if (cam < 0) cam = 0;
+  if (cam > 256) cam = 256;
+  scroll(cam);
+  sprite.put(0, 1, x - cam, y);
+  for (i = 0; i < 8; i++) {
+    sx = cx[i] - cam;
+    if (cx[i] > 0 && Math.abs(cx[i] - x) < 8 && Math.abs(cy[i] - y) < 10) { cx[i] = 0; score += 10; beep(80); print(11, 2, score); }
+    if (cx[i] > 0) sprite.put(1 + i, 2, sx, cy[i] + (t / 8 + i) % 2, 1);
+    else sprite.hide(1 + i);
+  }
+  sprite.put(10, 3, 300 + (t / 2) % 60 - cam, 200, 0);
+  vsync();
+}
+`;
+const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d'), img = g.createImageData(256, 240), px = new Uint32Array(img.data.buffer);
+const SAMPLES = { scroll: DEMO, ball: `// はねる ボール (スプライトを 8 個 うごかす)
+sprite.set(1, ["00333300","03333330","33313333","33133333","33333333","33333333","03333330","00333300"]);
+tile.set(1, ["11111111","10000001","10000001","10000001","10000001","10000001","10000001","11111111"]);
+const bx = new Array(8).fill(0);
+const by = new Array(8).fill(0);
+const vx = new Array(8).fill(0);
+const vy = new Array(8).fill(0);
+let i = 0;
+for (i = 0; i < 32; i++) { tile.put(i, 3, 1); tile.put(i, 28, 1); }
+for (i = 0; i < 8; i++) { bx[i] = 20 + rnd(200); by[i] = 40 + rnd(150); vx[i] = 1 + rnd(3); vy[i] = 1 + rnd(3); }
+print(2, 1, "はねる ボール");
+while (true) {
+  for (i = 0; i < 8; i++) {
+    bx[i] += vx[i];
+    by[i] += vy[i];
+    if (bx[i] < 2 || bx[i] > 246) { vx[i] = -vx[i]; beep(300 + i * 40); }
+    if (by[i] < 32 || by[i] > 214) { vy[i] = -vy[i]; beep(200 + i * 40); }
+    sprite.put(i, 1, bx[i], by[i], i % 4);
+  }
+  vsync();
+}
+`, music: `// おんがく (3 パート: 矩形波・三角波・矩形波)。A ボタンで とめる / もう一度 A で はじめから
+sprite.set(1, ["00033000","00033300","00033030","00033000","00033000","03333000","33333000","03330000"]);
+let t = 0, i = 0, on = 1, was = 0, now = 0;
+function play() {
+  bgm("T140L8V10O5[E G>C<G E G>C<G D F B F D F B F C E A E C E A E <B>D G D <B>D G D]0",
+      "T140L2O3[C C <G G A A G G>]0",
+      "T140L4V6O4[G E G E F D F D E C E C D <B> D <B>]0");
+}
+print(9, 4, "♪ おんがく ♪");
+print(4, 24, "A ボタンで とめる・ならす");
+play();
+while (true) {
+  now = strig(0) ? 1 : 0;
+  if (now === 1 && was === 0) {
+    if (on) { bgm.stop(); on = 0; } else { play(); on = 1; }
+  }
+  was = now;
+  if (on) t++;
+  for (i = 0; i < 6; i++) sprite.put(i, 1, 48 + i * 30, 110 + ((t / 8 + i) % 4) * 6, i % 4);
+  vsync();
+}
+` };
+$('src').value = DEMO;
+RE8CHIP.bindCanvas(cv);
+// 音: エミュレータが 出す 音を ためて 流す
+let ac = null, node = null; const RING = 16384, ring = new Float32Array(RING); let rw = 0, rr = 0;
+function audio() { if (ac) { ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); node = ac.createScriptProcessor(1024, 0, 1);
+  node.onaudioprocess = e => { const o = e.outputBuffer.getChannelData(0); for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; node.connect(ac.destination); } catch (_) { ac = null; } }
+let nes = null, run = 0, frames = 0;
+function start(code) {
+  $('err').textContent = ''; let r;
+  try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; return; }
+  runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
+}
+let curRom = null;
+function runRom(rom, label, isProg) {
+  if (isProg) markGame(null);
+  curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg;
+  $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
+  nes = new jsnes.NES({ sampleRate: ac ? ac.sampleRate : 44100, onFrame: b => { for (let i = 0; i < 61440; i++) px[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5; rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } });
+  let s = ''; for (let i = 0; i < rom.length; i++) s += String.fromCharCode(rom[i]);
+  try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
+  RE8CHIP.attach(nes, LAB.stateKey(s), () => ac);
+  curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s));
+  nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
+  $('st').textContent = label;
+  const id = ++run; let last = performance.now(), acc = 0;
+  const loop = t => { if (id !== run) return; acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, 0); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+// 状態の セーブ・ロード・再開 (ボタンと 保存は fit.js の 共通の しくみ)
+let curRomStr = '';
+LAB.state({ page: 're8', every: 15000, ready: () => !!nes, save: () => { const j = nes.toJSON(); delete j.romData; return j; }, load: j => { j.romData = curRomStr; nes.fromJSON(j); nes.ppu.clipToTvSize = false; } });
+setInterval(() => { if (nes && frames) $('st').textContent = '1 秒に ' + frames + ' コマ'; frames = 0; }, 1000);
+const reset = () => { run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
+$('go').onclick = () => LAB.started ? reset() : curRom ? runRom(curRom[0], curRom[1]) : start();
+const menu = $('menu'), menub = $('menub');
+const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
+menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
+addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) menuShow(false); });
+// 選んだ ものを URL に 入れる: #g=ゲーム、#s=サンプル。その URL を 開くと 同じ ものが 始まる
+const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/run/' + v.slice(2) : '/' + (v ? '#' + v : '')); } catch (_) {} };
+const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+// 選んだ ゲームの 遊び方を、パッドの 下に 出す
+const showHowto = b => { const box = $('howto'), d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+  box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \(.*$/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+    (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
+    (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + (d.mod ? '<br>' + esc(d.mod) : '') + (d.modsrc ? '<br>改造した ソース: <a href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer">' + esc(d.modsrc) + '</a>' : '') + '<br>元の ソース: <a href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></p>' : ''); box.hidden = false; };
+// ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
+// カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
+const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
+document.querySelectorAll('#games button').forEach(colorCart);
+let curGenre = 'all';
+const countTabs = () => { const all = [...document.querySelectorAll('#games button')]; $('gcount').textContent = all.length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; }); };
+// 日本語版の タブは ジャンルに かかわらず、この サイトで 訳した もの (data-ja) を まとめて 出す
+const inGenre = x => curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : x.dataset.g === curGenre);
+const showGenre = g => { curGenre = String(g); document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games button').forEach(x => { x.hidden = !inGenre(x); }); };
+$('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGenre(b.dataset.g); };
+// ならび順: ジャンル順 (元の 順) と 新着順 (あとから 足した ものが 先)
+$('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s; document.querySelectorAll('#gsort button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  [...document.querySelectorAll('#games button')].sort((p, q) => k === 'n' ? q.dataset.n - p.dataset.n : p.dataset.i - q.dataset.i).forEach(x => $('games').appendChild(x)); };
+const markGame = b => { document.querySelectorAll('#games button').forEach(x => x.classList.toggle('cur', x === b)); if (b && !inGenre(b)) showGenre(b.dataset.g); showHowto(b); };
+let flying = false;
+$('games').onclick = e => { const b = e.target.closest('button'); if (b && !flying) pickGame(b, true).then(() => LAB.toTop()); };
+const sleep = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+// ささる 音「ガチャ!」: プラスチックが こすれる「ガ」と、奥で 止まる「チャ」を その場で 作って 鳴らす (音の ファイルは 使わない)
+function gachaSE(delay) { if (!ac) return; try {
+  const t = ac.currentTime + delay, sr = ac.sampleRate, buf = ac.createBuffer(1, sr * .4 | 0, sr), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const out = ac.createGain(); out.gain.value = .55; out.connect(ac.destination);
+  const hit = (at, len, type, f0, f1, q, vol) => { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = buf; f.type = type; f.Q.value = q;
+    f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + len); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + .004); g.gain.exponentialRampToValueAtTime(.001, at + len);
+    s.connect(f); f.connect(g); g.connect(out); s.start(at, Math.random() * .2); s.stop(at + len + .02); };
+  const thump = (at, f0, len, vol) => { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f0 * .5, at + len); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.001, at + len); o.connect(g); g.connect(out); o.start(at); o.stop(at + len + .02); };
+  hit(t, .09, 'bandpass', 900, 1600, 1.2, 2.2); hit(t + .03, .05, 'bandpass', 2200, 1400, 2, 1.4);
+  const c = t + .17; hit(c, .035, 'highpass', 3500, 2500, .7, .9); hit(c + .012, .07, 'bandpass', 1800, 1100, 3, .6); thump(c, 140, .1, .7); hit(c + .055, .03, 'highpass', 4000, 3000, .7, .35);
+} catch (_) {} }
+// むかしの テレビ: ささったら 画面が ザーッと 砂あらしに なり、まん中の 光の 線が 上下に ひろがって 映る
+async function tvNoise(cv) {
+  const k = cv.getBoundingClientRect(), o = document.createElement('div'); o.className = 'tvfx';
+  Object.assign(o.style, { left: k.left + scrollX + 2 + 'px', top: k.top + scrollY + 2 + 'px', width: k.width - 4 + 'px', height: k.height - 4 + 'px' });
+  const n = document.createElement('canvas'); n.width = 128; n.height = 120; o.appendChild(n); document.body.appendChild(o);
+  const g = n.getContext('2d'), im = g.createImageData(128, 120), d = new Uint32Array(im.data.buffer), t0 = performance.now(), T = 750;
+  while (performance.now() - t0 < T) { const t = (performance.now() - t0) / T, roll = (t * 3 % 1) * 140 - 20;
+    for (let y = 0; y < 120; y++) { const band = Math.abs(y - roll) < 9 ? .55 : 1, sh = Math.random() < .04 ? (Math.random() * 6 | 0) : 0;
+      for (let x = 0; x < 128; x++) { const v = (Math.random() * 255 * band) | 0; d[y * 128 + ((x + sh) & 127)] = 0xff000000 | v << 16 | v << 8 | v; } }
+    g.putImageData(im, 0, 0); await frame(); }
+  n.remove(); const beam = document.createElement('div'); o.appendChild(beam); o.style.background = 'transparent';
+  const a = beam.animate([{ top: '49.6%', height: '0.8%', left: '50%', width: '0%', background: 'rgba(255,255,255,1)' }, { top: '49.6%', height: '0.8%', left: '0%', width: '100%', background: 'rgba(255,255,255,1)', offset: .25 },
+    { top: '0%', height: '100%', left: '0%', width: '100%', background: 'rgba(255,255,255,.55)', offset: .7 }, { top: '0%', height: '100%', left: '0%', width: '100%', background: 'rgba(255,255,255,0)' }], { duration: 560, easing: 'ease-out', fill: 'forwards' });
+  a.finished.then(() => o.remove());
+}
+// カセットを 選ぶと、一覧から 浮いて 画面の 上まで 飛び、上の 口に ささる (ささった ところで ゲームが 始まる)
+async function insertCart(b) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  flying = true; let c, slot;
+  audio();
+  try {
+    const r = b.getBoundingClientRect(), H = .82;
+    c = b.cloneNode(true); c.querySelector('span')?.remove(); c.className = 'flycart'; c.removeAttribute('data-rom'); c.removeAttribute('hidden'); c.style.setProperty('--c', b.style.getPropertyValue('--c'));
+    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.width * H + 'px' }); document.body.appendChild(c); b.style.visibility = 'hidden';
+    c.animate([{ transform: 'none' }, { transform: 'translateY(-8px) scale(1.06)' }], { duration: 160, fill: 'forwards', easing: 'ease-out' });
+    const cv = $('cv'); let k = cv.getBoundingClientRect(); const tw = Math.min(k.width * .42, 190), th = tw * H;
+    const want = scrollY + k.top - th - 24, y0 = scrollY; if (Math.abs(Math.max(0, want) - y0) > 4) scrollTo({ top: Math.max(0, want), behavior: 'smooth' });
+    await sleep(60); let last = -1, same = 0; const t0 = performance.now();
+    while (performance.now() - t0 < 900) { await frame(); if (scrollY === last) { if (++same > 4) break; } else { same = 0; last = scrollY; } }
+    k = cv.getBoundingClientRect(); const tx = k.left + (k.width - tw) / 2, ty = k.top - th, sc = r.width / tw;
+    const fx = r.left - tx, fy = r.top - ty - 8;
+    slot = document.createElement('div'); slot.className = 'cslot'; Object.assign(slot.style, { left: tx - 6 + 'px', width: tw + 12 + 'px', top: k.top + 'px' }); document.body.appendChild(slot);
+    slot.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250 });
+    c.getAnimations().forEach(a => a.cancel()); Object.assign(c.style, { left: tx + 'px', top: ty + 'px', width: tw + 'px', height: th + 'px' });
+    await c.animate([{ transform: `translate(${fx}px, ${fy}px) scale(${sc * 1.06})` }, { transform: 'translate(0, -14px) scale(1)', offset: .8 }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.3,.7,.4,1)', fill: 'forwards' }).finished;
+    const D = th * .62, cl = n => `inset(-12px -12px ${n}px -12px)`;
+    gachaSE(.13);
+    await c.animate([{ transform: 'none', clipPath: cl(0) }, { transform: `translateY(${D}px)`, clipPath: cl(D) }], { duration: 300, easing: 'cubic-bezier(.6,0,.9,.9)', fill: 'forwards' }).finished;
+    c.animate([{ transform: `translateY(${D}px)`, clipPath: cl(D) }, { transform: `translateY(${D - 3}px)`, clipPath: cl(D - 3) }, { transform: `translateY(${D}px)`, clipPath: cl(D) }], { duration: 140, fill: 'forwards' });
+    await tvNoise(cv);
+  } catch (x) {}
+  flying = false; b.style.visibility = '';
+  if (c) { const cc = c, ss = slot; [cc, ss].forEach(e => { if (e) { e.style.position = 'absolute'; e.style.top = parseFloat(e.style.top) + scrollY + 'px'; e.style.left = parseFloat(e.style.left) + scrollX + 'px'; } }); setTimeout(() => { [cc, ss].forEach(e => e && e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => e.remove())); }, 500); }
+}
+const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
+async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err').textContent = ''; setHash('g=' + gameId(k)); const ani = fly ? insertCart(b) : null;
+  try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani; runRom(u, b.textContent); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
+function pickSample(s) { $('src').value = SAMPLES[s]; setHash(s === 'scroll' ? '' : 's=' + s); start(); }
+menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
+  if (b.dataset.s) return pickSample(b.dataset.s);
+  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); pickGame(b); };
+addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); }, true);
+// 公開ゲームの 一覧は 作者の 同意を 得た ものだけ (list.json、同意 管理 /admin/ で 作る)。
+// 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
+const addGames = (html, how, priv) => { const t = document.createElement('div'); t.innerHTML = html; const have = new Set([...document.querySelectorAll('#games button')].map(x => x.dataset.rom));
+  [...t.children].forEach(b => { if (have.has(b.dataset.rom)) return; if (priv) b.dataset.priv = '1'; colorCart(b); $('games').appendChild(b); }); Object.assign(HOWTO, how); };
+async function loadGames() { try { const r = await fetch('list.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); addGames(d.html, d.howto, false); } } catch (_) {}
+  if (/(^\?|&)all(=|&|$)/.test(location.search) || localStorage.getItem('re8-admin') === '1') { try { const r = await fetch('admin/api', { cache: 'no-store' }); if (!r.ok) localStorage.removeItem('re8-admin'); else { const d = await r.json(); for (const g of d.catalog.games) addGames(g.html, { [g.id]: g.howto }, true); localStorage.setItem('re8-admin', '1'); } } catch (_) {} }
+  document.querySelector('#gsort button[aria-pressed=true]').click(); countTabs(); showGenre(curGenre); const any = !!document.querySelector('#games button'); $('gnone').hidden = !!document.querySelector('#games button:not([data-own])'); $('gtabs').hidden = $('gsort').hidden = !any; }
+function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = pm ? [0, 'g', pm[1]] : /^#([gs])=([\w.-]+)$/.exec(location.hash);
+  if (m && m[1] === 's' && SAMPLES[m[2]]) pickSample(m[2]);
+  else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
+loadGames().then(route);
+$('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = new Uint8Array(await f.arrayBuffer()); if (u[0] !== 0x4E || u[1] !== 0x45 || u[2] !== 0x53 || u[3] !== 0x1A) { $('err').textContent = 'ROM ファイル (.nes) では ありません'; return; } setHash(''); markGame(null); runRom(u, f.name); };
+$('mgo').onclick = () => { const p = ['m0', 'm1', 'm2'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
+const btn = (k, d) => { if (!nes) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
+$('pad').addEventListener('touchstart', e => { if (!LAB.free) e.preventDefault(); }, { passive: false });
+addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('textarea, input')) e.preventDefault(); });
+LAB.dpad(document.querySelector('.dp'), (b, d) => btn(b.dataset.k, d));
+LAB.slide(document.querySelector('.ab'), (b, d) => btn(b.dataset.k, d));
+document.querySelectorAll('#pad button').forEach(b => { if (b.closest('.dp, .ab')) return;
+  const send = d => { b.classList.toggle('on', !!d); btn(b.dataset.k, d); };
+  b.addEventListener('pointerdown', e => { if (LAB.free && LAB.started) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} send(1); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => send(0)));
+  b.addEventListener('contextmenu', e => e.preventDefault());
+});
+// キーの 場所 (e.code) で 見る: 大文字・かな入力でも Z = A、X = B
+const KM = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', KeyZ: 'A', KeyX: 'B', Space: 'SELECT', Enter: 'START', NumpadEnter: 'START', ShiftLeft: 'SELECT', ShiftRight: 'SELECT' };
+// キーボードで 押した ときも、画面の ボタンを 光らせる
+const lit = (k, d) => { const b = document.querySelector('#pad button[data-k="' + k + '"]'); if (b) b.classList.toggle('on', !!d); };
+// 画面を 軽く タップ すると スタート (なぞって スクロールした ときは 押さない)
+{ let t0 = null; const tapStart = () => { btn('START', 1); lit('START', 1); setTimeout(() => { btn('START', 0); lit('START', 0); }, 120); };
+  cv.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
+  cv.addEventListener('pointerup', e => { const s = t0; t0 = null; if (s && s.id === e.pointerId && nes && performance.now() - s.t < 500 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12) tapStart(); });
+  cv.addEventListener('pointercancel', () => { t0 = null; }); }
+const typing = e => e.target.closest && e.target.closest('textarea, input, select');
+addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
+addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k, 0); } });
+addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { btn(k, 0); lit(k, 0); } });
+</script>
+</body>
+</html>

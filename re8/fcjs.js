@@ -1,0 +1,856 @@
+// じっけん: JavaScript (小さな 部分) を ファミコンの 機械語 (6502) に する コンパイラと、自前の OS (カーネル)。
+//   fcjs.build(ソース, { acorn, asm, font }) → { rom: Uint8Array (iNES), asm: 文字列, vars: 数 }
+// 数は 16 ビットの 整数だけ (-32768〜32767)。割り算は 切り捨て。配列は 127 個まで。関数は 自分自身を 呼べない。
+(function (root) {
+  'use strict';
+  const KERNEL = `
+R0 = $10
+R1 = $12
+R2 = $14
+T0 = $16
+T1 = $17
+T2 = $18
+T3 = $19
+FRAME = $20
+VFLAG = $21
+PADS = $22
+QLEN = $23
+SCRX = $24
+SEED = $26
+QBUSY = $28
+A0 = $30
+A1 = $32
+A2 = $34
+A3 = $36
+A4 = $38
+PTR = $3A
+MPTR = $40
+MCNT = $46
+MACT = $49
+MVOL = $4C
+MT0 = $50
+MT1 = $51
+OAM = $0200
+QUE = $0300
+.org $8000
+CHRDATA:
+.blob chr
+.org $A000
+RESET:
+  SEI
+  CLD
+  LDX #$FF
+  TXS
+  INX
+  STX $2000
+  STX $2001
+  STX $4010
+  LDA #$40
+  STA $4017
+W1: BIT $2002
+  BPL W1
+  LDA #0
+  TAX
+CLR: STA $00,X
+  STA $0100,X
+  STA $0300,X
+  STA $0400,X
+  STA $0500,X
+  STA $0600,X
+  STA $0700,X
+  INX
+  BNE CLR
+  LDA #$FF
+HID: STA $0200,X
+  INX
+  BNE HID
+W2: BIT $2002
+  BPL W2
+  LDA #$3F
+  STA $2006
+  LDA #$00
+  STA $2006
+  LDX #0
+PL: LDA PALDATA,X
+  STA $2007
+  INX
+  CPX #32
+  BNE PL
+  LDA #0
+  STA $2006
+  STA $2006
+  STA PTR
+  LDA #>CHRDATA
+  STA PTR+1
+  LDX #32
+  LDY #0
+CH: LDA (PTR),Y
+  STA $2007
+  INY
+  BNE CH
+  INC PTR+1
+  DEX
+  BNE CH
+  LDA #$20
+  STA $2006
+  LDA #0
+  STA $2006
+  LDX #8
+  LDY #0
+NT: STA $2007
+  INY
+  BNE NT
+  DEX
+  BNE NT
+  LDA #$AC
+  STA SEED
+  LDA #$E1
+  STA SEED+1
+  LDA #$0F
+  STA $4015
+  LDA #$88
+  STA $2000
+  LDA #$1E
+  STA $2001
+  JSR MAIN
+HALT: JSR VSYNC
+  JMP HALT
+VSYNC:
+  LDA #0
+  STA VFLAG
+VS1: LDA VFLAG
+  BEQ VS1
+  RTS
+NMI:
+  PHA
+  TXA
+  PHA
+  TYA
+  PHA
+  LDA #0
+  STA $2003
+  LDA #2
+  STA $4014
+  LDA QBUSY
+  BNE NQ2
+  LDX #0
+  LDY QLEN
+  BEQ NQ2
+NQ1: LDA QUE,X
+  STA $2006
+  LDA QUE+1,X
+  STA $2006
+  LDA QUE+2,X
+  STA $2007
+  INX
+  INX
+  INX
+  DEY
+  BNE NQ1
+  STY QLEN
+NQ2: LDA $2002
+  LDA SCRX
+  STA $2005
+  LDA #0
+  STA $2005
+  LDA SCRX+1
+  AND #1
+  ORA #$88
+  STA $2000
+  LDA #1
+  STA $4016
+  LDA #0
+  STA $4016
+  LDX #8
+PD: LDA $4016
+  LSR A
+  ROL PADS
+  DEX
+  BNE PD
+  JSR MUSIC
+  INC FRAME
+  LDA #1
+  STA VFLAG
+  PLA
+  TAY
+  PLA
+  TAX
+  PLA
+  RTI
+IRQ: RTI
+TILEPUT:
+  LDA QLEN
+  CMP #40
+  BCC TP1
+  JSR VSYNC
+TP1: LDA #1
+  STA QBUSY
+  LDA QLEN
+  ASL A
+  CLC
+  ADC QLEN
+  TAX
+  LDA A1
+  LSR A
+  LSR A
+  LSR A
+  STA T0
+  LDA A0
+  AND #32
+  BEQ TP2
+  LDA #4
+TP2: CLC
+  ADC T0
+  ADC #$20
+  STA QUE,X
+  LDA A1
+  ASL A
+  ASL A
+  ASL A
+  ASL A
+  ASL A
+  STA T0
+  LDA A0
+  AND #31
+  ORA T0
+  STA QUE+1,X
+  LDA A2
+  STA QUE+2,X
+  INC QLEN
+  LDA #0
+  STA QBUSY
+  RTS
+SPRPUT:
+  LDA A0
+  ASL A
+  ASL A
+  TAX
+  LDA A2+1
+  BNE SPH
+  LDA A3+1
+  BNE SPH
+  LDA A3
+  CMP #232
+  BCS SPH
+  STA OAM,X
+  LDA A1
+  STA OAM+1,X
+  LDA A4
+  STA OAM+2,X
+  LDA A2
+  STA OAM+3,X
+  RTS
+SPRHIDE:
+  LDA A0
+  ASL A
+  ASL A
+  TAX
+SPH: LDA #$FF
+  STA OAM,X
+  RTS
+PUTSTR:
+  LDY #0
+PS1: LDA (PTR),Y
+  BEQ PS9
+  STA A2
+  JSR TILEPUT
+  INC A0
+  INC PTR
+  BNE PS1
+  INC PTR+1
+  JMP PS1
+PS9: RTS
+NEG0: SEC
+  LDA #0
+  SBC R0
+  STA R0
+  LDA #0
+  SBC R0+1
+  STA R0+1
+  RTS
+NEG1: SEC
+  LDA #0
+  SBC R1
+  STA R1
+  LDA #0
+  SBC R1+1
+  STA R1+1
+  RTS
+NEG2: SEC
+  LDA #0
+  SBC R2
+  STA R2
+  LDA #0
+  SBC R2+1
+  STA R2+1
+  RTS
+PUTNUM:
+  LDA R0+1
+  BPL PN0
+  JSR NEG0
+  LDA #$FB
+  STA A2
+  JSR TILEPUT
+  INC A0
+PN0: LDA #0
+  STA T1
+  LDY #0
+PN1: LDA #0
+  STA T2
+PN2: SEC
+  LDA R0
+  SBC POWL,Y
+  STA T3
+  LDA R0+1
+  SBC POWH,Y
+  BCC PN3
+  STA R0+1
+  LDA T3
+  STA R0
+  INC T2
+  JMP PN2
+PN3: LDA T2
+  BNE PN4
+  LDA T1
+  BEQ PN5
+PN4: LDA #1
+  STA T1
+  LDA T2
+  ORA #$F0
+  STA A2
+  JSR TILEPUT
+  INC A0
+PN5: INY
+  CPY #4
+  BNE PN1
+  LDA R0
+  ORA #$F0
+  STA A2
+  JSR TILEPUT
+  INC A0
+  LDA #$FA
+  STA A2
+  JMP TILEPUT
+POWL: .byte $10,$E8,$64,$0A
+POWH: .byte $27,$03,$00,$00
+MUL:
+  LDA #0
+  STA R2
+  STA R2+1
+  LDX #16
+MU1: LSR R0+1
+  ROR R0
+  BCC MU2
+  CLC
+  LDA R2
+  ADC R1
+  STA R2
+  LDA R2+1
+  ADC R1+1
+  STA R2+1
+MU2: ASL R1
+  ROL R1+1
+  DEX
+  BNE MU1
+  LDA R2
+  STA R0
+  LDA R2+1
+  STA R0+1
+  RTS
+DIV:
+  LDA R1+1
+  EOR R0+1
+  STA T0
+  LDA R1+1
+  STA T1
+  BPL DV1
+  JSR NEG1
+DV1: LDA R0+1
+  BPL DV2
+  JSR NEG0
+DV2: LDA #0
+  STA R2
+  STA R2+1
+  LDA R0
+  ORA R0+1
+  BNE DV2B
+  RTS
+DV2B: LDX #16
+DV3: ASL R1
+  ROL R1+1
+  ROL R2
+  ROL R2+1
+  SEC
+  LDA R2
+  SBC R0
+  TAY
+  LDA R2+1
+  SBC R0+1
+  BCC DV4
+  STA R2+1
+  STY R2
+  INC R1
+DV4: DEX
+  BNE DV3
+  LDA R1
+  STA R0
+  LDA R1+1
+  STA R0+1
+  LDA T0
+  BPL DV5
+  JSR NEG0
+DV5: LDA T1
+  BPL DV6
+  JSR NEG2
+DV6: RTS
+MOD: JSR DIV
+  LDA R2
+  STA R0
+  LDA R2+1
+  STA R0+1
+  RTS
+LT: SEC
+  LDA R1
+  SBC R0
+  LDA R1+1
+  SBC R0+1
+  BVC LT1
+  EOR #$80
+LT1: BMI TRUE
+FALSE: LDA #0
+  STA R0
+  STA R0+1
+  RTS
+TRUE: LDA #1
+  STA R0
+  LDA #0
+  STA R0+1
+  RTS
+GE: SEC
+  LDA R1
+  SBC R0
+  LDA R1+1
+  SBC R0+1
+  BVC GE1
+  EOR #$80
+GE1: BMI FALSE
+  JMP TRUE
+GT: SEC
+  LDA R0
+  SBC R1
+  LDA R0+1
+  SBC R1+1
+  BVC GT1
+  EOR #$80
+GT1: BMI TRUE
+  JMP FALSE
+LE: SEC
+  LDA R0
+  SBC R1
+  LDA R0+1
+  SBC R1+1
+  BVC LE1
+  EOR #$80
+LE1: BMI FALSE
+  JMP TRUE
+EQ: LDA R0
+  CMP R1
+  BNE FALSE
+  LDA R0+1
+  CMP R1+1
+  BNE FALSE
+  JMP TRUE
+NE: LDA R0
+  CMP R1
+  BNE TRUE
+  LDA R0+1
+  CMP R1+1
+  BNE TRUE
+  JMP FALSE
+NOT: LDA R0
+  ORA R0+1
+  BEQ TRUE
+  JMP FALSE
+SHL: LDX R0
+  BEQ SH9
+SH1: ASL R1
+  ROL R1+1
+  DEX
+  BNE SH1
+SH9: LDA R1
+  STA R0
+  LDA R1+1
+  STA R0+1
+  RTS
+SHR: LDX R0
+  BEQ SH9
+SR1: LDA R1+1
+  ASL A
+  ROR R1+1
+  ROR R1
+  DEX
+  BNE SR1
+  JMP SH9
+RAND: LDA SEED+1
+  LSR A
+  LDA SEED
+  ROR A
+  EOR SEED+1
+  STA SEED+1
+  ROR A
+  EOR SEED
+  STA SEED
+  EOR SEED+1
+  STA SEED+1
+  RTS
+RND: JSR RAND
+  LDA SEED
+  STA R1
+  LDA SEED+1
+  AND #$7F
+  STA R1+1
+  JMP MOD
+STICK: LDA PADS
+  AND #$0F
+  TAX
+  LDA STKTAB,X
+  STA R0
+  LDA #0
+  STA R0+1
+  RTS
+STKTAB: .byte 0,3,7,0,5,4,6,5,1,2,8,1,0,3,7,0
+STRIG: LDA PADS
+  BMI ST1
+  JMP FALSE
+ST1: LDA #$FF
+  STA R0
+  STA R0+1
+  RTS
+BEEP: LDA #$98
+  STA $4004
+  LDA #$08
+  STA $4005
+  LDA R0
+  STA $4006
+  LDA R0+1
+  AND #7
+  ORA #$38
+  STA $4007
+  RTS
+MUSIC:
+  LDY #2
+MS0: LDA MACT,Y
+  BEQ MSN
+  LDA MCNT,Y
+  SEC
+  SBC #1
+  STA MCNT,Y
+  BNE MSN
+  TYA
+  ASL A
+  TAX
+MS1: LDA (MPTR,X)
+  STA MT0
+  INC MPTR,X
+  BNE MS2
+  INC MPTR+1,X
+MS2: LDA MT0
+  CMP #$FB
+  BCC MSNOTE
+  BEQ MSVOL
+  CMP #$FD
+  BEQ MSJMP
+  CMP #$FE
+  BEQ MSEND
+  CMP #$FF
+  BNE MSDUR
+  JSR MSOFF
+MSDUR: LDA (MPTR,X)
+  STA MCNT,Y
+  INC MPTR,X
+  BNE MSN
+  INC MPTR+1,X
+MSN: DEY
+  BPL MS0
+  RTS
+MSVOL: LDA (MPTR,X)
+  STA MVOL,Y
+  INC MPTR,X
+  BNE MS1
+  INC MPTR+1,X
+  JMP MS1
+MSJMP: LDA (MPTR,X)
+  STA MT0
+  INC MPTR,X
+  BNE MJ1
+  INC MPTR+1,X
+MJ1: LDA (MPTR,X)
+  STA MPTR+1,X
+  LDA MT0
+  STA MPTR,X
+  JMP MS1
+MSEND: LDA #0
+  STA MACT,Y
+  JSR MSOFF
+  JMP MSN
+MSNOTE: STX MT1
+  LDX MT0
+  CPY #1
+  BEQ MSTRI
+  CPY #2
+  BEQ MSP2
+  LDA MVOL
+  ORA #$B0
+  STA $4000
+  LDA #$08
+  STA $4001
+  LDA PERL,X
+  STA $4002
+  LDA PERH,X
+  STA $4003
+  JMP MSND
+MSP2: LDA MVOL+2
+  ORA #$70
+  STA $4004
+  LDA #$08
+  STA $4005
+  LDA PERL,X
+  STA $4006
+  LDA PERH,X
+  STA $4007
+  JMP MSND
+MSTRI: LDA #$FF
+  STA $4008
+  LDA TRL,X
+  STA $400A
+  LDA TRH,X
+  STA $400B
+MSND: LDX MT1
+  JMP MSDUR
+MSOFF: CPY #1
+  BEQ MO1
+  CPY #2
+  BEQ MO2
+  LDA #$B0
+  STA $4000
+  RTS
+MO1: LDA #$80
+  STA $4008
+  RTS
+MO2: LDA #$70
+  STA $4004
+  RTS
+MSTOP: LDY #2
+MSTL: LDA #0
+  STA MACT,Y
+  JSR MSOFF
+  DEY
+  BPL MSTL
+  RTS
+`;
+  // menu(よこ, たて, "A,B,C"): カーソル (十字キーと A、タッチ) で えらぶ メニュー → 0 から 数えた 番号。
+  // ゲーム機の 中で 動く ふつうの 関数を 作って 足す (ページの 側は 何も しない)
+  function menus(src, env) {
+    let ast; try { ast = env.acorn.parse(src, { ecmaVersion: 2022 }); } catch (e) { return src; }
+    const found = [];
+    (function walk(n) { if (!n || typeof n.type !== 'string') return; if (n.type === 'CallExpression' && n.callee.type === 'Identifier' && n.callee.name === 'menu' && n.arguments.length === 3 && n.arguments[2].type === 'Literal' && typeof n.arguments[2].value === 'string') found.push(n);
+      for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); } })(ast);
+    if (!found.length) return src;
+    found.sort((a, b) => b.start - a.start);
+    const defs = []; let out = src;
+    found.forEach((n, k) => {
+      const items = n.arguments[2].value.split(/[,、]/).map(x => x.trim()).filter(Boolean), N = items.length, f = '__menu' + k;
+      const x = src.slice(n.arguments[0].start, n.arguments[0].end), y = src.slice(n.arguments[1].start, n.arguments[1].end);
+      out = out.slice(0, n.start) + f + '(' + x + ', ' + y + ')' + out.slice(n.end);
+      defs.push('function ' + f + '(mx, my) {\n  let sel = 0, p = 0, last = 0, k = 0, tx = 0;\n' + items.map((t, i) => '  print(mx + 2, my + ' + 2 * i + ', ' + JSON.stringify(t) + ');\n').join('') +
+        '  print(mx, my, "→");\n  while (pad() !== 0) vsync();\n  k = touch.count();\n  while (true) {\n    p = pad();\n    if (p !== last) {\n' +
+        '      if ((p & 8) || (p & 4)) { print(mx, my + sel * 2, " "); if (p & 8) sel--; else sel++; if (sel < 0) sel = ' + (N - 1) + '; if (sel > ' + (N - 1) + ') sel = 0; print(mx, my + sel * 2, "→"); beep(400); }\n' +
+        '      if ((p & 128) || (p & 16)) { beep(200); return sel; }\n    }\n    last = p;\n' +
+        '    if (touch.count() > 0) { k = touch.y() / 8 - my; tx = touch.x() / 8; if (k >= 0 && k < ' + 2 * N + ' && tx >= mx) { k = k / 2; print(mx, my + sel * 2, " "); sel = k; print(mx, my + sel * 2, "→"); beep(200); return sel; } }\n    vsync();\n  }\n}\n');
+    });
+    return out + '\n' + defs.join('');
+  }
+  function build(src, env) {
+    const acorn = env.acorn, asm = env.asm, font = env.font;
+    src = menus(src, env);
+    const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '';
+    const chr = new Uint8Array(8192), pal = [0x21, 0x29, 0x17, 0x30, 0x21, 0x1A, 0x27, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30,
+      0x21, 0x16, 0x27, 0x30, 0x21, 0x2A, 0x28, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30];
+    // 文字: RE-BASIC と 同じ 8×8 の 字。使った 字だけ タイルに する (上から 下へ)。数字は $F0〜、空白 $FA、- $FB
+    const glyph = {}; let nextCh = 0xEF, maxUser = 0;
+    const drawCh = (id, ch) => { (font[ch] || []).forEach((b, y) => { chr[id * 16 + y] = b; chr[id * 16 + 8 + y] = b; }); glyph[ch] = id; };
+    for (let d = 0; d < 10; d++) drawCh(0xF0 + d, String(d)); glyph[' '] = 0xFA; glyph['　'] = 0xFA; drawCh(0xFB, '-');
+    const tileOf = (n, ch) => { if (ch in glyph) return glyph[ch]; if (!font[ch]) err(n, '「' + ch + '」は 使えない 字です (英数字・かな・記号だけ)'); if (nextCh < 16) err(n, '字の 種類が 多すぎます'); drawCh(nextCh, ch); return nextCh--; };
+    const tracks = [];
+    // MML (T O L V < > # + - . R [ ]n、]0 は ずっと。@ は 読みとばす) → [音, 長さ(コマ)] の 列。音チップの ドライバ (MUSIC) が 1/60 秒ごとに 読む
+    function mml(n, text, id) {
+      const s = String(text).toUpperCase().replace(/\s+/g, ''); let i = 0;
+      const numOf = () => { let v = ''; while (/[0-9]/.test(s[i] || '')) v += s[i++]; return v === '' ? null : +v; };
+      const seq = () => { const a = []; while (i < s.length) { const c = s[i++];
+          if (c === '[') { const body = seq(), k = numOf(); a.push({ loop: body, n: k === null ? 2 : k }); }
+          else if (c === ']') break;
+          else if ('CDEFGABR'.includes(c)) { let sh = 0; while ('#+-'.includes(s[i] || ' ')) sh += s[i++] === '-' ? -1 : 1; const l = numOf(); let dot = 0; while (s[i] === '.') { dot++; i++; } a.push({ n: c, sh, l, dot }); }
+          else if ('TOLV'.includes(c)) a.push({ c, v: numOf() });
+          else if (c === '@') { if (s[i] === 'F') i++; numOf(); }
+          else if (c === '<' || c === '>') a.push({ c });
+          else err(n, 'MML の ' + c + ' は 使えません'); } return a; };
+      const prog = seq(), out = []; let oct = 4, len = 4, tempo = 120, frac = 0, loopAt = -1, guard = 0;
+      const run = a => { for (const e of a) { if (++guard > 20000) err(n, '曲が 長すぎます');
+          if (e.loop) { if (e.n === 0) { loopAt = out.length; run(e.loop); out.push('$FD', '<M' + id + '+' + loopAt, '>M' + id + '+' + loopAt); return true; } for (let k = 0; k < e.n; k++) if (run(e.loop)) return true; continue; }
+          if (e.c === 'T') tempo = e.v || 120; else if (e.c === 'O') oct = e.v === null ? 4 : e.v; else if (e.c === 'L') len = e.v || 4; else if (e.c === 'V') out.push('$FB', Math.max(0, Math.min(15, e.v === null ? 10 : e.v))); else if (e.c === '<') oct--; else if (e.c === '>') oct++;
+          else if (e.n) { let d = 14400 / tempo / (e.l || len); for (let k = 0, x = d / 2; k < e.dot; k++, x /= 2) d += x; d += frac; let f = Math.max(1, Math.round(d)); frac = d - f;
+            let v = e.n === 'R' ? '$FF' : Math.max(0, Math.min(95, oct * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[e.n] + e.sh));
+            while (f > 0) { const k = Math.min(255, f); out.push(v, k); f -= k; if (v !== '$FF') v = '$FC'; } } } return false; };
+      if (!run(prog)) out.push('$FE');
+      if (out.length > 3000) err(n, '曲が 長すぎます');
+      return out;
+    }
+    const err = (n, m) => { const e = new Error((n && n.loc ? n.loc.start.line + ' 行目: ' : '') + m); e.line = n && n.loc && n.loc.start.line; throw e; };
+    const E = s => out.push('  ' + s), L = () => 'L' + (++lab), label = l => out.push(l + ':');
+    const alloc = (key, n) => { const a = next; next += n * 2; if (next > 0x0800) throw new Error('変数が 多すぎます (メモリは 1024 バイトまで)'); vars[key] = a; return a; };
+    const find = name => (fn + '.' + name) in vars ? fn + '.' + name : ('.' + name) in vars ? '.' + name : null;
+    const V = (n, name) => { const k = find(name); if (!k) err(n, name + ' が ありません (let で 作ってから 使います)'); return 'V' + vars[k].toString(16); };
+    const decl = name => { const k = fn + '.' + name; if (!(k in vars)) alloc(k, 1); return 'V' + vars[k].toString(16); };
+    const num = (n, v) => { if (typeof v !== 'number' || !Number.isInteger(v)) err(n, '数は 整数だけです'); if (v < -32768 || v > 65535) err(n, '数は -32768〜32767 です'); return v & 0xFFFF; };
+    const lit = v => { E('LDA #' + (v & 255)); E('STA R0'); E('LDA #' + (v >> 8 & 255)); E('STA R0+1'); };
+    const push = () => { E('LDA R0'); E('PHA'); E('LDA R0+1'); E('PHA'); };
+    const popTo = d => { E('PLA'); E('STA ' + d + '+1'); E('PLA'); E('STA ' + d); };
+    const name = c => c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && !c.computed && c.object.type === 'Identifier' ? c.object.name + '.' + c.property.name : '';
+    const rowsOf = (n, a) => { if (!a || a.type !== 'ArrayExpression' || a.elements.length !== 8) err(n, '絵は 8 行の 文字列で 書きます'); return a.elements.map(e => { if (!e || e.type !== 'Literal' || typeof e.value !== 'string' || e.value.length !== 8) err(n, '絵の 1 行は 8 文字です'); return [...e.value].map(ch => { const v = parseInt(ch, 4); if (!(v >= 0)) err(n, '絵の 色は 0〜3 です'); return v; }); }); };
+    const setTile = (n, table) => { const a = n.arguments; if (!a[0] || a[0].type !== 'Literal') err(n, '番号は 数で 書きます'); const id = a[0].value; if (!(id >= 0 && id < 256)) err(n, '番号は 0〜255 です'); if (table === 0 && id > maxUser) maxUser = id;
+      rowsOf(n, a[1]).forEach((r, y) => { let p0 = 0, p1 = 0; r.forEach((c, x) => { if (c & 1) p0 |= 128 >> x; if (c & 2) p1 |= 128 >> x; }); chr[table + id * 16 + y] = p0; chr[table + id * 16 + 8 + y] = p1; }); };
+    const args = (n, regs, min) => { const a = n.arguments; if (a.length < min || a.length > regs.length) err(n, '( ) の 中の 数が 合いません'); a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(regs[i]); for (let i = a.length; i < regs.length; i++) { E('LDA #0'); E('STA ' + regs[i]); E('STA ' + regs[i] + '+1'); } };
+    const BIN = { '*': 'MUL', '/': 'DIV', '%': 'MOD', '<': 'LT', '>': 'GT', '<=': 'LE', '>=': 'GE', '===': 'EQ', '==': 'EQ', '!==': 'NE', '!=': 'NE', '<<': 'SHL', '>>': 'SHR' };
+    function ev(n) {
+      switch (n.type) {
+        case 'Literal': if (typeof n.value === 'boolean') return lit(n.value ? 1 : 0); return lit(num(n, n.value));
+        case 'Identifier': { const v = V(n, n.name); E('LDA ' + v); E('STA R0'); E('LDA ' + v + '+1'); E('STA R0+1'); return; }
+        case 'MemberExpression': {
+          if (!n.computed && n.property.name === 'length' && n.object.type === 'Identifier' && arrs[find(n.object.name)]) return lit(arrs[find(n.object.name)]);
+          if (!n.computed || n.object.type !== 'Identifier') err(n, 'この 書き方は 使えません');
+          const v = V(n, n.object.name); ev(n.property); E('LDA R0'); E('ASL A'); E('TAX'); E('LDA ' + v + ',X'); E('STA R0'); E('LDA ' + v + '+1,X'); E('STA R0+1'); return; }
+        case 'UnaryExpression': ev(n.argument); if (n.operator === '-') E('JSR NEG0'); else if (n.operator === '!') E('JSR NOT'); else if (n.operator !== '+') err(n, n.operator + ' は 使えません'); return;
+        case 'LogicalExpression': { const e = L(); ev(n.left); E('LDA R0'); E('ORA R0+1'); if (n.operator === '&&') { E('BNE *+5'.replace('*+5', e + 'A')); E('JMP ' + e); label(e + 'A'); } else if (n.operator === '||') { E('BEQ ' + e + 'A'); E('JMP ' + e); label(e + 'A'); } else err(n, n.operator + ' は 使えません'); ev(n.right); label(e); return; }
+        case 'ConditionalExpression': { const a = L(), b = L(); ev(n.test); E('LDA R0'); E('ORA R0+1'); E('BNE ' + a + 'T'); E('JMP ' + a); label(a + 'T'); ev(n.consequent); E('JMP ' + b); label(a); ev(n.alternate); label(b); return; }
+        case 'BinaryExpression': {
+          ev(n.left); push(); ev(n.right); popTo('R1'); const o = n.operator;
+          if (o === '+') { E('CLC'); E('LDA R1'); E('ADC R0'); E('STA R0'); E('LDA R1+1'); E('ADC R0+1'); E('STA R0+1'); }
+          else if (o === '-') { E('SEC'); E('LDA R1'); E('SBC R0'); E('STA R0'); E('LDA R1+1'); E('SBC R0+1'); E('STA R0+1'); }
+          else if (o === '&' || o === '|' || o === '^') { const op = { '&': 'AND', '|': 'ORA', '^': 'EOR' }[o]; E('LDA R1'); E(op + ' R0'); E('STA R0'); E('LDA R1+1'); E(op + ' R0+1'); E('STA R0+1'); }
+          else if (BIN[o]) E('JSR ' + BIN[o]); else err(n, o + ' は 使えません');
+          return; }
+        case 'UpdateExpression': return assign(n, n.argument, { type: 'BinaryExpression', operator: n.operator[0], left: n.argument, right: { type: 'Literal', value: 1 }, loc: n.loc });
+        case 'AssignmentExpression': return assign(n, n.left, n.operator === '=' ? n.right : { type: 'BinaryExpression', operator: n.operator.slice(0, -1), left: n.left, right: n.right, loc: n.loc });
+        case 'CallExpression': return call(n);
+        default: err(n, 'この 書き方は 使えません (' + n.type + ')');
+      }
+    }
+    function assign(n, t, val) {
+      if (t.type === 'Identifier') { ev(val); const v = V(t, t.name); E('LDA R0'); E('STA ' + v); E('LDA R0+1'); E('STA ' + v + '+1'); return; }
+      if (t.type === 'MemberExpression' && t.computed && t.object.type === 'Identifier') { const v = V(t, t.object.name); ev(val); push(); ev(t.property); E('LDA R0'); E('ASL A'); E('TAX'); E('PLA'); E('STA ' + v + '+1,X'); E('STA R0+1'); E('PLA'); E('STA ' + v + ',X'); E('STA R0'); return; }
+      err(n, 'ここには 入れられません');
+    }
+    function call(n) {
+      const f = name(n.callee), a = n.arguments;
+      if (funcs[f]) { const ps = funcs[f].params; if (a.length !== ps.length) err(n, f + ' の ( ) の 中の 数が 合いません'); if (fn === f) err(n, '関数の 中から 自分自身は 呼べません'); a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(ps[i]); E('JSR F_' + f); return; }
+      switch (f) {
+        case 'vsync': return E('JSR VSYNC');
+        case 'stick': return E('JSR STICK');
+        case 'strig': return E('JSR STRIG');
+        case 'pad': E('LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
+        case 'frame': E('LDA FRAME'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
+        case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
+        case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
+        case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
+        case 'bgm': { if (a.length < 1 || a.length > 3) err(n, 'bgm は 1〜3 パートです'); E('JSR MSTOP');
+          a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id);
+            E('LDA #<M' + id); E('STA MPTR+' + i * 2); E('LDA #>M' + id); E('STA MPTR+' + (i * 2 + 1)); E('LDA #1'); E('STA MCNT+' + i); E('LDA #10'); E('STA MVOL+' + i); E('LDA #1'); E('STA MACT+' + i); }); return; }
+        case 'bgm.stop': return E('JSR MSTOP');
+        // うた チップ (仮想の 部品): $4018・$4019 に 歌の 文字列の 番地、$401A に 命令 (1 よみこむ・2 うたう・3 やめる)。$401A を 読むと 0 なし・1 じゅんび・2 うたえる・3 うたって いる
+        // 声は ページの 側 (BASIC-HUB と 同じ utau.js、つくよみちゃん) が つくる。ゲーム機の 中の プログラムは 番地に 書くだけ
+        case 'sing.load': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'sing.load("歌詞つきの MML") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1;
+          E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #1'); E('STA $401A'); return; }
+        case 'sing.go': E('LDA #2'); return E('STA $401A');
+        case 'sing.stop': E('LDA #3'); return E('STA $401A');
+        case 'sing.state': E('LDA $401A'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
+        // 読み上げ (ずんだもん): $401B に 1 で しゃべる、3 で やめる。読むと しゃべって いる あいだ 1
+        case 'talk': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'talk("ことば") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1;
+          E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #1'); E('STA $401B'); return; }
+        case 'talk.stop': E('LDA #3'); return E('STA $401B');
+        case 'talk.state': E('LDA $401B'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
+        case 'talk.wait': { const l = L(); label(l); E('JSR VSYNC'); E('LDA $401B'); E('BNE ' + l); return; }
+        // タッチ・保存・ふるえる: $401C に 命令、答えは $401D・$401E
+        case 'touch.x': case 'touch.y': case 'touch.down': case 'touch.count': { if (a.length) err(n, f + '() と 書きます'); E('LDA #' + { 'touch.x': 1, 'touch.y': 2, 'touch.down': 3, 'touch.count': 4 }[f]); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        case 'keep.load': { if (a.length !== 1) err(n, 'keep.load(番号) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #5'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        case 'keep.save': { if (a.length !== 2) err(n, 'keep.save(番号, 数) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #7'); E('STA $401C'); ev(a[1]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #6'); return E('STA $401C'); }
+        // 声を 聞く (LISTEN$ と 同じ): listen("はい,いいえ") → 1 か 2、わからなければ 0。聞きおわるまで まつ
+        case 'listen': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'listen("はい,いいえ") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1, l = L(), l2 = L();
+          E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #9'); E('STA $401C'); label(l); E('JSR VSYNC'); E('LDA #10'); E('STA $401C'); E('LDA $401D'); E('BEQ ' + l); E('CMP #255'); E('BNE ' + l2); E('LDA #0'); label(l2); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
+        case 'rumble': { if (a.length > 1) err(n, 'rumble(コマ数) と 書きます'); if (a.length) ev(a[0]); else lit(10); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #8'); return E('STA $401C'); }
+        case 'sprite.put': args(n, ['A0', 'A1', 'A2', 'A3', 'A4'], 4); return E('JSR SPRPUT');
+        case 'sprite.hide': args(n, ['A0'], 1); return E('JSR SPRHIDE');
+        case 'tile.put': args(n, ['A0', 'A1', 'A2'], 3); return E('JSR TILEPUT');
+        case 'print': {
+          if (a.length !== 3) err(n, 'print(よこ, たて, 文字か 数) と 書きます');
+          if (a[2].type === 'Literal' && typeof a[2].value === 'string') { const id = strs.push([...a[2].value].map(ch => tileOf(n, ch))) - 1; ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A1'); popTo('A0'); E('LDA #<S' + id); E('STA PTR'); E('LDA #>S' + id); E('STA PTR+1'); return E('JSR PUTSTR'); }
+          ev(a[0]); push(); ev(a[1]); push(); ev(a[2]); popTo('A1'); popTo('A0'); return E('JSR PUTNUM'); }
+        case 'Math.abs': { ev(a[0]); const l = L(); E('LDA R0+1'); E('BPL ' + l); E('JSR NEG0'); label(l); return; }
+        case 'Math.floor': case 'Math.round': case 'Math.trunc': return ev(a[0]);
+        case 'Math.min': case 'Math.max': { ev(a[0]); push(); ev(a[1]); popTo('R1'); const l = L(); push(); E('LDA R1'); E('PHA'); E('LDA R1+1'); E('PHA'); E('JSR ' + (f === 'Math.min' ? 'LT' : 'GT')); E('LDA R0'); E('TAX'); popTo('R1'); popTo('R0'); E('TXA'); E('BEQ ' + l); E('LDA R1'); E('STA R0'); E('LDA R1+1'); E('STA R0+1'); label(l); return; }
+        case 'sprite.set': case 'tile.set': case 'palette.bg': case 'palette.sprite': return err(n, f + ' は プログラムの いちばん 外に 書きます');
+        default: err(n, (f || 'この 呼び出し') + ' は 使えません');
+      }
+    }
+    const loops = [];
+    const test = (n, no) => { ev(n); const l = L(); E('LDA R0'); E('ORA R0+1'); E('BNE ' + l); E('JMP ' + no); label(l); };
+    function st(n) {
+      switch (n.type) {
+        case 'EmptyStatement': return;
+        case 'BlockStatement': return n.body.forEach(st);
+        case 'ExpressionStatement': {
+          const c = n.expression;
+          if (c.type === 'CallExpression') { const f = name(c.callee);
+            if (f === 'sprite.set') return setTile(c, 0x1000); if (f === 'tile.set') return setTile(c, 0);
+            if (f === 'palette.bg' || f === 'palette.sprite') { const a = c.arguments[0]; if (!a || a.type !== 'ArrayExpression' || a.elements.length > 16) err(c, '色は [ ] で 16 個まで'); a.elements.forEach((e, i) => { pal[(f === 'palette.bg' ? 0 : 16) + i] = num(e, e.value) & 63; }); return; } }
+          return ev(c); }
+        case 'VariableDeclaration': for (const d of n.declarations) {
+          if (d.id.type !== 'Identifier') err(d, 'この 書き方は 使えません');
+          const i = d.init;
+          if (i && i.type === 'ArrayExpression') { const k = fn + '.' + d.id.name, len = i.elements.length; if (len < 1 || len > 127) err(d, '配列は 1〜127 個です'); alloc(k, len); arrs[k] = len; const v = 'V' + vars[k].toString(16); i.elements.forEach((e, j) => { ev(e); E('LDA R0'); E('STA ' + v + '+' + j * 2); E('LDA R0+1'); E('STA ' + v + '+' + (j * 2 + 1)); }); continue; }
+          const m = i && i.type === 'CallExpression' && i.callee.type === 'MemberExpression' && i.callee.property.name === 'fill' && i.callee.object.type === 'NewExpression' && i.callee.object.callee.name === 'Array';
+          if (m) { const len = i.callee.object.arguments[0] && i.callee.object.arguments[0].value, k = fn + '.' + d.id.name; if (!(len >= 1 && len <= 127)) err(d, '配列は 1〜127 個です'); alloc(k, len); arrs[k] = len; const v = 'V' + vars[k].toString(16), l = L(); ev(i.arguments[0] || { type: 'Literal', value: 0 }); E('LDX #0'); label(l); E('LDA R0'); E('STA ' + v + ',X'); E('LDA R0+1'); E('STA ' + v + '+1,X'); E('INX'); E('INX'); E('CPX #' + len * 2); E('BNE ' + l); continue; }
+          const v = decl(d.id.name); if (i) { ev(i); E('LDA R0'); E('STA ' + v); E('LDA R0+1'); E('STA ' + v + '+1'); } }
+          return;
+        case 'IfStatement': { const a = L(), b = L(); test(n.test, a); st(n.consequent); if (n.alternate) { E('JMP ' + b); label(a); st(n.alternate); label(b); } else label(a); return; }
+        case 'WhileStatement': { const a = L(), b = L(); label(a); test(n.test, b); loops.push([b, a]); st(n.body); loops.pop(); E('JMP ' + a); label(b); return; }
+        case 'DoWhileStatement': { const a = L(), b = L(), c = L(); label(a); loops.push([b, c]); st(n.body); loops.pop(); label(c); test(n.test, b); E('JMP ' + a); label(b); return; }
+        case 'ForStatement': { const a = L(), b = L(), c = L(); if (n.init) n.init.type === 'VariableDeclaration' ? st(n.init) : ev(n.init); label(a); if (n.test) test(n.test, b); loops.push([b, c]); st(n.body); loops.pop(); label(c); if (n.update) ev(n.update); E('JMP ' + a); label(b); return; }
+        case 'BreakStatement': if (!loops.length) err(n, 'break は ループの 中で 使います'); return E('JMP ' + loops[loops.length - 1][0]);
+        case 'ContinueStatement': if (!loops.length) err(n, 'continue は ループの 中で 使います'); return E('JMP ' + loops[loops.length - 1][1]);
+        case 'ReturnStatement': if (n.argument) ev(n.argument); return E('RTS');
+        case 'FunctionDeclaration': return;
+        default: err(n, 'この 書き方は 使えません (' + n.type + ')');
+      }
+    }
+    // 関数: 引数は 決まった 場所に 置く (自分自身は 呼べない)
+    for (const n of ast.body) if (n.type === 'FunctionDeclaration') { const f = n.id.name; fn = f; funcs[f] = { node: n, params: n.params.map(p => { if (p.type !== 'Identifier') err(p, '引数は 名前だけ'); return decl(p.name); }) }; fn = ''; }
+    label('MAIN'); ast.body.forEach(st); E('RTS');
+    for (const f in funcs) { fn = f; label('F_' + f); st(funcs[f].node.body); E('RTS'); } fn = '';
+    const per = (div) => Array.from({ length: 96 }, (_, k) => Math.max(8, Math.min(2047, Math.round(1789773 / (div * 440 * Math.pow(2, (k - 57) / 12)) - 1))));
+    const p16 = per(16), p32 = per(32), chunk = (nm, a) => { const o = []; for (let k = 0; k < a.length; k += 16) o.push((k ? '' : nm + ':') + ' .byte ' + a.slice(k, k + 16).join(',')); return o; };
+    // $3F10・$3F14・$3F18・$3F1C は $3F00・$3F04・$3F08・$3F0C と 同じ 場所 (ハードの きまり)。あとから 書く スプライト側で 背景の 色を 上書き しない ように そろえる
+    for (let k = 0; k < 16; k += 4) pal[16 + k] = pal[k];
+    const tail = [].concat(chunk('PERL', p16.map(v => v & 255)), chunk('PERH', p16.map(v => v >> 8 | 8)), chunk('TRL', p32.map(v => v & 255)), chunk('TRH', p32.map(v => v >> 8 | 8)),
+      ...tracks.map((t, k) => chunk('M' + k, t)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
+    const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16));
+    const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
+    const r = asm(text, { chr });
+    if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
+    if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
+    const rom = new Uint8Array(16 + 32768); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 0, 1, 0]); rom.set(r.mem.subarray(0x8000), 16);
+    return { rom, asm: text, vars: (next - 0x400) / 2, code: r.sym.PERL - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
+  }
+  root.fcjs = { build };
+  if (typeof module !== 'undefined') module.exports = { build };
+})(typeof self !== 'undefined' ? self : this);

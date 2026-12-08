@@ -1,0 +1,142 @@
+/* RE-8 の 仮想の 部品 (2026-12-09)。BASIC-HUB の 仮想 PC が I/O ポートで ページと 話すのと 同じ 考え方で、
+   ゲーム機の 使われて いない 番地 $4018〜$401E に 部品を つなぐ。ゲーム機の 中の プログラムは 番地に 書いて 読むだけ。声・タッチ・保存は この ファイル (ページの 側) が する。
+     $4018・$4019 書き … 引数 (下位・上位)。文字列の ときは その 番地 (UTF-8、0 で おわり)
+     $401A 書き 1 うたを よみこむ・2 うたう・3 やめる          読み 0 なし・1 じゅんび・2 うたえる・3 うたって いる・4 うたいおわった   (つくよみちゃん、BASIC-HUB と 同じ utau.js)
+     $401B 書き 1 しゃべる (文字列)・3 やめる                   読み 0 しずか・1 しゃべって いる                      (ずんだもん、BASIC-HUB と 同じ /voice.mp3)
+     $401C 書き 部品の 命令 → 答えを $401D (下位)・$401E (上位) で 読む
+        1 タッチの x (0〜255)・2 y (0〜239)・3 おして いるか (1/0)・4 前に 聞いてから おした 回数 (聞くと 0 に もどる)
+        5 保存した 数を 読む (引数 = 番号 0〜63)・7 保存する 番号を えらぶ (引数)・6 えらんだ 番号に 引数を 保存
+        8 ふるえる (引数 = コマ数)・9 声を 聞く (引数 = えらぶ ことばの 文字列「はい,いいえ」)・10 聞いた 答え (0 まだ・1〜 何番目・255 わからない)
+   保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
+(() => {
+  'use strict';
+  const C = window.RE8CHIP = {};
+  let nes = null, getAc = () => null, key = '', arg = 0, res = 0, slot = 0, gen = 0, cv = null;
+  const ctx = () => getAc();
+  const str = a => { const b = []; for (let i = 0; i < 1024; i++) { const v = nes.cpu.mem[(a + i) & 0xFFFF]; if (!v) break; b.push(v); } return new TextDecoder().decode(new Uint8Array(b)); };
+
+  /* ---- タッチ・カーソル (画面の 座標に なおす) ---- */
+  const T = { x: 0, y: 0, down: 0, count: 0, used: false };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  C.bindCanvas = c => {
+    cv = c;
+    const pos = e => { const r = c.getBoundingClientRect(); T.x = clamp(Math.floor((e.clientX - r.left) / r.width * 256), 0, 255); T.y = clamp(Math.floor((e.clientY - r.top) / r.height * 240), 0, 239); };
+    c.addEventListener('pointerdown', e => { pos(e); T.down = 1; T.count = Math.min(255, T.count + 1); if (T.used) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} } });
+    c.addEventListener('pointermove', e => pos(e));
+    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pos(e); T.down = 0; }));
+  };
+  // タッチを 使う プログラムの ときだけ、画面の 上で 指を うごかしても ページが うごかない ように する
+  const useTouch = () => { if (!T.used) { T.used = true; if (cv) cv.style.touchAction = 'none'; } };
+
+  /* ---- うた (つくよみちゃん)。utau.js は 使う ときに はじめて 読む ---- */
+  let utauP = null, singLoading = 0;
+  const utau = () => utauP || (utauP = new Promise((ok, ng) => {
+    if (window.HUB && HUB.utau) return ok(HUB.utau);
+    const s = document.createElement('script'); s.src = '/utau.js?r=1'; s.onload = () => (window.HUB && HUB.utau ? ok(HUB.utau) : ng(new Error('utau'))); s.onerror = () => { utauP = null; ng(new Error('utau')); }; document.head.appendChild(s);
+  }));
+  const U = () => (window.HUB && HUB.utau) || null;
+  const sing = v => {
+    if (v === 1) { const text = str(arg), g = gen; singLoading = 1; utau().then(u => { if (g !== gen) return; const c = ctx(); if (c) u.load(text, c); }).catch(() => {}).then(() => { if (g === gen) singLoading = 0; }); }
+    else if (v === 2) { const u = U(); if (u) u.go(); }
+    else if (v === 3) { const u = U(); if (u) u.stop(); }
+  };
+  const singState = () => { if (singLoading) return 1; const u = U(); if (!u) return 0; const v = u.state(); return v === 3 && u.over() ? 4 : v; };
+
+  /* ---- 読み上げ (ずんだもん、VOICEVOX)。文の はじめに [なみだめ] などで 声の タイプ ---- */
+  const STYLE = { 'あまあま': 1, 'ツンツン': 7, 'ささやき': 22, 'ヒソヒソ': 38, 'ヘロヘロ': 75, 'なみだめ': 76 };
+  const queue = []; let talking = null;
+  const split = t => { const r = []; for (let x of t.match(/[^。!?！？]+[。!?！？]*/g) || []) { x = x.trim(); if (!/[\p{L}\p{N}]/u.test(x)) continue; if (r.length && r[r.length - 1].length < 6) r[r.length - 1] += x; else for (; x; x = x.slice(80)) r.push(x.slice(0, 80)); } return r; };
+  const urls = text => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
+    return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: '10', p: '10' }, v ? { v: String(v) } : {}, { c: '1' }))); };
+  const pump = async () => {
+    if (talking || !queue.length) return;
+    const me = talking = { src: null, alive: true }, g = gen;
+    const list = urls(queue.shift());
+    for (const u of list) {
+      if (!me.alive || g !== gen) break;
+      try {
+        const c = ctx(); if (!c) break;
+        const r = await fetch(u); if (!r.ok) break;
+        const buf = await c.decodeAudioData(await r.arrayBuffer());
+        if (!me.alive || g !== gen) break;
+        await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = done; s.start(); });
+      } catch (_) { break; }
+    }
+    if (talking === me) talking = null;
+    pump();
+  };
+  const talk = v => {
+    if (v === 1) { queue.push(str(arg)); pump(); }
+    else if (v === 3) { queue.length = 0; if (talking) { talking.alive = false; try { talking.src && talking.src.stop(); } catch (_) {} talking = null; } }
+  };
+
+  /* ---- 音声入力 (LISTEN$ と 同じ): えらぶ ことばを コンマで 区切って おくる → 何番目か (1〜)。聞きとれなければ 255。マイクは はじめの 1 回だけ ことわる ---- */
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let heard = 0, micOk = null, rec = null;
+  const fold = t => t.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。,.!?！？ー〜~]/g, '').toLowerCase();
+  const kana = t => fetch('/kana.json?text=' + encodeURIComponent(t)).then(r => r.json()).then(j => j.kana || t).catch(() => t);
+  const listen = async g => {
+    const words = str(arg).split(/[,、]/).map(x => x.trim()).filter(Boolean);
+    heard = 0;
+    if (!Rec || !words.length) { heard = 255; return; }
+    if (micOk === null) micOk = confirm('この プログラムが マイクで 声を 聞こうと して います。マイクを 使いますか？ (声は ブラウザの 音声認識に 送られます)');
+    if (!micOk) { heard = 255; return; }
+    const r = rec = new Rec(); r.lang = 'ja-JP'; r.maxAlternatives = 10; r.interimResults = false; r.continuous = false;
+    let got = false;
+    const done = v => { if (g === gen && !heard) heard = v; };
+    r.onresult = async e => {
+      got = true;
+      let alts = Array.from(e.results[0], a => a.transcript.trim());
+      try { alts = alts.concat(await Promise.all(alts.map(kana))); } catch (_) {}
+      const f = alts.map(fold), w = words.map(fold);
+      let k = w.findIndex(x => f.includes(x)); if (k < 0) k = w.findIndex(x => f.some(a => a.includes(x)));
+      done(k < 0 ? 255 : k + 1);
+    };
+    r.onerror = () => done(255);
+    r.onend = () => { if (!got) done(255); };
+    setTimeout(() => { try { r.stop(); } catch (_) {} }, 5000);
+    setTimeout(() => done(255), 9000);
+    try { r.start(); } catch (_) { done(255); }
+  };
+
+  /* ---- 保存 (この 端末の 中、ROM ごとに 64 こ) ---- */
+  const KK = () => 're8-keep:' + key;
+  const keepAll = () => { try { const a = JSON.parse(localStorage.getItem(KK()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
+
+  const dev = v => {
+    const s16 = x => (x << 16) >> 16;
+    if (v === 1) { useTouch(); res = T.x; }
+    else if (v === 2) { useTouch(); res = T.y; }
+    else if (v === 3) { useTouch(); res = T.down; }
+    else if (v === 4) { useTouch(); res = T.count; T.count = 0; }
+    else if (v === 5) { const a = keepAll(); res = (a[arg & 63] | 0) & 0xFFFF; }
+    else if (v === 7) slot = arg & 63;
+    else if (v === 6) { const a = keepAll(); while (a.length < 64) a.push(0); a[slot] = s16(arg); try { localStorage.setItem(KK(), JSON.stringify(a)); } catch (_) {} }
+    else if (v === 9) listen(gen);
+    else if (v === 10) res = heard;
+    else if (v === 8) { try { navigator.vibrate && navigator.vibrate(Math.min(2000, (arg & 0xFFFF) * 17)); } catch (_) {} }
+  };
+
+  /* ---- ゲーム機に つなぐ ---- */
+  C.reset = () => { gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.attach = (n, k, ac) => {
+    nes = n; key = k; getAc = ac;
+    const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
+    mm.write = (a, v) => {
+      if (a < 0x4018 || a > 0x401E) return w0(a, v);
+      if (a === 0x4018) arg = (arg & 0xFF00) | v;
+      else if (a === 0x4019) arg = (arg & 0xFF) | v << 8;
+      else if (a === 0x401A) sing(v);
+      else if (a === 0x401B) talk(v);
+      else if (a === 0x401C) dev(v);
+    };
+    mm.load = a => {
+      if (a < 0x401A || a > 0x401E) return l0(a);
+      if (a === 0x401A) return singState();
+      if (a === 0x401B) return talking || queue.length ? 1 : 0;
+      if (a === 0x401D) return res & 0xFF;
+      if (a === 0x401E) return res >> 8 & 0xFF;
+      return 0;
+    };
+  };
+})();

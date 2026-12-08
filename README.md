@@ -1,10 +1,37 @@
 # emu-bit8-game
 
-[RE-8 (emu.satoru.net)](https://emu.satoru.net/) で 動く、8 ビット ゲームの サンプルの ソースです。
+[RE-8 (emu.satoru.net)](https://emu.satoru.net/) の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
 RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
-ここの ソースは JavaScript (使える ものを しぼった もの) で 書いて あり、RE-8 の ページで 6502 の 機械語の ROM に 変換されて、ゲーム機の 中で 動きます。
-ページで そのまま JavaScript を 動かす わけでは ありません。
+プログラムは JavaScript (使える ものを しぼった もの) で 書き、RE-8 の コンパイラが 6502 の 機械語の ROM に します。
+書いた プログラムは かならず ゲーム機の 中で 動きます。ページで そのまま JavaScript を 動かす ことは ありません。
+
+## フォルダ
+
+| フォルダ | 中身 |
+|---|---|
+| `re8/` | サイトの 本体 (emu.satoru.net に 置いて いる もの そのまま) |
+| `samples/` | 自作の ゲームの ソース |
+| `tools/` | サンプルを コマンドで ROM に する 道具 |
+
+## re8/
+
+| ファイル | 中身 |
+|---|---|
+| `index.html` | ページ (ゲームの 一覧・ゲーム機の 画面・プログラムを 書く 画面) |
+| `fcjs.js` | コンパイラ: JavaScript → 6502 の アセンブリ。自前の OS (画面・音・入力) も ここ |
+| `asm.js` | 6502 の アセンブラ (2 パス) |
+| `chip.js` | 仮想の 部品。ゲーム機の あいて いる 番地 $4018〜$401E に つなぎ、うた・読み上げ・タッチ・保存・ふるえる・音声入力を ページの 側で する |
+| `font8.js` | 8×8 の 字 (英数字は 仮想 PC の BIOS の 字、かなと 記号は 美咲ゴシック第2) |
+| `fit.js` | スマホで 画面を ちょうど よく 見せる |
+| `run.cgi` | `/run/ID` の ページ (SNS の カード用に ゲームの 名前と 絵を 入れる) |
+| `admin.cgi`・`admin/` | ゲームを のせる 前の、作者の 同意の 管理 (id/pw の 中)。同意を 得た ゲームだけを 公開の 一覧に 出す |
+| `kana.cgi` | 音声入力で 聞きとった 漢字を ひらがなに する |
+| `acorn.js` | JavaScript の パーサー (acorn、MIT) |
+| `jsnes.min.js` | ゲーム機の エミュレータ (JSNES、Apache License 2.0) |
+
+ゲームの 台帳・同意の 記録・ほかの 人の ゲームの ROM は 入れて いません。
+歌声 (`/utau.js` など) と 読み上げ (`/voice.mp3`) は、BASIC-HUB (basic.satoru.net) の ものを サーバーで 通して 使って います。この リポジトリには 入って いません。
 
 ## samples/
 
@@ -18,9 +45,17 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ## 動かしかた
 
+ページで:
+
 1. https://emu.satoru.net/ を 開く
 2. ≡ の メニューから プログラムの 画面に して、ファイルの 中身を はりつける
 3. ▶ 実行
+
+コマンドで ROM に する (node が いります):
+
+    node tools/build.js quiz     # samples/quiz.js → samples/quiz.nes
+
+できた ROM は、サイトに 置いて いる ROM と 同じ ものに なります。
 
 ## 使える もの (かんたんに)
 
@@ -39,4 +74,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ## ライセンス
 
-MIT License (`LICENSE`)。
+- この リポジトリの 自作の 部分: MIT License (`LICENSE`)
+- `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
+- `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
+- `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
