@@ -40,6 +40,7 @@
   #games button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
   #games button[data-own] span::before { content: "サンプル"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #9fe870; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
   #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
+  button.tmpcart { position: fixed; z-index: 59; opacity: 0; pointer-events: none; margin: 0; padding: 0; border: 0; }
   button.flycart { position: fixed; z-index: 60; margin: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
   .tvfx { position: absolute; z-index: 59; overflow: hidden; border-radius: 6px; background: #000; pointer-events: none; } .tvfx canvas { display: block; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; image-rendering: pixelated; } .tvfx div { position: absolute; box-shadow: 0 0 0 9999px #000, 0 0 14px 4px rgba(255,255,255,.7); }
   .cslot { position: fixed; z-index: 61; height: 6px; margin-top: -3px; background: #0b0a08; border-radius: 3px; box-shadow: 0 0 0 1px #5a554b, inset 0 2px 2px rgba(0,0,0,.8); pointer-events: none; }
@@ -389,9 +390,15 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
   else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
 loadGames().then(route);
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
-async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer());
-  if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r; }
-  setHash(''); markGame(null); runRom(u, f.name); }
+async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer()), name = f.name;
+  if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r;
+    name = f.name.replace(/\.(jpe?g|png)$/i, '').replace(/-(cart|re8)$/, '').replace(/_/g, ' ').trim() || 'しゃしんの ROM';
+    // 写真の カセットを 画面の 下から とばして さす (一覧の カセットと 同じ 動き)
+    const b = document.createElement('button'); b.className = 'tmpcart'; b.style.setProperty('--c', r.col); b.innerHTML = '<img alt=""><span></span>'; b.querySelector('img').src = r.label; b.querySelector('span').textContent = name;
+    const w = Math.min(150, innerWidth * .4); Object.assign(b.style, { left: (innerWidth - w) / 2 + 'px', top: innerHeight - w * .9 - 12 + 'px', width: w + 'px' }); document.body.appendChild(b);
+    await new Promise(ok => b.querySelector('img').complete ? ok() : b.querySelector('img').onload = ok);
+    try { setHash(''); markGame(null); await insertCart(b); } finally { b.remove(); } runRom(u, name); return; }
+  setHash(''); markGame(null); runRom(u, name); }
 $('mgo').onclick = () => { const p = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nsound.chip("' + $('mchip').value + '");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
 // ゲームパッド (ブラウザに つないだ 本物の パッド)。1 つめ = 1 人目、2 つめ = 2 人目 (stick(1)・strig(1)・pad(1))。ボタンを 一度 押すと ブラウザに 見える
 const GPK = { 0: 'A', 1: 'B', 2: 'B', 3: 'A', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' }, gpWas = [{}, {}];
@@ -486,7 +493,7 @@ const PHOTO = (() => {
       const bytes = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = bit(from * 8 + j); if (b < 0) return null; o[j >> 3] |= b << (7 - (j & 7)); } return o; };
       const h0 = bytes(0, 3); if (!h0 || h0[0] !== 0x52 || h0[1] !== 0x38 || h0[2] > 1) continue;
       const hd = bytes(0, 15); if (!hd) continue; const v = new DataView(hd.buffer), n = v.getUint32(3); if (n < 1 || n > 1 << 20) continue;
-      const data = bytes(15, n); if (!data) continue; return { data, flag: hd[2], len: v.getUint32(7), want: v.getUint32(11) };
+      const data = bytes(15, n); if (!data) continue; return { data, flag: hd[2], len: v.getUint32(7), want: v.getUint32(11), y0 };
     }
     return null;
   }
@@ -509,17 +516,27 @@ const PHOTO = (() => {
     const rom = flag ? await zip(all, 'd') : all; if (!rom || rom.length !== len0 || crc(rom) !== want) throw new Error('crc');
     return rom;
   }
+  // 絵から カセットの ラベルと 色を とる (さす 動きに 使う)。この サイトの カセットの 絵なら ラベルの ところ、写真なら まん中を 4:3 で
+  function look(c, g, y0) {
+    const ph = y0 ? y0 - 8 : c.height, o = document.createElement('canvas'); o.width = 256; o.height = 192; const og = o.getContext('2d');
+    let col = '#c8412f';
+    if (c.width === 640 && ph === 520) { const d = g.getImageData(14, 260, 1, 1).data; col = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; og.imageSmoothingEnabled = false; og.drawImage(c, 70.4, 64, 499.2, 374.4, 0, 0, 256, 192); }
+    else { const w = Math.min(c.width, ph * 4 / 3), h = w * 3 / 4; og.drawImage(c, (c.width - w) / 2, (ph - h) / 2, w, h, 0, 0, 256, 192); }
+    return { label: o.toDataURL(), col };
+  }
   async function take(f) {
-    const u = new Uint8Array(await f.arrayBuffer()); if (u[0] === 0xFF && u[1] === 0xD8) { const r = await fromJpeg(u).catch(() => null); if (r) return r; }
+    const u = new Uint8Array(await f.arrayBuffer()); let rom = null;
+    if (u[0] === 0xFF && u[1] === 0xD8) rom = await fromJpeg(u).catch(() => null);
     const img = await bmp(f), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const p = g.getImageData(0, 0, img.width, img.height).data;
     const pn = fromPanel(p, img.width, img.height);
-    if (pn) { const rom = pn.flag ? await zip(pn.data, 'd') : pn.data; if (!rom || rom.length !== pn.len || crc(rom) !== pn.want) throw new Error('crc'); return rom; }
+    if (!rom && pn) { rom = pn.flag ? await zip(pn.data, 'd') : pn.data; if (!rom || rom.length !== pn.len || crc(rom) !== pn.want) throw new Error('crc'); }
+    if (rom) return Object.assign(rom, look(c, g, pn && pn.y0));
     const read = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = from * 8 + j, px = Math.floor(b / 3) * 4 + b % 3; if (px >= p.length) return null; o[j >> 3] |= (p[px] & 1) << (7 - (j & 7)); } return o; };
     const h = read(0, 12); if (!h || String.fromCharCode(...h.slice(0, 4)) !== 'RE8P') return null;
     const v = new DataView(h.buffer), n = v.getUint32(4); if (n < 16 || n > 1 << 20) return null;
-    const rom = read(12, n); if (!rom || crc(rom) !== v.getUint32(8)) throw new Error('crc');
-    return rom;
+    rom = read(12, n); if (!rom || crc(rom) !== v.getUint32(8)) throw new Error('crc');
+    return Object.assign(rom, look(c, g, 0));
   }
   // カセットの 絵: 一覧の カセットと 同じ 形。ラベルは いまの 画面、下に 名前。この 絵の 中に ROM が 入る
   function cart(rom, title, col, screen) {
