@@ -787,6 +787,8 @@ MSTL: LDA #0
         // 声を 聞く (LISTEN$ と 同じ): listen("はい,いいえ") → 1 か 2、わからなければ 0。聞きおわるまで まつ
         case 'listen': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'listen("はい,いいえ") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1, l = L(), l2 = L();
           E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #9'); E('STA $401C'); label(l); E('JSR VSYNC'); E('LDA #10'); E('STA $401C'); E('LDA $401D'); E('BEQ ' + l); E('CMP #255'); E('BNE ' + l2); E('LDA #0'); label(l2); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
+        // ずんだもん: zunda(0) 出さない・zunda(1) 声の ときだけ (はじめ)・zunda(2) いつも
+        case 'zunda': { if (a.length !== 1) err(n, 'zunda(0〜2) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA #0'); E('STA $4019'); E('LDA #11'); return E('STA $401C'); }
         case 'rumble': { if (a.length > 1) err(n, 'rumble(コマ数) と 書きます'); if (a.length) ev(a[0]); else lit(10); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #8'); return E('STA $401C'); }
         case 'sprite.put': args(n, ['A0', 'A1', 'A2', 'A3', 'A4'], 4); return E('JSR SPRPUT');
         case 'sprite.hide': args(n, ['A0'], 1); return E('JSR SPRHIDE');

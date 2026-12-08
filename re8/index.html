@@ -65,6 +65,20 @@
   .snd { margin: 8px 0; } .snd summary { cursor: pointer; color: #ffd23f; } .snd input { width: 100%; box-sizing: border-box; margin: 3px 0; background: #111; color: #e8e2d2; border: 1px solid #5a554b; border-radius: 6px; padding: 7px; font: 13px ui-monospace, monospace; }
   small.c a { color: #9fc5ff; }
   code { background: #111; padding: 1px 5px; border-radius: 4px; } small.c { color: #8f8878; }
+/* ずんだもん (BASIC-HUB の style.css と 同じ) */
+.zunda { position: fixed; right: 6px; bottom: -118px; width: 170px; height: 249px; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .7s;   /* 出る・きえる ときは その場で ふわっと (下へ しずまない) */ touch-action: none; user-select: none; -webkit-user-select: none; }
+.zunda.on { opacity: 1; transform: none; pointer-events: auto; cursor: grab; }
+.zunda.drag { transition: opacity .7s; cursor: grabbing; z-index: 1000; }   /* つかんで いる あいだ */
+.zunda.back { transition: opacity .7s, transform 1.5s cubic-bezier(.25, 1.35, .45, 1), clip-path .9s ease-out; pointer-events: none; }   /* はなすと ゆっくり ばねで もどる。もどる あいだは 下の ボタンを おせる */
+.zunda i { display: block; position: relative; overflow: hidden; width: 100%; height: 100%; transform-origin: 50% 100%; animation: z-sway 2.4s ease-in-out infinite alternate; }
+.zunda.sing i { animation: z-sing 1.1s ease-in-out infinite alternate; }   /* うたう ときは リズムに のって 大きく ゆれる */
+@keyframes z-sing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }   /* うたう ときの 左右の ゆれは ここ だけ (絵は 首を まっすぐ に して ある ので、かくかく しない) */
+.zunda.drag i { animation: none; }
+.zunda i img { position: absolute; left: 0; top: 0; width: 800%; height: 500%; max-width: none; will-change: transform; pointer-events: none; user-select: none; -webkit-user-drag: none; }   /* コマは transform で ずらす */
+.zunda.anch { right: auto; bottom: auto; } .zunda.anch { clip-path: inset(0 var(--zr, 0px) 47% 0); } .zunda.anch.drag { clip-path: inset(0 0 0 0); }   /* プレイヤーの 画面の 右下: 下半身と、画面から はみでる ところを かくす。ひっぱって いる ときは 全身、はなすと もどりながら また 上半身だけに なる */
+@keyframes z-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+@media (max-width: 700px) { .zunda { width: 114px; height: 166px; bottom: -79px; right: 0; } }
+@media (prefers-reduced-motion: reduce) { .zunda { transition: opacity .3s; transform: none; } .zunda i { animation: none; } }
 </style>
 </head>
 <body>
@@ -87,7 +101,7 @@
   </details>
   <textarea id="src" class="prog" spellcheck="false" aria-label="プログラム"></textarea>
   <p class="prog">使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
-  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>frame()</code> <code>vsync()</code><br>
+  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>frame()</code> <code>vsync()</code><br>
   字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
   画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span> 本)</h2>
@@ -95,15 +109,15 @@
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
-  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めて いて、さらに 掲載の 同意を いただいた もので、ROM は そのまま 置いて います。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
+  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めて いて、さらに 掲載の 同意を いただいた もので、ROM は そのまま 置いて います。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く…</button></div>
 <script src="acorn.js"></script>
 <script src="jsnes.min.js"></script>
 <script src="font8.js?v=6137326a"></script>
 <script src="asm.js?v=6137326a"></script>
-<script src="fcjs.js?v=dded2bc5"></script>
-<script src="chip.js?v=d445c0fb"></script>
+<script src="fcjs.js?v=d4e531a3"></script>
+<script src="chip.js?v=4536c982"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=315be43b"></script>
 <script>

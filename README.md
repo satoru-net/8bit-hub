@@ -31,7 +31,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `jsnes.min.js` | ゲーム機の エミュレータ (JSNES、Apache License 2.0) |
 
 ゲームの 台帳・同意の 記録・ほかの 人の ゲームの ROM は 入れて いません。
-歌声 (`/utau.js` など) と 読み上げ (`/voice.mp3`) は、BASIC-HUB (basic.satoru.net) の ものを サーバーで 通して 使って います。この リポジトリには 入って いません。
+歌声 (`/utau.js` など)・読み上げ (`/voice.mp3`)・ずんだもんの 絵と うごき (`/zunda.js`・`/live2d/zunda-*.png`。Live2D: ずんだもん、イラスト 坂本アヒル / モデリング Live2D Inc.) は、BASIC-HUB (basic.satoru.net) の ものを サーバーで 通して 使って います。この リポジトリには 入って いません。
 
 ## samples/
 
@@ -69,6 +69,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
   - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()`
   - 保存: `keep.save(番号, 数)` `keep.load(番号)`
   - そのほか: `rumble(コマ数)` `menu(よこ, たて, "A,B,C")` `listen("はい,いいえ")`
+  - ずんだもん: `zunda(0)` 出さない・`zunda(1)` 声の ときだけ (はじめは これ)・`zunda(2)` いつも 出す。歌う・しゃべる あいだ、画面の 右下で 口と 手を うごかす
 
 歌声は つくよみちゃんUTAU音源 (CV.夢前黎)、読み上げの 声は VOICEVOX:ずんだもん です (どちらも RE-8 の ページの 側で 使う もの。この リポジトリには 入って いません)。
 

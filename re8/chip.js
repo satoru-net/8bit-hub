@@ -7,6 +7,7 @@
         1 タッチの x (0〜255)・2 y (0〜239)・3 おして いるか (1/0)・4 前に 聞いてから おした 回数 (聞くと 0 に もどる)
         5 保存した 数を 読む (引数 = 番号 0〜63)・7 保存する 番号を えらぶ (引数)・6 えらんだ 番号に 引数を 保存
         8 ふるえる (引数 = コマ数)・9 声を 聞く (引数 = えらぶ ことばの 文字列「はい,いいえ」)・10 聞いた 答え (0 まだ・1〜 何番目・255 わからない)
+        11 ずんだもん (引数 0 出さない・1 声の ときだけ・2 いつも)
    保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
 (() => {
   'use strict';
@@ -48,10 +49,14 @@
   const split = t => { const r = []; for (let x of t.match(/[^。!?！？]+[。!?！？]*/g) || []) { x = x.trim(); if (!/[\p{L}\p{N}]/u.test(x)) continue; if (r.length && r[r.length - 1].length < 6) r[r.length - 1] += x; else for (; x; x = x.slice(80)) r.push(x.slice(0, 80)); } return r; };
   const urls = text => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
     return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: '10', p: '10' }, v ? { v: String(v) } : {}, { c: '1' }))); };
-  const pump = async () => {
+  let an = null, anBuf = null, talkStyle = 0;
+  const analyser = c => { if (!an || an.context !== c) { an = c.createAnalyser(); an.fftSize = 1024; an.connect(c.destination); anBuf = null; } return an; };
+  const talkLevel = () => { if (!an || !talking) return 0; if (!anBuf) anBuf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(anBuf); let q = 0; for (let i = 0; i < anBuf.length; i++) q += anBuf[i] * anBuf[i]; return Math.sqrt(q / anBuf.length); };
+const pump = async () => {
     if (talking || !queue.length) return;
     const me = talking = { src: null, alive: true }, g = gen;
-    const list = urls(queue.shift());
+    const text = queue.shift(), m = text.normalize('NFC').match(/^\s*\[([^\]]{2,8})\]/); talkStyle = (m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')]) || 0;
+    const list = urls(text);
     for (const u of list) {
       if (!me.alive || g !== gen) break;
       try {
@@ -59,7 +64,7 @@
         const r = await fetch(u); if (!r.ok) break;
         const buf = await c.decodeAudioData(await r.arrayBuffer());
         if (!me.alive || g !== gen) break;
-        await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; s.connect(c.destination); s.onended = done; s.start(); });
+        await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; s.connect(analyser(c)); s.onended = done; s.start(); });
       } catch (_) { break; }
     }
     if (talking === me) talking = null;
@@ -99,6 +104,23 @@
     try { r.start(); } catch (_) { done(255); }
   };
 
+  /* ---- ずんだもん (BASIC-HUB と 同じ zunda.js と 絵)。歌う・しゃべる あいだ、画面の 右下に 出て 口を うごかす ----
+     zunda(0) 出さない・zunda(1) 声の ときだけ (はじめは これ)・zunda(2) いつも 出す (だまって いる ときは まばたき) */
+  let zmode = 1, zkind = '', zoffT = 0, zjs = null;
+  const zlib = () => zjs || (zjs = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = '/zunda.js?r=1'; s.onload = () => (window.HUB && HUB.zundaFig ? ok(HUB.zundaFig) : ng()); s.onerror = () => { zjs = null; ng(); }; document.head.appendChild(s); }));
+  const zfig = () => {
+    const u = U(), singing = !!(u && u.state() === 3 && !u.over()), talk = !!(talking || queue.length);
+    const k = !zmode || !cv ? '' : talk ? 'talk' + talkStyle : singing ? 'sing' : zmode === 2 ? 'idle' : '';
+    if (k === zkind) { clearTimeout(zoffT); zoffT = 0; return; }
+    if (!k) { if (!zoffT && zkind) zoffT = setTimeout(() => { zoffT = 0; zkind = ''; zlib().then(z => z.hide()).catch(() => {}); }, zmode ? 700 : 0); return; }   // 文と 文の あいだで ちらつかない ように すこし まつ
+    clearTimeout(zoffT); zoffT = 0; zkind = k;
+    zlib().then(z => { if (zkind !== k) return;
+      if (k === 'sing') z.show(() => (u && u.level ? u.level() : 0), 0, true, cv);
+      else if (k === 'idle') z.show(() => 0, 0, false, cv);
+      else z.show(talkLevel, talkStyle, false, cv); }).catch(() => {});
+  };
+  setInterval(() => { if (nes) zfig(); }, 150);
+
   /* ---- 保存 (この 端末の 中、ROM ごとに 64 こ) ---- */
   const KK = () => 're8-keep:' + key;
   const keepAll = () => { try { const a = JSON.parse(localStorage.getItem(KK()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
@@ -112,13 +134,14 @@
     else if (v === 5) { const a = keepAll(); res = (a[arg & 63] | 0) & 0xFFFF; }
     else if (v === 7) slot = arg & 63;
     else if (v === 6) { const a = keepAll(); while (a.length < 64) a.push(0); a[slot] = s16(arg); try { localStorage.setItem(KK(), JSON.stringify(a)); } catch (_) {} }
+    else if (v === 11) { zmode = Math.min(2, arg & 0xFF); zfig(); if (zmode) zlib().then(z => z.preload && z.preload(0)).catch(() => {}); }
     else if (v === 9) listen(gen);
     else if (v === 10) res = heard;
     else if (v === 8) { try { navigator.vibrate && navigator.vibrate(Math.min(2000, (arg & 0xFFFF) * 17)); } catch (_) {} }
   };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
