@@ -71,13 +71,13 @@ function turk() { bgm("T126V12[L16O4BAG+AO5C8R8DC<B>CO5E8R8FED+EO5BAG+ABAG+AO6C4
 function scene1() {
   cls();
   print(4, 26, "がめんを タッチするのだ!");
-  talk("がめんを タッチするのだ!", 13);
-  for (w = 0; w < 480; w++) {
-    a = (w / 3) % 32;
+  talk("がめんを タッチするのだ!", 15);
+  for (w = 0; w < 110; w++) {
+    a = w % 32;
     for (k = 0; k < 8; k++) { q = (a + k * 4) % 32; sprite.put(k, 1, 124 + FX[q], 92 + FY[q], k % 4); }
-    sprite.put(8, 2, 124, 92, (w / 20) % 4);
-    b = 31 - (w / 2) % 32;
-    for (k = 0; k < 8; k++) { q = (b + k * 3) % 32; sprite.put(9 + k, LET[k], 124 + LX[q], 92 + LY[q], (k + w / 16) % 4); }
+    sprite.put(8, 2, 124, 92, (w / 8) % 4);
+    b = 31 - (w * 2) % 32;
+    for (k = 0; k < 8; k++) { q = (b + k * 3) % 32; sprite.put(9 + k, LET[k], 124 + LX[q], 92 + LY[q], (k + w / 6) % 4); }
     tick();
   }
 }
@@ -99,14 +99,14 @@ function wstars(n) { for (v = 0; v < n; v++) { stars(); tick(); } }
 function scene2() {
   cls();
   for (k = 0; k < 12; k++) { SX[k] = 8 + rnd(236); SY[k] = 8 + rnd(36); if (k % 2) SY[k] = 160 + rnd(28); SP[k] = 0; }
-  for (k = 0; k < 4; k++) { big(k, 1 + k % 2); beep(NOTE[k]); wstars(14); }
+  for (k = 0; k < 4; k++) { big(k, 1 + k % 2); beep(NOTE[k]); wstars(6); }
   print(8, 18, "ようこそ 8ビットの せかいへ");
-  talk("ようこそ、8ビットの せかいへ", 13);
-  wstars(60);
+  talk("ようこそ、8ビットの せかいへ", 15);
+  wstars(40);
   print(6, 21, "プログラムで えも おとも つくれるのだ");
-  talk("プログラムで、えも おとも つくれるのだ", 13);
-  for (g = 0; g < 4; g++) for (k = 0; k < 4; k++) { big(k, 3); beep(NOTE[k] / 2); wstars(3); big(k, 1 + (k + g) % 2); wstars(3); }
-  wstars(90);
+  talk("プログラムで、えも おとも つくれるのだ", 15);
+  for (g = 0; g < 3; g++) for (k = 0; k < 4; k++) { big(k, 3); beep(NOTE[k] / 2); wstars(2); big(k, 1 + (k + g) % 2); wstars(2); }
+  wstars(30);
 }
 
 // 3: あんな ゲームも こんな ゲームも
@@ -117,29 +117,29 @@ function blocks() {
 function scene3() {
   cls();
   print(2, 1, "あんな ゲームも");
-  talk("あんな ゲームも", 13);
+  talk("あんな ゲームも", 15);
   for (k = 0; k < 10; k++) AL[k] = 1;
   ix = 40; idir = 1; hy = 0; bx = 120; by = 176; vx = 3; vy = -2;
-  for (w = 0; w < 660; w++) {
-    if (w === 150) { print(2, 13, "こんな ゲームも"); talk("こんな ゲームも", 13); blocks(); }
-    if (w === 480) { print(0, 1, "                                "); print(1, 1, "ぜんぶ JavaScriptで うごくのだ!"); talk("ぜんぶ ジャバスクリプトで うごくのだ!", 13); }
+  for (w = 0; w < 190; w++) {
+    if (w === 45) { print(2, 13, "こんな ゲームも"); talk("こんな ゲームも", 15); blocks(); }
+    if (w === 135) { print(0, 1, "                                "); print(1, 1, "ぜんぶ JavaScriptで うごくのだ!"); talk("ぜんぶ ジャバスクリプトで うごくのだ!", 15); }
     // うちゅうじん
-    if (w % 4 === 0) { ix += idir * 2; if (ix > 100 || ix < 16) idir = -idir; }
+    if (w % 2 === 0) { ix += idir * 3; if (ix > 100 || ix < 16) idir = -idir; }
     e = 0;
-    for (k = 0; k < 10; k++) { if (AL[k]) { e++; sprite.put(k, 5 + (w / 16) % 2, ix + (k % 5) * 24, 28 + (k / 5) * 14, 1 + k / 5); } else sprite.hide(k); }
+    for (k = 0; k < 10; k++) { if (AL[k]) { e++; sprite.put(k, 5 + (w / 6) % 2, ix + (k % 5) * 24, 28 + (k / 5) * 14, 1 + k / 5); } else sprite.hide(k); }
     if (e === 0) for (k = 0; k < 10; k++) AL[k] = 1;
-    hx = 120 + FX[(w / 2) % 32] * 2;
+    hx = 120 + FX[w % 32] * 2;
     sprite.put(10, 7, hx, 84, 2);
-    if (hy <= 0 && w % 24 === 0) { hy = 76; px = hx; beep(60); }
+    if (hy <= 0 && w % 8 === 0) { hy = 76; px = hx; beep(60); }
     if (hy > 0) {
-      hy -= 4; sprite.put(11, 8, px, hy, 0);
+      hy -= 8; sprite.put(11, 8, px, hy, 0);
       for (k = 0; k < 10; k++) if (AL[k] && Math.abs(px - (ix + (k % 5) * 24)) < 8 && Math.abs(hy - (28 + (k / 5) * 14)) < 8) { AL[k] = 0; hy = 0; beep(400); }
       if (hy < 20) hy = 0;
       if (hy <= 0) sprite.hide(11);
     }
     // ブロックくずし
-    if (w >= 150) {
-      bx += vx; by += vy;
+    if (w >= 45) {
+      bx += vx * 2; by += vy * 2;
       if (bx < 8 || bx > 240) { vx = -vx; bx += vx * 2; beep(250); }
       if (by < 112) { vy = -vy; by = 112; beep(250); }
       if (by > 196) { vy = -vy; by = 196; beep(320); }
@@ -159,42 +159,42 @@ function scene4() {
   print(5, 1, "RE-8 の どくじ きのう");
   print(4, 4, "うたも うたえる");
   print(6, 6, "sing.load(...)");
-  talk("うたも うたえるのだ", 13); talk.wait();
+  talk("うたも うたえるのだ", 15); talk.wait();
   bgm.stop();
-  sing.load("T110O4L8Cら Dら Eら Fら G4う G4た A8の G8し F4い E4な D2の C2だ");
+  sing.load("T140O4L8Cう Eた G4お >C4う");
   while (sing.state() !== 2) tick();
   sing.go();
   while (sing.state() !== 4) tick();
   turk();
   print(4, 9, "おしゃべりも できる");
   print(6, 11, "talk(\"こんにちは\")");
-  talk("こんにちは なのだ!", 13); talk.wait(); waitf(30);
+  talk("こんにちは なのだ!", 15); talk.wait();
   print(4, 14, "JavaScriptで かける");
   print(6, 16, "for (i = 0; i < 3; i++)");
-  talk("ジャバスクリプトで かけるのだ", 13); talk.wait(); waitf(120);
+  talk("ジャバスクリプトで かけるのだ", 15); talk.wait(); waitf(30);
 }
 
 // 5: はなび
 function scene5() {
   cls();
   print(3, 12, "RE-8で ゲームを つくるのだ!");
-  talk("アールイーエイトで、ゲームを つくるのだ!", 13);
+  talk("アールイーエイトで、ゲームを つくるのだ!", 15);
   print(7, 26, "はなび たーまやー!");
-  talk("はなび、たーまやー!", 13);
-  for (g = 0; g < 9; g++) {
+  talk("はなび、たーまやー!", 15);
+  for (g = 0; g < 5; g++) {
     x = 40 + rnd(176); y = 24 + rnd(56); e = g % 4;
-    for (w = 0; w < 24; w++) { sprite.put(16, 12, x, 200 - (200 - y) * w / 24, 0); beep(40 + w * 4); tick(); }
+    for (w = 0; w < 14; w++) { sprite.put(16, 12, x, 200 - (200 - y) * w / 14, 0); beep(40 + w * 7); tick(); }
     sprite.hide(16); beep(900);
     for (v = 1; v < 12; v++) {
       for (k = 0; k < 16; k++) {
         a = x + CX[k * 2] * v / 5; b = y + CY[k * 2] * v / 8;
         if (a < 0 || a > 248 || b < 0 || b > 232) sprite.hide(k); else sprite.put(k, 11, a, b, (e + v / 4) % 4);
       }
-      tick(); tick();
+      tick();
     }
     for (k = 0; k < 16; k++) sprite.hide(k);
   }
-  waitf(90);
+  waitf(40);
 }
 
 while (true) {
