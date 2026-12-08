@@ -84,17 +84,6 @@
 @media (prefers-reduced-motion: reduce) { .zunda { transition: opacity .3s; transform: none; } .zunda i { animation: none; } }
 </style>
 <style>
-  /* ブラウン管の 見た目: 画面の 上に すじ・すみの 暗さ・ガラスの ふくらみを 重ね、絵は 少し にじませる */
-  #crt { position: absolute; z-index: 5; pointer-events: none; overflow: hidden; border-radius: 6px; display: none; }
-  html.crt #crt { display: block; }
-  #crt i { position: absolute; inset: 0; }
-  #crt .sl { background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) 45%, rgba(0,0,0,.42) 55%, rgba(0,0,0,.42) 100%); background-size: 100% calc(100% / 240); }
-  #crt .ag { background: repeating-linear-gradient(to right, rgba(255,40,40,.07) 0 1px, rgba(40,255,40,.07) 1px 2px, rgba(60,60,255,.07) 2px 3px); mix-blend-mode: screen; }
-  #crt .vg { background: radial-gradient(ellipse 75% 70% at 50% 50%, rgba(0,0,0,0) 55%, rgba(0,0,0,.6) 100%); box-shadow: inset 0 0 28px 6px rgba(0,0,0,.75); }
-  #crt .gl { background: radial-gradient(ellipse 60% 35% at 32% 18%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); animation: crtf .12s steps(2) infinite; }
-  @keyframes crtf { 50% { opacity: .85; } }
-  html.crt #cv { image-rendering: auto; filter: blur(.45px) saturate(1.25) contrast(1.12) brightness(1.12) drop-shadow(0 0 2px rgba(255,255,255,.35)); }
-  #crtb[aria-pressed=true] { background: #ffd23f; }
   #savewin { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.72); }
   #savewin .sw { max-width: 560px; width: 100%; max-height: 100%; overflow: auto; background: #2b2924; border: 2px solid #ffd23f; border-radius: 12px; padding: 12px; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
   #savewin img { display: block; max-width: 100%; max-height: 58vh; margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
@@ -106,7 +95,7 @@
 <div class="wrap">
   <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
   <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><button id="crtb" aria-pressed="false" title="ブラウン管の 見た目">📺</button><input id="rom" type="file" accept=".nes,image/png,image/jpeg" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept=".nes,image/png,image/jpeg" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -441,17 +430,6 @@ addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k
 addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { btn(k, 0); lit(k, 0); } });
 </script>
 <script>
-/* ---- ブラウン管: #cv の 上に 重ねる (はばや 位置が かわったら ついて いく)。はじめは オン ---- */
-(() => {
-  const cv = document.getElementById('cv'), d = document.createElement('div'), b = document.getElementById('crtb'); d.id = 'crt'; d.innerHTML = '<i class="sl"></i><i class="ag"></i><i class="vg"></i><i class="gl"></i>'; document.body.appendChild(d);
-  const on = () => { try { return localStorage.getItem('re8-crt') !== '0'; } catch (_) { return true; } };
-  const set = v => { document.documentElement.classList.toggle('crt', v); b.setAttribute('aria-pressed', v); };
-  b.onclick = () => { const v = !on(); try { localStorage.setItem('re8-crt', v ? '1' : '0'); } catch (_) {} set(v); };
-  set(on()); let last = '';
-  (function place() { const r = cv.getBoundingClientRect(), k = [r.left + scrollX + cv.clientLeft, r.top + scrollY + cv.clientTop, cv.clientWidth, cv.clientHeight].map(Math.round), key = k.join();
-    if (key !== last) { last = key; Object.assign(d.style, { left: k[0] + 'px', top: k[1] + 'px', width: k[2] + 'px', height: k[3] + 'px', visibility: k[2] ? '' : 'hidden' }); }
-    requestAnimationFrame(place); })();
-})();
 /* ---- 写真の 中に ROM: 色 (R・G・B) の いちばん 下の けたに 1 ビットずつ かくす。見た目は ほぼ かわらない ----
    はじめの 12 バイト: "RE8P"・長さ (4)・CRC32 (4)。PNG で 保存する (JPEG に すると こわれる) */
 const PHOTO = (() => {
@@ -475,21 +453,23 @@ const PHOTO = (() => {
      欄は 1 つ 64KB まで なので 分けて 入れる。中身は "RE8ROM\0"・番号・全部の 数・圧縮の 有無・CRC32・元の 長さ・データ */
   const zip = async (u, how) => { try { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(how === 'c' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer()); } catch (_) { return null; } };
   const TAG = [0x52, 0x45, 0x38, 0x52, 0x4F, 0x4D, 0];
-  /* 絵の 下の もよう: 4×4 ドットの 白・黒で 1 ビット (JPEG で 作り直されても 読める 大きさ)。8 ドットごとの 行から 始まる。
+  /* 絵の 下の もよう: 2×2 ドットの 白・黒で 1 ビット (JPEG で 画質 30 まで 作り直されても 読める 大きさ。前は 4×4)。8 ドットごとの 行から 始まる。
      はじめに "R8"・圧縮・長さ (4)・元の 長さ (4)・CRC32 (4) の 15 バイト、その あとに データ。iPhone などが おまけの 欄を けしても これで 読める */
   const DARK = '#1d1b17', LIGHT = '#ece6d4';
   function panel(c, data, flag, rom) {
     const head = new Uint8Array(15), v = new DataView(head.buffer); head.set([0x52, 0x38, flag]); v.setUint32(3, data.length); v.setUint32(7, rom.length); v.setUint32(11, crc(rom));
     const all = new Uint8Array(15 + data.length); all.set(head); all.set(data, 15);
-    const W = c.width - c.width % 8, cols = W / 4, bits = all.length * 8, rows = Math.ceil(bits / cols), y0 = Math.ceil(c.height / 8) * 8 + 8, H = y0 + Math.ceil(rows / 2) * 8 + 8;
+    const C = 2, W = c.width - c.width % 8, cols = W / C, bits = all.length * 8, rows = Math.ceil(bits / cols), y0 = Math.ceil(c.height / 8) * 8 + 8, H = y0 + Math.ceil(rows * C / 8) * 8 + 8;
     const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.fillStyle = DARK; g.fillRect(0, 0, W, H); g.drawImage(c, 0, 0);
-    g.fillStyle = LIGHT; for (let i = 0; i < rows * cols; i++) { const b = i < bits ? all[i >> 3] >> (7 - (i & 7)) & 1 : (i & 1); if (b) g.fillRect((i % cols) * 4, y0 + Math.floor(i / cols) * 4, 4, 4); }
+    g.fillStyle = LIGHT; for (let i = 0; i < rows * cols; i++) { const b = i < bits ? all[i >> 3] >> (7 - (i & 7)) & 1 : (i & 1); if (b) g.fillRect((i % cols) * C, y0 + Math.floor(i / cols) * C, C, C); }
     return o;
   }
-  function fromPanel(p, w, h) {
-    const cols = Math.floor(w / 4);
+  // ます目は 2×2 ドット (いま) と 4×4 ドット (前に 作った 絵) の 両方を ためす
+  function fromPanel(p, w, h) { for (const C of [2, 4]) { const r = fromPanelC(p, w, h, C); if (r) return r; } return null; }
+  function fromPanelC(p, w, h, C) {
+    const cols = Math.floor(w / C), off = C > 2 ? 1 : 0;
     for (let y0 = 0; y0 + 8 <= h; y0 += 8) {
-      const bit = i => { const x = (i % cols) * 4 + 1, y = y0 + Math.floor(i / cols) * 4 + 1; if (y + 2 > h) return -1; let t = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / 4 > 128 ? 1 : 0; };
+      const bit = i => { const x = (i % cols) * C + off, y = y0 + Math.floor(i / cols) * C + off; if (y + 2 > h) return -1; let t = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / 4 > 128 ? 1 : 0; };
       const bytes = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = bit(from * 8 + j); if (b < 0) return null; o[j >> 3] |= b << (7 - (j & 7)); } return o; };
       const h0 = bytes(0, 3); if (!h0 || h0[0] !== 0x52 || h0[1] !== 0x38 || h0[2] > 1) continue;
       const hd = bytes(0, 15); if (!hd) continue; const v = new DataView(hd.buffer), n = v.getUint32(3); if (n < 1 || n > 1 << 20) continue;
