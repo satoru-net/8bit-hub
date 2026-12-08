@@ -25,13 +25,19 @@ A2 = $34
 A3 = $36
 A4 = $38
 PTR = $3A
-MPTR = $40
-MCNT = $58
-MACT = $60
-MVOL = $68
-MWAV = $70
+MPTR = $80
+MCNT = $92
+MACT = $9B
+MVOL = $A4
+MWAV = $AD
+MNOTE = $B6
+MCHIP = $BF
+FLASTW = $C0
+FT0 = $C1
+FT1 = $C2
 MT0 = $50
 MT1 = $51
+MT2 = $52
 OAM = $0200
 QUE = $0300
 .org $8000
@@ -617,7 +623,7 @@ MSNOTE: STX MT1
   LDX MT0
   CPY #3
   BCC MSAPU
-  JMP MSN163
+  JMP MSX
 MSAPU: CPY #1
   BEQ MSTRI
   CPY #2
@@ -652,7 +658,7 @@ MSND: LDX MT1
   JMP MSDUR
 MSOFF: CPY #3
   BCC MO0
-  JMP NOFF
+  JMP XOFF
 MO0: CPY #1
   BEQ MO1
   CPY #2
@@ -671,11 +677,11 @@ MSTOP: LDY #NTOP
 MSTL: STA MACT,Y
   DEY
   BPL MSTL
-  LDY #NTOP
+  LDY #2
 MSTL2: JSR MSOFF
   DEY
   BPL MSTL2
-  RTS
+  JMP XSTOP
 `;
   // menu(よこ, たて, "A,B,C"): カーソル (十字キーと A、タッチ) で えらぶ メニュー → 0 から 数えた 番号。
   // ゲーム機の 中で 動く ふつうの 関数を 作って 足す (ページの 側は 何も しない)
@@ -703,7 +709,12 @@ MSTL2: JSR MSOFF
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '', n163 = false;
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '', xused = false;
+    // 拡張音源 (カセットの 中の 音の 部品): sound.chip("n163" | "vrc6" | "vrc7" | "none")。書かなければ n163
+    const XCH = { n163: 4, vrc6: 3, vrc7: 6, fds: 1, none: 0 }, XID = { n163: 0, vrc6: 2, vrc7: 3, none: 4, fds: 5 }, chips = new Set();
+    for (const m of src.matchAll(/sound\.chip\(\s*["'](\w+)["']/g)) if (m[1] in XCH) chips.add(m[1]);
+    if (!chips.size) chips.add('n163');
+    const XMAX = Math.max(...[...chips].map(c => XCH[c]));
     const chr = new Uint8Array(8192), pal = [0x21, 0x29, 0x17, 0x30, 0x21, 0x1A, 0x27, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30,
       0x21, 0x16, 0x27, 0x30, 0x21, 0x2A, 0x28, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30];
     // 文字: RE-BASIC と 同じ 8×8 の 字。使った 字だけ タイルに する (上から 下へ)。数字は $F0〜、空白 $FA、- $FB
@@ -730,7 +741,7 @@ MSTL2: JSR MSOFF
       const run = a => { for (const e of a) { if (++guard > 20000) err(n, '曲が 長すぎます');
           if (e.loop) { if (e.n === 0) { loopAt = out.length; run(e.loop); out.push('$FD', '<M' + id + '+' + loopAt, '>M' + id + '+' + loopAt); return true; } for (let k = 0; k < e.n; k++) if (run(e.loop)) return true; continue; }
           if (e.tie) { tie = 1; continue; }
-          if (e.w !== undefined) { out.push('$FA', (e.w & 3) * 32); continue; }
+          if (e.w !== undefined) { out.push('$FA', e.w & 15); continue; }
           if (e.c === 'T') tempo = e.v || 120; else if (e.c === 'O') oct = e.v === null ? 4 : e.v; else if (e.c === 'L') len = e.v || 4; else if (e.c === 'V') out.push('$FB', Math.max(0, Math.min(15, e.v === null ? 10 : e.v))); else if (e.c === '<') oct--; else if (e.c === '>') oct++;
           else if (e.n) { let d = 14400 / tempo / (e.l || len); for (let k = 0, x = d / 2; k < e.dot; k++, x /= 2) d += x; d += frac; let f = Math.max(1, Math.round(d)); frac = d - f;
             let v = e.n === 'R' ? '$FF' : tie && out.length ? '$FC' : Math.max(0, Math.min(95, oct * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[e.n] + e.sh)); tie = 0;
@@ -801,10 +812,11 @@ MSTL2: JSR MSOFF
         case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
         case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
-        case 'bgm': { if (a.length < 1 || a.length > 7) err(n, 'bgm は 1〜7 パートです (4 つめから 先は N163)'); E('JSR MSTOP'); if (a.length > 3) { n163 = true; E('JSR NINIT'); }
+        case 'bgm': { if (a.length < 1 || a.length > 3 + XMAX) err(n, 'bgm は 1〜' + (3 + XMAX) + ' パートです (4 つめから 先は 拡張音源。sound.chip で えらぶ)'); E('JSR MSTOP'); if (a.length > 3) { xused = true; E('JSR XINIT'); }
           a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id, i >= 3); if (i >= 3) { E('LDA #0'); E('STA MWAV+' + i); }
             E('LDA #<M' + id); E('STA MPTR+' + i * 2); E('LDA #>M' + id); E('STA MPTR+' + (i * 2 + 1)); E('LDA #1'); E('STA MCNT+' + i); E('LDA #10'); E('STA MVOL+' + i); E('LDA #1'); E('STA MACT+' + i); }); return; }
         case 'bgm.stop': return E('JSR MSTOP');
+        case 'sound.chip': { if (a.length !== 1 || a[0].type !== 'Literal' || !(a[0].value in XID)) err(n, 'sound.chip("n163") の ように 書きます (n163・vrc6・vrc7・fds・none)'); xused = true; E('JSR MSTOP'); E('LDA #' + XID[a[0].value]); E('STA MCHIP'); return E('JSR XINIT'); }
         // うた チップ (仮想の 部品): $4018・$4019 に 歌の 文字列の 番地、$401A に 命令 (1 よみこむ・2 うたう・3 やめる)。$401A を 読むと 0 なし・1 じゅんび・2 うたえる・3 うたって いる
         // 声は ページの 側 (BASIC-HUB と 同じ utau.js、つくよみちゃん) が つくる。ゲーム機の 中の プログラムは 番地に 書くだけ
         case 'sing.load': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'sing.load("歌詞つきの MML") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1;
@@ -876,7 +888,7 @@ MSTL2: JSR MSOFF
     }
     // 関数: 引数は 決まった 場所に 置く (自分自身は 呼べない)
     for (const n of ast.body) if (n.type === 'FunctionDeclaration') { const f = n.id.name; fn = f; funcs[f] = { node: n, params: n.params.map(p => { if (p.type !== 'Identifier') err(p, '引数は 名前だけ'); return decl(p.name); }) }; fn = ''; }
-    label('MAIN'); ast.body.forEach(st); E('RTS');
+    label('MAIN'); if (!chips.has('n163')) { E('LDA #' + XID[[...chips][0]]); E('STA MCHIP'); } ast.body.forEach(st); E('RTS');
     for (const f in funcs) { fn = f; label('F_' + f); st(funcs[f].node.body); E('RTS'); } fn = '';
     const per = (div) => Array.from({ length: 96 }, (_, k) => Math.max(8, Math.min(2047, Math.round(1789773 / (div * 440 * Math.pow(2, (k - 57) / 12)) - 1))));
     const p16 = per(16), p32 = per(32), chunk = (nm, a) => { const o = []; for (let k = 0; k < a.length; k += 16) o.push((k ? '' : nm + ':') + ' .byte ' + a.slice(k, k + 16).join(',')); return o; };
@@ -884,23 +896,70 @@ MSTL2: JSR MSOFF
     for (let k = 0; k < 16; k += 4) pal[16 + k] = pal[k];
     const tail = [].concat(chunk('PERL', p16.map(v => v & 255)), chunk('PERH', p16.map(v => v >> 8 | 8)), chunk('TRL', p32.map(v => v & 255)), chunk('TRH', p32.map(v => v >> 8 | 8)),
       ...tracks.map((t, k) => chunk('M' + k, t)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
-    // N163 (ナムコの 音を ふやす 部品の まね): 4 チャンネル (4〜7 番)、波は 32 こ。@0 矩形波 50% @1 25% @2 12.5% @3 三角波
-    if (n163) {
-      const nf = Array.from({ length: 96 }, (_, k) => Math.min(262143, Math.round(440 * Math.pow(2, (k - 57) / 12) * 15 * 65536 * 4 * 32 / 1789773)));
-      const w = [].concat(Array.from({ length: 32 }, (_, k) => k < 16 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 8 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 4 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 16 ? k : 31 - k));
-      tail.unshift(...chunk('NFL', nf.map(v => v & 255)), ...chunk('NFM', nf.map(v => v >> 8 & 255)), ...chunk('NFH', nf.map(v => v >> 16 | 0xE0)), ...chunk('NWAVE', Array.from({ length: 64 }, (_, k) => w[k * 2] | w[k * 2 + 1] << 4)),
-        'MSN163: TYA', '  ASL A', '  ASL A', '  ASL A', '  CLC', '  ADC #$C8', '  STA $F800', '  LDA NFL,X', '  STA $4800', '  LDA #0', '  STA $4800', '  LDA NFM,X', '  STA $4800', '  LDA #0', '  STA $4800',
-        '  LDA NFH,X', '  STA $4800', '  LDA #0', '  STA $4800', '  LDA MWAV,Y', '  STA $4800', '  LDA MVOL,Y', '  ORA #$30', '  STA $4800', '  JMP MSND',
-        'NOFF: TYA', '  ASL A', '  ASL A', '  ASL A', '  CLC', '  ADC #$4F', '  STA $F800', '  LDA #$30', '  STA $4800', '  RTS',
-        'NINIT: LDA #$80', '  STA $F800', '  LDX #0', 'NI1: LDA NWAVE,X', '  STA $4800', '  INX', '  CPX #64', '  BNE NI1', '  LDA #$7F', '  STA $F800', '  LDA #$30', '  STA $4800', '  RTS');
-    } else tail.unshift('MSN163: JMP MSND', 'NOFF: RTS');
-    const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16)).concat('NTOP = ' + (n163 ? 6 : 2));
+    // 拡張音源の ドライバ。使う 部品の 分だけ 入れる。MCHIP: 0 n163・2 vrc6・3 vrc7・4 none
+    const A = (lab, ...ls) => [lab + ': ' + ls[0], ...ls.slice(1).map(x => '  ' + x)], hz = k => 440 * Math.pow(2, (k - 57) / 12), K96 = f => Array.from({ length: 96 }, (_, k) => f(k));
+    const X = [];
+    if (!xused) X.push('MSX: JMP MSND', 'XOFF: RTS', 'XSTOP: RTS', 'XINIT: RTS');
+    else {
+      // MCHIP ごとに 行き先を えらぶ。その 部品の チャンネル数より 上の パートは 鳴らさない
+      const ROUTE = [[0, 4, 'N6'], [2, 3, 'V6'], [3, 6, 'V7'], [5, 1, 'FD']];
+      const go = (lb, sfx, nn) => { ROUTE.forEach(([id, ch, pre], k) => X.push(...A(lb + k, 'LDA MCHIP', 'CMP #' + id, 'BNE ' + lb + (k + 1), 'CPY #' + (3 + ch), 'BCS ' + lb + 'Z', 'JMP ' + pre + sfx))); X.push(lb + ROUTE.length + ': ' + nn, lb + 'Z: ' + nn); };
+      X.push('MSX: JMP MSX0', 'XOFF: JMP XOFF0'); go('MSX', 'NOTE', 'JMP MSND'); go('XOFF', 'OFF', 'RTS');
+      const all = (lb, sfx) => { X.push(lb + ': LDA MCHIP'); ROUTE.forEach(([id, ch, pre], k) => X.push(...A(lb + k, 'CMP #' + id, 'BNE ' + lb + (k + 1), 'JMP ' + pre + sfx))); X.push(lb + ROUTE.length + ': RTS'); };
+      all('XSTOP', 'STOP'); all('XINIT', 'INIT');
+      X.push('V6INIT: RTS');
+      // ディスクシステム (FDS): 1 チャンネル。64 こ (6 ビット) の 波の 形を 書いて 鳴らす。@0 なめらか @1 矩形波 @2 のこぎり波 @3 三角波
+      if (chips.has('fds')) {
+        const ff = K96(k => Math.min(4095, Math.round(hz(k) * 4194304 / 1789773)));
+        const fw = [k => Math.round(31.5 + 31.5 * (0.7 * Math.sin(k / 64 * Math.PI * 2) + 0.3 * Math.sin(k / 64 * Math.PI * 4))), k => k < 32 ? 63 : 0, k => k, k => k < 32 ? k * 2 : 127 - k * 2];
+        X.push(...chunk('FFL', ff.map(v => v & 255)), ...chunk('FFH', ff.map(v => v >> 8)), ...chunk('FWAVE', [].concat(...fw.map(f => Array.from({ length: 64 }, (_, k) => Math.max(0, Math.min(63, f(k))))))));
+        X.push(...A('FDNOTE', 'LDA MWAV,Y', 'AND #3', 'CMP FLASTW', 'BEQ FN1', 'STA FLASTW', 'STX MT2', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'TAX', 'LDA #$80', 'STA $4089', 'LDA #0', 'STA FT0'),
+          ...A('FW1', 'LDA FWAVE,X', 'STX FT1', 'LDX FT0', 'STA $4040,X', 'LDX FT1', 'INX', 'INC FT0', 'LDA FT0', 'CMP #64', 'BNE FW1', 'LDA #0', 'STA $4089', 'LDX MT2'),
+          ...A('FN1', 'LDA MVOL,Y', 'ASL A', 'ORA #$80', 'STA $4080', 'LDA FFL,X', 'STA $4082', 'LDA FFH,X', 'STA $4083', 'JMP MSND'),
+          ...A('FDOFF', 'LDA #$80', 'STA $4080', 'RTS'), 'FDSTOP: JMP FDOFF',
+          ...A('FDINIT', 'LDA #$83', 'STA $4023', 'LDA #$80', 'STA $4087', 'STA $4080', 'LDA #$FF', 'STA FLASTW', 'RTS'));
+      } else X.push('FDNOTE: JMP MSND', 'FDOFF: RTS', 'FDSTOP: RTS', 'FDINIT: RTS');
+      // N163 (ナムコ): 4 チャンネル (4〜7 番)、波は 32 こ。@0 矩形波 50% @1 25% @2 12.5% @3 三角波
+      if (chips.has('n163')) {
+        const nf = K96(k => Math.min(262143, Math.round(hz(k) * 15 * 65536 * 4 * 32 / 1789773)));
+        const w = [].concat(Array.from({ length: 32 }, (_, k) => k < 16 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 8 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 4 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 16 ? k : 31 - k));
+        X.push(...chunk('NFL', nf.map(v => v & 255)), ...chunk('NFM', nf.map(v => v >> 8 & 255)), ...chunk('NFH', nf.map(v => v >> 16 | 0xE0)), ...chunk('NWAVE', Array.from({ length: 64 }, (_, k) => w[k * 2] | w[k * 2 + 1] << 4)));
+        X.push(...A('N6NOTE', 'TYA', 'ASL A', 'ASL A', 'ASL A', 'CLC', 'ADC #$C8', 'STA $F800', 'LDA NFL,X', 'STA $4800', 'LDA #0', 'STA $4800', 'LDA NFM,X', 'STA $4800', 'LDA #0', 'STA $4800',
+          'LDA NFH,X', 'STA $4800', 'LDA #0', 'STA $4800', 'LDA MWAV,Y', 'AND #3', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'STA $4800', 'LDA MVOL,Y', 'ORA #$30', 'STA $4800', 'JMP MSND'),
+          ...A('N6OFF', 'TYA', 'ASL A', 'ASL A', 'ASL A', 'CLC', 'ADC #$4F', 'STA $F800', 'LDA #$30', 'STA $4800', 'RTS'),
+          ...A('N6STOP', 'LDY #6'), ...A('N6SL', 'JSR N6OFF', 'DEY', 'CPY #3', 'BCS N6SL', 'RTS'),
+          ...A('N6INIT', 'LDA #$80', 'STA $F800', 'LDX #0'), ...A('NI1', 'LDA NWAVE,X', 'STA $4800', 'INX', 'CPX #64', 'BNE NI1', 'LDA #$7F', 'STA $F800', 'LDA #$30', 'STA $4800', 'RTS'));
+      } else X.push('N6NOTE: JMP MSND', 'N6OFF: RTS', 'N6STOP: RTS', 'N6INIT: RTS');
+      // VRC6 (コナミ): 矩形波 2 (8 段の 幅) と のこぎり波 1。@0 50% @1 25% @2 12.5% @3 6.25% @4〜@7 は 3/16〜7/16
+      if (chips.has('vrc6')) {
+        const pp = K96(k => Math.max(0, Math.min(4095, Math.round(1789773 / (16 * hz(k))) - 1))), sp = K96(k => Math.max(0, Math.min(4095, Math.round(1789773 / (14 * hz(k))) - 1)));
+        X.push(...chunk('V6L', pp.map(v => v & 255)), ...chunk('V6H', pp.map(v => v >> 8 | 0x80)), ...chunk('S6L', sp.map(v => v & 255)), ...chunk('S6H', sp.map(v => v >> 8 | 0x80)),
+          'V6D: .byte ' + [7, 3, 1, 0, 2, 4, 5, 6, 7, 7, 7, 7, 7, 7, 7, 7].map(d => d << 4).join(','), 'V6R: .byte ' + Array.from({ length: 16 }, (_, v) => Math.round(v * 42 / 15)).join(','));
+        X.push(...A('V6NOTE', 'LDX MWAV,Y', 'LDA V6D,X', 'ORA MVOL,Y', 'LDX MT0', 'CPY #4', 'BEQ V6P2', 'CPY #5', 'BEQ V6S', 'STA $9000', 'LDA V6L,X', 'STA $9001', 'LDA V6H,X', 'STA $9002', 'JMP MSND'),
+          ...A('V6P2', 'STA $A000', 'LDA V6L,X', 'STA $A001', 'LDA V6H,X', 'STA $A002', 'JMP MSND'),
+          ...A('V6S', 'LDX MVOL,Y', 'LDA V6R,X', 'STA $B000', 'LDX MT0', 'LDA S6L,X', 'STA $B001', 'LDA S6H,X', 'STA $B002', 'JMP MSND'),
+          ...A('V6OFF', 'LDA #0', 'CPY #4', 'BEQ VO2', 'CPY #5', 'BEQ VO3', 'STA $9002', 'RTS'), 'VO2: STA $A002', '  RTS', 'VO3: STA $B002', '  RTS',
+          ...A('V6STOP', 'LDA #0', 'STA $9002', 'STA $A002', 'STA $B002', 'RTS'));
+      } else X.push('V6NOTE: JMP MSND', 'V6OFF: RTS', 'V6STOP: RTS');
+      // VRC7 (コナミ): FM 6 チャンネル。@0 は 自前の 音色、@1〜@15 は 部品の 中の 音色
+      if (chips.has('vrc7')) {
+        const blk = K96(k => { const f = hz(k); for (let b = 0; b < 8; b++) { const fn = Math.round(f * Math.pow(2, 19 - b) / 49716); if (fn < 512) return [b, fn]; } return [7, 511]; });
+        X.push(...chunk('V7F', blk.map(([b, f]) => f & 255)), ...chunk('V7B', blk.map(([b, f]) => 0x10 | b << 1 | f >> 8)), 'V7C: .byte $21,$21,$14,$03,$F2,$F3,$24,$26');
+        const W = (reg, ...v) => ['TYA', 'CLC', 'ADC #' + (reg - 3), 'STA $9010', ...v, 'STA $9030'];
+        X.push(...A('V7NOTE', 'STX MNOTE,Y', ...W(0x20, 'LDA #0'), ...W(0x10, 'LDA V7F,X'), 'LDA MWAV,Y', 'ASL A', 'ASL A', 'ASL A', 'ASL A', 'STA MT2', ...W(0x30, 'LDA MVOL,Y', 'EOR #$0F', 'ORA MT2'), ...W(0x20, 'LDA V7B,X'), 'JMP MSND'),
+          ...A('V7OFF', 'TXA', 'PHA', 'LDX MNOTE,Y', ...W(0x20, 'LDA V7B,X', 'AND #$EF'), 'PLA', 'TAX', 'RTS'),
+          ...A('V7STOP', 'LDX #5'), ...A('V7SL', 'TXA', 'CLC', 'ADC #$20', 'STA $9010', 'LDA #0', 'STA $9030', 'DEX', 'BPL V7SL', 'RTS'),
+          ...A('V7INIT', 'LDX #0'), ...A('V7IL', 'STX $9010', 'LDA V7C,X', 'STA $9030', 'INX', 'CPX #8', 'BNE V7IL', 'RTS'));
+      } else X.push('V7NOTE: JMP MSND', 'V7OFF: RTS', 'V7STOP: RTS', 'V7INIT: RTS');
+    }
+    tail.unshift(...X);
+    const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16)).concat('NTOP = ' + (xused ? 2 + XMAX : 2));
     const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
     const r = asm(text, { chr });
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
     if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
     const rom = new Uint8Array(16 + 32768); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 0, 1, 0]); rom.set(r.mem.subarray(0x8000), 16);
-    return { rom, asm: text, vars: (next - 0x400) / 2, code: (r.sym.NFL || r.sym.MSN163) - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
+    return { rom, asm: text, vars: (next - 0x400) / 2, code: r.sym.MSX - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
   }
   root.fcjs = { build };
   if (typeof module !== 'undefined') module.exports = { build };

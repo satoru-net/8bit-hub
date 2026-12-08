@@ -183,7 +183,7 @@ const pump = async () => {
      チャンネルは 7 番から 下へ 使い、15 クロックごとに 1 チャンネルずつ 順番に 鳴らす (だから 数を ふやすと 1 つずつの 速さが 下がる) */
   const N = { ram: new Uint8Array(128), adr: 0, inc: false, ph: new Float64Array(8) };
   const nWrite = v => { const a = N.adr; N.ram[a] = v; if (a >= 0x40 && (a & 7) === 5) { const b = a - 5; N.ph[(b - 0x40) >> 3] = (N.ram[b + 5] << 16 | N.ram[b + 3] << 8 | N.ram[b + 1]); } if (N.inc) N.adr = (a + 1) & 0x7F; };
-  C.n163 = sr => {
+  const n163 = sr => {
     const r = N.ram, nch = (r[0x7F] >> 4 & 7) + 1, step = 1789773 / (15 * nch) / sr; let out = 0;
     for (let c = 8 - nch; c < 8; c++) {
       const b = 0x40 + c * 8, vol = r[b + 7] & 15; if (!vol) continue;
@@ -195,13 +195,87 @@ const pump = async () => {
     return out / 4 / 112 * 0.25;
   };
 
+  /* ---- VRC6 (コナミ) の まね: 矩形波 2 つ (幅 8 段) と のこぎり波 1 つ。$9000〜$9002・$A000〜$A002・$B000〜$B002 ---- */
+  const V6 = { r: [new Uint8Array(3), new Uint8Array(3), new Uint8Array(3)], ph: [0, 0, 0] };
+  const vrc6 = sr => {
+    let out = 0;
+    for (let c = 0; c < 3; c++) {
+      const r = V6.r[c]; if (!(r[2] & 0x80)) continue;
+      const P = r[1] | (r[2] & 15) << 8, steps = 1789773 / (P + 1) / sr;
+      if (c < 2) { V6.ph[c] = (V6.ph[c] + steps) % 16; const d = r[0] >> 4 & 7; out += (r[0] & 0x80 || Math.floor(V6.ph[c]) <= d) ? (r[0] & 15) : 0; }
+      else { V6.ph[c] = (V6.ph[c] + steps) % 14; out += ((r[0] & 63) * Math.floor(Math.floor(V6.ph[c]) / 2) & 255) >> 3; }
+    }
+    return out / 15 * 0.09;
+  };
+
+  /* ---- VRC7 (コナミ) の まね: ヤマハの FM 音源 (OPLL) を 小さく した もの。2 オペレーター、6 チャンネル。$9010 に 番地、$9030 に 値 ----
+     音色は 8 バイト (0: モジュレーター 1: キャリア の AM・ビブラート・持続・KSR・倍率 / 2: KSL・モジュレーターの 大きさ / 3: 波の 半分 切り・フィードバック / 4〜7: アタック・ディケイ・サスティン・リリース)。
+     @0 は ゲームが 書く 自前の 音色 ($00〜$07)、@1〜@15 は 部品の 中に 焼いて ある 音色 (本物の 部品から 読み出された 値) */
+  const V7ROM = [null, [3, 0x21, 5, 6, 0xE8, 0x81, 0x42, 0x27], [0x13, 0x41, 0x14, 0x0D, 0xD8, 0xF6, 0x23, 0x12], [0x11, 0x11, 8, 8, 0xFA, 0xB2, 0x20, 0x12], [0x31, 0x61, 0x0C, 7, 0xA8, 0x64, 0x61, 0x27],
+    [0x32, 0x21, 0x1E, 6, 0xE1, 0x76, 1, 0x28], [2, 1, 6, 0, 0xA3, 0xE2, 0xF4, 0xF4], [0x21, 0x61, 0x1D, 7, 0x82, 0x81, 0x11, 7], [0x23, 0x21, 0x22, 0x17, 0xA2, 0x72, 1, 0x17], [0x35, 0x11, 0x25, 0, 0x40, 0x73, 0x72, 1],
+    [0xB5, 1, 0x0F, 0x0F, 0xA8, 0xA5, 0x51, 2], [0x17, 0xC1, 0x24, 7, 0xF8, 0xF8, 0x22, 0x12], [0x71, 0x23, 0x11, 6, 0x65, 0x74, 0x18, 0x16], [1, 2, 0xD3, 5, 0xC9, 0x95, 3, 2], [0x61, 0x63, 0x0C, 0, 0x94, 0xC0, 0x33, 0xF6], [0x21, 0x72, 0x0D, 0, 0xC1, 0xD5, 0x56, 6]];
+  const MUL = [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 12, 12, 15, 15];
+  const V7 = { adr: 0, reg: new Uint8Array(64), t: 0, ch: [] };
+  const v7op = () => ({ ph: 0, att: 96, st: 'r' });
+  const v7reset = () => { V7.adr = 0; V7.reg.fill(0); V7.t = 0; V7.ch = Array.from({ length: 6 }, () => ({ m: v7op(), c: v7op(), f1: 0, f2: 0, key: 0 })); };
+  v7reset();
+  const v7patch = c => { const i = V7.reg[0x30 + c] >> 4; return i ? V7ROM[i] : V7.reg.subarray(0, 8); };
+  const v7write = v => { const a = V7.adr; if (a > 0x3F) return; const was = V7.reg[a]; V7.reg[a] = v;
+    if (a >= 0x20 && a <= 0x25) { const ch = V7.ch[a - 0x20], on = v & 0x10; if (on && !(was & 0x10)) { ch.m.st = ch.c.st = 'a'; ch.m.ph = ch.c.ph = 0; ch.f1 = ch.f2 = 0; } else if (!on && was & 0x10) ch.m.st = ch.c.st = 'r'; } };
+  // 時間 (秒): アタックは 0 → 最大、ディケイ・リリースは 96dB 下がる まで
+  const atime = r => r === 0 ? Infinity : r === 15 ? 0 : 2.826 / Math.pow(2, r - 1), dtime = r => r === 0 ? Infinity : 39.28 / Math.pow(2, r - 1);
+  const env = (o, ar, dr, sl, rr, hold, sr, sus) => {
+    if (o.st === 'a') { const t = atime(ar); if (t === 0) o.att = 0; else if (t !== Infinity) o.att -= 96 / (t * sr); if (o.att <= 0) { o.att = 0; o.st = 'd'; } }
+    else if (o.st === 'd') { const t = dtime(dr); if (t !== Infinity) o.att += 96 / (t * sr); if (o.att >= sl) { o.att = sl; o.st = 's'; } }
+    else if (o.st === 's') { if (!hold) { const t = dtime(rr); if (t !== Infinity) o.att += 96 / (t * sr); } }
+    else { const t = dtime(sus ? 5 : (hold ? rr : 7)); if (t !== Infinity) o.att += 96 / (t * sr); }
+    if (o.att > 96) o.att = 96;
+  };
+  const db = a => a >= 96 ? 0 : Math.pow(10, -a / 20), TAU = Math.PI * 2;
+  const vrc7 = sr => {
+    const R = V7.reg; V7.t += 1 / sr; let out = 0;
+    const am = (1 + Math.sin(TAU * 3.7 * V7.t)) * 0.5 * 1.0, vib = 1 + 0.004 * Math.sin(TAU * 6.4 * V7.t);
+    for (let c = 0; c < 6; c++) {
+      const ch = V7.ch[c]; if (ch.m.st === 'r' && ch.c.att >= 96) continue;
+      const P = v7patch(c), hi = R[0x20 + c], fnum = R[0x10 + c] | (hi & 1) << 8, blk = hi >> 1 & 7, f = fnum * 49716 / Math.pow(2, 19 - blk), sus = hi & 0x20;
+      const fm = f * MUL[P[0] & 15] * (P[0] & 0x40 ? vib : 1), fc = f * MUL[P[1] & 15] * (P[1] & 0x40 ? vib : 1);
+      env(ch.m, P[4] >> 4, P[4] & 15, (P[6] >> 4) * 3, P[6] & 15, P[0] & 0x20, sr, sus);
+      env(ch.c, P[5] >> 4, P[5] & 15, (P[7] >> 4) * 3, P[7] & 15, P[1] & 0x20, sr, sus);
+      ch.m.ph = (ch.m.ph + fm / sr) % 1; ch.c.ph = (ch.c.ph + fc / sr) % 1;
+      const fbk = P[3] & 7, fb = fbk ? (ch.f1 + ch.f2) * 0.5 * Math.PI * Math.pow(2, fbk - 6) : 0;
+      let m = Math.sin(TAU * ch.m.ph + fb); if (P[3] & 8 && m < 0) m = 0;
+      m *= db(ch.m.att + (P[2] & 63) * 0.75 + (P[0] & 0x80 ? am : 0)); ch.f2 = ch.f1; ch.f1 = m;
+      let o = Math.sin(TAU * ch.c.ph + m * TAU); if (P[3] & 16 && o < 0) o = 0;
+      out += o * db(ch.c.att + (R[0x30 + c] & 15) * 3 + (P[1] & 0x80 ? am : 0));
+    }
+    return out * 0.14;
+  };
+  /* ---- ディスクシステム (FDS) の まね: 64 こ (6 ビット) の 波の 形を 1 チャンネルで 鳴らす。$4040〜$407F 波、$4080 音量、$4082・$4083 高さ、$4089 書きこみ と 全体の 音量 ----
+     本物に ある うねり (モジュレーション) は まだ まねて いない */
+  const FD = { w: new Uint8Array(64), r: new Uint8Array(0x4B), ph: 0 };
+  const fds = sr => {
+    const r = FD.r, F = r[2] | (r[3] & 15) << 8;
+    if (r[3] & 0x80 || r[9] & 0x80 || !F) return 0;
+    FD.ph = (FD.ph + 1789773 * F / 65536 / sr) % 64;
+    const g = Math.min(32, r[0] & 63), mv = [1, 2 / 3, 2 / 4, 2 / 5][r[9] & 3];
+    return FD.w[Math.floor(FD.ph)] * g * mv / 2016 * 0.12;
+  };
+  // 4 つの 部品の 音を 合わせ、直流を ぬく
+  let dcx = 0, dcy = 0;
+  C.ext = sr => { const x = n163(sr) + vrc6(sr) + vrc7(sr) + fds(sr), y = x - dcx + 0.995 * dcy; dcx = x; dcy = y; return y; };
+
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
     mm.write = (a, v) => {
       if (a >= 0xF800) { N.adr = v & 0x7F; N.inc = !!(v & 0x80); return; }
+      if (a === 0x9010) { V7.adr = v; return; }
+      if (a >= 0x4040 && a <= 0x407F) { if (FD.r[9] & 0x80) FD.w[a - 0x4040] = v & 63; return; }
+      if (a >= 0x4080 && a <= 0x408A) { FD.r[a - 0x4080] = v; return; }
+      if (a === 0x9030) return v7write(v);
+      if (a >= 0x9000 && a <= 0xB002 && (a & 0xFFF) <= 2) { V6.r[(a >> 12) - 9][a & 3] = v; return; }
       if (a >= 0x4800 && a < 0x5000) return nWrite(v);
       if (a < 0x4018 || a > 0x401E) return w0(a, v);
       if (a === 0x4018) arg = (arg & 0xFF00) | v;
