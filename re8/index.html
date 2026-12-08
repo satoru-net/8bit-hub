@@ -16,6 +16,8 @@
   .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
   button { font: 700 14px system-ui, sans-serif; border-radius: 8px; border: 1px solid #5a554b; background: #3d3a34; color: #f1ecdf; padding: 8px 12px; }
   body.rom-mode .prog { display: none; }
+  /* プログラムは BASIC-HUB の ソースと 同じ: ふだんは たたんで おき、見たい 人だけ ひらく (ひらいたかは おぼえない) */
+  .src-tg { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 6px; padding: 10px 14px; text-align: left; } .src-tg small { opacity: .7; } .src-tg::after { content: '▾'; margin-left: auto; } .src-tg[aria-expanded=true]::after { content: '▴'; }
   #howto { background: #2b2924; border: 1px solid #5a554b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
   #howto h3 { margin: 0 0 4px; font-size: 14px; color: #ffd23f; } #howto p { margin: 4px 0; color: #f1ecdf; } #howto ul { margin: 4px 0; padding-left: 1.2em; } #howto .k { color: #9fe870; } #howto .n { color: #cfc8b8; font-size: 12px; } #howto .s { color: #a9a290; font-size: 12px; border-top: 1px solid #5a554b; padding-top: 6px; margin-top: 8px; word-break: break-all; } #howto .s a { color: #8fc7ff; }
   .gh { font-size: 14px; color: #ffd23f; margin: 18px 0 6px; }
@@ -99,11 +101,14 @@
     <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value="">
     <div class="bar"><button id="mgo">♪ 鳴らす</button></div>
   </details>
-  <textarea id="src" class="prog" spellcheck="false" aria-label="プログラム"></textarea>
-  <p class="prog">使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
+  <button type="button" id="srctg" class="prog src-tg" aria-expanded="false" aria-controls="srcbox"><span>プログラムを 見る</span> <small id="srcn"></small></button>
+  <div id="srcbox" class="prog" hidden>
+  <textarea id="src" spellcheck="false" aria-label="プログラム"></textarea>
+  <p>使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
   <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
   字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
   画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
+  </div>
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span> 本)</h2>
   <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="own" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG・育てる <small>0</small></button><button role="tab" data-g="1" aria-selected="false">シューティング <small>0</small></button><button role="tab" data-g="5" aria-selected="false">ヘビ・ブロックくずし <small>0</small></button><button role="tab" data-g="ja" aria-selected="false" hidden>日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
@@ -116,7 +121,7 @@
 <script src="jsnes.min.js"></script>
 <script src="font8.js?v=6137326a"></script>
 <script src="asm.js?v=6137326a"></script>
-<script src="fcjs.js?v=5e07184a"></script>
+<script src="fcjs.js?v=1d568173"></script>
 <script src="chip.js?v=91870f57"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=58ccadee"></script>
@@ -221,6 +226,11 @@ while (true) {
 }
 ` };
 $('src').value = DEMO;
+// プログラムの ひらく・たたむ。行数は 書きかえるたびに 数えなおす
+const srcN = () => { $('srcn').textContent = $('src').value.split('\n').length + ' 行'; };
+const srcOpen = on => { $('srcbox').hidden = !on; $('srctg').setAttribute('aria-expanded', on); $('srctg').firstChild.textContent = on ? 'プログラムを とじる' : 'プログラムを 見る'; };
+$('srctg').onclick = () => srcOpen($('srcbox').hidden);
+$('src').addEventListener('input', srcN); srcN();
 RE8CHIP.bindCanvas(cv);
 // 音: エミュレータが 出す 音を ためて 流す
 let ac = null, node = null; const RING = 16384, ring = new Float32Array(RING); let rw = 0, rr = 0;
@@ -229,7 +239,7 @@ function audio() { if (ac) { ac.resume(); return; } try { ac = new (window.Audio
 let nes = null, run = 0, frames = 0;
 function start(code) {
   $('err').textContent = ''; let r;
-  try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; return; }
+  try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
 let curRom = null;
@@ -341,7 +351,7 @@ async function insertCart(b) {
 const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
 async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err').textContent = ''; setHash('g=' + gameId(k)); const ani = fly ? insertCart(b) : null;
   try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani; runRom(u, b.textContent); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
-function pickSample(s) { $('src').value = SAMPLES[s]; setHash(s === 'scroll' ? '' : 's=' + s); start(); }
+function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
   const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); pickGame(b); };

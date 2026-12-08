@@ -694,7 +694,7 @@ MSTL: LDA #0
     for (let d = 0; d < 10; d++) drawCh(0xF0 + d, String(d)); glyph[' '] = 0xFA; glyph['　'] = 0xFA; drawCh(0xFB, '-');
     const tileOf = (n, ch) => { if (ch in glyph) return glyph[ch]; if (!font[ch]) err(n, '「' + ch + '」は 使えない 字です (英数字・かな・記号だけ)'); if (nextCh < 16) err(n, '字の 種類が 多すぎます'); drawCh(nextCh, ch); return nextCh--; };
     const tracks = [];
-    // MML (T O L V < > # + - . R [ ]n、]0 は ずっと。@ は 読みとばす) → [音, 長さ(コマ)] の 列。音チップの ドライバ (MUSIC) が 1/60 秒ごとに 読む
+    // MML (T O L V < > # + - . R & [ ]n、]0 は ずっと。& は タイ (前の 音を のばす)。@ と Q は 読みとばす) → [音, 長さ(コマ)] の 列。音チップの ドライバ (MUSIC) が 1/60 秒ごとに 読む
     function mml(n, text, id) {
       const s = String(text).toUpperCase().replace(/\s+/g, ''); let i = 0;
       const numOf = () => { let v = ''; while (/[0-9]/.test(s[i] || '')) v += s[i++]; return v === '' ? null : +v; };
@@ -704,14 +704,17 @@ MSTL: LDA #0
           else if ('CDEFGABR'.includes(c)) { let sh = 0; while ('#+-'.includes(s[i] || ' ')) sh += s[i++] === '-' ? -1 : 1; const l = numOf(); let dot = 0; while (s[i] === '.') { dot++; i++; } a.push({ n: c, sh, l, dot }); }
           else if ('TOLV'.includes(c)) a.push({ c, v: numOf() });
           else if (c === '@') { if (s[i] === 'F') i++; numOf(); }
+          else if (c === 'Q') numOf();
+          else if (c === '&') a.push({ tie: 1 });
           else if (c === '<' || c === '>') a.push({ c });
           else err(n, 'MML の ' + c + ' は 使えません'); } return a; };
-      const prog = seq(), out = []; let oct = 4, len = 4, tempo = 120, frac = 0, loopAt = -1, guard = 0;
+      const prog = seq(), out = []; let tie = 0, oct = 4, len = 4, tempo = 120, frac = 0, loopAt = -1, guard = 0;
       const run = a => { for (const e of a) { if (++guard > 20000) err(n, '曲が 長すぎます');
           if (e.loop) { if (e.n === 0) { loopAt = out.length; run(e.loop); out.push('$FD', '<M' + id + '+' + loopAt, '>M' + id + '+' + loopAt); return true; } for (let k = 0; k < e.n; k++) if (run(e.loop)) return true; continue; }
+          if (e.tie) { tie = 1; continue; }
           if (e.c === 'T') tempo = e.v || 120; else if (e.c === 'O') oct = e.v === null ? 4 : e.v; else if (e.c === 'L') len = e.v || 4; else if (e.c === 'V') out.push('$FB', Math.max(0, Math.min(15, e.v === null ? 10 : e.v))); else if (e.c === '<') oct--; else if (e.c === '>') oct++;
           else if (e.n) { let d = 14400 / tempo / (e.l || len); for (let k = 0, x = d / 2; k < e.dot; k++, x /= 2) d += x; d += frac; let f = Math.max(1, Math.round(d)); frac = d - f;
-            let v = e.n === 'R' ? '$FF' : Math.max(0, Math.min(95, oct * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[e.n] + e.sh));
+            let v = e.n === 'R' ? '$FF' : tie && out.length ? '$FC' : Math.max(0, Math.min(95, oct * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[e.n] + e.sh)); tie = 0;
             while (f > 0) { const k = Math.min(255, f); out.push(v, k); f -= k; if (v !== '$FF') v = '$FC'; } } } return false; };
       if (!run(prog)) out.push('$FE');
       if (out.length > 3000) err(n, '曲が 長すぎます');
