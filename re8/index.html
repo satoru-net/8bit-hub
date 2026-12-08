@@ -453,29 +453,28 @@ const PHOTO = (() => {
      欄は 1 つ 64KB まで なので 分けて 入れる。中身は "RE8ROM\0"・番号・全部の 数・圧縮の 有無・CRC32・元の 長さ・データ */
   const zip = async (u, how) => { try { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(how === 'c' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer()); } catch (_) { return null; } };
   const TAG = [0x52, 0x45, 0x38, 0x52, 0x4F, 0x4D, 0];
-  /* 絵の 下の もよう: 2×2 ドットの 白・黒で 1 ビット (JPEG で 画質 30 まで 作り直されても 読める 大きさ。前は 4×4)。8 ドットごとの 行から 始まる。
+  /* 絵の 下の もよう: 1 ドットの 白・黒で 1 ビット (明るさは JPEG でも 1 ドットずつ 残るので、画質 35 まで 作り直されても 読める。前は 4×4・2×2)。8 ドットごとの 行から 始まる。
      はじめに "R8"・圧縮・長さ (4)・元の 長さ (4)・CRC32 (4) の 15 バイト、その あとに データ。iPhone などが おまけの 欄を けしても これで 読める */
   const DARK = '#1d1b17', LIGHT = '#ece6d4';
   function panel(c, data, flag, rom) {
     const head = new Uint8Array(15), v = new DataView(head.buffer); head.set([0x52, 0x38, flag]); v.setUint32(3, data.length); v.setUint32(7, rom.length); v.setUint32(11, crc(rom));
     const all = new Uint8Array(15 + data.length); all.set(head); all.set(data, 15);
-    const C = 2, W = c.width - c.width % 8, cols = W / C, bits = all.length * 8, rows = Math.ceil(bits / cols), y0 = Math.ceil(c.height / 8) * 8 + 8, H = y0 + Math.ceil(rows * C / 8) * 8 + 8;
+    const C = 1, W = c.width - c.width % 8, cols = W / C, bits = all.length * 8, rows = Math.ceil(bits / cols), y0 = Math.ceil(c.height / 8) * 8 + 8, H = y0 + Math.ceil(rows * C / 8) * 8 + 8;
     const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.fillStyle = DARK; g.fillRect(0, 0, W, H); g.drawImage(c, 0, 0);
     g.fillStyle = LIGHT; for (let i = 0; i < rows * cols; i++) { const b = i < bits ? all[i >> 3] >> (7 - (i & 7)) & 1 : (i & 1); if (b) g.fillRect((i % cols) * C, y0 + Math.floor(i / cols) * C, C, C); }
     return o;
   }
-  // ます目は 2×2 ドット (いま) と 4×4 ドット (前に 作った 絵) の 両方を ためす
-  function fromPanel(p, w, h) { for (const C of [2, 4]) { const r = fromPanelC(p, w, h, C); if (r) return r; } return null; }
-  function fromPanelC(p, w, h, C) {
-    const cols = Math.floor(w / C), off = C > 2 ? 1 : 0;
+  // ます目は 1×1 ドット (いま)・2×2・4×4 (前に 作った 絵) を ためす。読めそうな 所を 順に 返す (CRC で たしかめるのは 呼ぶ 側)
+  function* fromPanel(p, w, h) { for (const C of [1, 2, 4]) yield* fromPanelC(p, w, h, C); }
+  function* fromPanelC(p, w, h, C) {
+    const cols = Math.floor(w / C), off = C > 2 ? 1 : 0, S = C > 1 ? 2 : 1;
     for (let y0 = 0; y0 + 8 <= h; y0 += 8) {
-      const bit = i => { const x = (i % cols) * C + off, y = y0 + Math.floor(i / cols) * C + off; if (y + 2 > h) return -1; let t = 0; for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / 4 > 128 ? 1 : 0; };
+      const bit = i => { const x = (i % cols) * C + off, y = y0 + Math.floor(i / cols) * C + off; if (y + S > h) return -1; let t = 0; for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / (S * S) > 128 ? 1 : 0; };
       const bytes = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = bit(from * 8 + j); if (b < 0) return null; o[j >> 3] |= b << (7 - (j & 7)); } return o; };
       const h0 = bytes(0, 3); if (!h0 || h0[0] !== 0x52 || h0[1] !== 0x38 || h0[2] > 1) continue;
       const hd = bytes(0, 15); if (!hd) continue; const v = new DataView(hd.buffer), n = v.getUint32(3); if (n < 1 || n > 1 << 20) continue;
-      const data = bytes(15, n); if (!data) continue; return { data, flag: hd[2], len: v.getUint32(7), want: v.getUint32(11), y0 };
+      const data = bytes(15, n); if (!data) continue; yield { data, flag: hd[2], len: v.getUint32(7), want: v.getUint32(11), y0 };
     }
-    return null;
   }
   async function jpeg(c0, rom) {
     const z = await zip(rom, 'c'), data = z && z.length < rom.length ? z : rom, flag = data === rom ? 0 : 1, c = panel(c0, data, flag, rom);
@@ -509,8 +508,9 @@ const PHOTO = (() => {
     if (u[0] === 0xFF && u[1] === 0xD8) rom = await fromJpeg(u).catch(() => null);
     const img = await bmp(f), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const p = g.getImageData(0, 0, img.width, img.height).data;
-    const pn = fromPanel(p, img.width, img.height);
-    if (!rom && pn) { rom = pn.flag ? await zip(pn.data, 'd') : pn.data; if (!rom || rom.length !== pn.len || crc(rom) !== pn.want) throw new Error('crc'); }
+    let pn = null, bad = false;
+    for (const x of fromPanel(p, img.width, img.height)) { const r = x.flag ? await zip(x.data, 'd') : x.data; if (r && r.length === x.len && crc(r) === x.want) { pn = x; if (!rom) rom = r; break; } bad = true; }
+    if (!rom && bad) throw new Error('crc');
     if (rom) return Object.assign(rom, look(c, g, pn && pn.y0));
     const read = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = from * 8 + j, px = Math.floor(b / 3) * 4 + b % 3; if (px >= p.length) return null; o[j >> 3] |= (p[px] & 1) << (7 - (j & 7)); } return o; };
     const h = read(0, 12); if (!h || String.fromCharCode(...h.slice(0, 4)) !== 'RE8P') return null;
