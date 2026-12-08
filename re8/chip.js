@@ -154,6 +154,7 @@ const pump = async () => {
 
   const dev = v => {
     const s16 = x => (x << 16) >> 16;
+    if (v === 22) { xon = true; return; }
     if (v === 1) { useTouch(); res = T.x; }
     else if (v === 2) { useTouch(); res = T.y; }
     else if (v === 3) { useTouch(); res = T.down; }
@@ -181,6 +182,7 @@ const pump = async () => {
      カセットの 中に あった 音の 部品。128 バイトの 中の メモリに 波の 形 (4 ビット) と、チャンネルごとの 音の 高さ・音量を 置く。
      $F800 に 番地 (+$80 で 書くたびに 番地が 進む)、$4800 で 読み書き。$7F の 上位 4〜6 ビットが 使う チャンネル数 - 1。
      チャンネルは 7 番から 下へ 使い、15 クロックごとに 1 チャンネルずつ 順番に 鳴らす (だから 数を ふやすと 1 つずつの 速さが 下がる) */
+  let xon = false;   // 拡張音源を 使う ROM か (プログラムが 知らせた とき だけ true)
   const N = { ram: new Uint8Array(128), adr: 0, inc: false, ph: new Float64Array(8) };
   const nWrite = v => { const a = N.adr; N.ram[a] = v; if (a >= 0x40 && (a & 7) === 5) { const b = a - 5; N.ph[(b - 0x40) >> 3] = (N.ram[b + 5] << 16 | N.ram[b + 3] << 8 | N.ram[b + 1]); } if (N.inc) N.adr = (a + 1) & 0x7F; };
   const n163 = sr => {
@@ -265,15 +267,14 @@ const pump = async () => {
   C.ext = sr => { const x = n163(sr) + vrc6(sr) + vrc7(sr) + fds(sr), y = x - dcx + 0.995 * dcy; dcx = x; dcy = y; return y; };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
-    const x163 = !n.rom || n.rom.mapperType === 0;
     mm.write = (a, v) => {
-      // 拡張音源の 番地は、RE-8 の ROM (マッパー 0: カセットの 中身を 切りかえない もの) の ときだけ 横取りする。
-      // ほかの ROM は 同じ 番地 ($8000〜 など) で カセットの 中身を 切りかえる ので、そのまま 通す
-      if (x163) {
+      // 拡張音源の 番地は、プログラムが「拡張音源を 使う」と 知らせた ($401C に 22) ときだけ 横取りする。
+      // ふつうに 読みこんだ ROM は 同じ 番地 ($8000〜 など) で カセットの 中身を 切りかえる ので、そのまま 通す
+      if (xon) {
         if (a >= 0xF800) { N.adr = v & 0x7F; N.inc = !!(v & 0x80); return; }
         if (a === 0x9010) { V7.adr = v; return; }
         if (a >= 0x4040 && a <= 0x407F) { if (FD.r[9] & 0x80) FD.w[a - 0x4040] = v & 63; return; }
@@ -290,7 +291,7 @@ const pump = async () => {
       else if (a === 0x401C) dev(v);
     };
     mm.load = a => {
-      if (x163 && a >= 0x4800 && a < 0x5000) { const v = N.ram[N.adr]; if (N.inc) N.adr = (N.adr + 1) & 0x7F; return v; }
+      if (xon && a >= 0x4800 && a < 0x5000) { const v = N.ram[N.adr]; if (N.inc) N.adr = (N.adr + 1) & 0x7F; return v; }
       if (a < 0x401A || a > 0x401E) return l0(a);
       if (a === 0x401A) return singState();
       if (a === 0x401B) return talking || queue.length ? 1 : 0;

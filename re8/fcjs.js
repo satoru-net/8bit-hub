@@ -906,7 +906,9 @@ MSTL2: JSR MSOFF
       const go = (lb, sfx, nn) => { ROUTE.forEach(([id, ch, pre], k) => X.push(...A(lb + k, 'LDA MCHIP', 'CMP #' + id, 'BNE ' + lb + (k + 1), 'CPY #' + (3 + ch), 'BCS ' + lb + 'Z', 'JMP ' + pre + sfx))); X.push(lb + ROUTE.length + ': ' + nn, lb + 'Z: ' + nn); };
       X.push('MSX: JMP MSX0', 'XOFF: JMP XOFF0'); go('MSX', 'NOTE', 'JMP MSND'); go('XOFF', 'OFF', 'RTS');
       const all = (lb, sfx) => { X.push(lb + ': LDA MCHIP'); ROUTE.forEach(([id, ch, pre], k) => X.push(...A(lb + k, 'CMP #' + id, 'BNE ' + lb + (k + 1), 'JMP ' + pre + sfx))); X.push(lb + ROUTE.length + ': RTS'); };
-      all('XSTOP', 'STOP'); all('XINIT', 'INIT');
+      all('XSTOP', 'STOP');
+      // 拡張音源を 使う と 仮想チップに 知らせる ($401C に 22)。これを 書いた ROM だけ、ページが 拡張音源の 番地を 横取りする
+      X.push('XINIT: LDA #22', '  STA $401C'); all('XINITB', 'INIT');
       X.push('V6INIT: RTS');
       // ディスクシステム (FDS): 1 チャンネル。64 こ (6 ビット) の 波の 形を 書いて 鳴らす。@0 なめらか @1 矩形波 @2 のこぎり波 @3 三角波
       if (chips.has('fds')) {
