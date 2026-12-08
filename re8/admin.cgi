@@ -27,8 +27,12 @@ def jwrite(p, v):
 
 
 def publish(cat, con):
-    # 自作の サンプル (own) は 同意が いらないので いつも 公開
-    ok = [g for g in cat['games'] if g.get('own') or con.get(g['id'], {}).get('status') == 'ok']
+    # 自作の サンプル (own) は 同意が いらないので いつも 公開。
+    # data/settings.json の show_all が true の あいだは、同意の 記録に かかわらず 全部 公開する (2026-12-09 持ち主の 指示「いったん ぜんぶ 出して」)。
+    # そのときは どの ゲームも ライセンスの 決まりどおり 作者名と ライセンスを クレジットに 出す
+    show_all = bool(jread(DATA / 'settings.json', {}).get('show_all'))
+    agreed = lambda g: con.get(g['id'], {}).get('status') == 'ok'
+    ok = [g for g in cat['games'] if g.get('own') or show_all or agreed(g)]
     want = set(f for g in ok for f in g['files'])
     want |= {'thumb/' + f for f in os.listdir(L / 'thumb') if f.startswith('s_')}
     PUB.mkdir(exist_ok=True)
@@ -36,11 +40,13 @@ def publish(cat, con):
     a = [g['credit'] for g in ok if not g['ja'] and not g.get('own')]
     o = [g['credit'] for g in ok if g.get('own')]
     b = [g['credit'] for g in ok if g['ja']]
-    txt = 'RE-8 の 実験ページに 置いて いる 公開ゲーム (どれも 作者の 同意を 得て、作者が 配った ROM を そのまま 置いた もの)\n\n' + ('\n'.join(a) if a else '(いまは 同意を いただいて いる ところです)') + '\n'
+    head = ('RE-8 の 実験ページに 置いて いる 公開ゲーム (作者が オープンソースや 自由に 配れる ライセンスで 配った ROM を そのまま 置いた もの)' if show_all else
+            'RE-8 の 実験ページに 置いて いる 公開ゲーム (どれも 作者の 同意を 得て、作者が 配った ROM を そのまま 置いた もの)')
+    txt = head + '\n\n' + ('\n'.join(a) if a else '(いまは 同意を いただいて いる ところです)') + '\n'
     if o:
         txt += '\nこの サイトで 作った サンプル (同意は いらない もの)\n' + '\n'.join(o) + '\n'
     if b:
-        txt += '\nこの サイトで 日本語に した 版 (元の 作者の 同意を 得た もの)\n' + '\n'.join(b) + '\n'
+        txt += ('\nこの サイトで 日本語に した 版 (非公式。元の ライセンスに したがう)\n' if show_all else '\nこの サイトで 日本語に した 版 (元の 作者の 同意を 得た もの)\n') + '\n'.join(b) + '\n'
     (PUB / 'roms').mkdir(exist_ok=True)
     t = PUB / 'roms' / 'CREDITS.txt.tmp'
     t.write_text(txt, encoding='utf-8')
@@ -75,7 +81,7 @@ def main():
         return
     m = os.environ.get('REQUEST_METHOD', 'GET')
     if m == 'GET':
-        return send({'catalog': jread(DATA / 'catalog.json', {'games': []}), 'consent': jread(DATA / 'consent.json', {}), 'status': STATUS})
+        return send({'catalog': jread(DATA / 'catalog.json', {'games': []}), 'consent': jread(DATA / 'consent.json', {}), 'status': STATUS, 'show_all': bool(jread(DATA / 'settings.json', {}).get('show_all'))})
     # ほかの サイトから 送らせない (id/pw は ブラウザが 自動で つけるので): 自前の ヘッダーと JSON を 求める
     if m != 'POST' or os.environ.get('HTTP_X_REQ') != '1' or not os.environ.get('CONTENT_TYPE', '').startswith('application/json'):
         return send({'error': 'bad request'}, '400 Bad Request')
@@ -86,6 +92,12 @@ def main():
         return send({'error': 'bad json'}, '400 Bad Request')
     with open(DATA / '.lock', 'w') as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
+        if 'show_all' in req:   # 全部 出す・同意の ものだけ の 切りかえ
+            st = jread(DATA / 'settings.json', {}); st['show_all'] = bool(req['show_all']); jwrite(DATA / 'settings.json', st)
+            with open(DATA / 'log.txt', 'a', encoding='utf-8') as f:
+                f.write(json.dumps({'t': time.strftime('%Y-%m-%d %H:%M'), 'show_all': st['show_all']}) + '\n')
+            n = publish(jread(DATA / 'catalog.json', {'games': []}), jread(DATA / 'consent.json', {}))
+            return send({'ok': True, 'show_all': st['show_all'], 'public': n})
         cat = jread(DATA / 'catalog.json', {'games': []})
         con = jread(DATA / 'consent.json', {})
         gid = str(req.get('id', ''))

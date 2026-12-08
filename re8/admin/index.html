@@ -38,6 +38,7 @@
 <div class="wrap">
   <h1>同意 管理 <a href="/">← RE-8 に もどる</a></h1>
   <p class="lead">ゲームは、作者の 同意が「同意」に なった ものだけ 公開されます (保存すると すぐ 反映)。それ 以外は id/pw を 知って いる 人にしか 見えません。この 端末で RE-8 を 開くと、非公開の ものも「(非公開)」と して 出ます。</p>
+  <p><label><input type="checkbox" id="showall"> 同意に かかわらず 全部 公開する (作者名と ライセンスも 全部 クレジットに 出ます)</label> <span id="saq"></span></p>
   <div id="sum"></div>
   <input id="q" type="search" placeholder="名前・作者・ID で しぼる">
   <div id="err"></div>
@@ -60,8 +61,20 @@ async function load() {
   if (!r.ok) { $('err').textContent = '読みこめません (' + r.status + ')'; return; }
   const d = await r.json(); CAT = d.catalog.games; CON = d.consent; ST = d.status;
   localStorage.setItem('re8-admin', '1');
+  $('showall').checked = !!d.show_all;
   draw();
 }
+
+document.addEventListener('change', async e => {
+  if (e.target.id !== 'showall') return;
+  const on = e.target.checked;
+  if (!confirm(on ? '同意を まだ 得て いない ゲームも 全部 公開します。よろしいですか？' : '同意を 得た ものだけの 公開に もどします。よろしいですか？')) { e.target.checked = !on; return; }
+  try {
+    const r = await fetch('/admin/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Req': '1' }, body: JSON.stringify({ show_all: on }) });
+    const d = await r.json(); if (!r.ok) throw new Error(d.error || r.status);
+    $('saq').textContent = d.public + ' 本 公開中';
+  } catch (x) { e.target.checked = !on; $('saq').textContent = 'できませんでした: ' + x.message; }
+});
 
 function summary() {
   const n = { all: CAT.length }; for (const k in ST) n[k] = 0;
