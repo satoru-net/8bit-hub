@@ -98,15 +98,14 @@
   <div id="howto" hidden></div>
   <details class="snd prog"><summary>音だけ 試す (MML)</summary>
     <p>ここに 書いた 曲は この 画面の 中だけで 鳴ります。サーバーには 送りません。</p>
-    <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value=""><input id="m3" placeholder="ドラム (B S H C R)" value="">
-    <p>ドラムは 4 つめの パートです。B バスドラム・S スネア・H ハイハット・C シンバル・R 休み。長さ・L・T・[ ] は ふつうの MML と 同じです。</p>
+    <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value="">
     <div class="bar"><button id="mgo">♪ 鳴らす</button></div>
   </details>
   <button type="button" id="srctg" class="prog src-tg" aria-expanded="false" aria-controls="srcbox"><span>プログラムを 見る</span> <small id="srcn"></small></button>
   <div id="srcbox" class="prog" hidden>
   <textarea id="src" spellcheck="false" aria-label="プログラム"></textarea>
   <p>使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
-  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML", "ドラム")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
+  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
   字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
   画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
   </div>
@@ -122,7 +121,7 @@
 <script src="jsnes.min.js"></script>
 <script src="font8.js?v=6137326a"></script>
 <script src="asm.js?v=6137326a"></script>
-<script src="fcjs.js?v=04d7ef2b"></script>
+<script src="fcjs.js?v=1d568173"></script>
 <script src="chip.js?v=91870f57"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=58ccadee"></script>
@@ -369,7 +368,7 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
   else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
 loadGames().then(route);
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const u = new Uint8Array(await f.arrayBuffer()); if (u[0] !== 0x4E || u[1] !== 0x45 || u[2] !== 0x53 || u[3] !== 0x1A) { $('err').textContent = 'ROM ファイル (.nes) では ありません'; return; } setHash(''); markGame(null); runRom(u, f.name); };
-$('mgo').onclick = () => { const p = ['m0', 'm1', 'm2', 'm3'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
+$('mgo').onclick = () => { const p = ['m0', 'm1', 'm2'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
 // ゲームパッド (ブラウザに つないだ 本物の パッド)。1 つめ = 1 人目、2 つめ = 2 人目 (stick(1)・strig(1)・pad(1))。ボタンを 一度 押すと ブラウザに 見える
 const GPK = { 0: 'A', 1: 'B', 2: 'B', 3: 'A', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' }, gpWas = [{}, {}];
 function padPoll() {
