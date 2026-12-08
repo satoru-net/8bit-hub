@@ -26,9 +26,10 @@ A3 = $36
 A4 = $38
 PTR = $3A
 MPTR = $40
-MCNT = $46
-MACT = $49
-MVOL = $4C
+MCNT = $58
+MACT = $60
+MVOL = $68
+MWAV = $70
 MT0 = $50
 MT1 = $51
 OAM = $0200
@@ -549,7 +550,7 @@ BEEP: LDA #$98
   STA $4007
   RTS
 MUSIC:
-  LDY #2
+  LDY #NTOP
 MS0: LDA MACT,Y
   BEQ MSN
   LDA MCNT,Y
@@ -566,8 +567,10 @@ MS1: LDA (MPTR,X)
   BNE MS2
   INC MPTR+1,X
 MS2: LDA MT0
-  CMP #$FB
+  CMP #$FA
   BCC MSNOTE
+  BEQ MSWAV
+  CMP #$FB
   BEQ MSVOL
   CMP #$FD
   BEQ MSJMP
@@ -590,6 +593,12 @@ MSVOL: LDA (MPTR,X)
   BNE MS1
   INC MPTR+1,X
   JMP MS1
+MSWAV: LDA (MPTR,X)
+  STA MWAV,Y
+  INC MPTR,X
+  BNE MS1
+  INC MPTR+1,X
+  JMP MS1
 MSJMP: LDA (MPTR,X)
   STA MT0
   INC MPTR,X
@@ -606,7 +615,10 @@ MSEND: LDA #0
   JMP MSN
 MSNOTE: STX MT1
   LDX MT0
-  CPY #1
+  CPY #3
+  BCC MSAPU
+  JMP MSN163
+MSAPU: CPY #1
   BEQ MSTRI
   CPY #2
   BEQ MSP2
@@ -638,7 +650,10 @@ MSTRI: LDA #$FF
   STA $400B
 MSND: LDX MT1
   JMP MSDUR
-MSOFF: CPY #1
+MSOFF: CPY #3
+  BCC MO0
+  JMP NOFF
+MO0: CPY #1
   BEQ MO1
   CPY #2
   BEQ MO2
@@ -651,12 +666,15 @@ MO1: LDA #$80
 MO2: LDA #$70
   STA $4004
   RTS
-MSTOP: LDY #2
-MSTL: LDA #0
-  STA MACT,Y
-  JSR MSOFF
+MSTOP: LDY #NTOP
+  LDA #0
+MSTL: STA MACT,Y
   DEY
   BPL MSTL
+  LDY #NTOP
+MSTL2: JSR MSOFF
+  DEY
+  BPL MSTL2
   RTS
 `;
   // menu(よこ, たて, "A,B,C"): カーソル (十字キーと A、タッチ) で えらぶ メニュー → 0 から 数えた 番号。
@@ -685,7 +703,7 @@ MSTL: LDA #0
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '';
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '', n163 = false;
     const chr = new Uint8Array(8192), pal = [0x21, 0x29, 0x17, 0x30, 0x21, 0x1A, 0x27, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30,
       0x21, 0x16, 0x27, 0x30, 0x21, 0x2A, 0x28, 0x30, 0x21, 0x12, 0x22, 0x30, 0x21, 0x0F, 0x10, 0x30];
     // 文字: RE-BASIC と 同じ 8×8 の 字。使った 字だけ タイルに する (上から 下へ)。数字は $F0〜、空白 $FA、- $FB
@@ -695,7 +713,7 @@ MSTL: LDA #0
     const tileOf = (n, ch) => { if (ch in glyph) return glyph[ch]; if (!font[ch]) err(n, '「' + ch + '」は 使えない 字です (英数字・かな・記号だけ)'); if (nextCh < 16) err(n, '字の 種類が 多すぎます'); drawCh(nextCh, ch); return nextCh--; };
     const tracks = [];
     // MML (T O L V < > # + - . R & [ ]n、]0 は ずっと。& は タイ (前の 音を のばす)。@ と Q は 読みとばす) → [音, 長さ(コマ)] の 列。音チップの ドライバ (MUSIC) が 1/60 秒ごとに 読む
-    function mml(n, text, id) {
+    function mml(n, text, id, wav) {
       const s = String(text).toUpperCase().replace(/\s+/g, ''); let i = 0;
       const numOf = () => { let v = ''; while (/[0-9]/.test(s[i] || '')) v += s[i++]; return v === '' ? null : +v; };
       const seq = () => { const a = []; while (i < s.length) { const c = s[i++];
@@ -703,7 +721,7 @@ MSTL: LDA #0
           else if (c === ']') break;
           else if ('CDEFGABR'.includes(c)) { let sh = 0; while ('#+-'.includes(s[i] || ' ')) sh += s[i++] === '-' ? -1 : 1; const l = numOf(); let dot = 0; while (s[i] === '.') { dot++; i++; } a.push({ n: c, sh, l, dot }); }
           else if ('TOLV'.includes(c)) a.push({ c, v: numOf() });
-          else if (c === '@') { if (s[i] === 'F') i++; numOf(); }
+          else if (c === '@') { if (s[i] === 'F') i++; const k = numOf(); if (wav && k !== null) a.push({ w: k }); }
           else if (c === 'Q') numOf();
           else if (c === '&') a.push({ tie: 1 });
           else if (c === '<' || c === '>') a.push({ c });
@@ -712,6 +730,7 @@ MSTL: LDA #0
       const run = a => { for (const e of a) { if (++guard > 20000) err(n, '曲が 長すぎます');
           if (e.loop) { if (e.n === 0) { loopAt = out.length; run(e.loop); out.push('$FD', '<M' + id + '+' + loopAt, '>M' + id + '+' + loopAt); return true; } for (let k = 0; k < e.n; k++) if (run(e.loop)) return true; continue; }
           if (e.tie) { tie = 1; continue; }
+          if (e.w !== undefined) { out.push('$FA', (e.w & 3) * 32); continue; }
           if (e.c === 'T') tempo = e.v || 120; else if (e.c === 'O') oct = e.v === null ? 4 : e.v; else if (e.c === 'L') len = e.v || 4; else if (e.c === 'V') out.push('$FB', Math.max(0, Math.min(15, e.v === null ? 10 : e.v))); else if (e.c === '<') oct--; else if (e.c === '>') oct++;
           else if (e.n) { let d = 14400 / tempo / (e.l || len); for (let k = 0, x = d / 2; k < e.dot; k++, x /= 2) d += x; d += frac; let f = Math.max(1, Math.round(d)); frac = d - f;
             let v = e.n === 'R' ? '$FF' : tie && out.length ? '$FC' : Math.max(0, Math.min(95, oct * 12 + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[e.n] + e.sh)); tie = 0;
@@ -782,8 +801,8 @@ MSTL: LDA #0
         case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
         case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
-        case 'bgm': { if (a.length < 1 || a.length > 3) err(n, 'bgm は 1〜3 パートです'); E('JSR MSTOP');
-          a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id);
+        case 'bgm': { if (a.length < 1 || a.length > 7) err(n, 'bgm は 1〜7 パートです (4 つめから 先は N163)'); E('JSR MSTOP'); if (a.length > 3) { n163 = true; E('JSR NINIT'); }
+          a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id, i >= 3); if (i >= 3) { E('LDA #0'); E('STA MWAV+' + i); }
             E('LDA #<M' + id); E('STA MPTR+' + i * 2); E('LDA #>M' + id); E('STA MPTR+' + (i * 2 + 1)); E('LDA #1'); E('STA MCNT+' + i); E('LDA #10'); E('STA MVOL+' + i); E('LDA #1'); E('STA MACT+' + i); }); return; }
         case 'bgm.stop': return E('JSR MSTOP');
         // うた チップ (仮想の 部品): $4018・$4019 に 歌の 文字列の 番地、$401A に 命令 (1 よみこむ・2 うたう・3 やめる)。$401A を 読むと 0 なし・1 じゅんび・2 うたえる・3 うたって いる
@@ -865,13 +884,23 @@ MSTL: LDA #0
     for (let k = 0; k < 16; k += 4) pal[16 + k] = pal[k];
     const tail = [].concat(chunk('PERL', p16.map(v => v & 255)), chunk('PERH', p16.map(v => v >> 8 | 8)), chunk('TRL', p32.map(v => v & 255)), chunk('TRH', p32.map(v => v >> 8 | 8)),
       ...tracks.map((t, k) => chunk('M' + k, t)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
-    const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16));
+    // N163 (ナムコの 音を ふやす 部品の まね): 4 チャンネル (4〜7 番)、波は 32 こ。@0 矩形波 50% @1 25% @2 12.5% @3 三角波
+    if (n163) {
+      const nf = Array.from({ length: 96 }, (_, k) => Math.min(262143, Math.round(440 * Math.pow(2, (k - 57) / 12) * 15 * 65536 * 4 * 32 / 1789773)));
+      const w = [].concat(Array.from({ length: 32 }, (_, k) => k < 16 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 8 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 4 ? 15 : 0), Array.from({ length: 32 }, (_, k) => k < 16 ? k : 31 - k));
+      tail.unshift(...chunk('NFL', nf.map(v => v & 255)), ...chunk('NFM', nf.map(v => v >> 8 & 255)), ...chunk('NFH', nf.map(v => v >> 16 | 0xE0)), ...chunk('NWAVE', Array.from({ length: 64 }, (_, k) => w[k * 2] | w[k * 2 + 1] << 4)),
+        'MSN163: TYA', '  ASL A', '  ASL A', '  ASL A', '  CLC', '  ADC #$C8', '  STA $F800', '  LDA NFL,X', '  STA $4800', '  LDA #0', '  STA $4800', '  LDA NFM,X', '  STA $4800', '  LDA #0', '  STA $4800',
+        '  LDA NFH,X', '  STA $4800', '  LDA #0', '  STA $4800', '  LDA MWAV,Y', '  STA $4800', '  LDA MVOL,Y', '  ORA #$30', '  STA $4800', '  JMP MSND',
+        'NOFF: TYA', '  ASL A', '  ASL A', '  ASL A', '  CLC', '  ADC #$4F', '  STA $F800', '  LDA #$30', '  STA $4800', '  RTS',
+        'NINIT: LDA #$80', '  STA $F800', '  LDX #0', 'NI1: LDA NWAVE,X', '  STA $4800', '  INX', '  CPX #64', '  BNE NI1', '  LDA #$7F', '  STA $F800', '  LDA #$30', '  STA $4800', '  RTS');
+    } else tail.unshift('MSN163: JMP MSND', 'NOFF: RTS');
+    const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16)).concat('NTOP = ' + (n163 ? 6 : 2));
     const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
     const r = asm(text, { chr });
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
     if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
     const rom = new Uint8Array(16 + 32768); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 0, 1, 0]); rom.set(r.mem.subarray(0x8000), 16);
-    return { rom, asm: text, vars: (next - 0x400) / 2, code: r.sym.PERL - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
+    return { rom, asm: text, vars: (next - 0x400) / 2, code: (r.sym.NFL || r.sym.MSN163) - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
   }
   root.fcjs = { build };
   if (typeof module !== 'undefined') module.exports = { build };
