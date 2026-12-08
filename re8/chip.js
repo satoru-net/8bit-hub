@@ -269,14 +269,19 @@ const pump = async () => {
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
+    const x163 = !n.rom || n.rom.mapperType === 0;
     mm.write = (a, v) => {
-      if (a >= 0xF800) { N.adr = v & 0x7F; N.inc = !!(v & 0x80); return; }
-      if (a === 0x9010) { V7.adr = v; return; }
-      if (a >= 0x4040 && a <= 0x407F) { if (FD.r[9] & 0x80) FD.w[a - 0x4040] = v & 63; return; }
-      if (a >= 0x4080 && a <= 0x408A) { FD.r[a - 0x4080] = v; return; }
-      if (a === 0x9030) return v7write(v);
-      if (a >= 0x9000 && a <= 0xB002 && (a & 0xFFF) <= 2) { V6.r[(a >> 12) - 9][a & 3] = v; return; }
-      if (a >= 0x4800 && a < 0x5000) return nWrite(v);
+      // 拡張音源の 番地は、RE-8 の ROM (マッパー 0: カセットの 中身を 切りかえない もの) の ときだけ 横取りする。
+      // ほかの ROM は 同じ 番地 ($8000〜 など) で カセットの 中身を 切りかえる ので、そのまま 通す
+      if (x163) {
+        if (a >= 0xF800) { N.adr = v & 0x7F; N.inc = !!(v & 0x80); return; }
+        if (a === 0x9010) { V7.adr = v; return; }
+        if (a >= 0x4040 && a <= 0x407F) { if (FD.r[9] & 0x80) FD.w[a - 0x4040] = v & 63; return; }
+        if (a >= 0x4080 && a <= 0x408A) { FD.r[a - 0x4080] = v; return; }
+        if (a === 0x9030) return v7write(v);
+        if (a >= 0x9000 && a <= 0xB002 && (a & 0xFFF) <= 2) { V6.r[(a >> 12) - 9][a & 3] = v; return; }
+        if (a >= 0x4800 && a < 0x5000) return nWrite(v);
+      }
       if (a < 0x4018 || a > 0x401E) return w0(a, v);
       if (a === 0x4018) arg = (arg & 0xFF00) | v;
       else if (a === 0x4019) arg = (arg & 0xFF) | v << 8;
@@ -285,7 +290,7 @@ const pump = async () => {
       else if (a === 0x401C) dev(v);
     };
     mm.load = a => {
-      if (a >= 0x4800 && a < 0x5000) { const v = N.ram[N.adr]; if (N.inc) N.adr = (N.adr + 1) & 0x7F; return v; }
+      if (x163 && a >= 0x4800 && a < 0x5000) { const v = N.ram[N.adr]; if (N.inc) N.adr = (N.adr + 1) & 0x7F; return v; }
       if (a < 0x401A || a > 0x401E) return l0(a);
       if (a === 0x401A) return singState();
       if (a === 0x401B) return talking || queue.length ? 1 : 0;
