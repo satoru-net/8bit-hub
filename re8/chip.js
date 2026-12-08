@@ -27,6 +27,7 @@
     ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pos(e); T.down = 0; }));
   };
   // タッチを 使う プログラムの ときだけ、画面の 上で 指を うごかしても ページが うごかない ように する
+  C.usesTouch = () => T.used;   // タッチを 読む プログラムの ときは、画面の タップで スタートを 押さない (index.html)
   const useTouch = () => { if (!T.used) { T.used = true; if (cv) cv.style.touchAction = 'none'; } };
 
   /* ---- うた (つくよみちゃん)。utau.js は 使う ときに はじめて 読む ---- */
@@ -49,7 +50,7 @@
   const split = t => { const r = []; for (let x of t.match(/[^。!?！？]+[。!?！？]*/g) || []) { x = x.trim(); if (!/[\p{L}\p{N}]/u.test(x)) continue; if (r.length && r[r.length - 1].length < 6) r[r.length - 1] += x; else for (; x; x = x.slice(80)) r.push(x.slice(0, 80)); } return r; };
   const urls = text => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
     return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: '10', p: '10' }, v ? { v: String(v) } : {}, { c: '1' }))); };
-  let an = null, anBuf = null, talkStyle = 0;
+  let an = null, anBuf = null, talkStyle = 0, talkEnd = 0;
   const analyser = c => { if (!an || an.context !== c) { an = c.createAnalyser(); an.fftSize = 1024; an.connect(c.destination); anBuf = null; } return an; };
   const talkLevel = () => { if (!an || !talking) return 0; if (!anBuf) anBuf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(anBuf); let q = 0; for (let i = 0; i < anBuf.length; i++) q += anBuf[i] * anBuf[i]; return Math.sqrt(q / anBuf.length); };
 const pump = async () => {
@@ -67,7 +68,7 @@ const pump = async () => {
         await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; s.connect(analyser(c)); s.onended = done; s.start(); });
       } catch (_) { break; }
     }
-    if (talking === me) talking = null;
+    if (talking === me) { talking = null; talkEnd = performance.now(); }
     pump();
   };
   const talk = v => {
@@ -86,11 +87,17 @@ const pump = async () => {
     if (!Rec || !words.length) { heard = 255; return; }
     if (micOk === null) micOk = confirm('この プログラムが マイクで 声を 聞こうと して います。マイクを 使いますか？ (声は ブラウザの 音声認識に 送られます)');
     if (!micOk) { heard = 255; return; }
+    // ずんだもんの 声を 自分で 拾わない ように、しゃべりおわって 0.6 びょう たってから 聞く (BASIC-HUB の LISTEN$ も しゃべりおわるまで まつ)
+    while (g === gen && (talking || queue.length || performance.now() - talkEnd < 600)) await new Promise(r => setTimeout(r, 50));
+    if (g !== gen) return;
+    // 聞いて いる あいだは 無音に する (ゲームの 音も 読み上げも とめる)。マイクが ずんだもんや BGM を 拾わない ように
+    talk(3); C.muted = true;
     const r = rec = new Rec(); r.lang = 'ja-JP'; r.maxAlternatives = 10; r.interimResults = false; r.continuous = false;
     let got = false;
-    const done = v => { if (g === gen && !heard) heard = v; };
+    const done = v => { if (g === gen && !heard) { heard = v; C.muted = false; } };
     r.onresult = async e => {
       got = true;
+      if (talking) return done(255);   // しゃべって いる あいだに 聞いた ものは 使わない
       let alts = Array.from(e.results[0], a => a.transcript.trim());
       try { alts = alts.concat(await Promise.all(alts.map(kana))); } catch (_) {}
       const f = alts.map(fold), w = words.map(fold);
@@ -141,7 +148,7 @@ const pump = async () => {
   };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);

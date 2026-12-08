@@ -116,8 +116,8 @@
 <script src="jsnes.min.js"></script>
 <script src="font8.js?v=6137326a"></script>
 <script src="asm.js?v=6137326a"></script>
-<script src="fcjs.js?v=d4e531a3"></script>
-<script src="chip.js?v=4536c982"></script>
+<script src="fcjs.js?v=f72113cf"></script>
+<script src="chip.js?v=1e74f34a"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=315be43b"></script>
 <script>
@@ -225,7 +225,7 @@ RE8CHIP.bindCanvas(cv);
 // 音: エミュレータが 出す 音を ためて 流す
 let ac = null, node = null; const RING = 16384, ring = new Float32Array(RING); let rw = 0, rr = 0;
 function audio() { if (ac) { ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); node = ac.createScriptProcessor(1024, 0, 1);
-  node.onaudioprocess = e => { const o = e.outputBuffer.getChannelData(0); for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; node.connect(ac.destination); } catch (_) { ac = null; } }
+  node.onaudioprocess = e => { const o = e.outputBuffer.getChannelData(0); if (window.RE8CHIP && RE8CHIP.muted) { o.fill(0); rr = rw; return; } for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; node.connect(ac.destination); } catch (_) { ac = null; } }
 let nes = null, run = 0, frames = 0;
 function start(code) {
   $('err').textContent = ''; let r;
@@ -377,7 +377,7 @@ const lit = (k, d) => { const b = document.querySelector('#pad button[data-k="' 
 // 画面を 軽く タップ すると スタート (なぞって スクロールした ときは 押さない)
 { let t0 = null; const tapStart = () => { btn('START', 1); lit('START', 1); setTimeout(() => { btn('START', 0); lit('START', 0); }, 120); };
   cv.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
-  cv.addEventListener('pointerup', e => { const s = t0; t0 = null; if (s && s.id === e.pointerId && nes && performance.now() - s.t < 500 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12) tapStart(); });
+  cv.addEventListener('pointerup', e => { const s = t0; t0 = null; if (s && s.id === e.pointerId && nes && performance.now() - s.t < 500 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12 && !(window.RE8CHIP && RE8CHIP.usesTouch())) tapStart(); });
   cv.addEventListener('pointercancel', () => { t0 = null; }); }
 const typing = e => e.target.closest && e.target.closest('textarea, input, select');
 addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });

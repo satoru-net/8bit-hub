@@ -665,7 +665,7 @@ MSTL: LDA #0
       defs.push('function ' + f + '(mx, my) {\n  let sel = 0, p = 0, last = 0, k = 0, tx = 0;\n' + items.map((t, i) => '  print(mx + 2, my + ' + 2 * i + ', ' + JSON.stringify(t) + ');\n').join('') +
         '  print(mx, my, "→");\n  while (pad() !== 0) vsync();\n  k = touch.count();\n  while (true) {\n    p = pad();\n    if (p !== last) {\n' +
         '      if ((p & 8) || (p & 4)) { print(mx, my + sel * 2, " "); if (p & 8) sel--; else sel++; if (sel < 0) sel = ' + (N - 1) + '; if (sel > ' + (N - 1) + ') sel = 0; print(mx, my + sel * 2, "→"); beep(400); }\n' +
-        '      if ((p & 128) || (p & 16)) { beep(200); return sel; }\n    }\n    last = p;\n' +
+        '      if (p & 128) { beep(200); return sel; }\n    }\n    last = p;\n' +
         '    if (touch.count() > 0) { k = touch.y() / 8 - my; tx = touch.x() / 8; if (k >= 0 && k < ' + 2 * N + ' && tx >= mx) { k = k / 2; print(mx, my + sel * 2, " "); sel = k; print(mx, my + sel * 2, "→"); beep(200); return sel; } }\n    vsync();\n  }\n}\n');
     });
     return out + '\n' + defs.join('');
