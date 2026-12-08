@@ -135,7 +135,7 @@
 })();
 
 // 状態の セーブ・ロード・再開 (じっけんページ 共通)。
-//   LAB.state({ page, every, ready, save, load }) … ページが 1 回 よぶ。save() は しまう データ (Promise でも よい)、load(データ) は もどす。
+//   LAB.state({ page, every, ready, save, load, quick }) … ページが 1 回 よぶ。quick: true なら、自動の 保存 (クイックセーブ) と「前に 遊んだ つづきが あります」は、≡ の「クイックセーブ」を オンに した ゲームだけ (ゲームごとに この 端末に おぼえる)。save() は しまう データ (Promise でも よい)、load(データ) は もどす。
 //   LAB.stateOpen(key) … プログラムや ゲームを 始めた ときに よぶ。key は 中身から 決めた 名前 (null なら ボタンを かくす)。
 // しまう 場所は ブラウザの 中 (IndexedDB) だけ。m・m2〜m5 = セーブの 5 つの 場所、a = 自動 (ページを はなれる とき。every が あれば その 間かくでも)。
 (function () {
@@ -143,10 +143,10 @@
   const LAB = window.LAB, bar = document.querySelector('.bar');
   if (!LAB || !bar) return;
   const mk = (tag, id, text) => { const e = document.createElement(tag); e.id = id; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
-  const svb = mk('button', 'svb', 'セーブ…'), ldb = mk('button', 'ldb', 'ロード…');
+  const svb = mk('button', 'svb', 'セーブ…'), ldb = mk('button', 'ldb', 'ロード…'), qsb = mk('button', 'qsb', '');
   const slots = mk('div', 'slots');
   const res = mk('div', 'resume'), rest = mk('span', 'rest'), resb = mk('button', 'resb', 'つづきから 再開'), resx = mk('button', 'resx', '×'), msg = mk('div', 'smsg');
-  svb.hidden = ldb.hidden = res.hidden = msg.hidden = true; slots.setAttribute('role', 'dialog'); resx.setAttribute('aria-label', 'とじる');
+  svb.hidden = ldb.hidden = qsb.hidden = res.hidden = msg.hidden = true; slots.setAttribute('role', 'dialog'); resx.setAttribute('aria-label', 'とじる');
   const resimg = document.createElement('img'); resimg.alt = ''; resimg.hidden = true;
   res.append(resimg, rest, resb, resx);
   // セーブと ロードは ≡ の メニューの 中に 置く。メニューが ない ページでは、ここで ≡ と メニューを 作る (body に 置く: iPhone で 切れない ように)。
@@ -160,7 +160,7 @@
   // ≡ は 全画面ボタンの すぐ 右に 置く
   { const fb = document.getElementById('full'); if (fb && fb.parentNode === bar) fb.insertAdjacentElement('afterend', menub); else bar.insertBefore(menub, document.getElementById('st')); }
   const mhead = mk('div', 'smh', 'つづき'); mhead.className = own ? 'mh mh0' : 'mh'; mhead.hidden = true;
-  menu.append(mhead, svb, ldb);
+  menu.append(mhead, qsb, svb, ldb);
   const menuShow = on => {
     menu.hidden = !on; menub.setAttribute('aria-expanded', on);
     if (on && own) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; }
@@ -250,11 +250,15 @@
     const k = key;
     return db('readonly', s => s.get(name(slot))).then(d => { if (!d || k !== key || !ok()) return false; return Promise.resolve(h.load(d.j)).then(() => true); }).catch(() => false);
   };
-  const auto = () => { if (!open) save('a'); };
+  // クイックセーブの オン・オフ (quick の ページだけ)。はじめは オフ
+  const QK = () => 'lab-quick:' + (h && h.page) + ':' + key;
+  const quickOn = () => { if (!h || !h.quick) return true; try { return localStorage.getItem(QK()) === '1'; } catch (_) { return false; } };
+  const qsLabel = () => { qsb.textContent = 'クイックセーブ: ' + (quickOn() ? 'オン' : 'オフ'); qsb.setAttribute('aria-pressed', quickOn()); };
+  const auto = () => { if (!open && quickOn()) save('a'); };
   LAB.state = o => { h = o; if (o.every) setInterval(() => { if (!document.hidden) auto(); }, o.every); };
   LAB.stateOpen = k => {
-    key = k || null; const id = ++token; close(); hideSlots(); svb.hidden = ldb.hidden = mhead.hidden = !key; if (own) { menub.hidden = !key; if (!key) menuShow(false); }
-    if (!h || !key) return;
+    key = k || null; const id = ++token; close(); hideSlots(); svb.hidden = ldb.hidden = mhead.hidden = !key; qsb.hidden = !key || !(h && h.quick); if (key) qsLabel(); if (own) { menub.hidden = !key; if (!key) menuShow(false); }
+    if (!h || !key || !quickOn()) return;
     Promise.all([db('readonly', s => s.getKey(name('a'))), db('readonly', s => s.get(name('t')))]).then(r => {
       if (r[0] === undefined || id !== token) return;
       const inf = info((r[1] || {}).a), m = inf.t ? Math.max(0, Math.round((Date.now() - inf.t) / 60000)) : -1;
@@ -268,6 +272,9 @@
   // メニューの 中の ボタン: ページ側の メニューの 処理に わたさず、ここで メニューを とじる
   const pick = (b, fn) => b.addEventListener('click', e => { e.stopPropagation(); menuShow(false); fn(); });
   pick(svb, () => showSlots(true));
+  pick(qsb, () => { const on = !quickOn(); try { if (on) localStorage.setItem(QK(), '1'); else localStorage.removeItem(QK()); } catch (_) {} qsLabel();
+    if (on) { save('a'); say('クイックセーブ オン: つぎに 開くと つづきから 遊べます'); }
+    else { if (ok()) db('readwrite', s => s.delete(name('a'))).catch(() => {}); close(); say('クイックセーブ オフ'); } });
   pick(ldb, () => showSlots(false));
   resb.onclick = () => load('a').then(r => { close(); say(r ? 'つづきから 再開 しました' : '再開 できません でした'); });
   resx.onclick = close;
