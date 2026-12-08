@@ -457,12 +457,13 @@ const PHOTO = (() => {
      はじめに "R8"・圧縮・長さ (4)・元の 長さ (4)・CRC32 (4) の 15 バイト、その あとに データ。iPhone などが おまけの 欄を けしても これで 読める */
   const DARK = '#1d1b17', LIGHT = '#ece6d4';
   function panel(c, data, flag, rom) {
-    const head = new Uint8Array(15), v = new DataView(head.buffer); head.set([0x52, 0x38, flag]); v.setUint32(3, data.length); v.setUint32(7, rom.length); v.setUint32(11, crc(rom));
+    const head = new Uint8Array(15), v = new DataView(head.buffer); head.set([0x52, 0x38, flag | 2]); v.setUint32(3, data.length); v.setUint32(7, rom.length); v.setUint32(11, crc(rom));
     const all = new Uint8Array(15 + data.length); all.set(head); all.set(data, 15);
-    // もようは 上、絵は 下
-    const C = 1, W = c.width - c.width % 8, cols = W / C, bits = all.length * 8, rows = Math.ceil(bits / cols), y0 = 8, top = y0 + Math.ceil(rows * C / 8) * 8 + 8, H = top + c.height;
-    const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.fillStyle = DARK; g.fillRect(0, 0, W, H); g.drawImage(c, 0, top);
-    g.fillStyle = LIGHT; for (let i = 0; i < rows * cols; i++) { const b = i < bits ? all[i >> 3] >> (7 - (i & 7)) & 1 : (i & 1); if (b) g.fillRect((i % cols) * C, y0 + Math.floor(i / cols) * C, C, C); }
+    // もようは 半分ずつ 上と 下 (flag の 2)。絵は いつも まん中 (iPhone の 写真の 一覧は まん中を 切って 見せる ため)
+    const C = 1, W = c.width - c.width % 8, cols = W / C, bits = all.length * 8, rows = Math.ceil(bits / cols), rA = Math.ceil(rows / 2), rB = rows - rA, y0 = 8;
+    const top = y0 + Math.ceil(rA * C / 8) * 8 + 8, H = top + Math.ceil(c.height / 8) * 8 + 8 + Math.ceil(rB * C / 8) * 8 + 8, yB = H - 8 - Math.ceil(rB * C / 8) * 8;
+    const o = document.createElement('canvas'); o.width = W; o.height = H; const g = o.getContext('2d'); g.fillStyle = DARK; g.fillRect(0, 0, W, H); g.drawImage(c, (W - c.width) / 2, top);
+    g.fillStyle = LIGHT; for (let i = 0; i < rows * cols; i++) { const b = i < bits ? all[i >> 3] >> (7 - (i & 7)) & 1 : (i & 1), r = Math.floor(i / cols); if (b) g.fillRect((i % cols) * C, r < rA ? y0 + r * C : yB + (r - rA) * C, C, C); }
     return o;
   }
   // ます目は 1×1 ドット (いま)・2×2・4×4 (前に 作った 絵) を ためす。読めそうな 所を 順に 返す (CRC で たしかめるのは 呼ぶ 側)
@@ -470,11 +471,14 @@ const PHOTO = (() => {
   function* fromPanelC(p, w, h, C) {
     const cols = Math.floor(w / C), off = C > 2 ? 1 : 0, S = C > 1 ? 2 : 1;
     for (let y0 = 0; y0 + 8 <= h; y0 += 8) {
-      const bit = i => { const x = (i % cols) * C + off, y = y0 + Math.floor(i / cols) * C + off; if (y + S > h) return -1; let t = 0; for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / (S * S) > 128 ? 1 : 0; };
+      let rA = Infinity, yB = 0;
+      const bit = i => { const r = Math.floor(i / cols), x = (i % cols) * C + off, y = (r < rA ? y0 + r * C : yB + (r - rA) * C) + off; if (y + S > h) return -1; let t = 0; for (let dy = 0; dy < S; dy++) for (let dx = 0; dx < S; dx++) { const k = ((y + dy) * w + x + dx) * 4; t += p[k] * .3 + p[k + 1] * .59 + p[k + 2] * .11; } return t / (S * S) > 128 ? 1 : 0; };
       const bytes = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = bit(from * 8 + j); if (b < 0) return null; o[j >> 3] |= b << (7 - (j & 7)); } return o; };
-      const h0 = bytes(0, 3); if (!h0 || h0[0] !== 0x52 || h0[1] !== 0x38 || h0[2] > 1) continue;
+      rA = Infinity; const h0 = bytes(0, 3); if (!h0 || h0[0] !== 0x52 || h0[1] !== 0x38 || h0[2] > 3) continue;
       const hd = bytes(0, 15); if (!hd) continue; const v = new DataView(hd.buffer), n = v.getUint32(3); if (n < 1 || n > 1 << 20) continue;
-      const data = bytes(15, n); if (!data) continue; yield { data, flag: hd[2], len: v.getUint32(7), want: v.getUint32(11), y0, end: y0 + Math.ceil(Math.ceil((15 + n) * 8 / cols) * C / 8) * 8 + 8 };
+      const rows = Math.ceil((15 + n) * 8 / cols); let end = y0 + Math.ceil(rows * C / 8) * 8 + 8;
+      if (hd[2] & 2) { rA = Math.ceil(rows / 2); yB = h - 8 - Math.ceil((rows - rA) * C / 8) * 8; end = y0 + Math.ceil(rA * C / 8) * 8 + 8; if (yB < end) continue; }
+      const data = bytes(15, n); if (!data) continue; yield { data, flag: hd[2] & 1, len: v.getUint32(7), want: v.getUint32(11), y0, end, bottom: hd[2] & 2 ? yB - 8 : h };
     }
   }
   async function jpeg(c0, rom) {
@@ -499,7 +503,7 @@ const PHOTO = (() => {
   // 絵から カセットの ラベルと 色を とる (さす 動きに 使う)。この サイトの カセットの 絵なら ラベルの ところ、写真なら まん中を 4:3 で
   // pn: もようの 場所。上に ある (いま) なら 絵は その 下、下に ある (前の 絵) なら 絵は その 上
   function look(c, g, pn) {
-    const atTop = pn && pn.y0 < 16, t = atTop ? pn.end : 0, ph = atTop ? c.height - pn.end : pn ? pn.y0 - 8 : c.height, o = document.createElement('canvas'); o.width = 256; o.height = 192; const og = o.getContext('2d');
+    const atTop = pn && pn.y0 < 16, t = atTop ? pn.end : 0, ph = atTop ? pn.bottom - pn.end : pn ? pn.y0 - 8 : c.height, o = document.createElement('canvas'); o.width = 256; o.height = 192; const og = o.getContext('2d');
     let col = '#c8412f';
     if (c.width === 640 && ph === 520) { const d = g.getImageData(14, t + 260, 1, 1).data; col = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; og.imageSmoothingEnabled = false; og.drawImage(c, 70.4, t + 64, 499.2, 374.4, 0, 0, 256, 192); }
     else { const w = Math.min(c.width, ph * 4 / 3), h = w * 3 / 4; og.drawImage(c, (c.width - w) / 2, t + (ph - h) / 2, w, h, 0, 0, 256, 192); }
