@@ -100,7 +100,7 @@
 <div class="wrap">
   <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
   <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><button id="crtb" aria-pressed="false" title="ブラウン管の 見た目">📺</button><input id="rom" type="file" accept=".nes,image/png" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><button id="crtb" aria-pressed="false" title="ブラウン管の 見た目">📺</button><input id="rom" type="file" accept=".nes,image/png,image/jpeg" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -446,10 +446,10 @@ const PHOTO = (() => {
   const crc = u => { let c = -1; for (let i = 0; i < u.length; i++) { c ^= u[i]; for (let k = 0; k < 8; k++) c = c >>> 1 ^ (0xEDB88320 & -(c & 1)); } return (c ^ -1) >>> 0; };
   const bmp = f => createImageBitmap(f, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).catch(() => createImageBitmap(f));
   async function make(photo, rom) {
-    const img = await bmp(photo), need = (12 + rom.length) * 8 / 3, sc = Math.max(Math.sqrt(need / (img.width * img.height)) * 1.02, Math.min(1, 1280 / Math.max(img.width, img.height)));
+    const img = await bmp(photo), sc = Math.min(1, 1600 / Math.max(img.width, img.height));
     const w = Math.ceil(img.width * sc), h = Math.ceil(img.height * sc), c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-    return hide(c, g, rom);
+    return jpeg(c, rom);
   }
   function hide(c, g, rom) {
     const head = new Uint8Array(12), all = new Uint8Array(12 + rom.length), w = c.width, h = c.height;
@@ -459,7 +459,30 @@ const PHOTO = (() => {
     g.putImageData(id, 0, 0);
     return new Promise(ok => c.toBlob(ok, 'image/png'));
   }
+  /* JPEG: 写真の 一覧に 入れても よい ように、ファイルの 中の おまけの 欄 (APP11) に ROM を 入れる (絵の 色は さわらない)。
+     欄は 1 つ 64KB まで なので 分けて 入れる。中身は "RE8ROM\0"・番号・全部の 数・圧縮の 有無・CRC32・元の 長さ・データ */
+  const zip = async (u, how) => { try { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(how === 'c' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'))).arrayBuffer()); } catch (_) { return null; } };
+  const TAG = [0x52, 0x45, 0x38, 0x52, 0x4F, 0x4D, 0];
+  async function jpeg(c, rom) {
+    const jb = new Uint8Array(await (await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.92))).arrayBuffer());
+    const z = await zip(rom, 'c'), data = z && z.length < rom.length ? z : rom, flag = data === rom ? 0 : 1, CH = 60000, n = Math.ceil(data.length / CH), segs = [];
+    for (let k = 0; k < n; k++) { const part = data.subarray(k * CH, (k + 1) * CH), len = 2 + 7 + 3 + 8 + part.length, sg = new Uint8Array(2 + len), v = new DataView(sg.buffer);
+      sg.set([0xFF, 0xEB]); v.setUint16(2, len); sg.set(TAG, 4); sg.set([k, n, flag], 11); v.setUint32(14, crc(rom)); v.setUint32(18, rom.length); sg.set(part, 22); segs.push(sg); }
+    let at = 2; if (jb[2] === 0xFF && jb[3] === 0xE0) at = 4 + (jb[4] << 8 | jb[5]);
+    return new Blob([jb.subarray(0, at), ...segs, jb.subarray(at)], { type: 'image/jpeg' });
+  }
+  async function fromJpeg(u) {
+    const parts = []; let i = 2, flag = 0, want = 0, len0 = 0, n = 0;
+    while (i + 4 <= u.length && u[i] === 0xFF) { const m = u[i + 1], L = u[i + 2] << 8 | u[i + 3]; if (m === 0xDA || m === 0xD9) break;
+      if (m === 0xEB && L > 20 && TAG.every((x, k) => u[i + 4 + k] === x)) { const d = new DataView(u.buffer, u.byteOffset + i); parts[u[i + 11]] = u.subarray(i + 22, i + 2 + L); n = u[i + 12]; flag = u[i + 13]; want = d.getUint32(14); len0 = d.getUint32(18); }
+      i += 2 + L; }
+    if (!n) return null; for (let k = 0; k < n; k++) if (!parts[k]) throw new Error('part');
+    const all = new Uint8Array(parts.reduce((t, x) => t + x.length, 0)); let o = 0; parts.forEach(x => { all.set(x, o); o += x.length; });
+    const rom = flag ? await zip(all, 'd') : all; if (!rom || rom.length !== len0 || crc(rom) !== want) throw new Error('crc');
+    return rom;
+  }
   async function take(f) {
+    const u = new Uint8Array(await f.arrayBuffer()); if (u[0] === 0xFF && u[1] === 0xD8) return fromJpeg(u);
     const img = await bmp(f), c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
     const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0); const p = g.getImageData(0, 0, img.width, img.height).data;
     const read = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = from * 8 + j, px = Math.floor(b / 3) * 4 + b % 3; if (px >= p.length) return null; o[j >> 3] |= (p[px] & 1) << (7 - (j & 7)); } return o; };
@@ -484,12 +507,19 @@ const PHOTO = (() => {
     g.fillStyle = '#fff'; g.font = 'bold 30px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textBaseline = 'middle';
     let t = title; while (g.measureText(t).width > lw - 110 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
     g.fillStyle = '#ffd23f'; g.font = 'bold 22px sans-serif'; g.textAlign = 'right'; g.fillText('RE-8', lx + lw - 16, ly + lh - 29); g.textAlign = 'left';
-    return hide(c, g, rom);
+    return jpeg(c, rom);
   }
   return { make, take, cart };
 })();
-function saveBlob(b, name, what) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name + '.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  $('err').textContent = what + 'に ROM を 入れました (' + Math.round(b.size / 1024) + ' KB)。PNG の まま 送って ください (JPEG に すると こわれます)。「ROM を 開く」で えらぶか、画面に 落とすと 遊べます'; }
+// 保存: スマホなどで 共有が 使える ときは「写真に 保存」ボタン (共有メニューの「画像を 保存」で 写真の 一覧に 入る)。使えなければ ダウンロード
+function saveBlob(b, name, what) {
+  const file = new File([b], name + '.jpg', { type: 'image/jpeg' }), dl = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+  const e = $('err'), can = navigator.canShare && navigator.canShare({ files: [file] }) && 'ontouchend' in document;
+  e.textContent = what + 'に ROM を 入れました (JPEG ' + Math.round(b.size / 1024) + ' KB)。「ROM を 開く」で えらぶか、画面に 落とすと 遊べます。';
+  if (!can) return dl();
+  const sb = document.createElement('button'), db = document.createElement('button'); sb.textContent = '📷 写真に 保存'; db.textContent = 'ダウンロード'; sb.style.margin = db.style.margin = '6px 6px 0 0';
+  sb.onclick = () => navigator.share({ files: [file] }).catch(() => {}); db.onclick = dl; e.append(document.createElement('br'), sb, db);
+}
 const romName = () => (document.querySelector('#games button.cur span') || {}).textContent || lastLabel || 'ROM';
 const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
 async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
