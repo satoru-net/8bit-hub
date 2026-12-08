@@ -14,6 +14,7 @@ T3 = $19
 FRAME = $20
 VFLAG = $21
 PADS = $22
+PADS2 = $2A
 QLEN = $23
 SCRX = $24
 SEED = $26
@@ -167,6 +168,12 @@ PD: LDA $4016
   ROL PADS
   DEX
   BNE PD
+  LDX #8
+PD2: LDA $4017
+  LSR A
+  ROL PADS2
+  DEX
+  BNE PD2
   JSR MUSIC
   INC FRAME
   LDA #1
@@ -510,8 +517,10 @@ RND: JSR RAND
   AND #$7F
   STA R1+1
   JMP MOD
+STICK2: LDA PADS2
+  JMP STK1
 STICK: LDA PADS
-  AND #$0F
+STK1: AND #$0F
   TAX
   LDA STKTAB,X
   STA R0
@@ -519,8 +528,10 @@ STICK: LDA PADS
   STA R0+1
   RTS
 STKTAB: .byte 0,3,7,0,5,4,6,5,1,2,8,1,0,3,7,0
+STRIG2: LDA PADS2
+  JMP STR1
 STRIG: LDA PADS
-  BMI ST1
+STR1: BMI ST1
   JMP FALSE
 ST1: LDA #$FF
   STA R0
@@ -754,11 +765,16 @@ MSTL: LDA #0
     function call(n) {
       const f = name(n.callee), a = n.arguments;
       if (funcs[f]) { const ps = funcs[f].params; if (a.length !== ps.length) err(n, f + ' の ( ) の 中の 数が 合いません'); if (fn === f) err(n, '関数の 中から 自分自身は 呼べません'); a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(ps[i]); E('JSR F_' + f); return; }
+      // 2 人目 (stick(1)・strig(1)・pad(1))。( ) の 中は 0 か 1 の 数だけ
+      const two = a => { if (!a.length) return false; if (a.length > 1 || a[0].type !== 'Literal' || (a[0].value !== 0 && a[0].value !== 1)) err(n, f + '(0) か ' + f + '(1) と 書きます'); return a[0].value === 1; };
+      const isStr = x => x.type === 'Literal' && typeof x.value === 'string';
+      const dev = (c, x) => { ev(x); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #' + c); E('STA $401C'); };   // 部品の 命令 c に 式 x を わたす
+      const kname = x => { const b = [...new TextEncoder().encode(x.value)]; if (!b.length || b.length > 32) err(n, '保存の なまえは 1〜32 バイトです'); const id = utexts.push(b) - 1; E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #19'); E('STA $401C'); };
       switch (f) {
         case 'vsync': return E('JSR VSYNC');
-        case 'stick': return E('JSR STICK');
-        case 'strig': return E('JSR STRIG');
-        case 'pad': E('LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
+        case 'stick': return E(two(a) ? 'JSR STICK2' : 'JSR STICK');
+        case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
+        case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
         case 'frame': E('LDA FRAME'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
         case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
@@ -775,17 +791,18 @@ MSTL: LDA #0
         case 'sing.stop': E('LDA #3'); return E('STA $401A');
         case 'sing.state': E('LDA $401A'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
         // 読み上げ (ずんだもん): $401B に 1 で しゃべる、3 で やめる。読むと しゃべって いる あいだ 1
-        case 'talk': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'talk("ことば") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1;
+        case 'talk': { if (a.length < 1 || a.length > 4 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'talk("ことば", 速さ, 高さ, 音量) と 書きます (速さ・高さ・音量は 省ける)'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1;
+          [12, 13, 17].forEach((c, k) => { if (a[k + 1]) dev(c, a[k + 1]); });   // 速さ 1〜30・高さ 0〜20・音量 0〜10 (どれも 10 が ふつう。この talk だけに きく)
           E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #1'); E('STA $401B'); return; }
         case 'talk.stop': E('LDA #3'); return E('STA $401B');
         case 'talk.state': E('LDA $401B'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
         case 'talk.wait': { const l = L(); label(l); E('JSR VSYNC'); E('LDA $401B'); E('BNE ' + l); return; }
         // タッチ・保存・ふるえる: $401C に 命令、答えは $401D・$401E
-        case 'touch.x': case 'touch.y': case 'touch.down': case 'touch.count': { if (a.length) err(n, f + '() と 書きます'); E('LDA #' + { 'touch.x': 1, 'touch.y': 2, 'touch.down': 3, 'touch.count': 4 }[f]); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
-        case 'keep.load': { if (a.length !== 1) err(n, 'keep.load(番号) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #5'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
-        case 'keep.save': { if (a.length !== 2) err(n, 'keep.save(番号, 数) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #7'); E('STA $401C'); ev(a[1]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #6'); return E('STA $401C'); }
+        case 'touch.x': case 'touch.y': case 'touch.down': case 'touch.count': case 'touch.right': case 'tilt.x': case 'tilt.y': { if (a.length) err(n, f + '() と 書きます'); E('LDA #' + { 'touch.x': 1, 'touch.y': 2, 'touch.down': 3, 'touch.count': 4, 'tilt.x': 14, 'tilt.y': 15, 'touch.right': 16 }[f]); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        case 'keep.load': { if (a.length !== 1) err(n, 'keep.load(番号) か keep.load("なまえ") と 書きます'); if (isStr(a[0])) { kname(a[0]); E('LDA #20'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; } ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #5'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        case 'keep.save': { if (a.length !== 2) err(n, 'keep.save(番号, 数) か keep.save("なまえ", 数) と 書きます'); if (isStr(a[0])) { kname(a[0]); dev(21, a[1]); return; } ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #7'); E('STA $401C'); ev(a[1]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #6'); return E('STA $401C'); }
         // 声を 聞く (LISTEN$ と 同じ): listen("はい,いいえ") → 1 か 2、わからなければ 0。聞きおわるまで まつ
-        case 'listen': { if (a.length !== 1 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'listen("はい,いいえ") と 書きます'); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1, l = L(), l2 = L();
+        case 'listen': { if (a.length < 1 || a.length > 2 || a[0].type !== 'Literal' || typeof a[0].value !== 'string') err(n, 'listen("はい,いいえ", 秒) と 書きます (秒は 省ける)'); if (a[1]) dev(18, a[1]); const id = utexts.push([...new TextEncoder().encode(a[0].value)]) - 1, l = L(), l2 = L();
           E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #9'); E('STA $401C'); label(l); E('JSR VSYNC'); E('LDA #10'); E('STA $401C'); E('LDA $401D'); E('BEQ ' + l); E('CMP #255'); E('BNE ' + l2); E('LDA #0'); label(l2); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
         // ずんだもん: zunda(0) 出さない・zunda(1) 声の ときだけ (はじめ)・zunda(2) いつも
         case 'zunda': { if (a.length !== 1) err(n, 'zunda(0〜2) と 書きます'); ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA #0'); E('STA $4019'); E('LDA #11'); return E('STA $401C'); }

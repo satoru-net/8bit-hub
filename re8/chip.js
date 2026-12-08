@@ -8,6 +8,10 @@
         5 保存した 数を 読む (引数 = 番号 0〜63)・7 保存する 番号を えらぶ (引数)・6 えらんだ 番号に 引数を 保存
         8 ふるえる (引数 = コマ数)・9 声を 聞く (引数 = えらぶ ことばの 文字列「はい,いいえ」)・10 聞いた 答え (0 まだ・1〜 何番目・255 わからない)
         11 ずんだもん (引数 0 出さない・1 声の ときだけ・2 いつも)
+        12・13・17 つぎの しゃべる 速さ (1〜30)・高さ (0〜20)・音量 (0〜10)。どれも 10 が ふつう。しゃべると 10 に もどる
+        18 つぎに 聞く 秒 (1〜60、はじめ 10)
+        14・15 スマホの かたむき よこ・たて (-90〜90 度)・16 マウスの 右ボタン (1/0)
+        19 保存の なまえを えらぶ (文字列、32 バイトまで)・20 その なまえで 読む・21 その なまえで 保存 (引数)
    保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
 (() => {
   'use strict';
@@ -17,18 +21,29 @@
   const str = a => { const b = []; for (let i = 0; i < 1024; i++) { const v = nes.cpu.mem[(a + i) & 0xFFFF]; if (!v) break; b.push(v); } return new TextDecoder().decode(new Uint8Array(b)); };
 
   /* ---- タッチ・カーソル (画面の 座標に なおす) ---- */
-  const T = { x: 0, y: 0, down: 0, count: 0, used: false };
+  const T = { x: 0, y: 0, down: 0, count: 0, right: 0, used: false };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   C.bindCanvas = c => {
     cv = c;
     const pos = e => { const r = c.getBoundingClientRect(); T.x = clamp(Math.floor((e.clientX - r.left) / r.width * 256), 0, 255); T.y = clamp(Math.floor((e.clientY - r.top) / r.height * 240), 0, 239); };
-    c.addEventListener('pointerdown', e => { pos(e); T.down = 1; T.count = Math.min(255, T.count + 1); if (T.used) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} } });
+    c.addEventListener('contextmenu', e => { if (T.used) e.preventDefault(); });
+    c.addEventListener('pointerdown', e => { pos(e); if (e.button === 2) { T.right = 1; return; } T.down = 1; T.count = Math.min(255, T.count + 1); if (T.used) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} } });
     c.addEventListener('pointermove', e => pos(e));
-    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pos(e); T.down = 0; }));
+    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pos(e); if (e.button === 2) T.right = 0; else T.down = 0; }));
   };
   // タッチを 使う プログラムの ときだけ、画面の 上で 指を うごかしても ページが うごかない ように する
   C.usesTouch = () => T.used;   // タッチを 読む プログラムの ときは、画面の タップで スタートを 押さない (index.html)
   const useTouch = () => { if (!T.used) { T.used = true; if (cv) cv.style.touchAction = 'none'; } };
+
+  /* ---- スマホの かたむき (RE-BASIC の STICK(7)・STICK(8))。よこ -90〜90・たて -90〜90 度。iPhone は 画面を さわった ときに 許可を もとめる ---- */
+  const TL = { x: 0, y: 0, on: false, ask: false };
+  const tiltOn = () => {
+    if (TL.on) return; TL.on = true;
+    const go = () => addEventListener('deviceorientation', e => { TL.x = Math.round(clamp(e.gamma || 0, -90, 90)); TL.y = Math.round(clamp(e.beta || 0, -90, 90)); });
+    const D = window.DeviceOrientationEvent;
+    if (D && typeof D.requestPermission === 'function') { const ask = () => { removeEventListener('pointerup', ask, true); D.requestPermission().then(r => r === 'granted' && go()).catch(() => {}); }; addEventListener('pointerup', ask, true); }
+    else go();
+  };
 
   /* ---- うた (つくよみちゃん)。utau.js は 使う ときに はじめて 読む ---- */
   let utauP = null, singLoading = 0;
@@ -48,16 +63,17 @@
   const STYLE = { 'あまあま': 1, 'ツンツン': 7, 'ささやき': 22, 'ヒソヒソ': 38, 'ヘロヘロ': 75, 'なみだめ': 76 };
   const queue = []; let talking = null;
   const split = t => { const r = []; for (let x of t.match(/[^。!?！？]+[。!?！？]*/g) || []) { x = x.trim(); if (!/[\p{L}\p{N}]/u.test(x)) continue; if (r.length && r[r.length - 1].length < 6) r[r.length - 1] += x; else for (; x; x = x.slice(80)) r.push(x.slice(0, 80)); } return r; };
-  const urls = text => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
-    return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: '10', p: '10' }, v ? { v: String(v) } : {}, { c: '1' }))); };
+  const urls = (text, vp) => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
+    return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: String(vp.s), p: String(vp.p) }, v ? { v: String(v) } : {}, { c: '1' }))); };
   let an = null, anBuf = null, talkStyle = 0, talkEnd = 0;
+  const VP = { s: 10, p: 10, v: 10 };   // つぎの talk の 速さ 1〜30・高さ 0〜20・音量 0〜10
   const analyser = c => { if (!an || an.context !== c) { an = c.createAnalyser(); an.fftSize = 1024; an.connect(c.destination); anBuf = null; } return an; };
   const talkLevel = () => { if (!an || !talking) return 0; if (!anBuf) anBuf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(anBuf); let q = 0; for (let i = 0; i < anBuf.length; i++) q += anBuf[i] * anBuf[i]; return Math.sqrt(q / anBuf.length); };
 const pump = async () => {
     if (talking || !queue.length) return;
     const me = talking = { src: null, alive: true }, g = gen;
-    const text = queue.shift(), m = text.normalize('NFC').match(/^\s*\[([^\]]{2,8})\]/); talkStyle = (m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')]) || 0;
-    const list = urls(text);
+    const q = queue.shift(), text = q.text, m = text.normalize('NFC').match(/^\s*\[([^\]]{2,8})\]/); talkStyle = (m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')]) || 0;
+    const list = urls(text, q);
     for (const u of list) {
       if (!me.alive || g !== gen) break;
       try {
@@ -65,20 +81,20 @@ const pump = async () => {
         const r = await fetch(u); if (!r.ok) break;
         const buf = await c.decodeAudioData(await r.arrayBuffer());
         if (!me.alive || g !== gen) break;
-        await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; s.connect(analyser(c)); s.onended = done; s.start(); });
+        await new Promise(done => { const s = me.src = c.createBufferSource(); s.buffer = buf; const gn = c.createGain(); gn.gain.value = q.v / 10; s.connect(gn); gn.connect(analyser(c)); s.onended = done; s.start(); });
       } catch (_) { break; }
     }
     if (talking === me) { talking = null; talkEnd = performance.now(); }
     pump();
   };
   const talk = v => {
-    if (v === 1) { queue.push(str(arg)); pump(); }
+    if (v === 1) { queue.push({ text: str(arg), s: VP.s, p: VP.p, v: VP.v }); VP.s = VP.p = VP.v = 10; pump(); }
     else if (v === 3) { queue.length = 0; if (talking) { talking.alive = false; try { talking.src && talking.src.stop(); } catch (_) {} talking = null; } }
   };
 
   /* ---- 音声入力 (LISTEN$ と 同じ): えらぶ ことばを コンマで 区切って おくる → 何番目か (1〜)。聞きとれなければ 255。マイクは はじめの 1 回だけ ことわる ---- */
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let heard = 0, micOk = null, rec = null;
+  let heard = 0, micOk = null, rec = null, lsec = 10;
   const fold = t => t.normalize('NFKC').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s、。,.!?！？ー〜~]/g, '').toLowerCase();
   const kana = t => fetch('/kana.json?text=' + encodeURIComponent(t)).then(r => r.json()).then(j => j.kana || t).catch(() => t);
   const listen = async g => {
@@ -106,8 +122,9 @@ const pump = async () => {
     };
     r.onerror = () => done(255);
     r.onend = () => { if (!got) done(255); };
-    setTimeout(() => { try { r.stop(); } catch (_) {} }, 5000);
-    setTimeout(() => done(255), 9000);
+    const ms = lsec * 1000; lsec = 10;
+    setTimeout(() => { try { r.stop(); } catch (_) {} }, ms);
+    setTimeout(() => done(255), ms + 4000);
     try { r.start(); } catch (_) { done(255); }
   };
 
@@ -130,6 +147,9 @@ const pump = async () => {
 
   /* ---- 保存 (この 端末の 中、ROM ごとに 64 こ) ---- */
   const KK = () => 're8-keep:' + key;
+  let kname = '';
+  const KN = () => 're8-keep:' + key + ':name';
+  const keepNamed = () => { try { const o = JSON.parse(localStorage.getItem(KN()) || '{}'); return o && typeof o === 'object' && !Array.isArray(o) ? o : {}; } catch (_) { return {}; } };
   const keepAll = () => { try { const a = JSON.parse(localStorage.getItem(KK()) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
 
   const dev = v => {
@@ -142,13 +162,23 @@ const pump = async () => {
     else if (v === 7) slot = arg & 63;
     else if (v === 6) { const a = keepAll(); while (a.length < 64) a.push(0); a[slot] = s16(arg); try { localStorage.setItem(KK(), JSON.stringify(a)); } catch (_) {} }
     else if (v === 11) { zmode = Math.min(2, arg & 0xFF); zfig(); if (zmode) zlib().then(z => z.preload && z.preload(0)).catch(() => {}); }
+    else if (v === 12) VP.s = clamp(s16(arg), 1, 30);
+    else if (v === 13) VP.p = clamp(s16(arg), 0, 20);
+    else if (v === 17) VP.v = clamp(s16(arg), 0, 10);
+    else if (v === 18) lsec = clamp(s16(arg), 1, 60);
+    else if (v === 14) { tiltOn(); res = TL.x & 0xFFFF; }
+    else if (v === 15) { tiltOn(); res = TL.y & 0xFFFF; }
+    else if (v === 16) { useTouch(); res = T.right; }
+    else if (v === 19) kname = str(arg).slice(0, 32);
+    else if (v === 20) res = (keepNamed()[kname] | 0) & 0xFFFF;
+    else if (v === 21) { const o = keepNamed(); o[kname] = s16(arg); try { localStorage.setItem(KN(), JSON.stringify(o)); } catch (_) {} }
     else if (v === 9) listen(gen);
     else if (v === 10) res = heard;
     else if (v === 8) { try { navigator.vibrate && navigator.vibrate(Math.min(2000, (arg & 0xFFFF) * 17)); } catch (_) {} }
   };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);

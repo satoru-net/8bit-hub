@@ -61,14 +61,15 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 - 整数 (-32768〜32767)、`let` `if` `while` `for` `function`、配列 (127 個まで)
 - 画面: `tile.set` `tile.put` `sprite.set` `sprite.put` `sprite.hide` `scroll` `print` `palette.bg` `palette.sprite`
-- 入力: `stick(0)` `strig(0)` `pad()`
+- 入力: `stick(0)` `strig(0)` `pad()`。2 人目は `stick(1)` `strig(1)` `pad(1)` (本物の ゲームパッドも つかえる。1 つめ = 1 人目、2 つめ = 2 人目)
 - 音: `bgm("MML", "MML", "MML")` `bgm.stop()` `beep(高さ)`
 - 仮想の 部品 (ゲーム機の あいて いる 番地 $4018〜$401E に つないだ もの。声などは ページの 側が つくる):
   - うた: `sing.load("歌詞つきの MML")` `sing.state()` `sing.go()` `sing.stop()`
-  - 読み上げ: `talk("ことば")` `talk.wait()` `talk.state()` `talk.stop()`
-  - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()`
-  - 保存: `keep.save(番号, 数)` `keep.load(番号)`
-  - そのほか: `rumble(コマ数)` `menu(よこ, たて, "A,B,C")` `listen("はい,いいえ")`
+  - 読み上げ: `talk("ことば", 速さ, 高さ, 音量)` (速さ 1〜30・高さ 0〜20・音量 0〜10、どれも 10 が ふつうで 省ける) `talk.wait()` `talk.state()` `talk.stop()`
+  - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()` `touch.right()` (マウスの 右ボタン)
+  - スマホの かたむき: `tilt.x()` `tilt.y()` (-90〜90 度)
+  - 保存: `keep.save(番号, 数)` `keep.load(番号)`、なまえでも `keep.save("なまえ", 数)` `keep.load("なまえ")`
+  - そのほか: `rumble(コマ数)` `menu(よこ, たて, "A,B,C")` `listen("はい,いいえ", 秒)` (秒は 省くと 10)
   - ずんだもん: `zunda(0)` 出さない・`zunda(1)` 声の ときだけ (はじめは これ)・`zunda(2)` いつも 出す。歌う・しゃべる あいだ、画面の 右下で 口と 手を うごかす
 
 歌声は つくよみちゃんUTAU音源 (CV.夢前黎)、読み上げの 声は VOICEVOX:ずんだもん です (どちらも RE-8 の ページの 側で 使う もの。この リポジトリには 入って いません)。
