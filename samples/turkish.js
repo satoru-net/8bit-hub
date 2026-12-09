@@ -19,7 +19,7 @@ sprite.set(5, ["30000003","03000030","03333330","02222220","01211210","01121120"
 sprite.set(6, ["00000000","00300300","03333330","02222220","01211210","01121120","02222220","00000000"]);  // たいこ (たたく)
 sprite.set(7, ["21111000","21122100","21111000","20000000","20000000","20000000","20000000","20000000"]);  // はた (ぼうの 上)
 sprite.set(8, ["20000000","20000000","20000000","20000000","20000000","20000000","20000000","20000000"]);  // はたの ぼう
-let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0, h = 0, x = 90, q = 0, s = 0, leg = 3, hit = 5, fr = 0, flap = 0, jy = 0, jv = 0, tn = 0, tw = 0;
+let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0, h = 0, x = 90, q = 0, s = 0, leg = 3, hit = 5, fr = 0, flap = 0, jy = 0, jv = 0, tn = 0, tw = 0, bn = 0, bw = 0, pk = 0, dir = 1, px = 0;
 for (i = 0; i < 32; i++) { tile.put(i, 5, 1 + i % 2); tile.put(i, 16, 3); tile.put(i, 17, 3); tile.put(i, 27, 3); tile.put(i, 28, 3); tile.put(i, 29, 3); }
 for (i = 0; i < 4; i++) { tile.put(1 + i, 15, 4 + i % 2); }
 for (i = 0; i < 3; i++) { tile.put(2 + i, 14, 5 - i % 2); }
@@ -31,12 +31,12 @@ print(2, 3, "モーツァルト「トルコ こうしんきょく」");
 function soldiers() {
   // 3 にんの へいたい。まん中の 人は はたを もつ。りょうはしの 人は たいこ
   for (i = 0; i < 3; i++) {
-    s = i * 5; h = x + i * 22;
+    s = i * 5; h = x + i * 22; px = pk > 0 ? dir * 6 : 0;   // B で もちものを まえに つきだす
     sprite.put(s, 1, h, 104 + jy, 1);
-    sprite.put(s + 1, i === 1 ? 7 : hit, i === 1 ? h + 7 : h, (i === 1 ? 96 : 117) + jy, i === 1 ? 0 : 3);
+    sprite.put(s + 1, i === 1 ? 7 : hit, (i === 1 ? h + 7 : h) + px, (i === 1 ? 96 : 117) + jy, i === 1 ? 0 : 3);
     sprite.put(s + 2, 2, h, 112 + jy, 0);
     sprite.put(s + 3, leg, h, 120 + jy, 2);
-    if (i === 1) sprite.put(s + 4, 8, h + 7, 104 + jy, 0);
+    if (i === 1) sprite.put(s + 4, 8, h + 7 + px, 104 + jy, 0);
   }
 }
 function start() {
@@ -56,6 +56,9 @@ while (true) {
   tn = touch.down() ? 1 : 0;
   // A か タッチで へいたいが ジャンプ (歌って いる あいだ)
   if (mode !== 3 && jy === 0 && ((now === 1 && was === 0) || (tn === 1 && tw === 0))) { jv = -7; beep(60); }
+  bn = pad() & 64 ? 1 : 0;
+  if (mode !== 3 && bn === 1 && bw === 0 && pk === 0) { pk = 12; beep(120); }
+  if (pk > 0) pk--;
   if (jv !== 0 || jy < 0) { jy += jv; jv += 1; if (jy >= 0) { jy = 0; jv = 0; } }
   if (mode === 1 && sing.state() === 2) {
     print(2, 19, "                            ");
@@ -87,14 +90,14 @@ while (true) {
     leg = (t / 15) % 2 === 0 ? 3 : 4;
     hit = t % 30 < 8 ? 6 : 5;
     q = (t / 2 + 82) % 384;
-    x = q < 192 ? 8 + q : 392 - q;
+    x = q < 192 ? 8 + q : 392 - q; dir = q < 192 ? 1 : -1;
     if (t / 60 !== flap) { flap = t / 60; for (i = 0; i < 32; i++) tile.put(i, 5, 1 + (i + flap) % 2); }
     if (t > 3450 || sing.state() === 4) { bgm.stop(); mode = 3; leg = 3; hit = 5; print(2, 24, "A か タッチで もう いちど"); }
-    if (mode === 2 && t < 300) print(2, 24, "A か タッチで ジャンプ");
+    if (mode === 2 && t < 300) print(2, 24, "A: ジャンプ  B: つきだす");
     if (mode === 2 && t >= 300 && t < 306) print(2, 24, "                    ");
   }
   if (mode === 3 && ((now === 1 && was === 0) || touch.count() > 0)) start();
-  was = now; tw = tn;
+  was = now; tw = tn; bw = bn;
   soldiers();
   vsync();
 }
