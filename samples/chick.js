@@ -73,10 +73,10 @@ let u = 0, d = 0, f = 0, now = 0, was = 0, ld = 0, hold = 0, tw = 0, bw = 0, dea
 hb = keep.load("HI"); q9 = keep.load("ST");
 
 function hud() {
-  print(0, 1, "てん"); print(2, 1, "      "); print(2, 1, s);
-  print(9, 1, "のこり"); print(12, 1, "  "); print(12, 1, m);
-  print(15, 1, "ステージ"); print(19, 1, "   "); print(19, 1, lv);
-  print(23, 1, "BEST"); print(27, 1, hb);
+  print(1, 1, "てん"); print(3, 1, "      "); print(3, 1, s);
+  print(10, 1, "のこり"); print(13, 1, "  "); print(13, 1, m);
+  print(16, 1, "ステージ"); print(20, 1, "   "); print(20, 1, lv);
+  print(24, 1, "BEST"); print(28, 1, hb);
 }
 // タイルの 列 qc (8 たした 数) に いまの もの (nl〜nr) を かく
 function col(qc) {
@@ -150,7 +150,7 @@ function stage() {
     tile.put(nc[i], 3, 6); tile.put(nc[i] + 1, 3, 6); tile.put(nc[i] + 2, 3, 7);
     tile.put(nc[i], 4, 8); tile.put(nc[i] + 1, 4, 8); tile.put(nc[i] + 2, 4, 9);
   }
-  print(0, 26, "じかん");
+  print(1, 26, "じかん");
   // レベルで はやく なる (4 まで)
   k = lv - 1; if (k > 4) k = 4;
   for (r = 1; r <= 9; r++) {

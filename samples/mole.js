@@ -88,7 +88,7 @@ const semi = [64, 60, 57, 54, 51, 48, 45, 43, 40, 38, 36, 34, 32];
 const ta = [1, 5, 17, 21, 37, 9];
 const tc = [0, 3, 1, 0, 0, 1];
 let s = 0, t = 0, cu = 4, fv = 0, ft = 0, wk = 0, ls = -1, cb = 0, mc = 0, hs = 0, mx = 0, nb = 0, nm = 0;
-let wr = 0, wd = 1, wq = 0, wt = 0, bz = 0, acc = 0, fe = 0;
+let lf = 0, wr = 0, wd = 1, wq = 0, wt = 0, bz = 0, acc = 0, fe = 0;
 let i = 0, j = 0, k = 0, p = 0, q = 0, pd = 0, prev = 0, ed = 0, old = 0, td = 0, tw = 0, now = 0, was = 0;
 hs = keep.load("HI"); mx = keep.load("MC");
 function live(k) { return (k > 0 && k < 4) || (k > 6 && k < 10); }
@@ -194,14 +194,14 @@ function start() {
   s = 0; t = 546; cu = 4; fv = 0; ft = 0; wk = 0; ls = -1; cb = 0; mc = 0; bz = 0; acc = 0; fe = 0;
   cur(); hud(); print(5, 27, "もぐらが でたら タップ");
 }
-function waitkey() { was = 1; while (true) { now = strig(0) || touch.down() || (pad() & 64) ? 1 : 0; if (now === 1 && was === 0) break; was = now; rnd(2); vsync(); } }
+function waitkey() { was = 1; while (true) { now = strig(0) || touch.down() ? 1 : 0; if (now === 1 && was === 0) break; was = now; rnd(2); vsync(); } }
 // はじまりの 画面
 print(10, 4, "もぐら たたき");
 print(4, 7, "30 びょうで なんびき たたけるか");
 for (i = 0; i < 6; i++) blk(4 + i * 6, ta[i], i < 3 ? 24 : (i === 3 ? 132 : 136), 80 + (i % 3) * 24, i === 3 ? 3 : 2, 2, tc[i]);
-print(6, 11, "もぐら +10      3かいで +50");
-print(6, 14, "おうさま +30    あるく +30");
-print(6, 17, "くろい +20      ばくだん -20");
+print(6, 11, "もぐら +10        3かいで +50");
+print(6, 14, "おうさま +30       あるく +30");
+print(6, 17, "くろい +20        ばくだん -20");
 print(3, 20, "つづけて たたくと コンボ ボーナス");
 print(3, 23, "じゅうじキーで えらんで A で たたく");
 print(3, 25, "タップや ゆびを すべらせても よい");
@@ -209,7 +209,7 @@ print(6, 27, "A か タップで スタート");
 waitkey();
 while (true) {
   start();
-  tw = 1; prev = 0xFF;
+  tw = 1; prev = 0xFF; lf = frame();
   while (t > 0) {
     // ボタン: おした ときだけ (おしっぱなしは 1 かい)
     pd = pad(); ed = pd & (pd ^ prev); prev = pd; p = -1; old = cu;
@@ -230,9 +230,11 @@ while (true) {
     } else ls = -1;
     tw = td;
     if (p >= 0) hit(p);
-    if (wk === 1) { wq += wd * 3; if (wq < 64 || wq > 960) wk = 0; wdraw(); }
-    acc += 3;
-    if (acc >= 10) { acc -= 10; tick(); }
+    // じかんは frame() で はかる (しょりが おもくて コマが おくれても 1 びょうに 18 かい)
+    q = (frame() - lf) & 255; lf = frame();
+    if (wk === 1) { wq += wd * 3 * q; if (wq < 64 || wq > 960) wk = 0; wdraw(); }
+    acc += 3 * q;
+    while (acc >= 10) { acc -= 10; tick(); }
     vsync();
   }
   // じかんです
