@@ -108,7 +108,7 @@ function start() {
 // ばくだんを おく (さいしょに あけた ますの まわりには おかない)
 function lay() {
   st = 1;
-  for (k = 0; k < BM; k++) {
+  for (i = 0; i < BM; i++) {
     tx = rnd(16); ty = rnd(10);
     while ((get(tx + ty * 16) & 16) || (Math.abs(tx - cx) < 2 && Math.abs(ty - cy) < 2)) { tx = rnd(16); ty = rnd(10); }
     set(tx + ty * 16, get(tx + ty * 16) | 16);

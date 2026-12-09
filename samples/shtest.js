@@ -68,7 +68,7 @@ function hud() {
 }
 function hideall() { for (i = 0; i < 29; i++) sprite.hide(i); }
 // ほしが ながれる (おそい・ふつう・はやい の 3 しゅるい)
-function stars() { return;
+function stars() {
   for (i = 0; i < 9; i++) {
     j = hy[i] + hv[i];
     if (j > 216) { j = 16; hx[i] = rnd(256); }
@@ -155,7 +155,7 @@ while (true) {
   // てきの たま: 1 コマに 1 き だけ えらんで 1/10 で うつ (どの てきも 1/50)
   k = rnd(10); if (k > 4) k = 9;
   j = 10;
-  for (n = 0; n < 5; n++) {
+  for (n = 0; n < 0; n++) {
     if (ea[n] === 0) { j += 2; continue; }
     e1 = ey[n] + es; ey[n] = e1; e0 = ex[n];
     if (ek[n]) { w = ew[n] + 1; if (w === 32) w = 0; ew[n] = w; e0 += sn[w]; if (e0 < 0) e0 = 0; else if (e0 > 240) e0 = 240; ex[n] = e0; }
