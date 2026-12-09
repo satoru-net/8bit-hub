@@ -12,10 +12,10 @@
     return v === undefined ? s : s.replace(k, v); };
   window.T = T;
   document.documentElement.lang = L;
-  // 切りかえは ≡ メニューの いちばん 下
-  const menu = document.getElementById('menu');
-  if (menu) { const b = document.createElement('button'); b.id = 'langb'; b.type = 'button'; b.textContent = L === 'en' ? '日本語で 表示' : 'English';
-    b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); }; menu.appendChild(b); }
+  // 切りかえの ボタン (h1 の 右)
+  const h1 = document.querySelector('h1');
+  if (h1) { const b = document.createElement('button'); b.id = 'langb'; b.type = 'button'; b.textContent = L === 'en' ? '日本語' : 'English';
+    b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); }; h1.appendChild(b); }
   if (L !== 'en') return;
   if (window.EN_TITLE) document.title = window.EN_TITLE;
   // まとまった 文 (中に code や a が ある もの) は data-en の HTML に 入れかえる。下の スクリプトが 動く 前 なので 部品の つなぎは こわれない

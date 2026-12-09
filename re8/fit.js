@@ -147,7 +147,7 @@
   const svb = mk('button', 'svb', 'セーブ…'), ldb = mk('button', 'ldb', 'ロード…'), qsb = mk('button', 'qsb', '');
   const slots = mk('div', 'slots');
   const res = mk('div', 'resume'), rest = mk('span', 'rest'), resb = mk('button', 'resb', 'つづきから 再開'), resx = mk('button', 'resx', '×'), msg = mk('div', 'smsg');
-  svb.hidden = ldb.hidden = qsb.hidden = res.hidden = msg.hidden = true; slots.setAttribute('role', 'dialog'); resx.setAttribute('aria-label', 'とじる');
+  qsb.hidden = res.hidden = msg.hidden = true; svb.disabled = ldb.disabled = true;   // セーブ・ロードは いつも 見せる (ゲームの 前は おせない) slots.setAttribute('role', 'dialog'); resx.setAttribute('aria-label', 'とじる');
   const resimg = document.createElement('img'); resimg.alt = ''; resimg.hidden = true;
   res.append(resimg, rest, resb, resx);
   // セーブと ロードは ≡ の メニューの 中に 置く。メニューが ない ページでは、ここで ≡ と メニューを 作る (body に 置く: iPhone で 切れない ように)。
@@ -160,7 +160,7 @@
   }
   // ≡ は 全画面ボタンの すぐ 右に 置く
   { const fb = document.getElementById('full'); if (fb && fb.parentNode === bar) fb.insertAdjacentElement('afterend', menub); else bar.insertBefore(menub, document.getElementById('st')); }
-  const mhead = mk('div', 'smh', 'つづき'); mhead.className = own ? 'mh mh0' : 'mh'; mhead.hidden = true;
+  const mhead = mk('div', 'smh', 'つづき'); mhead.className = own ? 'mh mh0' : 'mh'; mhead.hidden = false;
   menu.append(mhead, qsb, svb, ldb);
   const menuShow = on => {
     menu.hidden = !on; menub.setAttribute('aria-expanded', on);
@@ -258,7 +258,7 @@
   const auto = () => { if (!open && quickOn()) save('a'); };
   LAB.state = o => { h = o; if (o.every) setInterval(() => { if (!document.hidden) auto(); }, o.every); };
   LAB.stateOpen = k => {
-    key = k || null; const id = ++token; close(); hideSlots(); svb.hidden = ldb.hidden = mhead.hidden = !key; qsb.hidden = !key || !(h && h.quick); if (key) qsLabel(); if (own) { menub.hidden = !key; if (!key) menuShow(false); }
+    key = k || null; const id = ++token; close(); hideSlots(); svb.disabled = ldb.disabled = !key; qsb.hidden = !key || !(h && h.quick); if (key) qsLabel(); if (own) { menub.hidden = !key; if (!key) menuShow(false); }
     if (!h || !key || !quickOn()) return;
     Promise.all([db('readonly', s => s.getKey(name('a'))), db('readonly', s => s.get(name('t')))]).then(r => {
       if (r[0] === undefined || id !== token) return;

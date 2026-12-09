@@ -94,6 +94,8 @@
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
   html[lang=en] .u { display: none; }
+  #langb { float: right; font-size: 12px; padding: 3px 10px; margin-top: -2px; }
+  #menu button:disabled { opacity: .4; }
   html[lang=en] #games button[data-priv] span::after { content: " (private)"; }
   html[lang=en] #games button[data-own] span::before { content: "Sample"; }
   html[lang=en] #games button[data-ja] span::before { content: "Japanese"; }
@@ -135,7 +137,7 @@
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="en.js?v=9c82f791"></script>
-<script src="lang.js?v=06c62285"></script>
+<script src="lang.js?v=d19240a1"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -143,7 +145,7 @@
 <script src="fcjs.js?v=63749ca3"></script>
 <script src="chip.js?v=dd117a98"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=8f9f0f1f"></script>
+<script src="fit.js?v=eae7bdf4"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -263,7 +265,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '794736';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '794829';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
