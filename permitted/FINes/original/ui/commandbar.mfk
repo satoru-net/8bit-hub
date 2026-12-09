@@ -1,0 +1,115 @@
+import input
+import fish/fish
+
+import ui/shared
+import ui/aquarium
+import ui/shop/shop
+import ui/planteditor
+import ui/inspect/inspect
+import ui/stats
+
+import entity/money
+
+const byte commandbar_item_count = 5
+
+byte selected_command_item = 0
+
+void activate_feed() {
+  fish_feed()
+}
+
+void activate_fish_inspect() {
+  init_inspect()
+
+  play_button_chirp()
+}
+
+void activate_stats() {
+  init_stats()
+
+  play_button_chirp()
+}
+
+void activate_shop() {
+  init_shop()
+
+  play_button_chirp()
+}
+
+void activate_spectator() {
+  start_spectate()
+
+  play_button_chirp()
+}
+
+const array(function.void.to.void) menuitem_actions = [activate_feed.pointer, activate_fish_inspect.pointer, activate_stats.pointer, activate_shop.pointer, activate_spectator.pointer]
+
+bool commandbar_tick() {
+  if (not(input_can_be_consumed)) {
+    return false
+  }
+
+  if (input_timer == 0) {
+    if input_dx < 0 {
+      // Left
+      if selected_command_item > 0 {
+        selected_command_item -= 1
+
+        play_button_chirp()
+      }
+      return true
+    } else if input_dx > 0 {
+      // Right
+      if selected_command_item < commandbar_item_count - 1 {
+        selected_command_item += 1
+
+        play_button_chirp()
+      }
+      return true
+    }
+
+    if input_a != 0 {
+      call(menuitem_actions[selected_command_item])
+
+      return true
+    }
+  }
+
+  return false
+}
+
+void render_commandbar() {
+  byte x_low
+  byte x_high
+  byte y_low
+  byte y_high
+  x_low = 16 - 3 + 24 * selected_command_item
+  y_low = 16 - 4
+  x_high = x_low + 8 + 6
+  y_high = y_low + 16 - 2
+
+  render_cursor(x_low, x_high, y_low, y_high)
+}
+
+void draw_commandbar() {
+  byte i
+  read_ppu_status()
+  ppu_set_addr(ppu_nametable0 + $40)
+  for i,0,until,commandbar_background.length {
+    ppu_write_data(commandbar_background[i])
+  }
+
+  ppu_set_addr(ppu_attrtable0)
+  for i,0,until,8 {
+    ppu_write_data(0)
+  }
+}
+
+const array(byte) commandbar_background = [
+  $10, $10, $70, $71, $10, $74, $75, $10,
+  $78, $79, $10, $7C, $7D, $10, $80, $81,
+  $10, $10, $10, $10, $10, $10, $10, $10,
+  $10, $10, $10, $10, $10, $10, $10, $10,
+  //
+  $10, $10, $72, $73, $10, $76, $77, $10,
+  $7A, $7B, $10, $7E, $7F, $10, $82, $83]

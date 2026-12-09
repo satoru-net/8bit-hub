@@ -25,13 +25,14 @@
   /* ---- タッチ・カーソル (画面の 座標に なおす) ---- */
   const T = { x: 0, y: 0, down: 0, count: 0, right: 0, used: false };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  // 画面は 切りかえられる (入門の 小さな 画面 → 本体の 画面)。同じ 画面に 2 回 つないでも 1 回分。いま つないで いない 画面の 指は 読まない
   C.bindCanvas = c => {
-    cv = c;
+    cv = c; if (c.__re8bound) return; c.__re8bound = true;
     const pos = e => { const r = c.getBoundingClientRect(); T.x = clamp(Math.floor((e.clientX - r.left) / r.width * 256), 0, 255); T.y = clamp(Math.floor((e.clientY - r.top) / r.height * 240), 0, 239); };
-    c.addEventListener('contextmenu', e => { if (T.used) e.preventDefault(); });
-    c.addEventListener('pointerdown', e => { pos(e); if (e.button === 2) { T.right = 1; return; } T.down = 1; T.count = Math.min(255, T.count + 1); if (T.used) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} } });
-    c.addEventListener('pointermove', e => pos(e));
-    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { pos(e); if (e.button === 2) T.right = 0; else T.down = 0; }));
+    c.addEventListener('contextmenu', e => { if (cv === c && T.used) e.preventDefault(); });
+    c.addEventListener('pointerdown', e => { if (cv !== c) return; pos(e); if (e.button === 2) { T.right = 1; return; } T.down = 1; T.count = Math.min(255, T.count + 1); if (T.used) { e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} } });
+    c.addEventListener('pointermove', e => { if (cv === c) pos(e); });
+    ['pointerup', 'pointercancel'].forEach(t => c.addEventListener(t, e => { if (cv !== c) return; pos(e); if (e.button === 2) T.right = 0; else T.down = 0; }));
   };
   // タッチを 使う プログラムの ときだけ、画面の 上で 指を うごかしても ページが うごかない ように する
   C.usesTouch = () => T.used;   // タッチを 読む プログラムの ときは、画面の タップで スタートを 押さない (index.html)

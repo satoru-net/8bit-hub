@@ -1,0 +1,5 @@
+{
+  "inputFiles": ["main.mfk"],
+  "platform": "nes_mapper3_vertical",
+  "include": ["lib"]
+}

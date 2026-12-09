@@ -1,0 +1,27 @@
+import random
+
+byte random_int_const_temp
+
+void init_random() {
+  init_rand_seed()
+}
+
+void init_random_with_seed(byte seed) {
+  rand_seed = seed
+}
+
+macro void random_int_const(byte const min, byte const max, byte output) {
+  output = rand()
+  output = output %% (max - min)
+  output += min
+}
+
+macro void random_int_const_min(byte const min, byte max, byte output) {
+  output = rand()
+  output = output %% (max - min)
+  output += min
+}
+
+inline bool random_bool() {
+  return rand() > $80
+}

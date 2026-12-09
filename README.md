@@ -95,3 +95,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `permitted/TableTennis/` | 8-Bit Table Tennis。作者は Michael Billington さん ([GitHub](https://github.com/mike42/8bit-table-tennis)、MIT)。`original/` に 作者の 元の ソースと ROM、`cpu/` に 1 人で 遊べる CPU 対戦の 改造版 (非公式、作者の 許可 あり) |
 | `permitted/Dushlan/` | Dúshlán。作者は Peter McQuillan さん ([GitHub](https://github.com/soiaf/Dushlan)、BSD 3 条項)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
 | `permitted/OpenNESPong/`・`OpenNESSnake/`・`OpenNESBreakout/` | openNES の 3 本。作者は Sebastian Dine さん ([GitHub](https://github.com/sebastiandine)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり)。ゲーム制作の ご依頼: retrogaming@sebastiandine.com |
+| `permitted/Petris/` | Petris。作者は Mark T. Tomczak さん ([GitHub](https://github.com/fixermark/petris)、MIT)。`original/` に 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
+| `permitted/AirHockey/` | Air Hockey。作者は Brandon Thacker さん ([GitHub](https://github.com/BThacker/nes_air_hockey_public)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
+| `permitted/FINes/` | FINes。作者は Adam Gastineau さん ([GitHub](https://github.com/agg23/FINes)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
+| `permitted/Gruniozerca/` | Gruniożerca。作者は Łukasz Kur さん・Ryszard Brzukała さん ([GitHub](https://github.com/arhneu/gruniozerca)、Unlicense、音楽は Ozzed さん CC BY-SA 3.0)。`original/` と `ja/` (非公式、Arkadiusz Kamiński さんの 許可 あり) |

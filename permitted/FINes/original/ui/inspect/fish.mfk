@@ -1,0 +1,67 @@
+import ui/inspect/inspect
+import ui/inspect/render
+
+void init_inspect_fish() {
+  build_inspect_packed_fish_array()
+}
+
+void build_inspect_packed_fish_array() {
+  byte i
+  byte packed_i
+
+  packed_i = 0
+
+  for i,0,until,MAX_FISH_COUNT {
+    if (fish_active[i]) {
+      inspect_packed_item_indexes[packed_i] = i
+      packed_i += 1
+    }
+  }
+
+  inspect_packed_length = packed_i
+}
+
+void draw_inspect_fish_item(byte i, byte y) {
+  FishType type
+
+  type = fish_type[i]
+
+  draw_fish_name(type, 7, y, 0)
+  draw_text(21, y, short_health_text.pointer, short_health_text.length, 0)
+
+  if (fish_alive[i]) {
+    draw_progress_indicator(23, y)
+  } else {
+    draw_text(23, y, dead_text.pointer, dead_text.length, 0)
+  }
+
+  if (fish_sex[i]) {
+    draw_text(21, y + 1, male_text.pointer, male_text.length, 0)
+  } else {
+    draw_text(21, y + 1, female_text.pointer, female_text.length, 0)
+  }
+}
+
+void render_inspect_fish_item(byte i, byte row, byte y) {
+  FishType type
+  byte mask
+
+  type = fish_type[i]
+
+  if (row == current_inspect_row) {
+    mask = 0
+  } else {
+    // Mask over actual fish palette to switch to the disabled palette
+    mask = %11
+  }
+
+  if (not(fish_alive[i])) {
+    mask |= $80
+  }
+
+  render_fish_type(type, 36, y * 8 + 10, mask, true)
+}
+
+const array(byte) dead_text = [
+  "Dead" ascii
+]

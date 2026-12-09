@@ -1,0 +1,165 @@
+import ui/inspect/render
+import ui/inspect/fish
+
+import ui/inspect/details/fish
+
+enum InspectScreen {
+  inspect_fish,
+  inspect_fish_details,
+  inspect_plants,
+  inspect_plants_details
+}
+
+byte current_inspect_row
+byte current_inspect_page
+byte current_inspect_page_length
+byte current_inspect_page_count
+InspectScreen inspect_screen
+
+array(byte) inspect_packed_item_indexes [MAX_FISH_COUNT]
+byte inspect_packed_length
+
+void init_inspect() {
+  current_inspect_row = 0
+  current_inspect_page = 0
+  inspect_packed_length = 0
+  
+  set_inspect_screen(inspect_fish)
+
+  set_screen(inspect)
+}
+
+void close_inspect() {
+  set_screen(aquarium)
+}
+
+void set_inspect_screen(InspectScreen new_inspect_screen) {
+  inspect_screen = new_inspect_screen
+
+  if (inspect_screen == inspect_fish) {
+    init_inspect_fish()
+  } else if (inspect_screen == inspect_fish_details) {
+    init_inspect_fish_details()
+  }
+
+  current_inspect_page_length = inspect_row_count()
+  current_inspect_page_count = inspect_packed_length / 5
+  if ((inspect_packed_length %% 5) != 0) {
+    // If there is a remainder, ceil it
+    current_inspect_page_count += 1
+  }
+}
+
+inline bool inspect_tick() {
+  return [inspect_screen] {
+    inspect_fish @ inspect_fish_tick
+    inspect_fish_details @ inspect_fish_details_tick
+    default @ bool_noop
+  }
+}
+
+inline bool inspect_fish_tick() {
+  byte temp
+
+  if (inspect_packed_length == 0) {
+    if (input_can_be_consumed && (input_a != 0 || input_b != 0 || input_select != 0 || input_start != 0)) {
+      close_inspect()
+
+      play_deactivate()
+      return true
+    }
+    
+    return false
+  }
+
+  render_inspect()
+
+  if (input_can_be_consumed) {
+    if (input_b != 0) {
+      close_inspect()
+
+      play_deactivate()
+      return true
+    } else if (input_a != 0) {
+      if (inspect_screen == inspect_fish) {
+        set_inspect_screen(inspect_fish_details)
+      }
+
+      // Request screen redraw
+      set_screen_forcibly(inspect)
+
+      play_button_chirp()
+
+      return true
+    } else if (input_dx > 0 && current_inspect_page < current_inspect_page_count - 1) {
+      // Right
+      current_inspect_page += 1
+      current_inspect_row = 0
+
+      current_inspect_page_length = inspect_row_count()
+      // Request screen redraw
+      set_screen_forcibly(inspect)
+
+      play_button_chirp()
+
+      return true
+    } else if (input_dx < 0 && current_inspect_page > 0) {
+      // Left
+      current_inspect_page -= 1
+      current_inspect_row = 0
+
+      current_inspect_page_length = inspect_row_count()
+      // Request screen redraw
+      set_screen_forcibly(inspect)
+
+      play_button_chirp()
+
+      return true
+    } else if (input_dy > 0) {
+      // Bottom
+      temp = current_inspect_row
+      if (current_inspect_row < current_inspect_page_length - 1) {
+        current_inspect_row += 1
+      } else {
+        current_inspect_row = 0
+      }
+
+      // Disable prev
+      draw_inspect_item_attr(temp, false)
+      // Enable next
+      draw_inspect_item_attr(current_inspect_row, true)
+
+      play_button_chirp()
+
+      return true
+    } else if (input_dy < 0) {
+      // Top
+      temp = current_inspect_row
+      if (current_inspect_row > 0) {
+        current_inspect_row -= 1
+      } else {
+        current_inspect_row = current_inspect_page_length - 1
+      }
+
+      // Disable next
+      draw_inspect_item_attr(temp, false)
+      // Enable prev
+      draw_inspect_item_attr(current_inspect_row, true)
+
+      play_button_chirp()
+
+      return true
+    }
+  }
+
+  return false
+}
+
+inline byte inspect_row_count() {
+  if ((current_inspect_page + 1) * 5 < inspect_packed_length) {
+    // Entire page fits
+    return 5
+  } else {
+    return inspect_packed_length - (current_inspect_page * 5)
+  }
+}

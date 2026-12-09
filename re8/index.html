@@ -60,6 +60,7 @@
   #howto .modsrc { display: inline-block; padding: 0 7px; border: 1px solid #555; border-radius: 999px; font-size: 11px; text-decoration: none; white-space: nowrap; }
   #howto .vswap { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #ffd23f; color: #000; border-color: #ffd23f; margin: 2px 0 8px; }
   #st { margin-left: auto; font: 12px ui-monospace, monospace; color: #9fe870; }
+  html:not(.lab-full) body:has(#gtitle:not([hidden])) #st { display: none; }   /* ゲームの 題は 上に 大きく 出すので、緑の 題は 全画面の ときだけ */
   canvas { display: block; width: 100%; aspect-ratio: 256 / 240; border: 2px solid #ffd23f; border-radius: 8px; background: #000; image-rendering: pixelated; box-sizing: border-box; }
   .pad { display: flex; justify-content: space-between; align-items: center; margin: 12px 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .dp { display: grid; grid-template-columns: repeat(3, 54px); grid-template-rows: repeat(3, 54px); gap: 4px; }
@@ -114,6 +115,9 @@
   /* 上の 見出しと タブ (BASIC-HUB と 同じ 形) */
   .mast { background: #1d1b17; color: #fff; border-bottom: 6px solid #c8281e; }
   .mast .in { max-width: 560px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px; flex-wrap: wrap; }
+  #gtitle { margin: 2px 0 10px; } #gtitle h2 { margin: 0; color: #fff; font: 900 30px/1.2 system-ui, sans-serif; letter-spacing: .01em; overflow-wrap: anywhere; } #gtitle h2 small { font-size: .5em; font-weight: 700; color: #ffd23f; margin-left: .3em; }
+  #gtitle .gm { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 13px; color: #cfc8b8; } #gtitle .gg { background: #ffd23f22; color: #ffd23f; border: 1px solid #ffd23f66; border-radius: 99px; padding: 1px 10px; font-weight: 700; }
+  @media (max-width: 640px) { #gtitle h2 { font-size: 23px; } }
   .logo { color: #fff; font: 900 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; margin: 0; }
   .logo b { color: #ffd23f; } .logo small { display: block; font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: .08em; color: #cfc8b8; margin: 4px 0 0; }
   .mast nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -130,7 +134,7 @@
   #learn table { border-collapse: collapse; font-size: 13px; width: 100%; } #learn td { border-top: 1px solid #3d3a34; padding: 5px 4px; vertical-align: top; color: #cfc8b8; } #learn td:first-child { color: #9fe870; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
   #learn ol { padding-left: 1.4em; color: #cfc8b8; font-size: 14px; } #learn .go { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 8px; background: #c8281e; color: #fff; text-decoration: none; font-weight: 700; }
   /* 作る: BASIC-HUB の 編集画面と 同じ 形。ひろい 画面は 左に ゲーム機・右に プログラム、せまい 画面は「編集 / 画面」を 切りかえ */
-  body.t-make .wrap, body.t-make .mast .in { max-width: 1240px; } body.t-make #player > p { display: none; }
+  body.t-make .wrap, body.t-make .mast .in { max-width: 1240px; } body.t-make #player > p, body.t-make #gtitle { display: none !important; }
   #editor { margin: 8px 0; }
   .ed-tool { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; } .ed-tool .sp { flex: 1; } .ed-tool button, .ed-tool a.tbtn { font-size: 13px; padding: 7px 11px; }
   .ed-tool .run, #mktabs button[aria-selected=true] { background: #ffd23f; color: #000; border-color: #ffd23f; }
@@ -219,6 +223,24 @@
     .mtabs button { padding: 10px 6px; font-size: 14px; }
     #learn h2 { font-size: 16px; } #learn h3 { font-size: 14px; }
   }
+  /* 入門の 見本: 色つきの コードと「▶ ここで実行」「エディタで開く」。その場に 小さな 画面 (BASIC-HUB の manual.html と 同じ 形) */
+  .exbox { position: relative; margin: 10px 0 14px; }
+  #learn .exbox pre.ex { margin: 0; padding-right: 150px; min-height: 62px; line-height: 1.5; }
+  #learn .exbox pre.ex i { font-style: normal; } #learn .exbox pre.ex .k { color: #ff9bd2; } #learn .exbox pre.ex .f { color: #6ee7ff; } #learn .exbox pre.ex .n { color: #ffd23f; } #learn .exbox pre.ex .s { color: #a6f28f; } #learn .exbox pre.ex .c { color: #7d8496; }
+  .exacts { position: absolute; top: 9px; right: 10px; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .exacts .try { background: #ffd23f; color: #000; font: 800 13px system-ui, sans-serif; border: 0; border-radius: 6px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+  .exacts .try:hover { background: #ffe27a; } .exbox.live .exacts .try { background: #4b4740; color: #f1ecdf; }
+  .exacts .open { color: #b9c7dc; font-size: 12px; white-space: nowrap; } .exacts .open:hover { color: #fff; }
+  .exbox.live pre.ex { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+  .exrun { background: #10131a; border: 1px solid #5a554b; border-top: 0; border-radius: 0 0 8px 8px; padding: 10px; }
+  .exrun canvas { max-width: 512px !important; margin: 0 auto; touch-action: none !important; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .exrun canvas:focus-visible { box-shadow: 0 0 0 3px #8fc7ff; }
+  .exrun .pad { max-width: 512px; margin: 10px auto 0; padding-bottom: 0; }
+  .exrun .dp { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); } .exrun .ab button { width: 58px; height: 58px; }
+  .exrun .hint { max-width: 512px; margin: 6px auto 0; font-size: 12px; color: #a9a290; } .exrun .xerr { color: #ff8a80; font: 12px ui-monospace, monospace; white-space: pre-wrap; margin: 0; }
+  @media (hover: hover) and (pointer: fine) { .exrun .pad { display: none; } }
+  @media (hover: none), (pointer: coarse) { .exrun .hint { display: none; } }
+  @media (max-width: 640px) { #learn .exbox pre.ex { padding-right: 8px; padding-top: 46px; } .exacts { flex-direction: row-reverse; align-items: center; gap: 12px; } .exrun { padding: 8px 6px; } }
   /* フッター (BASIC-HUB の sitefoot に ならう) */
   footer.sitefoot { margin-top: 48px; padding: 0 16px 26px; background: linear-gradient(#1d1b1700, #12110e); border-top: 3px solid #d62b20; font-size: 14px; color: #b9b2a2; }
   .ft { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.7fr 1.1fr 1fr; gap: 30px 44px; padding: 36px 0 28px; }
@@ -240,6 +262,7 @@
 <div class="wrap">
 <div id="player">
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true">✎ 編集</button><button type="button" role="tab" data-m="run" aria-selected="false">▶ 画面</button></div>
+  <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
   <p data-en="An 8-bit game console emulator. Games written in JavaScript are turned into 6502 machine code and run inside the console.">8 ビットの ゲーム機の エミュレータです。JavaScript で 書いた ゲームが、6502 の 機械語に なって ゲーム機の 中で 動きます。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
@@ -309,11 +332,80 @@
     <p><button type="button" class="tbtn red" data-tour="basic" data-en="First tour (3 min)">はじめての ツアー (3 分)</button> <button type="button" class="tbtn" data-tour="game" data-en="Make-a-game tour (5 min)">ゲームを 作る ツアー (5 分)</button></p></div></div>
   <h2 data-en="Make a game in 3 steps">3 つの 手順で ゲームを 作る</h2>
   <ol data-en="&lt;li&gt;Open the &lt;b&gt;＋ Make&lt;/b&gt; tab. A sample program is already there.&lt;/li&gt;&lt;li&gt;Change the program (JavaScript).&lt;/li&gt;&lt;li&gt;Press &lt;b&gt;▶ Run&lt;/b&gt;. The program becomes 6502 machine code and runs inside the console.&lt;/li&gt;"><li><b>＋ 作る</b> の タブを 開きます。見本の プログラムが 入って います。</li><li>プログラム (JavaScript) を 書きかえます。</li><li><b>▶ 実行</b> を 押すと、6502 の 機械語に なって ゲーム機の 中で 動きます。</li></ol>
+  <h2 data-en="Small examples: try them here">小さな 見本: その場で ためす</h2>
+  <p data-en="Press “▶ Run here” and a small screen opens under the code. “Open in editor” puts the code in the Make tab so you can change it.">「▶ ここで実行」を おすと、コードの 下に 小さな 画面が 出て すぐ 動きます。「エディタで開く」で 作る に 入れて 書きかえられます。</p>
+  <h3 data-en="1. Write text">1. 字を 書く</h3>
+  <p data-en="print(x, y, text) writes text. It can write numbers too. n goes up by 1 every frame.">print(よこ, たて, 字) で 字を 書きます。数も 書けます。n は 1 コマごとに 1 ずつ ふえます。</p>
+  <pre class="ex">print(2, 2, &quot;HELLO, RE-8!&quot;);
+print(2, 4, &quot;こんにちは&quot;);
+let n = 0;
+while (true) {
+  n++;
+  print(2, 6, n);
+  vsync();
+}</pre>
+  <h3 data-en="2. Draw pictures">2. 絵を 出す</h3>
+  <p data-en="tile.set makes a background tile and sprite.set makes a sprite picture. tile.put places a tile and sprite.put shows a sprite. The last number is the color set (0–3).">tile.set で 背景の タイル、sprite.set で スプライトの 絵を 作ります。tile.put で 置き、sprite.put で 出します。さいごの 数は 色の くみ (0〜3)。</p>
+  <pre class="ex">tile.set(1, [&quot;11111111&quot;,&quot;12222221&quot;,&quot;12333321&quot;,&quot;12311321&quot;,
+             &quot;12311321&quot;,&quot;12333321&quot;,&quot;12222221&quot;,&quot;11111111&quot;]);
+sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+               &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
+let i = 0;
+for (i = 0; i &lt; 32; i++) {
+  tile.put(i, 4, 1);
+  tile.put(i, 25, 1);
+}
+for (i = 0; i &lt; 4; i++) {
+  sprite.put(i, 1, 64 + i * 40, 116, i);
+}
+while (true) vsync();</pre>
+  <h3 data-en="3. Move with the D-pad">3. 十字キーで うごかす</h3>
+  <p data-en="stick(0) is the D-pad direction (1 up, 3 right, 5 down, 7 left; 2, 4, 6, 8 are diagonals). Use the arrow keys on a computer, or the stick under the screen on a phone.">stick(0) は 十字キーの 向き (1 上、3 右、5 下、7 左。ななめは 2・4・6・8)。パソコンは 矢印キー、スマホは 画面の 下の スティックで うごきます。</p>
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+               &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
+let x = 124, y = 116, d = 0;
+while (true) {
+  d = stick(0);
+  if (d === 1 || d === 2 || d === 8) y -= 2;
+  if (d &gt;= 4 &amp;&amp; d &lt;= 6) y += 2;
+  if (d &gt;= 2 &amp;&amp; d &lt;= 4) x += 2;
+  if (d &gt;= 6) x -= 2;
+  sprite.put(0, 1, x, y, 0);
+  vsync();
+}</pre>
+  <h3 data-en="4. Touch">4. タッチ</h3>
+  <p data-en="touch.down() is 1 while you touch the screen. touch.x() and touch.y() tell you where. Press the screen with a finger or the mouse.">touch.down() は 画面を さわって いる あいだ 1。touch.x() と touch.y() で 場所が わかります。指か マウスで 画面を おして みて。</p>
+  <pre class="ex">sprite.set(1, [&quot;00011000&quot;,&quot;00011000&quot;,&quot;00011000&quot;,&quot;11111111&quot;,
+               &quot;11111111&quot;,&quot;00011000&quot;,&quot;00011000&quot;,&quot;00011000&quot;]);
+print(2, 2, &quot;X&quot;);
+print(2, 3, &quot;Y&quot;);
+while (true) {
+  if (touch.down()) {
+    sprite.put(0, 1, touch.x() - 4, touch.y() - 4, 1);
+    print(4, 2, &quot;    &quot;);
+    print(4, 2, touch.x());
+    print(4, 3, &quot;    &quot;);
+    print(4, 3, touch.y());
+  }
+  vsync();
+}</pre>
+  <h3 data-en="5. Sound">5. 音を 出す</h3>
+  <p data-en="pad() returns the buttons as bits (A 128, B 64). A plays a beep (sound effect) and B plays bgm (music). On a computer, Z is A and X is B.">pad() は ボタンを ビットで 返します (A 128、B 64)。A で beep (効果音)、B で bgm (曲)。パソコンは Z が A、X が B です。</p>
+  <pre class="ex">print(2, 2, &quot;A: BEEP&quot;);
+print(2, 4, &quot;B: MUSIC&quot;);
+let was = 0, now = 0;
+while (true) {
+  now = pad();
+  if ((now &amp; 128) &amp;&amp; !(was &amp; 128)) beep(100 + rnd(500));
+  if ((now &amp; 64) &amp;&amp; !(was &amp; 64)) bgm(&quot;T150L8O5CEGEC4G4 FAGF E4C4&quot;, &quot;T150L4O3CGFC&quot;);
+  was = now;
+  vsync();
+}</pre>
   <h2 data-en="Guide: make a star-catching game">ガイド: ほしを ひろう ゲームを 作ろう</h2>
-  <p data-en="Build one game in 5 steps. Each step adds a little to the program before it. Press “Open in Make” to try it.">5 つの 段階で ゲームを 1 つ 作ります。どの 段階も、前の プログラムに 少し 足すだけ。「作る で 開く」で すぐ ためせます。</p>
+  <p data-en="Build one game in 5 steps. Each step adds a little to the program before it. Press “▶ Run here” to try it on the spot, or “Open in editor” to change it.">5 つの 段階で ゲームを 1 つ 作ります。どの 段階も、前の プログラムに 少し 足すだけ。「▶ ここで実行」で その場で 動かし、「エディタで開く」で 書きかえられます。</p>
   <h3 data-en="1. Move your character">1. じぶんの キャラを うごかす</h3>
   <p data-en="sprite.set makes an 8×8 picture (0 is clear, 1–3 are colors). The inside of while (true) repeats every frame, and vsync() waits for the next one. stick(0) is 3 for right and 7 for left. x is kept between 8 and 240 so the character stays on screen.">sprite.set で 8×8 の 絵を 作ります (0 は 透明、1〜3 が 色)。while (true) の 中が 1 コマごとに くりかえされ、vsync() で 次の コマを 待ちます。stick(0) が 3 なら 右、7 なら 左。x が 画面から 出ない ように 8〜240 に おさえます。</p>
-  <pre>sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
                &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
 let x = 120;
 while (true) {
@@ -327,7 +419,7 @@ while (true) {
   <button type="button" class="tbtn" data-open="G0" data-en="Open in Make ▶">作る で 開く ▶</button>
   <h3 data-en="2. Drop a star">2. ほしを おとす</h3>
   <p data-en="The star’s position is kept in sx and sy, and sy grows by 2 every frame. At the bottom (230) it goes back to the top, and rnd(232) picks a random place across. The last number of sprite.put is the color set (0–3).">ほしの 場所を sx・sy に しまい、毎コマ sy を 2 ふやします。下 (230) まで 来たら 上に もどし、rnd(232) で よこの 場所を でたらめに します。sprite.put の さいごの 数は 色の くみ (0〜3)。</p>
-  <pre>sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
                &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
 sprite.set(2, [&quot;00033000&quot;,&quot;00033000&quot;,&quot;33333333&quot;,&quot;03333330&quot;,
                &quot;00333300&quot;,&quot;03300330&quot;,&quot;33000033&quot;,&quot;00000000&quot;]);
@@ -346,7 +438,7 @@ while (true) {
   <button type="button" class="tbtn" data-open="G1" data-en="Open in Make ▶">作る で 開く ▶</button>
   <h3 data-en="3. Score when you catch it">3. ひろったら 点数</h3>
   <p data-en="Math.abs(a - b) is the size of the difference between two numbers. If the star and the character are closer than 10 both across and down, you caught it. score goes up, beep makes a sound and print shows the new score.">Math.abs(a - b) は 2 つの 数の 差の 大きさ。ほしと キャラの 差が よこも たても 10 より 小さければ「ひろった」と 決めます。score を ふやし、beep で 音、print で 点数を 書きなおします。</p>
-  <pre>sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
                &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
 sprite.set(2, [&quot;00033000&quot;,&quot;00033000&quot;,&quot;33333333&quot;,&quot;03333330&quot;,
                &quot;00333300&quot;,&quot;03300330&quot;,&quot;33000033&quot;,&quot;00000000&quot;]);
@@ -372,7 +464,7 @@ while (true) {
   <button type="button" class="tbtn" data-open="G2" data-en="Open in Make ▶">作る で 開く ▶</button>
   <h3 data-en="4. Add music">4. 音楽を つける</h3>
   <p data-en="bgm plays music written in MML. C D E F G A B are the notes, O is the octave, L the length and T the tempo. The first part is a square wave (melody), the second a triangle wave (bass). Wrap it in [ ]0 to repeat forever.">bgm は MML で 曲を 鳴らします。C D E F G A B が ドレミファソラシ、O は 高さ、L は 長さ、T は 速さ。1 つめが 矩形波 (メロディ)、2 つめが 三角波 (ベース)。[ ]0 で かこむと ずっと くりかえします。</p>
-  <pre>sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
                &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
 sprite.set(2, [&quot;00033000&quot;,&quot;00033000&quot;,&quot;33333333&quot;,&quot;03333330&quot;,
                &quot;00333300&quot;,&quot;03300330&quot;,&quot;33000033&quot;,&quot;00000000&quot;]);
@@ -399,7 +491,7 @@ while (true) {
   <button type="button" class="tbtn" data-open="G3" data-en="Open in Make ▶">作る で 開く ▶</button>
   <h3 data-en="5. Game over and play again">5. ゲーム オーバーと もう いちど</h3>
   <p data-en="Each star that reaches the bottom adds 1 to miss. At 3 the game shows GAME OVER, stops the music, waits for the A button and resets the score. Now the game has a beginning and an end.">ほしを 下まで おとすと miss を ふやします。3 に なったら GAME OVER を 出して 曲を とめ、A ボタンを 待って、点数を 0 に もどします。これで はじめから おわりまで ある ゲームに なりました。</p>
-  <pre>sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
+  <pre class="ex">sprite.set(1, [&quot;00111100&quot;,&quot;01111110&quot;,&quot;11211211&quot;,&quot;11111111&quot;,
                &quot;11111111&quot;,&quot;11011011&quot;,&quot;01100110&quot;,&quot;00111100&quot;]);
 sprite.set(2, [&quot;00033000&quot;,&quot;00033000&quot;,&quot;33333333&quot;,&quot;03333330&quot;,
                &quot;00333300&quot;,&quot;03300330&quot;,&quot;33000033&quot;,&quot;00000000&quot;]);
@@ -473,7 +565,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Kana font for the Japanese versions: &lt;a href=&quot;https://littlelimit.net/misaki.htm&quot;&gt;Misaki font (Num Kadoma)&lt;/a&gt;">日本語版の かなの 字形: <a href="https://littlelimit.net/misaki.htm">美咲フォント (門真なむ)</a></span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=8f9d7817"></script>
+<script src="en.js?v=2b148c8d"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -481,10 +573,10 @@ while (true) {
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=17a597e5"></script>
 <script src="midi.js?v=125648c7"></script>
-<script src="chip.js?v=47c02682"></script>
+<script src="chip.js?v=dbe6591d"></script>
 <script src="tour.js?v=4b8435ed"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=51bd8e46"></script>
+<script src="fit.js?v=5cd234b3"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -618,17 +710,21 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '827638';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '828948';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
+// ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
+const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
+  return new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) out[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } }); };
+const romStr = rom => { let s = ''; for (let i = 0; i < rom.length; i++) s += String.fromCharCode(rom[i]); return s; };
 function runRom(rom, label, isProg) {
+  if (window.miniClose) miniClose();   // 入門の 小さな 画面が 動いて いれば 先に 止める (音と RE8CHIP は 1 つ)
   tapHide(); pauseSet(false);
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
-  const SR = ac ? ac.sampleRate : 44100;
-  nes = new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) px[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } });
-  let s = ''; for (let i = 0; i < rom.length; i++) s += String.fromCharCode(rom[i]);
+  nes = nesNew(px);
+  const s = romStr(rom);
   try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
   RE8CHIP.attach(nes, LAB.stateKey(s), () => ac); gpWas[0] = {}; gpWas[1] = {};
   curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s));
@@ -654,7 +750,15 @@ addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) m
 const TITLE0 = document.title.replace(/^.* \| (8BIT-HUB)$/, '$1 (じっけん)');   // /run/ID の ページでも 元の 題を 覚える
 const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/run/' + v.slice(2) : '/' + (v ? '#' + v : '')); } catch (_) {}
   const b = /^g=/.test(v) && [...document.querySelectorAll('#games button')].find(x => x.dataset.rom.split('/').pop().replace(/\.nes$/, '') === v.slice(2));   // タブの 題も ゲームの 名前に
-  document.title = b ? b.textContent.replace(/ \([^)]*\)/, '') + ' | 8BIT-HUB' : (window.T ? T(TITLE0) : TITLE0); };
+  document.title = b ? b.textContent.replace(/ \([^)]*\)/, '') + ' | 8BIT-HUB' : (window.T ? T(TITLE0) : TITLE0); gtitle(b); };
+// カセットを 入れた ときは、説明文の かわりに ゲームの 題を 大きく 出す (BASIC-HUB の 作品ページの 題と 同じ 考え)
+function gtitle(b) { const g = document.getElementById('gtitle'), p = document.querySelector('#player > p'); if (!g) return;
+  if (!b) { g.hidden = true; if (p) p.hidden = false; return; }
+  const t = (b.querySelector('span') || b).textContent.trim(), m = t.match(/^(.*?)(?: \(([^)]*)\))?(?: (.*))?$/) || [t, t];
+  const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
+  g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] ? ' <small>' + esc(m[3]) + '</small>' : '');
+  g.querySelector('.gm').innerHTML = (m[2] ? '<span class="gg">' + esc(m[2]) + '</span>' : '') + (d.by ? '<span>' + esc(tt('作者:')) + ' ' + esc(d.by) + '</span>' : '');
+  g.hidden = false; if (p) p.hidden = true; }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
 // 日本語版 (〜_ja) と 元の 版を 行き来する ボタン。両方 一覧に ある ときだけ 出す
@@ -802,6 +906,7 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
   else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
 // 上の タブ: 遊ぶ (/)・入門 (#learn)・作る (#make)。ゲームを えらぶと 遊ぶ に なる
 function tab(t, push) {
+  if (t !== 'learn' && window.miniClose) miniClose();   // 入門を はなれたら 小さな 画面を 止める
   ['play', 'make', 'learn'].forEach(k => document.body.classList.toggle('t-' + k, k === t));
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
@@ -930,6 +1035,70 @@ const typing = e => e.target.closest && e.target.closest('textarea, input, selec
 addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k, 0); } });
 addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { btn(k, 0); lit(k, 0); } });
+</script>
+<script>
+'use strict';
+/* ---- 入門の 見本を その場で 動かす (BASIC-HUB の manual.html の「▶ ここで実行」と 同じ) ----
+   pre.ex (動く プログラム ぜんぶ) を 色つきに して「▶ ここで実行」と「エディタで開く」を つける。動くのは いつも 1 つだけ。
+   小さな 画面は じぶんの JSNES と じぶんの ループを 持つ。本体の nes・curRom・一時停止 (paused) は 使わない。
+   ただし 音 (ac・ring) と RE8CHIP (タッチ・拡張音源・MIDI) は ページに 1 つ なので、動かす 前に 本体の 画面を reset() で 止める
+   (curRom は のこる ので、遊ぶ に もどって ▶ で また 始まる)。とじる ときは RE8CHIP を 本体の 画面 (cv) に もどす。
+   エミュレータ (jsnes・fcjs) は ページで もう 読んで いる ので、あとから 読む ものは ない */
+(() => {
+  let mini = null, mrun = 0;
+  const press = (k, d) => { if (!mini || !mini.nes) return; const b = jsnes.Controller['BUTTON_' + k]; if (b === undefined) return; d ? mini.nes.buttonDown(1, b) : mini.nes.buttonUp(1, b);
+    const p = mini.host.querySelector('.pad [data-k="' + k + '"]'); if (p) p.classList.toggle('on', !!d); };
+  const close = () => { if (!mini) return; const m = mini; mini = null; mrun++;
+    m.box.classList.remove('live'); m.tryB.textContent = T2('▶ ここで実行'); m.host.remove();
+    if (m.nes) { RE8CHIP.reset(); RE8CHIP.bindCanvas(cv); rr = rw; } };
+  window.miniClose = close;
+  const openEd = code => { close(); tab('make', true); $('src').value = lastLoaded = code; showErr(''); $('src').scrollTop = 0; srcN(); };
+  const PAD = '<div class="pad"><div class="dp"><span></span><button type="button" data-k="UP">▲</button><span></span><button type="button" data-k="LEFT">◀</button><span></span><button type="button" data-k="RIGHT">▶</button><span></span><button type="button" data-k="DOWN">▼</button><span></span></div>' +
+    '<div class="ab"><button type="button" data-k="B">B</button><button type="button" data-k="A">A</button></div></div>';
+  const play = (box, code, tryB) => {
+    close();
+    const host = document.createElement('div'); host.className = 'exrun';
+    mini = { box, host, tryB, nes: null }; box.classList.add('live'); tryB.textContent = T2('× 閉じる'); box.append(host);
+    let r; try { r = fcjs.build(code, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { host.innerHTML = '<p class="xerr"></p>'; host.firstChild.textContent = e.message; return; }
+    if (paused) pauseSet(false);
+    if (nes) reset();   // 本体を 止める (上の 説明)
+    audio(); rr = rw;
+    host.innerHTML = '<canvas width="256" height="240" tabindex="0" aria-label="RE-8"></canvas>' + PAD + '<p class="hint"></p>';
+    host.querySelector('.hint').textContent = T2('キー: 矢印 = 十字キー、Z = A、X = B、Enter = スタート');
+    const c = host.querySelector('canvas'), g2 = c.getContext('2d'), im = g2.createImageData(256, 240), out = new Uint32Array(im.data.buffer);
+    out.fill(0xFF000000); g2.putImageData(im, 0, 0);
+    RE8CHIP.reset(); RE8CHIP.bindCanvas(c);
+    const n = nesNew(out), s = romStr(r.rom);
+    try { n.loadROM(s); } catch (e) { host.innerHTML = '<p class="xerr"></p>'; host.firstChild.textContent = e.message; RE8CHIP.bindCanvas(cv); return; }
+    RE8CHIP.attach(n, LAB.stateKey(s), () => ac); n.ppu.clipToTvSize = false; mini.nes = n;
+    LAB.dpad(host.querySelector('.dp'), (b, d) => press(b.dataset.k, d));
+    LAB.slide(host.querySelector('.ab'), (b, d) => press(b.dataset.k, d));
+    const still = e => { if (e.cancelable) e.preventDefault(); };   // スマホ: 小さな 画面と パッドの 上では ページが うごかない
+    c.addEventListener('touchstart', still, { passive: false }); c.addEventListener('touchmove', still, { passive: false });
+    host.querySelector('.pad').addEventListener('touchstart', still, { passive: false });
+    const id = ++mrun; let last = performance.now(), acc = 0;
+    const loop = t => { if (id !== mrun) return; acc += t - last; last = t; if (acc > 100) acc = 100; let k = 0; while (acc >= 16.639 && k < 4) { n.frame(); acc -= 16.639; k++; } if (k) g2.putImageData(im, 0, 0); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    try { c.focus({ preventScroll: true }); } catch (_) {}
+    host.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  // キーボード: 小さな 画面が 動いて いる あいだは そちらへ (本体は 止まって いる ので 本体の キーは 何も しない)
+  addEventListener('keydown', e => { if (!mini || typing(e)) return; const k = KM[e.code]; if (k) { press(k, 1); e.preventDefault(); } });
+  addEventListener('keyup', e => { if (!mini) return; const k = KM[e.code]; if (k) press(k, 0); });
+  addEventListener('blur', () => { if (mini) for (const k of new Set(Object.values(KM))) press(k, 0); });
+  document.querySelectorAll('#learn pre.ex').forEach(pre => {
+    const code = pre.textContent.replace(/\s+$/, '') + '\n';
+    pre.innerHTML = code.replace(/\n$/, '').split('\n').map(hlLine).join('\n');
+    const box = document.createElement('div'); box.className = 'exbox';
+    const acts = document.createElement('div'); acts.className = 'exacts';
+    acts.innerHTML = '<button type="button" class="try"></button><a class="open" href="/#c=' + encodeURIComponent(code) + '"></a>';
+    const tryB = acts.firstChild, open = acts.lastChild; tryB.textContent = T2('▶ ここで実行'); open.textContent = T2('エディタで開く');
+    const nx = pre.nextElementSibling; if (nx && nx.matches('[data-open]')) nx.remove();   // ガイドの「作る で 開く ▶」は「エディタで開く」に まとめた
+    pre.replaceWith(box); box.append(pre, acts);
+    tryB.onclick = () => mini && mini.box === box ? close() : play(box, code, tryB);
+    open.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); openEd(code); };
+  });
+})();
 </script>
 <script>
 /* ---- 写真の 中に ROM: 色 (R・G・B) の いちばん 下の けたに 1 ビットずつ かくす。見た目は ほぼ かわらない ----

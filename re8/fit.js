@@ -28,9 +28,11 @@
     btn.setAttribute('aria-label', LAB.free ? '画面を固定する' : '画面の固定をはずす'); btn.setAttribute('aria-pressed', LAB.free);
     document.documentElement.classList.toggle('lab-lock', !LAB.free);
   };
-  const scroll = () => { if (matchMedia('(max-width: 640px) and (orientation: portrait)').matches) { const top = bar.getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollBy({ top, behavior: 'smooth' }); } };
+  // ゲームの 題 (#gtitle) が 出て いれば、題が 見える 所まで で 止める (題まで 画面の 外に 出さない)
+  const anchor = () => { const g = document.getElementById('gtitle'); return g && !g.hidden && g.offsetParent ? g : bar; };
+  const scroll = () => { if (matchMedia('(max-width: 640px) and (orientation: portrait)').matches) { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollBy({ top, behavior: 'smooth' }); } };
   // プレイ画面まで かならず 動かす (画面の 大きさに よらない)。表示が 変わった あとに 位置を はかり、なめらかに 動かなかった ときは すぐ 合わせる
-  LAB.toTop = () => { const go = smooth => { const top = bar.getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
+  LAB.toTop = () => { const go = smooth => { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
     requestAnimationFrame(() => requestAnimationFrame(() => { go(true); setTimeout(() => go(false), 700); })); };
   LAB.setFree = on => { LAB.free = on; paint(); if (!on) scroll(); };
   LAB.fit = () => { LAB.started = true; goLabel(); btn.hidden = false; LAB.free = true; paint(); scroll(); };
