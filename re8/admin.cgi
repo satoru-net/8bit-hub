@@ -60,7 +60,7 @@ def publish(cat, con):
     # data/settings.json の show_all が true の あいだは、同意の 記録に かかわらず 全部 公開する (2026-12-09 持ち主の 指示「いったん ぜんぶ 出して」)。
     # そのときは どの ゲームも ライセンスの 決まりどおり 作者名と ライセンスを クレジットに 出す
     show_all = bool(jread(DATA / 'settings.json', {}).get('show_all'))
-    agreed = lambda g: con.get(g['id'], {}).get('status') == 'ok'
+    agreed = lambda g: con.get(g['id'], {}).get('status') == 'ok' and not con.get(g['id'], {}).get('hold')
     ok = [g for g in cat['games'] if not g.get('unlisted') and (g.get('own') or show_all or agreed(g))]
     # unlisted: 一覧には 出さず、リンク (/run/ID) を 知って いる 人だけ 遊べる (持ち主の 指示 2026-12-09)。同意が あっても 一覧には 出さない
     ok += [dict(g, html=g['html'].replace('<button ', '<button data-unlisted="1" ', 1)) for g in cat['games'] if g.get('unlisted')]
