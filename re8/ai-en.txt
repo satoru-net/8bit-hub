@@ -62,6 +62,9 @@ Input
 - strig(0)       is the A button pressed (0 or -1)
 - pad()          all buttons as bits: A 128, B 64, Select 32, Start 16, up 8, down 4, left 2, right 1
 - touch.down()   is the screen touched (mouse pressed). touch.x() 0–255, touch.y() 0–239, touch.count() number of taps
+- touch.lock(n)  lock the screen on phones: 0 off (default), 1 one player, 2 two players (left half and right half). The game fills the screen and the page stops moving. The ✕ at the top right unlocks. touch.lock() reads the state (0 after ✕). Computers do not lock
+- touch.ly() / touch.ry()     y of the finger on the left / right half (0–239, -1 if no finger). Two people can touch at once. With touch.lock(1) the whole screen is the left side
+- touch.ltap() / touch.rtap() number of taps on the left / right half (reading resets it to 0)
 - tilt.x() / tilt.y()   phone tilt (-90 to 90 degrees)
 
 Other

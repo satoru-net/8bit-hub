@@ -836,6 +836,10 @@ MSTL2: JSR MSOFF
         case 'talk.wait': { const l = L(); label(l); E('JSR VSYNC'); E('LDA $401B'); E('BNE ' + l); return; }
         // タッチ・保存・ふるえる: $401C に 命令、答えは $401D・$401E
         case 'touch.x': case 'touch.y': case 'touch.down': case 'touch.count': case 'touch.right': case 'tilt.x': case 'tilt.y': { if (a.length) err(n, f + '() と 書きます'); E('LDA #' + { 'touch.x': 1, 'touch.y': 2, 'touch.down': 3, 'touch.count': 4, 'tilt.x': 14, 'tilt.y': 15, 'touch.right': 16 }[f]); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        // 画面の 固定: touch.lock(0 しない・1 1 人用・2 2 人用 左右)。touch.lock() で いまの 固定 (✕ を おすと 0)
+        case 'touch.lock': { if (a.length > 1) err(n, 'touch.lock(0〜2) か touch.lock() と 書きます'); if (a.length) return dev(25, a[0]); E('LDA #26'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
+        // 左・右 半分の 指: touch.ly()・touch.ry() は y (0〜239、なければ -1)、touch.ltap()・touch.rtap() は さわった 回数
+        case 'touch.ly': case 'touch.ry': case 'touch.ltap': case 'touch.rtap': { if (a.length) err(n, f + '() と 書きます'); E('LDA #' + { 'touch.ly': 27, 'touch.ry': 28, 'touch.ltap': 29, 'touch.rtap': 30 }[f]); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
         case 'keep.load': { if (a.length !== 1) err(n, 'keep.load(番号) か keep.load("なまえ") と 書きます'); if (isStr(a[0])) { kname(a[0]); E('LDA #20'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; } ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #5'); E('STA $401C'); E('LDA $401D'); E('STA R0'); E('LDA $401E'); E('STA R0+1'); return; }
         case 'keep.save': { if (a.length !== 2) err(n, 'keep.save(番号, 数) か keep.save("なまえ", 数) と 書きます'); if (isStr(a[0])) { kname(a[0]); dev(21, a[1]); return; } ev(a[0]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #7'); E('STA $401C'); ev(a[1]); E('LDA R0'); E('STA $4018'); E('LDA R0+1'); E('STA $4019'); E('LDA #6'); return E('STA $401C'); }
         // 声を 聞く (LISTEN$ と 同じ): listen("はい,いいえ") → 1 か 2、わからなければ 0。聞きおわるまで まつ

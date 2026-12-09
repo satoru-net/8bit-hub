@@ -16,6 +16,10 @@
 #  - 2 PLAYERS では CPU は 何も しない (コントローラー 2 を 読むだけ。元と 同じ)。
 #  - ゲームの 上の 帯の 右の 名前は、CPU が うごかす 間は 「CPU」、2 人用と 人に かわった あとは 元の 「PLAYER 2」。
 #  - それ以外 (ボールの 動き・点・11 点で おわり) は 元の まま。
+#  - タッチ (8BIT-HUB の 仮想の 部品 $4018〜$401E、2026-12-09): 試合が はじまると 画面の 固定を たのむ (CPU は touch.lock(1)、2 PLAYERS は touch.lock(2))、
+#    題に もどると touch.lock(0)。指の ある がわの ラケットが 指の 高さへ ふつうの 速さで 動く (上下を おした のと 同じ)、タップで A。
+#    CPU の ときは 右の 指は 見ない。題では タップで START、指を 上下に なぞると えらぶ。
+#    部品の ない ゲーム機では 書いても 何も おきない。読んだ 値が 一度も -1 ($FFFF) に ならない うちは 指なし と みなす (0 や でたらめな 値で 動かない)。
 import sys, os, hashlib, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROM = os.path.join(HERE, '..', 'original', 'table_tennis.nes')
@@ -149,9 +153,11 @@ title_hook:
   sta human            ; 次の 試合は また CPU
   jsr snd_title        ; 題: BGM は とめる (効果音は 鳴りおわるまで)
   jsr random
+  jsr title_touch      ; タッチ: 上下に なぞると tt_bits、タップで tt_start
   lda prev             ; いま おされた ボタン = pad1 & ~prev
   eor #$ff
   and pad1
+  ora tt_bits          ; なぞった ぶんも 上・下を おした ことに
   tay
   lda pad1
   sta prev
@@ -202,7 +208,28 @@ t_loop:
   cmp #TW
   bne t_loop
   stx nmt_len
-  rts
+  lda tt_start         ; タップ = START
+  beq t_nost
+  lda pad1
+  ora #$08
+  sta pad1
+t_nost:
+  lda pad1             ; START で 試合が はじまる: 画面の 固定を たのむ (CPU は 1 人用、2 PLAYERS は 左右 2 人用)
+  and #$08
+  beq t_lock0
+  lda #2               ; 題に もどった とき、さわった ままの 指は はなすまで 見ない
+  sta tt_down
+  lda level
+  cmp #2
+  beq t_lock2
+  lda #1
+  jmp set_lock
+t_lock2:
+  lda #2
+  jmp set_lock
+t_lock0:
+  lda #0               ; 題では 固定しない
+  jmp set_lock
 
 ; ---- 8 ビットの 乱数 ----
 random:
@@ -227,6 +254,7 @@ cpu_hook:
   beq c_idle
   sta human            ; 人が おした → この 試合は 人の 2 人用
 c_idle:
+  jsr game_touch       ; タッチ: 指の 高さへ 上下、タップで A
   jsr header
   lda level
   cmp #2               ; 2 PLAYERS (x=3): CPU は 何も しない
@@ -733,8 +761,215 @@ nz_tab:
 """ + tbl(NZ_TAB) + """
 snd_end:
 """
+TOUCH = r'''
+; ---- タッチ (8BIT-HUB の 仮想の 部品。$4018・$4019 に 引数、$401C に 命令、答えは $401D・$401E) ----
+;  25 画面の 固定 (0 しない・1 1 人用・2 2 人用)、27・28 左・右 半分の 指の y (0〜239、いなければ -1 = $FFFF)、29・30 左・右 を さわった 回数
+;  部品の ない ゲーム機 (ほかの エミュレータ・本物) では 書いても 何も おきず、読むと 0 や でたらめな 値。
+;  一度 -1 ($FFFF) が 返る までは 部品が ない もの と して、指も タップも 見ない。0〜239 で ない 値も 「指なし」
+touch_y:               ; a = 命令 (27/28) → a = y か $FF (なし)
+  sta $401C
+  lda $401E
+  cmp #$ff
+  bne ty_hi
+  lda $401D
+  cmp #$ff
+  bne ty_none
+  sta tl_ok            ; -1 が 返った: 部品が ある
+  rts
+ty_hi:
+  cmp #0
+  bne ty_none
+  lda tl_ok
+  beq ty_none
+  lda $401D
+  cmp #240
+  bcs ty_none
+  rts
+ty_none:
+  lda #$ff
+  rts
+
+touch_tap:             ; a = 命令 (29/30) → a = さわった 回数
+  sta $401C
+  lda tl_ok
+  beq tp_zero
+  lda $401E
+  bne tp_zero
+  lda $401D
+  rts
+tp_zero:
+  lda #0
+  rts
+
+set_lock:              ; a = 0/1/2。かわった ときだけ 書く
+  cmp tl_lock
+  beq sl_done
+  sta tl_lock
+  sta $4018
+  lda #0
+  sta $4019
+  lda #25
+  sta $401C
+sl_done:
+  rts
+
+; ---- 題: 指を 上下に なぞる (24 ドット ごと) と えらぶ、動かさずに はなすと START ----
+title_touch:
+  lda #0
+  sta tt_bits
+  sta tt_start
+  lda #27
+  jsr touch_y
+  sta tl_ly
+  cmp #$ff
+  bne tt_taps
+  lda #28              ; 題では 左右 どちらでも
+  jsr touch_y
+  sta tl_ly
+tt_taps:
+  lda #29
+  jsr touch_tap
+  sta tt_tap
+  lda #30
+  jsr touch_tap
+  ora tt_tap
+  sta tt_tap
+  lda tl_ly
+  cmp #$ff
+  beq tt_up
+  ldx tt_down
+  bne tt_track
+  sta tt_y0            ; 指が おりた
+  lda #1
+  sta tt_down
+  lda #0
+  sta tt_moved
+  rts
+tt_track:
+  cpx #2               ; 試合から さわった ままの 指
+  beq tt_ret
+  cmp tt_y0
+  bcc tt_upw
+  sec                  ; 下へ
+  sbc tt_y0
+  cmp #24
+  bcc tt_ret
+  lda tt_y0
+  clc
+  adc #24
+  sta tt_y0
+  lda #$20             ; 下
+  bne tt_step
+tt_upw:
+  lda tt_y0
+  sec
+  sbc tl_ly
+  cmp #24
+  bcc tt_ret
+  lda tt_y0
+  sec
+  sbc #24
+  sta tt_y0
+  lda #$10             ; 上
+tt_step:
+  sta tt_bits
+  lda #1
+  sta tt_moved
+  rts
+tt_up:
+  lda tt_down          ; 指が ない
+  beq tt_quick
+  ldx #0
+  stx tt_down
+  cmp #2
+  beq tt_ret
+  lda tt_moved
+  bne tt_ret
+  beq tt_go
+tt_quick:
+  lda tt_tap           ; 1 コマより 短い タップ
+  beq tt_ret
+tt_go:
+  lda #1
+  sta tt_start
+tt_ret:
+  rts
+
+; ---- 試合: 指の 高さへ ラケットを 上下 (ふつうの 速さ)、タップで A。CPU の ときは 右は 見ない ----
+game_touch:
+  lda #27
+  jsr touch_y
+  sta tl_ly
+  lda #28
+  jsr touch_y
+  sta tl_ry
+  lda #29
+  jsr touch_tap
+  sta tt_tap
+  lda #30
+  jsr touch_tap
+  sta tt_tap2
+  lda tl_ly
+  ldx p1y
+  jsr steer
+  ora pad1
+  sta pad1
+  lda tt_tap
+  beq g_right
+  lda pad1
+  ora #$01             ; A
+  sta pad1
+g_right:
+  lda level
+  cmp #2               ; 2 PLAYERS だけ
+  bne g_done
+  lda tl_ry
+  ldx p2y
+  jsr steer
+  ora pad2
+  sta pad2
+  lda tt_tap2
+  beq g_done
+  lda pad2
+  ora #$01
+  sta pad2
+g_done:
+  rts
+
+steer:                 ; a = 指の y ($FF なし)、x = ラケットの 上 → a = $10 上 / $20 下 / 0
+  cmp #$ff
+  beq st_none
+  sta tl_tmp
+  txa
+  clc
+  adc #16              ; ラケット (32) の まん中
+  sta tl_c
+  lda tl_tmp
+  cmp tl_c
+  bcc st_up
+  sec
+  sbc tl_c
+  cmp #2
+  bcc st_none
+  lda #$20
+  rts
+st_up:
+  lda tl_c
+  sec
+  sbc tl_tmp
+  cmp #2
+  bcc st_none
+  lda #$10
+  rts
+st_none:
+  lda #0
+  rts
+'''
+SYM.update(p1y=0x0d, tl_lock=0x0740, tl_ok=0x0741, tt_down=0x0742, tt_y0=0x0743, tt_moved=0x0744, tl_ly=0x0745, tl_ry=0x0746,
+           tt_tap=0x0747, tt_tap2=0x0748, tt_bits=0x0749, tt_start=0x074a, tl_tmp=0x074b, tl_c=0x074c)   # タッチ
 SRC = SRC.replace('.byte PERR', '.byte ' + ', '.join(str(e & 255) for e in PRED_ERR))
 SRC += SND_SRC
+SRC += TOUCH
 SYM.update(PRED0=PRED[0], PRED1=PRED[1], PRED2=PRED[2])
 SYM.update(HADR=HADR, TADR=TADR, TW=TW, TW2=TW * 2, TW3=TW * 3)
 for n, s, l, r, e in LEVELS:

@@ -25,6 +25,17 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 (メロディは 矩形波 1、ベースは 三角波。効果音は 矩形波 2 と ノイズ なので メロディを 切りません)。
 - 11 点 とった ほうの かち (元の まま)
 
+## タッチ (スマホ・タブレット、8BIT-HUB だけ)
+
+8BIT-HUB (emu.satoru.net) の 仮想の 部品を 使って、指でも あそべます。
+
+- 題の 画面で タップすると はじまる。指を 上下に なぞると 相手を えらぶ (24 ドット ごとに 1 つ)
+- 試合が はじまると 画面を 固定する (CPU の ときは 1 人用、2 PLAYERS は 左右 2 人用)。右上の ✕ で もとの ページに もどる。題に もどると 固定を やめる
+- 指を おいた がわの ラケットが、指の 高さへ ふつうの 速さ (3 ドット/フレーム) で 動く。タップで サーブ (A)
+- CPU の とき: 画面 ぜんぶが プレイヤー 1。右の ラケットは CPU の まま
+- 2 PLAYERS の とき: 画面の 左半分が プレイヤー 1、右半分が プレイヤー 2。2 人 同時に さわれる
+- コントローラー・キーボードの あそびかたは 前と 同じ です
+
 | 強さ | ラケットの 速さ | おくれ | うごきだす 場所 | ねらいの ずれ |
 |---|---|---|---|---|
 | EASY | 1 ドット/フレーム | 16 フレーム | ボールが x 96 を こえて から | ±16 ドット |
@@ -59,7 +70,18 @@ python3 cpu/table_tennis_cpu.py cpu/table_tennis_cpu.nes
 - ゲームの 上の 帯の 右の 名前 (1 行め 24〜31 列) を 毎 フレーム 「     CPU」か 「PLAYER 2」で 書きなおす (CPU は 右 そろえ、のこりは 空白)
 - 「:」「<」「>」の 字は 背景の 空き タイル ($5D〜$5F) に 描く
 - 音の 小さな ドライバと 曲・効果音の 表を 足す (1126 バイト)。ゲームと 題の 手続きから 毎 フレーム 呼ぶ
-- 新しい RAM は $0700〜$073F (元は つかって いない)
+- タッチ: 題と ゲームの 手続きから 8BIT-HUB の 部品を 読む (下の 表)。$4018・$4019 に 引数、$401C に 命令、答えは $401D (下位)・$401E (上位)
+- 新しい RAM は $0700〜$074C (元は つかって いない)
+
+| 命令 ($401C) | 何か |
+|---|---|
+| 25 | 画面の 固定 (引数 0 しない・1 1 人用・2 2 人用)。試合の はじめと 題に もどった ときに 書く |
+| 27・28 | 左・右 半分の 指の y (0〜239)、指が なければ -1 ($FFFF) |
+| 29・30 | 左・右 半分を さわった 回数 (読むと 0 に もどる) |
+
+部品の ない ゲーム機 (ほかの サイトの JSNES、ほかの エミュレータ、本物) では、$4018〜$401E に 書いても 何も おきず、読むと 0 や でたらめな 値に なります。
+そこで、一度 -1 ($FFFF) が 返る までは 「部品が ない」 と みなして 指も タップも 見ません。0〜239 で ない 値も 「指なし」 です。
+だから 部品が ない ところでも 前と まったく 同じに 動きます。
 
 ## ライセンス
 
@@ -82,13 +104,23 @@ It is not made by or affiliated with the author, and is published with the kind 
   and a 3-note jingle on pulse 2 for each point (rising for player 1, falling for the right side).
   BGM loops during play (not on the title): **In the Hall of the Mountain King** by **Edvard Grieg**, from *Peer Gynt* (1875),
   public domain (Grieg died in 1907), arranged as a 16-bar loop on pulse 1 (melody) and triangle (bass), so the sound effects never cut the melody.
-  The tiny driver plus note/SFX tables take 1126 bytes; the whole patch is $87A0–$8EF4 (1877 bytes) and RAM $0700–$073F.
+  The tiny driver plus note/SFX tables take 1126 bytes; the whole patch (with touch) is $87A0–$90A9 (2314 bytes) and RAM $0700–$074C.
 - The in-game header shows "CPU" (right-aligned, rest blanked) while the CPU plays, and the original "PLAYER 2" in 2P mode or after a takeover.
 - Levels: EASY 1 px/frame, 16-frame lag, reacts after ball x ≥ 96; NORMAL 1.375 px/frame, 12 frames, x ≥ 128;
   both aim with a random ±16 px error and follow the (delayed) ball. HARD moves at 3 px/frame (same as a human) and predicts:
   3 frames after the ball starts heading toward it, it computes where the ball will reach the right edge (including wall bounces)
   and snaps there. Its aim error is picked from a 32-entry table: mostly within ±16 px, but 2 of 32 entries (+26, −30) are big enough to miss.
+- Touch (phones and tablets, 8BIT-HUB only): uses the virtual parts of 8BIT-HUB (emu.satoru.net).
+  On the title, a tap starts the game and sliding a finger up or down changes the choice (one step per 24 px).
+  When a game starts the ROM asks the page to lock the screen (`touch.lock(1)` in the CPU modes, `touch.lock(2)` in 2 PLAYERS)
+  and unlocks it on the title (`touch.lock(0)`); the ✕ at the top right also unlocks.
+  The paddle on a finger's side moves toward the finger's height at normal paddle speed (3 px/frame), as if Up or Down were held; a tap is A (serve).
+  In the CPU modes the whole screen is player 1 and right-side touches are ignored; in 2 PLAYERS the left half is player 1 and the right half is player 2, both at once.
+  Ports: write the argument to `$4018`/`$4019` and the command to `$401C`, read the answer from `$401D`/`$401E`.
+  Commands: 25 lock (0/1/2), 27/28 finger Y on the left/right half (0–239, or −1 = $FFFF for none), 29/30 taps on the left/right half since the last read.
+  Without these ports (JSNES on other sites, other emulators, hardware) the writes do nothing and reads return 0 or open-bus junk,
+  so the ROM ignores touch until it has read −1 at least once, and treats any Y outside 0–239 as no finger. Controller and keyboard play are unchanged.
 - `original/` holds the author's source at the latest commit (`21dae94`) and the original ROM (same as release v1.0).
 - `cpu/table_tennis_cpu.py` patches the original ROM byte-for-byte into `cpu/table_tennis_cpu.nes`:
   it redirects the two `jsr gamepad_poll_player2` calls ($81C5 title, $8212 game) to new code at $87A0,
-  adds `:` `<` `>` glyphs in unused background tiles $5D–$5F, and uses RAM $0700–$072B. Ball physics and scoring are unchanged.
+  adds `:` `<` `>` glyphs in unused background tiles $5D–$5F, and uses RAM $0700–$074C. Ball physics and scoring are unchanged.

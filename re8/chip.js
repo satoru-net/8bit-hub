@@ -13,6 +13,7 @@
         14・15 スマホの かたむき よこ・たて (-90〜90 度)・16 マウスの 右ボタン (1/0)
         23 MIDI (引数 1) か レトロ (0)・24 楽器 (引数 = パート × 256 + GM の 番号 1〜128。パート 0〜2 は ゲーム機の 3 音、3〜8 は 拡張音源 VRC7 の 6 音)。どちらも midi.js
         19 保存の なまえを えらぶ (文字列、32 バイトまで)・20 その なまえで 読む・21 その なまえで 保存 (引数)
+        25 画面の 固定 (引数 0 しない・1 1 人用・2 2 人用 左右)・26 いまの 固定 (✕ で 0)・27・28 左・右 半分の 指の y (0〜239、なければ -1 = $FFFF)・29・30 左・右 半分を さわった 回数 (聞くと 0)
    保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
 (() => {
   'use strict';
@@ -35,6 +36,79 @@
   // タッチを 使う プログラムの ときだけ、画面の 上で 指を うごかしても ページが うごかない ように する
   C.usesTouch = () => T.used;   // タッチを 読む プログラムの ときは、画面の タップで スタートを 押さない (index.html)
   const useTouch = () => { if (!T.used) { T.used = true; if (cv) cv.style.touchAction = 'none'; } };
+
+  /* ---- 画面の 固定 (touch.lock) と 左右 べつべつの 指 (touch.ly・ry・ltap・rtap) (2026-12-09) ----
+     固定は プログラムが たのんだ ときだけ。スマホ・タブレットで 画面を ページの 上に 大きく 出し、ページが うごかない ように する。
+     iPhone は 全画面が 使えないので body に 置いた 固定の 板で 広げる (スクロールする 箱の 中だと 切れる ため)。✕ で もとの ページに もどる。
+     左右の 指は pointerId ごとに おぼえる (2 人が 同時に さわれる)。固定 1 (1 人用) の ときは どこを さわっても 左 (1 人目)。
+     パソコン (マウス) では 画面は 固定しない (touch.lock() は 0 の まま)。左右の 読みは どちらでも きく */
+  const LK = { mode: 0, side: 0, ov: null, x: null, home: null, phome: null, css: '', fs: false, fsAgain: false, ptr: new Map(), tap: [0, 0] };
+  const touchDev = () => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (_) { return false; } };
+  const lkY = e => { const r = cv.getBoundingClientRect(); return clamp(Math.floor((e.clientY - r.top) / r.height * 240), 0, 239); };
+  const lkSide = e => { if (LK.side === 1) return 0; if (LK.mode) return e.clientX < innerWidth / 2 ? 0 : 1; const r = cv.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? 0 : 1; };
+  const lkHit = t => !!cv && (t === cv || (!!LK.mode && LK.ov.contains(t) && !LK.x.contains(t)));
+  addEventListener('pointerdown', e => { if (!lkHit(e.target) || (e.pointerType === 'mouse' && e.button !== 0)) return; const s = lkSide(e); LK.ptr.set(e.pointerId, { s, y: lkY(e), t: performance.now() }); LK.tap[s] = Math.min(255, LK.tap[s] + 1); }, true);
+  addEventListener('pointermove', e => { const p = LK.ptr.get(e.pointerId); if (p) { p.y = lkY(e); p.t = performance.now(); } }, true);
+  ['pointerup', 'pointercancel'].forEach(t => addEventListener(t, e => LK.ptr.delete(e.pointerId), true));
+  addEventListener('blur', () => LK.ptr.clear());
+  const lkRead = s => { let b = null; for (const p of LK.ptr.values()) if (p.s === s && (!b || p.t > b.t)) b = p; return b ? b.y : 0xFFFF; };   // その がわの 指 (いちばん 新しく うごいた もの) の y、なければ -1
+  const stop = e => { if (e.cancelable) e.preventDefault(); };
+  const stopTouch = e => { if (LK.x && LK.x.contains(e.target)) return; stop(e); };
+  const lkFit = () => { if (!LK.mode) return; const vv = window.visualViewport, W = vv ? vv.width : innerWidth, H = vv ? vv.height : innerHeight, s = Math.min(W / 256, H / 240);
+    Object.assign(cv.style, { width: Math.floor(256 * s) + 'px', height: Math.floor(240 * s) + 'px', maxWidth: 'none', border: '0', borderRadius: '0', margin: '0' }); };
+  const lkResize = () => requestAnimationFrame(lkFit);   // 全画面 (fit.js) の 大きさあわせの あとに 合わせる
+  const lkBuild = () => {
+    if (LK.ov) return;
+    const s = document.createElement('style');
+    s.textContent = 'html.re8-tlock, html.re8-tlock body { overflow: hidden !important; overscroll-behavior: none; }' +
+      'html.re8-tlock #pad { visibility: hidden; }' +
+      '#re8-tlock { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: #000; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }' +
+      '#re8-tlock canvas { touch-action: none; flex: none; }' +
+      '#re8-tlock .x { position: absolute; z-index: 5; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 34px; height: 34px; padding: 0; border: 1px solid #fff6; border-radius: 50%; background: rgba(0, 0, 0, .55); color: #fff; font: 700 16px/1 system-ui, sans-serif; opacity: .75; cursor: pointer; touch-action: manipulation; }';
+    document.head.appendChild(s);
+    const o = LK.ov = document.createElement('div'); o.id = 're8-tlock';
+    const x = LK.x = document.createElement('button'); x.type = 'button'; x.className = 'x'; x.textContent = '✕'; x.setAttribute('aria-label', '画面の 固定を やめる'); x.title = '画面の 固定を やめる';
+    x.addEventListener('click', e => { e.stopPropagation(); lkOff(); });   // プログラムには touch.lock() が 0 に なって 伝わる
+    o.appendChild(x);
+    o.addEventListener('touchstart', stopTouch, { passive: false });   // iPhone の ダブルタップの 拡大・長おしの メニューを 止める
+    o.addEventListener('pointerdown', e => { if (!LK.x.contains(e.target) && !LK.fs && !LK.fsAgain) { LK.fsAgain = true; lkFull(); } });   // 全画面に できなかった ときは 1 回だけ さわった ときに もう 一度
+  };
+  const lkOrient = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (_) {} };
+  const lkFull = () => {   // Android: 全画面と よこ向き。だめでも かまわない (iPhone は 全画面が ない)
+    const de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen;
+    if (document.fullscreenElement || document.webkitFullscreenElement) { lkOrient(); return; }
+    if (!rq) return;
+    try { const p = rq.call(de, { navigationUI: 'hide' }); if (p && p.then) p.then(() => { LK.fs = true; if (LK.mode) lkOrient(); else lkExitFull(); }, () => {}); else LK.fs = true; } catch (_) {}
+  };
+  const lkExitFull = () => { if (!LK.fs) return; LK.fs = false; try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (_) {}
+    const fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fe && ex && !(window.LAB && LAB.isFull && LAB.isFull())) { try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {} } };
+  const lkOn = n => {
+    if (!cv) return;
+    lkBuild(); useTouch(); LK.mode = n;
+    if (LK.ov.isConnected) return;
+    LK.home = [cv.parentNode, cv.nextSibling]; LK.css = cv.style.cssText; LK.fsAgain = false;
+    const pm = document.getElementById('pausemsg'); LK.phome = pm ? [pm, pm.parentNode, pm.nextSibling] : null;   // 一時停止の 字も いっしょに 板へ
+    document.body.appendChild(LK.ov); LK.ov.insertBefore(cv, LK.x); if (pm) LK.ov.insertBefore(pm, LK.x);
+    document.documentElement.classList.add('re8-tlock');
+    document.addEventListener('touchmove', stop, { passive: false }); document.addEventListener('gesturestart', stop, { passive: false });
+    addEventListener('resize', lkResize); if (window.visualViewport) visualViewport.addEventListener('resize', lkResize);
+    lkFit(); lkFull(); dispatchEvent(new Event('resize'));
+  };
+  const lkOff = () => {
+    LK.mode = 0;
+    if (!LK.ov || !LK.ov.isConnected) return;
+    const [p, nx] = LK.home; p.insertBefore(cv, nx && nx.parentNode === p ? nx : null); cv.style.cssText = LK.css;
+    if (LK.phome) { const [pm, pp, pn] = LK.phome; pp.insertBefore(pm, pn && pn.parentNode === pp ? pn : null); }
+    LK.ov.remove(); document.documentElement.classList.remove('re8-tlock');
+    document.removeEventListener('touchmove', stop); document.removeEventListener('gesturestart', stop);
+    removeEventListener('resize', lkResize); if (window.visualViewport) visualViewport.removeEventListener('resize', lkResize);
+    lkExitFull(); dispatchEvent(new Event('resize'));
+  };
+  const lockSet = n => { n = Math.min(2, n); LK.side = n; if (n && touchDev()) lkOn(n); else lkOff(); };
+  C.unlock = () => { lkOff(); LK.side = 0; LK.ptr.clear(); LK.tap = [0, 0]; };   // ほかの ゲーム・プログラムを 動かす とき (reset から も 呼ぶ)
+  C.locked = () => LK.mode;
+  addEventListener('keydown', e => { if (e.key === 'Escape' && LK.mode) lkOff(); });
 
   /* ---- スマホの かたむき (RE-BASIC の STICK(7)・STICK(8))。よこ -90〜90・たて -90〜90 度。iPhone は 画面を さわった ときに 許可を もとめる ---- */
   const TL = { x: 0, y: 0, on: false, ask: false };
@@ -188,6 +262,10 @@ const pump = async () => {
     else if (v === 14) { tiltOn(); res = TL.x & 0xFFFF; }
     else if (v === 15) { tiltOn(); res = TL.y & 0xFFFF; }
     else if (v === 16) { useTouch(); res = T.right; }
+    else if (v === 25) lockSet(arg & 0xFF);                                   // touch.lock(0〜2)
+    else if (v === 26) res = LK.mode;                                         // touch.lock() … いまの 固定 (✕ で 0 に もどる)
+    else if (v === 27 || v === 28) { useTouch(); res = lkRead(v - 27); }      // touch.ly()・touch.ry() … 左・右 半分の 指の y (0〜239)、なければ -1
+    else if (v === 29 || v === 30) { useTouch(); res = LK.tap[v - 29]; LK.tap[v - 29] = 0; }   // touch.ltap()・touch.rtap() … 左・右 半分を さわった 回数 (聞くと 0)
     else if (v === 19) kname = str(arg).slice(0, 32);
     else if (v === 20) res = (keepNamed()[kname] | 0) & 0xFFFF;
     else if (v === 21) { const o = keepNamed(); o[kname] = s16(arg); try { localStorage.setItem(KN(), JSON.stringify(o)); } catch (_) {} }
@@ -285,7 +363,7 @@ const pump = async () => {
   C.ext = sr => { const x = n163(sr) + vrc6(sr) + vrc7(sr) + fds(sr), y = x - dcx + 0.995 * dcy; dcx = x; dcy = y; return y; };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { if (window.RE8MIDI) RE8MIDI.reset(); xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { if (window.RE8MIDI) RE8MIDI.reset(); xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; C.unlock(); T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm); mm.__w0 = w0;
