@@ -257,7 +257,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '789500';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '789572';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -279,7 +279,8 @@ function runRom(rom, label, isProg) {
 // 状態の セーブ・ロード (ボタンと 保存は fit.js の 共通の しくみ)。クイックセーブ (自動の 保存と「前に 遊んだ つづきが あります」) は ≡ で オンに した ゲームだけ (持ち主の 指示 2026-12-09)
 let curRomStr = '';
 LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: () => { const j = nes.toJSON(); delete j.romData; return j; }, load: j => { j.romData = curRomStr; nes.fromJSON(j); nes.ppu.clipToTvSize = false; } });
-setInterval(() => { if (nes && frames) $('st').textContent = '1 秒に ' + frames + ' コマ'; frames = 0; }, 1000);
+// 「1 秒に 何コマ」の 表示は やめた (2026-12-09、持ち主の 指示)
+setInterval(() => { frames = 0; }, 1000);
 const reset = () => { run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 $('go').onclick = () => LAB.started ? reset() : curRom ? runRom(curRom[0], curRom[1]) : start();
 if (!ROMIO) { document.querySelectorAll('#menu .mh, #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = $('toprog').hidden; }
