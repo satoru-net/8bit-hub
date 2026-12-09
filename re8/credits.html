@@ -17,6 +17,11 @@
   a { color: #8c1d1d; font-weight: 700; } a:hover { color: #c0392b; }
   p, li { margin: 6px 0; } small { color: #6d6252; }
   .back { display: inline-block; margin: 28px 0 40px; }
+  .osg { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 10px; }
+  .osg .g { background: #f6f1e4; border: 1px solid #d8ccae; border-left: 4px solid #8c1d1d; border-radius: 8px; padding: 10px 14px; }
+  .osg .gt { font-size: 17px; } .osg .gh small { margin-left: 6px; background: #e8dfc8; border-radius: 4px; padding: 1px 6px; font-size: 11.5px; }
+  .osg .by { font-size: 13px; color: #5d4f3f; } .osg p { margin: 4px 0; font-size: 14px; } .osg .lk { font-size: 13px; }
+  .osg .tag { background: #8c1d1d; color: #f4eedd; border-radius: 4px; padding: 1px 6px; text-decoration: none; font-size: 12px; } .osg .tag:hover { background: #c0392b; color: #fff; }
   [lang=ja] .en, [lang=en] .ja { display: none; }
 </style>
 <script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || 'en'; } catch (_) {}</script>
@@ -28,20 +33,123 @@
 <p class="en">8BIT-HUB is a place to play and make games on RE-8, an 8-bit game console that runs in your browser.</p>
 <p class="ja">8BIT-HUB は、ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。</p>
 
-<h2><span class="en">Games &amp; source</span><span class="ja">ゲーム＆ソース</span></h2>
+<h2><span class="en">Open source games</span><span class="ja">オープンソースゲーム</span></h2>
+<p class="en">These games are shared by their authors under open licenses that allow redistribution, and are listed here with each author's permission. The ROMs are unchanged. Japanese versions and mods are unofficial versions made on this site with the author's permission. Each game's copyright belongs to its author.</p>
+<p class="ja">作者が 再配布を 認めた オープンな ライセンスで 公開して いる ゲームを、作者の 許可を もらって のせて います。ROM は そのまま です。日本語版と 改造版は、作者の 許可を もらって この サイトで 作った 非公式の 版です。各ゲームの 著作権は、それぞれの 作者に あります。</p>
+<!--OSG--><ul class="osg">
+<li class="g"><div class="gh"><a class="gt" href="/run/table_tennis">8-Bit Table Tennis</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Michael Billington</span><span class="ja">作者: Michael Billington</span></div>
+<p class="en">Play table tennis against the CPU or a friend. You can play alone too. An unofficial mod in which the CPU can control player 2, made with the kind permission of the author, Michael Billington. Choose 2 PLAYERS for the original 2-player game.</p><p class="ja">CPU か、もう 1 人と 卓球を します。1 人でも 遊べます。 2 人目を CPU が 動かせる ように した 非公式の 改造版です。作者の Michael Billington さんに 許可を頂いています。2 PLAYERS を えらぶと 元の 2 人対戦に なります。</p>
+<div class="lk"><span class="en"><a href="https://github.com/mike42/8bit-table-tennis">Source</a> · <a class="tag" href="/run/table_tennis_cpu">Mod: CPU opponent added</a></span><span class="ja"><a href="https://github.com/mike42/8bit-table-tennis">ソース</a> · <a class="tag" href="/run/table_tennis_cpu">改造版: CPU と 対戦 できる ように した</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/airhockey">Air Hockey</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Brandon Thacker (Music: Grayson Solis)</span><span class="ja">作者: Brandon Thacker (音楽: Grayson Solis)</span></div>
+<p class="en">Hit the puck back and forth and score in your opponent&#x27;s goal. 2 players are also supported.</p><p class="ja">円ばんを うち合って、相手の ゴールに 入れます。 2 人でも あそべます。</p>
+<div class="lk"><span class="en"><a href="https://github.com/BThacker/nes_air_hockey_public">Source</a> · <a class="tag" href="/run/airhockey_ja">Japanese ver.</a> · <a class="tag" href="/run/airhockey">Mod: CPU freeze bug fixed</a></span><span class="ja"><a href="https://github.com/BThacker/nes_air_hockey_public">ソース</a> · <a class="tag" href="/run/airhockey_ja">日本語版</a> · <a class="tag" href="/run/airhockey">改造版: CPU が 止まる 不具合を 直した</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/annalog">Annalog</a> <small>GPL v3</small></div>
+<div class="by"><span class="en">by Matthew D. Steele</span><span class="ja">作者: Matthew D. Steele</span></div>
+<p class="en">Explore underground ruins. Write commands for the sleeping machines to make them move, and press on.</p><p class="ja">地下の いせきを たんけんして、ねむって いる きかいに 命令を 書いて 動かし、先へ 進みます。</p>
+<div class="lk"><span class="en"><a href="https://mdsteele.games/annalog/">Website</a> · <a href="https://github.com/mdsteele/annalog">Source</a> · <a class="tag" href="/run/annalog_ja">Japanese ver.</a></span><span class="ja"><a href="https://mdsteele.games/annalog/">サイト</a> · <a href="https://github.com/mdsteele/annalog">ソース</a> · <a class="tag" href="/run/annalog_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/openbreakout">Breakout</a> <small>zlib</small></div>
+<div class="by"><span class="en">by Sebastian Dine</span><span class="ja">作者: Sebastian Dine</span></div>
+<p class="en">Move the paddle left and right to bounce the ball and break the blocks.</p><p class="ja">ラケットを 左右に 動かして たまを はね返し、ブロックを くずします。</p>
+<div class="lk"><span class="en"><a href="https://github.com/sebastiandine/openNES-Breakout">Source</a> · <a class="tag" href="/run/openbreakout_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/sebastiandine/openNES-Breakout">ソース</a> · <a class="tag" href="/run/openbreakout_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/daringescape">Closing In: Barney&#x27;s Daring Escape</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Move Barney the dog through a crumbling world, collect parts, and escape.</p><p class="ja">くずれて いく 世界で 犬の バーニーを 動かし、部品を 集めて にげます。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/daring-escape/">Source</a> · <a class="tag" href="/run/daringescape_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/daring-escape/">ソース</a> · <a class="tag" href="/run/daringescape_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/codemaster">Codemaster</a> <small>GPL v3</small></div>
+<div class="by"><span class="en">by Daniel Vukelich</span><span class="ja">作者: Daniel Vukelich</span></div>
+<p class="en">Guess a hidden row of 4 symbols within 10 tries. In 2-player mode, the 2nd player makes the puzzle with the 2nd controller.</p><p class="ja">かくされた 4 つの 記号の ならびを、10 回 までに 当てます。 2 人用では、2 人目が 2 つ目の コントローラーで 問題を 作ります。</p>
+<div class="lk"><span class="en"><a href="https://github.com/DanielVukelich/Codemaster-NES-homebrew">Source</a> · <a class="tag" href="/run/codemaster_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/DanielVukelich/Codemaster-NES-homebrew">ソース</a> · <a class="tag" href="/run/codemaster_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/depths">Depths</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Keep the hero, who woke up in the middle of the sea, from sinking and move on. ⚠ Content warning: this game deals with suicide (the wish to not be alive). The author&#x27;s own warning also appears at the start. Please take care of yourself. In Japan you can call &quot;Yorisoi Hotline 0120-279-338&quot; (24 hours, free); elsewhere, contact your local crisis line.</p><p class="ja">海の まんなかで 目を さました 主人公を、しずまない ように 先へ 進ませます。 ⚠ ちゅうい: じさつ (きえたい 気持ち) を あつかう ゲームです (はじめの 画面にも 作者の 注意が 出ます)。つらい 気持ちの ときは 無理を しないで ください。日本では「よりそいホットライン 0120-279-338」(24 時間・無料) などに 相談できます。</p>
+<div class="lk"><span class="en"><a href="https://depths.nes.science">Source</a> · <a class="tag" href="/run/depths_ja">Japanese ver.</a></span><span class="ja"><a href="https://depths.nes.science">ソース</a> · <a class="tag" href="/run/depths_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/dreamdog">Dream Dog Dilemma</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Wander a strange world and look for a way back to your own. Detailed rules are not given in the source material.</p><p class="ja">ふしぎな 世界を 歩き回って、もとの 世界に 帰る 方法を さがします。 くわしい ルールは 資料に 書かれて いません。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/dream-dog-dilemma/">Source</a> · <a class="tag" href="/run/dreamdog_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/dream-dog-dilemma/">ソース</a> · <a class="tag" href="/run/dreamdog_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/dushlan">Dúshlán</a> <small>BSD 3 条項</small></div>
+<div class="by"><span class="en">by Peter McQuillan</span><span class="ja">作者: Peter McQuillan</span></div>
+<p class="en">Line up falling blocks to clear horizontal rows.</p><p class="ja">落ちて くる ブロックを ならべて、横の 列を 消します。</p>
+<div class="lk"><span class="en"><a href="https://github.com/soiaf/Dushlan">Source</a> · <a class="tag" href="/run/dushlan_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/soiaf/Dushlan">ソース</a> · <a class="tag" href="/run/dushlan_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/felineflood">Feline Flood Fiasco</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">In a flooding hotel, rescue cats as you climb to the upper floors.</p><p class="ja">水が 入って くる ホテルで、ねこを 助けながら 上の 階へ 上ります。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/feline-flood-fiasco/">Source</a> · <a class="tag" href="/run/felineflood_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/feline-flood-fiasco/">ソース</a> · <a class="tag" href="/run/felineflood_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/fines">FINes</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Adam Gastineau</span><span class="ja">作者: Adam Gastineau</span></div>
+<p class="en">Take care of the fish and plants in your tank, and raise healthy fish for a long time. You start with $100.</p><p class="ja">水そうの 魚と 水草の 世話を して、魚を 元気に 長く 育てます。 さいしょの お金は 100 ドルです。</p>
+<div class="lk"><span class="en"><a href="https://github.com/agg23/FINes">Source</a> · <a class="tag" href="/run/fines_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/agg23/FINes">ソース</a> · <a class="tag" href="/run/fines_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/fluffyspace">Fluffy Space Escape</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Move the rabbit and return to Earth through the teleporter.</p><p class="ja">ウサギを 動かして、テレポーターで 地球に 帰ります。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/ld40/">Source</a> · <a class="tag" href="/run/fluffyspace_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/ld40/">ソース</a> · <a class="tag" href="/run/fluffyspace_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/ghostsgraves">Ghosts And Graves</a> <small>Unlicense (パブリックドメイン)</small></div>
+<div class="by"><span class="en">by Anthony Bongers</span><span class="ja">作者: Anthony Bongers</span></div>
+<p class="en">Dig around the graves and find all the hidden ghosts. Hold A while moving to keep digging.</p><p class="ja">おはかの まわりを ほって、かくれて いる おばけを ぜんぶ 見つけます。 A を おした まま 動くと 続けて ほれます。</p>
+<div class="lk"><span class="en"><a href="https://bongers.ca/">Website</a> · <a href="https://github.com/AnthonyBongers/GhostsAndGraves">Source</a> · <a class="tag" href="/run/ghostsgraves_ja">Japanese ver.</a></span><span class="ja"><a href="https://bongers.ca/">サイト</a> · <a href="https://github.com/AnthonyBongers/GhostsAndGraves">ソース</a> · <a class="tag" href="/run/ghostsgraves_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/gruniozerca">Gruniożerca</a> <small>Unlicense (パブリックドメイン)</small></div>
+<div class="by"><span class="en">by Łukasz Kur, Ryszard Brzukała (Music: Ozzed, CC BY-SA 3.0)</span><span class="ja">作者: Łukasz Kur、Ryszard Brzukała (音楽: Ozzed、CC BY-SA 3.0)</span></div>
+<p class="en">Change to the same color as the carrots falling from above and catch them. Some of the text is in Polish.</p><p class="ja">上から 落ちて くる にんじんを、同じ 色に なって 受けとめます。 一部の 文字は ポーランド語です。</p>
+<div class="lk"><span class="en"><a href="https://github.com/arhneu/gruniozerca">Source</a> · <a class="tag" href="/run/gruniozerca_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/arhneu/gruniozerca">ソース</a> · <a class="tag" href="/run/gruniozerca_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/jeznes">JezNES</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Taylor Woll</span><span class="ja">作者: Taylor Woll</span></div>
+<p class="en">Dodge the bouncing balls, draw lines, and carve up the field. You start with 10 lives, and clearing a stage gives 1 more.</p><p class="ja">はね回る たまを よけながら 線を 引いて、広場を けずって いきます。 残りは さいしょ 10 で、面を クリアすると 1 つ ふえます。</p>
+<div class="lk"><span class="en"><a href="https://github.com/boingoing/jeznes">Source</a> · <a class="tag" href="/run/jeznes_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/boingoing/jeznes">ソース</a> · <a class="tag" href="/run/jeznes_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/linearcollision">Linear Collision</a> <small>GPL v3</small></div>
+<div class="by"><span class="en">by ComprosoftCEO</span><span class="ja">作者: ComprosoftCEO</span></div>
+<p class="en">Collect 4 colored orbs (red, yellow, green, blue) in the maze and enter the exit.</p><p class="ja">めいろの 中で 4 色の 玉 (赤・黄・緑・青) を 集めて、出口に 入ります。</p>
+<div class="lk"><span class="en"><a href="https://github.com/ComprosoftCEO/LinearCollision">Source</a> · <a class="tag" href="/run/linearcollision_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/ComprosoftCEO/LinearCollision">ソース</a> · <a class="tag" href="/run/linearcollision_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/missinglands">Missing Lands</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Move a small frog and collect the pieces of a shattered world.</p><p class="ja">小さな カエルを 動かして、ばらばらに なった 世界の かけらを 集めます。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/missing-lands/">Source</a> · <a class="tag" href="/run/missinglands_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/missing-lands/">ソース</a> · <a class="tag" href="/run/missinglands_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/petris">Petris</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Mark T. Tomczak</span><span class="ja">作者: Mark T. Tomczak</span></div>
+<p class="en">For 20 seconds, pet the spots the dog wants petted to collect points. Up to 4 players together.</p><p class="ja">20 秒の あいだ、犬が なでて ほしい ところを なでて 点を 集めます。 4 人まで いっしょに あそべます。</p>
+<div class="lk"><span class="en"><a href="https://github.com/fixermark/petris">Source</a> · <a class="tag" href="/run/petris_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/fixermark/petris">ソース</a> · <a class="tag" href="/run/petris_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/openpong">Pong</a> <small>zlib</small></div>
+<div class="by"><span class="en">by Sebastian Dine</span><span class="ja">作者: Sebastian Dine</span></div>
+<p class="en">Move your paddle up and down and hit the ball back and forth. 2 players with 2 controllers.</p><p class="ja">ラケットを 上下に 動かして、たまを 打ち返し合います。 2 つの コントローラーで 2 人で あそべます。</p>
+<div class="lk"><span class="en"><a href="https://github.com/sebastiandine/openNES-Pong">Source</a> · <a class="tag" href="/run/openpong_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/sebastiandine/openNES-Pong">ソース</a> · <a class="tag" href="/run/openpong_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/rainfall">Rainfall</a> <small>CC0 (パブリックドメイン)</small></div>
+<div class="by"><span class="en">by Benjamin Bossa (音楽: Thomas Pons)</span><span class="ja">作者: Benjamin Bossa (音楽: Thomas Pons)</span></div>
+<p class="en">Move the cloud left and right to catch the falling raindrops. This is the European (PAL) version, so the music speed may differ slightly.</p><p class="ja">雲を 左右に 動かして、落ちて くる 雨つぶを 受けます。 ヨーロッパ向け (PAL) の 版なので、音楽の 速さが 少し ちがう ことが あります。</p>
+<div class="lk"><span class="en"><a href="https://github.com/bbossa/rainfall_nes">Source</a> · <a class="tag" href="/run/rainfall_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/bbossa/rainfall_nes">ソース</a> · <a class="tag" href="/run/rainfall_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/opensnake">Snake</a> <small>zlib</small></div>
+<div class="by"><span class="en">by Sebastian Dine</span><span class="ja">作者: Sebastian Dine</span></div>
+<p class="en">Move the snake and eat the food.</p><p class="ja">ヘビを 動かして、えさを 食べて いきます。</p>
+<div class="lk"><span class="en"><a href="https://github.com/sebastiandine/openNES-Snake">Source</a> · <a class="tag" href="/run/opensnake_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/sebastiandine/openNES-Snake">ソース</a> · <a class="tag" href="/run/opensnake_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/mibisnake">Snake NES</a> <small>BSD 3 条項</small></div>
+<div class="by"><span class="en">by Mibi88</span><span class="ja">作者: Mibi88</span></div>
+<p class="en">Move the snake, eat apples, and raise your score.</p><p class="ja">ヘビを 動かして りんごを 食べ、点を ふやします。</p>
+<div class="lk"><span class="en"><a href="https://github.com/mibi88/snake_nes">Source</a> · <a class="tag" href="/run/mibisnake_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/mibi88/snake_nes">ソース</a> · <a class="tag" href="/run/mibisnake_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/throughdim">Through Dimensions</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Pass through various worlds and find the way home.</p><p class="ja">いろいろな 世界を 通りぬけて、家に 帰る 道を さがします。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/through-dimensions/">Source</a> · <a class="tag" href="/run/throughdim_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/through-dimensions/">ソース</a> · <a class="tag" href="/run/throughdim_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/twindragons">Twin Dragons α版</a> <small>zlib</small></div>
+<div class="by"><span class="en">by Antonio Montes (Garydos)</span><span class="ja">作者: Antonio Montes (Garydos)</span></div>
+<p class="en">Move the dragon and reach the goal of each stage. This is an alpha version.</p><p class="ja">ドラゴンを 動かして、面の ゴールまで 進みます。 α版です。</p>
+<div class="lk"><span class="en"><a href="https://github.com/Garydos/twin-dragons-nes">Source</a> · <a class="tag" href="/run/twindragons_ja">Japanese ver.</a></span><span class="ja"><a href="https://github.com/Garydos/twin-dragons-nes">ソース</a> · <a class="tag" href="/run/twindragons_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/vaadivasal">Vaadivasal</a> <small>MIT</small></div>
+<div class="by"><span class="en">by Dinesh Richard</span><span class="ja">作者: Dinesh Richard</span></div>
+<p class="en">Dodge the raging bull and catch it once it is tired. The on-screen text is in Tamil.</p><p class="ja">あばれる 牛を よけて、つかれた ところを つかまえます。 画面の 文字は タミル語です。</p>
+<div class="lk"><span class="en"><a href="https://simulatedsphere.com">Website</a> · <a href="https://github.com/DineshRichard/Vaadivasal-NES">Source</a> · <a class="tag" href="/run/vaadivasal_ja">Japanese ver.</a></span><span class="ja"><a href="https://simulatedsphere.com">サイト</a> · <a href="https://github.com/DineshRichard/Vaadivasal-NES">ソース</a> · <a class="tag" href="/run/vaadivasal_ja">日本語版</a></span></div></li>
+<li class="g"><div class="gh"><a class="gt" href="/run/waddles">Waddles the Duck</a> <small>MIT</small></div>
+<div class="by"><span class="en">by IGW Games (Sarah Parker)</span><span class="ja">作者: IGW Games (Sarah Parker)</span></div>
+<p class="en">Move the duck and find the way back to the original world.</p><p class="ja">アヒルを 動かして、もとの 世界に 帰る 道を さがします。</p>
+<div class="lk"><span class="en"><a href="https://igwgames.com/classic-gaming/waddles-the-duck/">Source</a> · <a class="tag" href="/run/waddles_ja">Japanese ver.</a></span><span class="ja"><a href="https://igwgames.com/classic-gaming/waddles-the-duck/">ソース</a> · <a class="tag" href="/run/waddles_ja">日本語版</a></span></div></li>
+</ul><!--/OSG-->
+<h2><span class="en">Samples and source</span><span class="ja">サンプルと ソース</span></h2>
 <ul class="en">
 <li>"Samples" were made on this site (source included).</li>
-<li>Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and are listed only with their authors' permission.</li>
-<li>"Japanese ver." games and mods are unofficial versions made on this site with the author's permission.</li>
-<li>The copyright of each game belongs to its author. Each game's author, license and source are shown under its "How to play".</li>
-<li>Sources: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / mirror <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
+<li>Source of this site, the samples, the Japanese versions and the mods: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / mirror <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
 </ul>
 <ul class="ja">
 <li>「サンプル」は この サイトで 作った もの です (ソースも 置いて います)。</li>
-<li>ほかの ゲームは、作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、作者の 許可を もらって のせて います。</li>
-<li>「日本語版」と 改造版は、作者の 許可を もらって この サイトで 作った 非公式の 版です。</li>
-<li>各ゲームの 著作権は、それぞれの 作者に あります。作者・ライセンス・ソースは、各ゲームの「遊び方」の 下に あります。</li>
-<li>ソース: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / 写し <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
+<li>この サイト・サンプル・日本語版・改造版の ソース: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / 写し <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
 </ul>
 
 <h2><span class="en">Emulator</span><span class="ja">エミュレータ</span></h2>

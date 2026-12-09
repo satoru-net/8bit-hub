@@ -41,9 +41,13 @@
       umenu.innerHTML = `<a href="/u/${ea(H.me.name)}"><span>自分の ゲーム</span></a><a href="https://basic-hub.satoru.net/u/${ea(H.me.name)}/" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a><button type="button" data-out="1"><span>ログアウト</span></button>`;
     } else { w.href = loginUrl(); w.textContent = 'ログイン'; w.onclick = () => saveDraft(); }
     acct.insertBefore(w, acct.firstChild);
-    mast.style.setProperty('--acw', acct.offsetWidth + 14 + 'px');   // ヘッダーの メニューと 重ならない ように
+    fitAcct();
   }
-  addEventListener('resize', () => mast.style.setProperty('--acw', acct.offsetWidth + 14 + 'px'));
+  // ヘッダーの メニューが 右上の ボタンに 重ならない ように、重なる 分だけ よける
+  const inr = mast.querySelector('.in');
+  function fitAcct() { const r = inr.getBoundingClientRect(), pad = parseFloat(getComputedStyle(inr).paddingRight) || 0;
+    mast.style.setProperty('--acw', Math.max(0, Math.ceil(r.right - pad - acct.getBoundingClientRect().left + 10)) + 'px'); }
+  addEventListener('resize', fitAcct); new ResizeObserver(fitAcct).observe(inr);
   umenu.onclick = async e => { const b = e.target.closest('[data-out]'); if (!b) return; await api({ a: 'logout' }, {}); location.reload(); };
   addEventListener('click', e => { if (!umenu.hidden && !umenu.contains(e.target)) { umenu.hidden = true; const w = acct.querySelector('.who'); if (w) w.setAttribute('aria-expanded', 'false'); } });
 
