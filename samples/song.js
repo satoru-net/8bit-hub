@@ -13,7 +13,7 @@ sprite.set(1, ["00011000","00111100","00122100","00111100","01111110","11111111"
 sprite.set(2, ["00033000","00033300","00033030","00033000","00033000","03333000","33333000","03330000"]);  // おんぷ
 const sx = new Array(12).fill(0);
 const sy = new Array(12).fill(0);
-let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0;
+let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0, jy = 0, jv = 0, tn = 0, tw = 0;
 for (i = 0; i < 12; i++) { sx[i] = 1 + (i * 11) % 30; sy[i] = 5 + (i * 7) % 11; tile.put(sx[i], sy[i], 1); }
 tile.put(24, 4, 3); tile.put(25, 4, 4); tile.put(24, 5, 5); tile.put(25, 5, 6);
 for (i = 0; i < 32; i++) { tile.put(i, 22, 7); tile.put(i, 23, 7); tile.put(i, 24, 7); tile.put(i, 25, 7); tile.put(i, 26, 7); tile.put(i, 27, 7); tile.put(i, 28, 7); tile.put(i, 29, 7); }
@@ -31,6 +31,10 @@ while (true) {
   tile.put(sx[k % 12], sy[k % 12], 2);
   tile.put(sx[(k + 11) % 12], sy[(k + 11) % 12], 1);
   now = strig(0) ? 1 : 0;
+  tn = touch.down() ? 1 : 0;
+  // 歌って いる あいだは A か タッチで うたう 子が ジャンプ
+  if (mode !== 3 && jy === 0 && ((now === 1 && was === 0) || (tn === 1 && tw === 0))) { jv = -5; beep(60); }
+  if (jv !== 0 || jy < 0) { jy += jv; jv += 1; if (jy >= 0) { jy = 0; jv = 0; } }
   if (mode === 1 && sing.state() === 2) {
     print(2, 18, "                            ");
     bgm("T100L4V5O5 G4G8A8G4E4 D4E4C2 E4E8G8A4>C4< B2R2 A4A8G8E4D4 E4G4G2 A4A8G8E4D4 C2R2 E4G4>C2< B4A4G2 A4A8B8>C4<A4 G4E4R2 F4F8A8G4E4 D4E4F4R4 E4D8C8D4R4 R1", "T100L2O3C C G G A A G G F F C C F F C C C C G G F F C C F F G G C C C C", "T100L8V3O4CEGECEGE <B>DGD<B>DGD CEAECEAE <B>DGD<B>DGD CFAFCFAF CEGECEGE CFAFCFAF CEGECEGE CEGECEGE <B>DGD<B>DGD CFAFCFAF CEGECEGE CFAFCFAF <B>DGD<B>DGD CEGECEGE CEGECEGE");
@@ -51,7 +55,7 @@ while (true) {
     sprite.put(1, 2, 120 + (t / 9) % 30, 150 - (t / 3) % 24, 1);
   }
   if (mode === 3 && ((now === 1 && was === 0) || touch.count() > 0)) start();
-  was = now;
-  sprite.put(0, 1, 60, 168 - (t / 18) % 2, 0);
+  was = now; tw = tn;
+  sprite.put(0, 1, 60, 168 - (t / 18) % 2 + jy, 0);
   vsync();
 }
