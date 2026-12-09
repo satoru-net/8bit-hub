@@ -462,7 +462,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Kana font for the Japanese versions: &lt;a href=&quot;https://littlelimit.net/misaki.htm&quot;&gt;Misaki font (Num Kadoma)&lt;/a&gt;">日本語版の かなの 字形: <a href="https://littlelimit.net/misaki.htm">美咲フォント (門真なむ)</a></span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=b0de59e6"></script>
+<script src="en.js?v=ccaf71ba"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -607,7 +607,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '809085';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '809106';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide(); pauseSet(false);
@@ -643,7 +643,7 @@ addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) m
 const TITLE0 = document.title.replace(/^.* \| (8BIT-HUB)$/, '$1 (じっけん)');   // /run/ID の ページでも 元の 題を 覚える
 const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/run/' + v.slice(2) : '/' + (v ? '#' + v : '')); } catch (_) {}
   const b = /^g=/.test(v) && [...document.querySelectorAll('#games button')].find(x => x.dataset.rom.split('/').pop().replace(/\.nes$/, '') === v.slice(2));   // タブの 題も ゲームの 名前に
-  document.title = b ? b.textContent.replace(/ \(.*$/, '') + ' | 8BIT-HUB' : (window.T ? T(TITLE0) : TITLE0); };
+  document.title = b ? b.textContent.replace(/ \([^)]*\)/, '') + ' | 8BIT-HUB' : (window.T ? T(TITLE0) : TITLE0); };
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
 // 日本語版 (〜_ja) と 元の 版を 行き来する ボタン。両方 一覧に ある ときだけ 出す
@@ -654,7 +654,7 @@ const showSwap = (b, box) => { const o = pairOf(b); if (!o) return; const v = do
   v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('h3'); h.after(v); };
 const showHowto = b => { const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
-  box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \(.*$/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
+  box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \([^)]*\)/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
     (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + (d.site ? '<span class="ln"><span>' + T2('作者の サイト:') + '</span> <a class="url" href="' + esc(d.site) + '" target="_blank" rel="noopener noreferrer">' + esc(d.site) + '</a></span>' : '') +
       '<span class="ln"><span>元の ソース:</span> <a class="url" href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></span>' +
@@ -777,7 +777,7 @@ const addGames = (html, how, priv) => { const t = document.createElement('div');
   [...t.children].forEach(b => { if (have.has(b.dataset.rom)) return; if (priv) b.dataset.priv = '1'; colorCart(b); $('games').appendChild(b); }); Object.assign(HOWTO, how); };
 async function loadGames() { try { const r = await fetch('list.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); addGames(d.html, d.howto, false); } } catch (_) {}
   if (/(^\?|&)all(=|&|$)/.test(location.search) || localStorage.getItem('re8-admin') === '1') { try { const r = await fetch('admin/api', { cache: 'no-store' }); if (!r.ok) localStorage.removeItem('re8-admin'); else { const d = await r.json(); for (const g of d.catalog.games) addGames(g.html, { [g.id]: g.howto }, true); localStorage.setItem('re8-admin', '1'); } } catch (_) {} }
-  document.querySelectorAll('#games button[data-ja] span').forEach(x => { if (!x.querySelector('.jav')) x.innerHTML = x.innerHTML.replace(/ (日本語版|Japanese ver\.)/, ' <small class="jav">$1</small>'); });   // 「日本語版」は 少し 小さく
+  document.querySelectorAll('#games button[data-ja] span').forEach(x => { if (!x.querySelector('.jav')) x.innerHTML = x.innerHTML.replace(/ (日本語版|Japanese ver\.|Japanese version)/, ' <small class="jav">$1</small>'); });   // 「日本語版」は 少し 小さく
   document.querySelector('#gsort button[aria-pressed=true]').click(); countTabs(); showGenre(curGenre); const any = !!document.querySelector('#games button'); $('gnone').hidden = !!document.querySelector('#games button:not([data-own])'); $('gtabs').hidden = $('gsort').hidden = !any; }
 // AI などが 作った リンク: #c=プログラム (URL エンコード) か #t=ID (/api に 24 時間 あずけた もの)。作る に 入れて、▶ 実行で 動く
 async function openLink() { const h = location.hash; let code = null;
