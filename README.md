@@ -95,32 +95,32 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
-| Folder | Game | Author | License | Link | Contents |
-|---|---|---|---|---|---|
-| `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | `original/` + `ja/`: unofficial Japanese version |
-| `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: unofficial Japanese version |
-| `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [source](https://github.com/DineshRichard/Vaadivasal-NES), [site](https://simulatedsphere.com) | `original/` + `ja/`: unofficial Japanese version |
-| `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [source](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: a 1-player mod with a CPU opponent |
-| `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [source](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: unofficial Japanese version |
-| `OpenNESPong` | Pong | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Pong) | `original/` + `ja/`: unofficial Japanese version |
-| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Snake) | `original/` + `ja/`: unofficial Japanese version |
-| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Breakout) | `original/` + `ja/`: unofficial Japanese version |
-| `Petris` | Petris | Mark T. Tomczak | MIT | [source](https://github.com/fixermark/petris) | `original/` + `ja/`: unofficial Japanese version |
-| `AirHockey` | Air Hockey | Brandon Thacker (music: Grayson Solis) | MIT | [source](https://github.com/BThacker/nes_air_hockey_public) | `original/` + `ja/`, plus `fix/`: a fix for a CPU freeze bug |
-| `FINes` | FINes | Adam Gastineau | MIT | [source](https://github.com/agg23/FINes) | `original/` + `ja/`: unofficial Japanese version |
-| `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (music: Ozzed, CC BY-SA 3.0) | Unlicense (public domain) | [source](https://github.com/arhneu/gruniozerca) | `original/` + `ja/`: unofficial Japanese version |
-| `Annalog` | Annalog | Matthew D. Steele | GPL v3 | [source](https://github.com/mdsteele/annalog), [site](https://mdsteele.games/annalog/) | `original/` + `ja/`: unofficial Japanese version |
-| `Codemaster` | Codemaster | Daniel Vukelich | GPL v3 | [source](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | `original/` + `ja/`: unofficial Japanese version |
-| `Waddles` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/waddles-the-duck/) | `original/` + `ja/`: unofficial Japanese version |
-| `FluffySpaceEscape` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/ld40/) | `original/` + `ja/`: unofficial Japanese version |
-| `DreamDogDilemma` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | `original/` + `ja/`: unofficial Japanese version |
-| `FelineFloodFiasco` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | `original/` + `ja/`: unofficial Japanese version |
-| `MissingLands` | Missing Lands | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/missing-lands/) | `original/` + `ja/`: unofficial Japanese version |
-| `ThroughDimensions` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/through-dimensions/) | `original/` + `ja/`: unofficial Japanese version |
-| `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/daring-escape/) | `original/` + `ja/`: unofficial Japanese version |
-| `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [site](https://depths.nes.science) | `original/` + `ja/`: unofficial Japanese version |
-| `JezNES` | JezNES | Taylor Woll | MIT | [source](https://github.com/boingoing/jeznes) | `original/` + `ja/`: unofficial Japanese version |
-| `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | `original/` + `ja/`: unofficial Japanese version |
-| `Rainfall` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | `original/` + `ja/`: unofficial Japanese version |
-| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | `original/` + `ja/`: unofficial Japanese version |
+| Folder | Game | Author | License | Link | JP | Mod |
+|---|---|---|---|---|---|---|
+| `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | ✓ | – |
+| `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
+| `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [source](https://github.com/DineshRichard/Vaadivasal-NES), [site](https://simulatedsphere.com) | ✓ | – |
+| `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [source](https://github.com/mike42/8bit-table-tennis) | – | ✓ (CPU opponent) |
+| `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [source](https://github.com/soiaf/Dushlan) | ✓ | – |
+| `OpenNESPong` | Pong | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Pong) | ✓ | – |
+| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Snake) | ✓ | – |
+| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Breakout) | ✓ | – |
+| `Petris` | Petris | Mark T. Tomczak | MIT | [source](https://github.com/fixermark/petris) | ✓ | – |
+| `AirHockey` | Air Hockey | Brandon Thacker (music: Grayson Solis) | MIT | [source](https://github.com/BThacker/nes_air_hockey_public) | ✓ | ✓ (bug fix) |
+| `FINes` | FINes | Adam Gastineau | MIT | [source](https://github.com/agg23/FINes) | ✓ | – |
+| `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (music: Ozzed, CC BY-SA 3.0) | Unlicense (public domain) | [source](https://github.com/arhneu/gruniozerca) | ✓ | – |
+| `Annalog` | Annalog | Matthew D. Steele | GPL v3 | [source](https://github.com/mdsteele/annalog), [site](https://mdsteele.games/annalog/) | ✓ | – |
+| `Codemaster` | Codemaster | Daniel Vukelich | GPL v3 | [source](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | ✓ | – |
+| `Waddles` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/waddles-the-duck/) | ✓ | – |
+| `FluffySpaceEscape` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/ld40/) | ✓ | – |
+| `DreamDogDilemma` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | ✓ | – |
+| `FelineFloodFiasco` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | ✓ | – |
+| `MissingLands` | Missing Lands | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/missing-lands/) | ✓ | – |
+| `ThroughDimensions` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/through-dimensions/) | ✓ | – |
+| `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/daring-escape/) | ✓ | – |
+| `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [site](https://depths.nes.science) | ✓ | – |
+| `JezNES` | JezNES | Taylor Woll | MIT | [source](https://github.com/boingoing/jeznes) | ✓ | – |
+| `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | ✓ | – |
+| `Rainfall` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | ✓ | – |
+| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | ✓ | – |
 

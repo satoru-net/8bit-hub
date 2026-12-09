@@ -95,31 +95,31 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ここの ゲームは どれも、**作者の 許可を もらって** のせて います。日本語版と 改造版は、作者の 許可を もらって この サイトが 作った **非公式** の もの です (元の 作者が 作った もの では ありません)。
 
-| フォルダ | ゲーム | 作者 | ライセンス | リンク | 中身 |
-|---|---|---|---|---|---|
-| `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [ソース](https://github.com/DineshRichard/Vaadivasal-NES), [サイト](https://simulatedsphere.com) | `original/` + `ja/`: 日本語版 (非公式) |
-| `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [ソース](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: 1 人で 遊べる CPU 対戦の 改造版 (非公式) |
-| `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [ソース](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: 日本語版 (非公式) |
-| `OpenNESPong` | Pong | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Pong) | `original/` + `ja/`: 日本語版 (非公式) |
-| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Snake) | `original/` + `ja/`: 日本語版 (非公式) |
-| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Breakout) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Petris` | Petris | Mark T. Tomczak | MIT | [ソース](https://github.com/fixermark/petris) | `original/` + `ja/`: 日本語版 (非公式) |
-| `AirHockey` | Air Hockey | Brandon Thacker (音楽: Grayson Solis) | MIT | [ソース](https://github.com/BThacker/nes_air_hockey_public) | `original/` + `ja/` と `fix/`: CPU が 止まる バグの 直し |
-| `FINes` | FINes | Adam Gastineau | MIT | [ソース](https://github.com/agg23/FINes) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (音楽: Ozzed, CC BY-SA 3.0) | Unlicense (パブリックドメイン) | [ソース](https://github.com/arhneu/gruniozerca) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Annalog` | Annalog | Matthew D. Steele | GPL v3 | [ソース](https://github.com/mdsteele/annalog), [サイト](https://mdsteele.games/annalog/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Codemaster` | Codemaster | Daniel Vukelich | GPL v3 | [ソース](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Waddles` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/waddles-the-duck/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `FluffySpaceEscape` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/ld40/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `DreamDogDilemma` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `FelineFloodFiasco` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `MissingLands` | Missing Lands | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/missing-lands/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `ThroughDimensions` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/through-dimensions/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/daring-escape/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [サイト](https://depths.nes.science) | `original/` + `ja/`: 日本語版 (非公式) |
-| `JezNES` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | `original/` + `ja/`: 日本語版 (非公式) |
-| `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | `original/` + `ja/`: 日本語版 (非公式) |
-| `Rainfall` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | `original/` + `ja/`: 日本語版 (非公式) |
-| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | `original/` + `ja/`: 日本語版 (非公式) |
+| フォルダ | ゲーム | 作者 | ライセンス | リンク | 日本語版 | 改造版 |
+|---|---|---|---|---|---|---|
+| `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | ✓ | – |
+| `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
+| `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [ソース](https://github.com/DineshRichard/Vaadivasal-NES), [サイト](https://simulatedsphere.com) | ✓ | – |
+| `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [ソース](https://github.com/mike42/8bit-table-tennis) | – | ✓ (CPU 対戦) |
+| `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [ソース](https://github.com/soiaf/Dushlan) | ✓ | – |
+| `OpenNESPong` | Pong | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Pong) | ✓ | – |
+| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Snake) | ✓ | – |
+| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Breakout) | ✓ | – |
+| `Petris` | Petris | Mark T. Tomczak | MIT | [ソース](https://github.com/fixermark/petris) | ✓ | – |
+| `AirHockey` | Air Hockey | Brandon Thacker (音楽: Grayson Solis) | MIT | [ソース](https://github.com/BThacker/nes_air_hockey_public) | ✓ | ✓ (バグ直し) |
+| `FINes` | FINes | Adam Gastineau | MIT | [ソース](https://github.com/agg23/FINes) | ✓ | – |
+| `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (音楽: Ozzed, CC BY-SA 3.0) | Unlicense (パブリックドメイン) | [ソース](https://github.com/arhneu/gruniozerca) | ✓ | – |
+| `Annalog` | Annalog | Matthew D. Steele | GPL v3 | [ソース](https://github.com/mdsteele/annalog), [サイト](https://mdsteele.games/annalog/) | ✓ | – |
+| `Codemaster` | Codemaster | Daniel Vukelich | GPL v3 | [ソース](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | ✓ | – |
+| `Waddles` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/waddles-the-duck/) | ✓ | – |
+| `FluffySpaceEscape` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/ld40/) | ✓ | – |
+| `DreamDogDilemma` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | ✓ | – |
+| `FelineFloodFiasco` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | ✓ | – |
+| `MissingLands` | Missing Lands | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/missing-lands/) | ✓ | – |
+| `ThroughDimensions` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/through-dimensions/) | ✓ | – |
+| `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/daring-escape/) | ✓ | – |
+| `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [サイト](https://depths.nes.science) | ✓ | – |
+| `JezNES` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | ✓ | – |
+| `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | ✓ | – |
+| `Rainfall` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | ✓ | – |
+| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | ✓ | – |
