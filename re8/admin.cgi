@@ -46,6 +46,8 @@ Images opened with "Open cartridge image" in the ≡ menu stay on the page and a
 "Samples" were made on this site (source included). Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.); the ROMs are unchanged. "Japanese ver." games are unofficial translations made on this site.
 「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは 作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。
 
+The copyright of each game belongs to its author.
+各ゲームの 著作権は、それぞれの ゲームの 作者に あります。
 Each game's author, license and source are shown under the game's "How to play" on the site.
 ゲームごとの 作者・ライセンス・ソースは、サイトの 各ゲームの 遊び方の 下に 出して います。
 
