@@ -1,8 +1,8 @@
 # Vaadivasal (வாடிவாசல்) 日本語版 (非公式の 訳)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
 >
-> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
+> **All rights belong to the original author.** Even when a game's license already allows free use, 8BIT-HUB always asks the original author for permission first. If you use the game, follow the license its author chose (`LICENSE`).
 
 タミル語の NES ゲーム **Vaadivasal (வாடிவாசல்)** の 文字を、かなの 日本語に した **非公式の 日本語訳** です。
 タミルの 牛の まつり 「ジャッリカットゥ」の ゲームです。
