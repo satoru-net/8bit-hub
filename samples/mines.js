@@ -1,5 +1,5 @@
 // ばくだんさがし (パズル): BASIC-HUB の「ばくだんさがし」の 移植。すうじを たよりに、ばくだんの ない ますを ぜんぶ あける
-// 16 × 10 ますに ばくだん 24 こ。さいしょに あけた ますと その まわりは かならず 安全。いちばん はやい クリアの びょう数を のこす
+// 14 × 10 ますに ばくだん 21 こ。さいしょに あけた ますと その まわりは かならず 安全。いちばん はやい クリアの びょう数を のこす
 // 十字キーで えらぶ / A で あける / B で はた。タップで あける (したの ボタンで 「はた」に きりかえ)
 palette.bg([0x0F, 0x21, 0x27, 0x30]);
 palette.sprite([0x0F, 0x28, 0x16, 0x30]);
@@ -55,15 +55,15 @@ sprite.set(1, ["11110000","11110000","11000000","11000000","00000000","00000000"
 sprite.set(2, ["00001111","00001111","00000011","00000011","00000000","00000000","00000000","00000000"]);
 sprite.set(3, ["00000000","00000000","00000000","00000000","11000000","11000000","11110000","11110000"]);
 sprite.set(4, ["00000000","00000000","00000000","00000000","00000011","00000011","00001111","00001111"]);
-// ますの なかみ (16 × 10 = 160 ます。ca に 0〜79、cb に 80〜159)
+// ますの なかみ (14 × 10 ます。場所は x + y × 16 で、x 14・15 は 使わない。ca に 0〜79、cb に 80〜159)
 // 1 の くらいから まわりの ばくだんの かず、16 ばくだん、32 あけた、64 はた
 const ca = new Array(80).fill(0);
 const cb = new Array(80).fill(0);
 // つぎつぎに あける ための 山 (再帰が 使えないので 配列で)。qa と qb を つないで 160 こ まで
 const qa = new Array(80).fill(0);
 const qb = new Array(80).fill(0);
-const BM = 24;
-let cx = 8, cy = 5, n = 0, fl = 0, fm = 0, st = 0, sec = 0, fr = 0, hb = 0, nb = 0, qn = 0;
+const BM = 21;
+let cx = 7, cy = 5, n = 0, fl = 0, fm = 0, st = 0, sec = 0, fr = 0, hb = 0, nb = 0, qn = 0;
 let i = 0, j = 0, k = 0, kk = 0, x = 0, y = 0, v = 0, t = 0, p = 0, lp = 0, dir = 0, rep = 0, act = 0;
 let now = 0, was = 0, td = 0, tw = 0, tx = 0, ty = 0, blink = 0;
 hb = keep.load("HI");
@@ -78,18 +78,18 @@ function draw(a) {
   else if (v & 16) t = 13;
   else if ((v & 15) === 0) t = 9;
   else t = 13 + (v & 15) * 4;
-  x = (a & 15) << 1; y = 4 + ((a >> 4) << 1);
+  x = 2 + ((a & 15) << 1); y = 4 + ((a >> 4) << 1);
   tile.put(x, y, t); tile.put(x + 1, y, t + 1); tile.put(x, y + 1, t + 2); tile.put(x + 1, y + 1, t + 3);
 }
 function cur() {
-  blink++; j = (blink / 8) % 2; x = cx * 16; y = 31 + cy * 16;
+  blink++; j = (blink / 8) % 2; x = 16 + cx * 16; y = 31 + cy * 16;
   sprite.put(0, 1, x - j, y - j, 0); sprite.put(1, 2, x + 8 + j, y - j, 0); sprite.put(2, 3, x - j, y + 8 + j, 0); sprite.put(3, 4, x + 8 + j, y + 8 + j, 0);
 }
 function nocur() { for (j = 0; j < 4; j++) sprite.hide(j); }
 function hud() {
   print(1, 1, "ばくだん"); print(6, 1, BM);
   print(10, 1, "はた"); print(13, 1, "   "); print(13, 1, fl);
-  print(18, 1, "あと"); print(21, 1, "   "); print(21, 1, 160 - BM - n); print(25, 1, "ます");
+  print(18, 1, "あと"); print(21, 1, "   "); print(21, 1, 140 - BM - n); print(25, 1, "ます");
 }
 function tshow() {
   print(1, 2, "じかん"); print(5, 2, "    "); print(5, 2, sec);
@@ -101,8 +101,8 @@ function mode() {
 }
 function start() {
   for (k = 0; k < 80; k++) { ca[k] = 0; cb[k] = 0; }
-  for (k = 0; k < 160; k++) draw(k);
-  n = 0; fl = 0; fm = 0; st = 0; sec = 0; fr = 0; cx = 8; cy = 5;
+  for (k = 0; k < 160; k++) if ((k & 15) < 14) draw(k);
+  n = 0; fl = 0; fm = 0; st = 0; sec = 0; fr = 0; cx = 7; cy = 5;
   hud(); tshow(); mode();
   print(3, 27, "A あける  B はた  したで きりかえ");
 }
@@ -110,13 +110,13 @@ function start() {
 function lay() {
   st = 1;
   for (i = 0; i < BM; i++) {
-    tx = rnd(16); ty = rnd(10);
-    while ((get(tx + (ty << 4)) & 16) || (Math.abs(tx - cx) < 2 && Math.abs(ty - cy) < 2)) { tx = rnd(16); ty = rnd(10); }
+    tx = rnd(14); ty = rnd(10);
+    while ((get(tx + (ty << 4)) & 16) || (Math.abs(tx - cx) < 2 && Math.abs(ty - cy) < 2)) { tx = rnd(14); ty = rnd(10); }
     kk = tx + (ty << 4); set(kk, get(kk) | 16);
     for (y = ty - 1; y <= ty + 1; y++) {
       if (y < 0 || y > 9) continue;
       for (x = tx - 1; x <= tx + 1; x++) {
-        if (x < 0 || x > 15) continue;
+        if (x < 0 || x > 13) continue;
         kk = x + (y << 4);
         if (kk < 80) ca[kk]++; else cb[kk - 80]++;
       }
@@ -133,7 +133,7 @@ function open(a) {
     for (y = ty - 1; y <= ty + 1; y++) {
       if (y < 0 || y > 9) continue;
       for (x = tx - 1; x <= tx + 1; x++) {
-        if (x < 0 || x > 15) continue;
+        if (x < 0 || x > 13) continue;
         // 速く する ため get / set を 使わずに じかに 書く
         kk = x + (y << 4);
         if (kk < 80) { v = ca[kk]; if ((v & 112) === 0) { ca[kk] = v | 32; n++; push(kk); } }
@@ -174,7 +174,7 @@ while (true) {
   // 押しっぱなしでも ゆっくり くりかえす
   if (dir) {
     if (rep === 0) {
-      if (dir === 1 && cx < 15) cx++; if (dir === 2 && cx > 0) cx--; if (dir === 3 && cy > 0) cy--; if (dir === 4 && cy < 9) cy++;
+      if (dir === 1 && cx < 13) cx++; if (dir === 2 && cx > 0) cx--; if (dir === 3 && cy > 0) cy--; if (dir === 4 && cy < 9) cy++;
       rep = (lp & 15) ? 5 : 14;
     } else rep--;
   } else rep = 0;
@@ -185,7 +185,7 @@ while (true) {
   if (td && !tw) {
     tx = touch.x(); ty = touch.y();
     if (ty >= 192) { fm = 1 - fm; mode(); beep(300); }
-    else if (ty >= 32) { cx = tx / 16; cy = (ty - 32) / 16; act = 1 + fm; }
+    else if (ty >= 32 && tx >= 16 && tx < 240) { cx = (tx - 16) / 16; cy = (ty - 32) / 16; act = 1 + fm; }
   }
   tw = td;
   cur();
@@ -211,13 +211,13 @@ while (true) {
     jingle(); waitkey(); start(); lp = 255; tw = 1; continue;
   }
   open(k); beep(253); hud();
-  if (n < 160 - BM) continue;
+  if (n < 140 - BM) continue;
   // クリア
   if (sec < 1) sec = 1;
   nb = 0; if (hb === 0 || sec < hb) { hb = sec; nb = 1; keep.save("HI", hb); }
   tshow(); panel();
   print(7, 12, "クリア! おめでとう");
-  print(5, 13, "ばくだん 24 こを よけた"); print(11, 14, sec); print(16, 14, "びょう");
+  print(5, 13, "ばくだん"); print(10, 13, BM); print(13, 13, "こを よけた"); print(11, 14, sec); print(16, 14, "びょう");
   if (nb) print(11, 15, "NEW BEST!");
   print(5, 16, "A か タップで もういちど");
   jingle(); waitkey(); start(); lp = 255; tw = 1;

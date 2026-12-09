@@ -116,7 +116,7 @@ function hpt(i) { let m = 0; for (m = 0; m < 3; m++) tile.put(2 + (i % 3) * 10 +
 // あなの みぎうえに コンボの かず (2 から)。けす ときは くさに もどす
 function ccs(i) { let m = 0; for (m = 0; m < 4; m++) tile.put(6 + (i % 3) * 10 + m, 3 + (i / 3) * 8, 1); if (cc[i] > 1) print(6 + (i % 3) * 10, 3 + (i / 3) * 8, cc[i]); }
 function cur() { let m = 0; for (m = 0; m < 4; m++) sprite.put(m, 43 + m, 8 + (cu % 3) * 80 + (m % 2) * 64, 24 + (cu / 3) * 64 + (m / 2) * 48, 2); }
-function hud() { print(1, 1, "てん       のこり   びょう  BEST"); print(3, 1, s); print(13, 1, (t + 17) / 18); print(25, 1, hs); }
+function hud() { print(1, 1, "てん      のこり    びょう  BEST"); print(4, 1, s); print(13, 1, (t + 17) / 18); print(26, 1, hs); }
 function snd(f) { beep(f * semi[fe] / 64); }
 // コンボ: つづけて たたくと ふえて、ボーナス (コンボ - 1) × 5 てん (50 まで)。ばくだんか からぶりで 0 に もどる
 function cmb(n) {
@@ -239,15 +239,15 @@ while (true) {
   }
   // じかんです
   hide(0, 64); bgm("T150V13L8O5CEG>C4", "", "T150V11L8O4EG>CE4");
-  hud();
   nb = 0; if (s > hs) { hs = s; keep.save("HI", hs); nb = 1; }
+  hud();
   nm = 0; if (mc > mx) { mx = mc; keep.save("MC", mx); nm = 1; }
   for (j = 9; j < 20; j++) print(3, j, "                          ");
   print(10, 10, "じかんです!");
-  print(6, 12, "てん"); print(8, 12, s); print(16, 12, "BEST"); print(20, 12, hs);
+  print(6, 12, "てん"); print(9, 12, s); print(16, 12, "BEST"); print(21, 12, hs);
   if (nb) print(11, 14, "NEW BEST!");
-  print(5, 16, "さいだい"); print(9, 16, mc); print(12, 16, "コンボ");
-  if (nm) print(16, 16, "きろく!"); else { print(16, 16, "きろく"); print(19, 16, mx); }
+  print(5, 16, "さいだい"); print(10, 16, mc); print(13, 16, "コンボ");
+  if (nm) print(17, 16, "きろく!"); else { print(17, 16, "きろく"); print(21, 16, mx); }
   print(4, 18, "A か タップで もういちど");
   waitkey();
 }
