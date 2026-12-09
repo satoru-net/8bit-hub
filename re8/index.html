@@ -571,7 +571,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Kana font for the Japanese versions: &lt;a href=&quot;https://littlelimit.net/misaki.htm&quot;&gt;Misaki font (Num Kadoma)&lt;/a&gt;">日本語版の かなの 字形: <a href="https://littlelimit.net/misaki.htm">美咲フォント (門真なむ)</a></span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=91f02462"></script>
+<script src="en.js?v=eb1914da"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -716,7 +716,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '855030';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '855200';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
