@@ -41,7 +41,9 @@
       umenu.innerHTML = `<a href="/u/${ea(H.me.name)}"><span>自分の ゲーム</span></a><a href="https://basic-hub.satoru.net/u/${ea(H.me.name)}/" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a><button type="button" data-out="1"><span>ログアウト</span></button>`;
     } else { w.href = loginUrl(); w.textContent = 'ログイン'; w.onclick = () => saveDraft(); }
     acct.insertBefore(w, acct.firstChild);
+    mast.style.setProperty('--acw', acct.offsetWidth + 14 + 'px');   // ヘッダーの メニューと 重ならない ように
   }
+  addEventListener('resize', () => mast.style.setProperty('--acw', acct.offsetWidth + 14 + 'px'));
   umenu.onclick = async e => { const b = e.target.closest('[data-out]'); if (!b) return; await api({ a: 'logout' }, {}); location.reload(); };
   addEventListener('click', e => { if (!umenu.hidden && !umenu.contains(e.target)) { umenu.hidden = true; const w = acct.querySelector('.who'); if (w) w.setAttribute('aria-expanded', 'false'); } });
 

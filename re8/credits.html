@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credits - 8BIT-HUB</title>
+<style>
+  body { margin: 0; background: #ece5d3; color: #2b2520; font: 15px/1.75 system-ui, sans-serif; }
+  header { background: #8c1d1d; border-bottom: 3px solid #e0b11c; }
+  header .in, main { max-width: 760px; margin: 0 auto; padding: 12px 18px; box-sizing: border-box; }
+  header .in { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .logo { color: #f4eedd; font: 800 22px ui-monospace, monospace; text-decoration: none; } .logo b { color: #e0b11c; }
+  #lang { font: 700 13px system-ui; border-radius: 8px; border: 1.5px solid #e8d9a8; background: #6e1515; color: #f4eedd; padding: 6px 12px; cursor: pointer; }
+  h1 { font-size: 26px; margin: 18px 0 6px; } h2 { font-size: 17px; margin: 26px 0 8px; color: #8c1d1d; border-bottom: 2px solid #d8ccae; padding-bottom: 3px; }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; } dt { font-weight: 700; color: #5d4f3f; } dd { margin: 0; }
+  @media (max-width: 560px) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 10px; } }
+  a { color: #8c1d1d; font-weight: 700; } a:hover { color: #c0392b; }
+  p, li { margin: 6px 0; } small { color: #6d6252; }
+  .back { display: inline-block; margin: 28px 0 40px; }
+  [lang=ja] .en, [lang=en] .ja { display: none; }
+</style>
+<script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || 'en'; } catch (_) {}</script>
+</head>
+<body>
+<header><div class="in"><a class="logo" href="/">8BIT<b>-HUB</b></a><button id="lang" type="button"></button></div></header>
+<main>
+<h1><span class="en">Credits</span><span class="ja">クレジット</span></h1>
+<p class="en">8BIT-HUB is a place to play and make games on RE-8, an 8-bit game console that runs in your browser.</p>
+<p class="ja">8BIT-HUB は、ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。</p>
+
+<h2><span class="en">Emulator</span><span class="ja">エミュレータ</span></h2>
+<dl><dt>JSNES</dt><dd><a href="https://github.com/bfirsh/jsnes">github.com/bfirsh/jsnes</a> <small>(Apache License 2.0)</small></dd></dl>
+
+<h2><span class="en">Voices and characters</span><span class="ja">声・キャラクター</span></h2>
+<dl>
+<dt><span class="en">Speech voice</span><span class="ja">読み上げの 声</span></dt><dd><a href="https://voicevox.hiroshiba.jp/"><span class="en">VOICEVOX: Zundamon</span><span class="ja">VOICEVOX:ずんだもん</span></a></dd>
+<dt><span class="en">Singing voice</span><span class="ja">歌声</span></dt><dd><a href="https://tyc.rei-yumesaki.net/"><span class="en">Tsukuyomi-chan UTAU (CV. Rei Yumesaki)</span><span class="ja">つくよみちゃんUTAU音源 (CV.夢前黎)</span></a></dd>
+<dt>Live2D</dt><dd><a href="https://zunko.jp/"><span class="en">Zundamon</span><span class="ja">ずんだもん</span></a> <small><span class="en">(illustration: Ahiru Sakamoto / modeling: <a href="https://www.live2d.com/">Live2D Inc.</a>)</span><span class="ja">(イラスト: 坂本アヒル / モデリング: <a href="https://www.live2d.com/">Live2D Inc.</a>)</span></small></dd>
+</dl>
+
+<h2><span class="en">Fonts</span><span class="ja">字形</span></h2>
+<dl><dt><span class="en">Japanese versions</span><span class="ja">日本語版の かな</span></dt><dd><a href="https://littlelimit.net/misaki.htm"><span class="en">Misaki font / Misaki Gothic 2nd (Num Kadoma)</span><span class="ja">美咲フォント・美咲ゴシック第2 (門真なむ)</span></a></dd></dl>
+
+<h2><span class="en">Games</span><span class="ja">ゲーム</span></h2>
+<ul class="en">
+<li>"Samples" were made on this site (source included).</li>
+<li>Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and are listed only with their authors' permission.</li>
+<li>"Japanese ver." games and mods are unofficial versions made on this site with the author's permission.</li>
+<li>The copyright of each game belongs to its author. Each game's author, license and source are shown under its "How to play".</li>
+<li>Sources: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / mirror <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
+</ul>
+<ul class="ja">
+<li>「サンプル」は この サイトで 作った もの です (ソースも 置いて います)。</li>
+<li>ほかの ゲームは、作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、作者の 許可を もらって のせて います。</li>
+<li>「日本語版」と 改造版は、作者の 許可を もらって この サイトで 作った 非公式の 版です。</li>
+<li>各ゲームの 著作権は、それぞれの 作者に あります。作者・ライセンス・ソースは、各ゲームの「遊び方」の 下に あります。</li>
+<li>ソース: <a href="https://git.satoru.net/emu-bit8-game/source/">git.satoru.net/emu-bit8-game</a> / 写し <a href="https://github.com/satoru-net/8bit-hub">github.com/satoru-net/8bit-hub</a></li>
+</ul>
+
+<h2><span class="en">About the console</span><span class="ja">ゲーム機に ついて</span></h2>
+<ul class="en">
+<li>The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included.</li>
+<li>Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as <a href="https://basic-hub.satoru.net/">BASIC-HUB</a>).</li>
+<li>Images opened with "Open cartridge image" in the ≡ menu stay on the page and are not sent to the server.</li>
+</ul>
+<ul class="ja">
+<li>OS・コンパイラ・サンプルは この サイトで 書いた もの です。ゲーム機メーカーの プログラム・絵・音は 入って いません。</li>
+<li>うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (<a href="https://basic-hub.satoru.net/">BASIC-HUB</a> と 同じ 考え方)。</li>
+<li>≡ の「カセットの 絵を 開く」で 選んだ 絵は 画面の 中だけで 動き、サーバーには 送りません。</li>
+</ul>
+
+<p class="en">Thank you to all the authors who share their games.</p>
+<p class="ja">ゲームを 公開して くださって いる 作者の みなさんに 感謝します。</p>
+<a class="back" href="/"><span class="en">← Back to 8BIT-HUB</span><span class="ja">← 8BIT-HUB に もどる</span></a>
+</main>
+<script>
+const b = document.getElementById('lang'), L = document.documentElement.lang;
+b.textContent = L === 'en' ? '日本語' : 'English';
+b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); };
+</script>
+</body>
+</html>
