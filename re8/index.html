@@ -127,9 +127,9 @@
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
-  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
+  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。7z・RAR を ひらく 部品は <a href="lib/libarchive/LICENSE.txt">libarchive.js (MIT)</a> と libarchive (BSD)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (ZIP・写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button data-rom="~photo">いまの ROM を 写真に 入れる…</button></div>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (ZIP・7z・写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button data-rom="~photo">いまの ROM を 写真に 入れる…</button></div>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -255,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '776233';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '776427';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -399,7 +399,15 @@ async function fromZip(u) {
   if (!out || out.length !== it.usz) return null;
   return { rom: out, name: it.name.split('/').pop() };
 }
+// 7z・RAR: libarchive.js (MIT。中身は libarchive の WebAssembly 版) を その とき だけ 読みこんで、中の はじめの .nes を 取り出す
+async function fromArchive(f) {
+  const { Archive } = await import('./lib/libarchive/libarchive.js'); Archive.init({ workerUrl: 'lib/libarchive/worker-bundle.js' });
+  const a = await Archive.open(f), all = await a.getFilesArray(), it = all.find(x => /\.nes$/i.test(x.file.name) && !/__MACOSX/.test(x.path));
+  if (!it) return null; const g = await it.file.extract(); return { rom: new Uint8Array(await g.arrayBuffer()), name: g.name || it.file.name };
+}
 async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer()), name = f.name;
+  const is7z = u[0] === 0x37 && u[1] === 0x7A && u[2] === 0xBC && u[3] === 0xAF, isRar = u[0] === 0x52 && u[1] === 0x61 && u[2] === 0x72 && u[3] === 0x21;
+  if (is7z || isRar) { $('err').textContent = (is7z ? '7z' : 'RAR') + ' を ひらいて います…'; const z = await fromArchive(f).catch(() => null); if (!z) { $('err').textContent = (is7z ? '7z' : 'RAR') + ' の 中に .nes ファイルが ありません (または ひらけません)'; return; } $('err').textContent = ''; u = z.rom; name = z.name; }
   if (u[0] === 0x50 && u[1] === 0x4B) { const z = await fromZip(u).catch(() => null); if (!z) { $('err').textContent = 'ZIP の 中に .nes ファイルが ありません'; return; } u = z.rom; name = z.name; }
   if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r;
     name = f.name.replace(/\.(jpe?g|png)$/i, '').replace(/-(cart|re8)$/, '').replace(/_/g, ' ').trim() || 'しゃしんの ROM';
