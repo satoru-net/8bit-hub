@@ -1,20 +1,40 @@
 # Air Hockey 日本語版 (非公式)
 
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
+>
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
+
 NES の エアホッケー **Air Hockey** を、かなの 日本語に した 版です。
 
 - 元の ゲーム: **Air Hockey** — 作者 **Brandon Thacker** さん (おんがく・こうかおん: Grayson Solis さん)
   - ソース: https://github.com/BThacker/nes_air_hockey_public
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳と 改造の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - CPU が 止まって ゲームが すすまなく なる バグも 直して あります (下の 「CPU が 止まる バグの 直し」)。
 - 遊ぶ: https://8bit-hub.satoru.net/run/airhockey_ja (8BIT-HUB)
+
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- [https://github.com/BThacker/nes_air_hockey_public/tree/42a70d57a3e73a74aa127d424a8f7f91d03be573](https://github.com/BThacker/nes_air_hockey_public/tree/42a70d57a3e73a74aa127d424a8f7f91d03be573) (日本語版などを 作る ときに 使った 版、2026-08-28)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ / it only holds a README
+    git clone https://github.com/BThacker/nes_air_hockey_public original
+    git -C original checkout 42a70d57a3e73a74aa127d424a8f7f91d03be573
+
+元の ROM (md5 `a54d650449a987f389cad8ac4da3c90e`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/airhockey.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `42a70d5`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/airhockey.nes` (md5 above).
 
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/airhockey.nes` | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/airhockey.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
 | `ja/airhockey_ja.nes` | 日本語版の ROM |
 | `ja/airhockey_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `fix/airhockey_fix.py` | CPU が 止まる バグを 直す スクリプト (日本語版も これを 使う) |
@@ -69,7 +89,7 @@ python3 fix/airhockey_fix.py fix/airhockey.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。この 日本語版の スクリプトも 同じ MIT ライセンスです。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---
@@ -83,7 +103,7 @@ It also fixes a bug where the CPU opponent stops and the game cannot continue (s
 
 Copyright (c) 2025 Brandon Thacker. See `LICENSE`.
 
-- `original/` holds the author's source at the latest commit (`42a70d5`) and the original ROM used on 8BIT-HUB (REV1A).
+- `original/` (not included here) holds the author's source at the latest commit (`42a70d5`) and the original ROM used on 8BIT-HUB (REV1A).
   The source builds `air_hockey_rev1A.nes` with NESFab 1.8; NESFab is not included, so a byte-for-byte rebuild was not checked.
 - `ja/airhockey_ja.py` patches the original ROM into the Japanese one: `python3 ja/airhockey_ja.py ja/airhockey_ja.nes`.
   Menu text tables are rewritten in place with kana tiles (Misaki font, `ja/kana8.json`, in unused tiles);
