@@ -598,7 +598,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '800457';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '800799';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
@@ -650,9 +650,12 @@ const showHowto = b => { const box = $('howto'); let d = b && HOWTO[b.dataset.ro
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
 document.querySelectorAll('#games button').forEach(colorCart);
 let curGenre = 'all';
-const countTabs = () => { const all = [...document.querySelectorAll('#games button')]; $('gcount').textContent = all.length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; }); };
+const countTabs = () => { const all = [...document.querySelectorAll('#games button')]; $('gcount').textContent = all.filter(x => !dupHidden(x)).length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => !dupHidden(x)).filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; }); };
 // 日本語版の タブは ジャンルに かかわらず、この サイトで 訳した もの (data-ja) を まとめて 出す
-const inGenre = x => curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : x.dataset.g === curGenre);
+// 英語版と 日本語版の 両方が ある ゲームは、日本語の ページでは 日本語版だけ、英語の ページでは 元の 版だけ 一覧に 出す
+const dupHidden = x => { const id = gameId(x.dataset.rom), ja = /_ja$/.test(id), other = ja ? id.replace(/_ja$/, '') : id + '_ja';
+  if (!document.querySelector('#games button[data-rom$="/' + other + '.nes"]')) return false; return window.LANG === 'en' ? ja : !ja; };
+const inGenre = x => !dupHidden(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : x.dataset.g === curGenre));
 const showGenre = g => { curGenre = String(g); document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games button').forEach(x => { x.hidden = !inGenre(x); }); if (window.secHeads) secHeads(); };
 $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGenre(b.dataset.g); };
 // ならび順: ジャンル順 (元の 順) と 新着順 (あとから 足した ものが 先)
