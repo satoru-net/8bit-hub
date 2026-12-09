@@ -1,0 +1,158 @@
+# RE-8 game-making manual (for AI)
+
+This document helps an AI write games that run correctly on RE-8.
+RE-8 is an 8-bit game console emulator. A program written in a small part of JavaScript is compiled to 6502 machine code (a ROM) and runs inside the console.
+The JavaScript itself is never executed. Browser and Node.js features are not available. Only what is written here can be used.
+Where to run: https://emu.satoru.net/#make (paste into the editor and press "▶ Run")
+Japanese version: https://emu.satoru.net/ai.txt
+
+## 1. Rules you must follow
+
+1. Do not use anything that is not in this document. It causes an error like "N 行目: …" (line N) and the game will not run.
+   Not available: class, switch, for...of / for...in, =>, async, try, objects { }, string variables, joining strings with +, ~, 2-D arrays,
+   document, window, console, setTimeout, Math.random (use rnd), Math.sqrt / sin / cos or any fractional math.
+2. Numbers are 16-bit integers only (-32768 to 32767). No fractions. Division rounds down. Large numbers wrap around.
+3. Strings can only be written directly as "..." arguments of print, bgm, talk and similar. They cannot be stored in variables.
+   × let s = "abc";   × print(1, 1, "SCORE " + score);   ○ print(1, 1, "SCORE"); print(7, 1, score);
+4. Text on screen may use letters, digits, hiragana, katakana and symbols. No kanji.
+   Too many different characters cause an error (keep to about 100 kinds per game). Comments may contain anything.
+5. Arrays hold up to 127 items, numbers only. Only two ways to make one:
+   const a = new Array(30).fill(0);    const b = [1, 2, 3];
+   For 2-D data use one array: a[y * 10 + x]. Beyond 127 items, split into two arrays or pack bits.
+6. A function cannot call itself (no recursion). Parameters are plain names (no defaults). let inside functions is fine.
+7. sprite.set, tile.set, palette.bg and palette.sprite must be at the top level (not inside a function or if). Their numbers must be literals.
+8. Run the game in while (true) { ...; vsync(); }. vsync() waits for the next frame (60 per second). A loop without vsync() looks frozen.
+9. When done, check brackets { } ( ), variable names and forbidden syntax. If you can use the API below, always check with it.
+
+## 2. Available syntax
+
+- let / const, = += -= *= /= %= <<= >>= &= |= ^=, ++ --
+- + - * / %, < > <= >= === !== == !=, && || !, & | ^ << >>, cond ? a : b
+- if / else, while, do...while, for (let i = 0; i < n; i++), break, continue
+- function name(a, b) { ... return value; }
+- Arrays: a[i], a[i] = v, a.length
+- Math.abs(x), Math.min(a, b), Math.max(a, b), Math.floor(x), Math.round(x), Math.trunc(x) (all integers, so floor etc. return the value as is)
+- Number literals: decimal, 0x10, 0b101
+
+## 3. Screen
+
+- 256 × 240 pixels. The background is 8 × 8 tiles, 32 across × 30 down (x 0–31, y 0–29).
+- The top and bottom rows may be cut off on some TVs; put text in rows 1–28.
+- Colors come from palettes. By default 0 = sky blue (background); tiles: 1 green, 2 brown, 3 white.
+  Sprite color set c (0–3): 0 red/orange/white, 1 green/yellow/white, 2 blue/light blue/white, 3 black/gray/white.
+- A picture is an array of 8 strings of 8 characters. 0 is transparent, 1–3 are colors.
+  sprite.set(1, ["00111100","01111110","11211211","11111111","11111111","11011011","01100110","00111100"]);
+
+## 4. Commands
+
+Screen
+- tile.set(n, picture)        make background tile n (1–255)
+- tile.put(x, y, n)           put tile n at square (x, y). 0 erases
+- print(x, y, "text")         write text from square (x, y)
+- print(x, y, number)         write a number. A space comes before it (like BASIC). When the number gets shorter, erase first with "    "
+- sprite.set(n, picture)      make sprite picture n (1–255)
+- sprite.put(s, n, x, y, c)   show picture n in slot s (0–63) at pixel (x, y) with color set c
+- sprite.hide(s)              hide slot s
+- scroll(x)                   scroll the background sideways (0–511; the map is 64 squares wide)
+- palette.bg([...])           background colors (console color numbers 0–63, 4 or 16 of them). [0x0F, 0x00, 0x27, 0x30] = black, gray, orange, white
+- palette.sprite([...])       sprite colors (4 per set × 4 sets)
+
+Input
+- stick(0)       D-pad: 0 none, 1 up, 2 up-right, 3 right, 4 down-right, 5 down, 6 down-left, 7 left, 8 up-left (player 2: stick(1))
+- strig(0)       is the A button pressed (0 or -1)
+- pad()          all buttons as bits: A 128, B 64, Select 32, Start 16, up 8, down 4, left 2, right 1
+- touch.down()   is the screen touched (mouse pressed). touch.x() 0–255, touch.y() 0–239, touch.count() number of taps
+- tilt.x() / tilt.y()   phone tilt (-90 to 90 degrees)
+
+Other
+- vsync()        wait for the next frame
+- rnd(n)         random number 0 to n-1
+- frame()        frame counter (repeats 0–255)
+- keep.save("HI", number) / keep.load("HI")   save and load a number (high scores; name up to 32 bytes)
+- rumble(frames) vibrate the phone
+
+Sound
+- beep(n)        sound effect. Bigger n = lower (about 50–1000)
+- bgm("part1", "part2", "part3")  play music in MML. 1 = square (melody), 2 = triangle (bass), 3 = square
+- bgm.stop()     stop the music
+- MML: C D E F G A B notes, # or + sharp, - flat, R rest, number = length (C4 is a quarter note), . dotted,
+  O octave (O4 is middle), < > octave down/up, L default length, T tempo, V volume (0–15), & tie,
+  [ ]3 repeat 3 times, [ ]0 repeat forever. Very long tunes cause an error.
+- sound.midi(1)  play the music with recorded instruments (MIDI). 0 returns to retro. Sound effects stay retro
+- sound.inst(p, n)  instrument of part p (0–2) = General MIDI number n (1–128: 1 piano, 33 bass, 41 violin, 57 trumpet, 74 flute, ...)
+
+Voices (virtual parts of this site)
+- talk("words")         read aloud in Zundamon's voice (Japanese). talk.wait() waits until done. talk.state() is 1 while talking
+- zunda(n)              Zundamon picture: 0 hidden, 1 only while talking, 2 always
+- sing.load("MML with lyrics")  e.g. "T140O4L8Cう Eた G4お >C4う" (one kana after each note). When sing.state() becomes 2, sing.go() sings
+
+## 5. Template (star-catching game)
+
+sprite.set(1, ["00111100","01111110","11211211","11111111",
+               "11111111","11011011","01100110","00111100"]);
+sprite.set(2, ["00033000","00033000","33333333","03333330",
+               "00333300","03300330","33000033","00000000"]);
+let x = 120, sx = 100, sy = 0, score = 0, miss = 0;
+print(1, 1, "SCORE");
+bgm("T140L8O5CEGEC4G4 FAGF E4C4", "T140L4O3CGFC");
+while (true) {
+  if (miss === 3) {
+    print(11, 14, "GAME OVER");
+    bgm.stop();
+    while (!strig(0)) vsync();
+    print(11, 14, "         ");
+    score = 0; miss = 0;
+    print(7, 1, "     ");
+  }
+  if (stick(0) === 3) x += 3;
+  if (stick(0) === 7) x -= 3;
+  if (x < 8) x = 8;
+  if (x > 240) x = 240;
+  sy += 2;
+  if (sy > 230) { sy = 0; sx = 8 + rnd(232); miss++; beep(800); }
+  if (Math.abs(sx - x) < 10 && Math.abs(sy - 200) < 10) {
+    score++; beep(80); print(7, 1, score);
+    sy = 0; sx = 8 + rnd(232);
+  }
+  sprite.put(0, 1, x, 200, 0);
+  sprite.put(1, 2, sx, sy, 1);
+  vsync();
+}
+
+## 6. Tips for a good game
+
+- Start with "title → press A to start" and end with "game over → press A to play again".
+  Check for "released, then pressed" (two variables, was and now) so holding the button does not skip screens.
+- Make it playable by touch too (touch.down() and touch.x()). Phones show a D-pad and A/B buttons on screen.
+- With many enemies or bullets, keep x and y in arrays and loop with for. Only 8 sprites show on one line.
+- Hit test: Math.abs(ax - bx) < 8 && Math.abs(ay - by) < 8.
+- Keep the map in an array (wall = 1, etc.). About 40 tile.put calls per frame stay fast.
+- High scores: keep.save / keep.load.
+
+## 7. Give the user a link that runs right away
+
+After showing the program, always give this link too. It opens the "Make" screen with the program; the user presses "▶ Run".
+
+  https://emu.satoru.net/#c=(the whole program, URL-encoded)
+
+- Letters, digits, hiragana and katakana stay as they are; everything else becomes %XX. Newline is %0A, space is %20.
+  " %22, # %23, % %25, & %26, ' %27, ( %28, ) %29, + %2B, , %2C, / %2F,
+  : %3A, ; %3B, < %3C, = %3D, > %3E, ? %3F, [ %5B, ] %5D, { %7B, } %7D, | %7C
+- Example: the single line print(1, 1, "HI"); → https://emu.satoru.net/#c=print%281%2C%201%2C%20%22HI%22%29%3B
+- Check that no raw spaces or newlines remain and that the last line is included.
+
+### Another way: the API (only for agents that can send HTTP from a shell or code, such as Claude Code)
+
+Check (any errors? Same compiler as "▶ Run" in the browser):
+  curl -X POST "https://emu.satoru.net/api?a=check" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  Reply: {"ok": true, "bytes": machine code size}  or  {"ok": false, "error": "3 行目: …", "line": 3}
+  Error messages are in Japanese; "N 行目" means line N.
+
+Store (24 hours, not listed, up to 40 per hour, no login):
+  curl -X POST "https://emu.satoru.net/api?a=tmp" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  The body may also be JSON {"code": "..."}.
+  Reply: {"ok": true, "id": "...", "url": "https://emu.satoru.net/#t=...", "bytes": ..., "expires_in": 86400}
+  If there is an error, nothing is stored and {"ok": false, "error": "...", "line": ...} comes back. Fix it and send again.
+
+- Give the user the url from the reply as is. Do not build the url yourself.
+- If sending fails, make the #c= link above instead.
