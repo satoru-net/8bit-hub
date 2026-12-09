@@ -195,6 +195,8 @@ while (true) {
 }
 `;
 const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d'), img = g.createImageData(256, 240), px = new Uint32Array(img.data.buffer);
+// ROM の 読み書き (カセットの 絵を 開く・保存、ファイルを 落とす) は ページに 出さない (2026-12-09、持ち主の 指示)。しくみは 残す。もどす ときは ROMIO = true
+const ROMIO = false;
 const SAMPLES = { scroll: DEMO, ball: `// はねる ボール (スプライトを 8 個 うごかす)
 sprite.set(1, ["00333300","03333330","33313333","33133333","33333333","33333333","03333330","00333300"]);
 tile.set(1, ["11111111","10000001","10000001","10000001","10000001","10000001","10000001","11111111"]);
@@ -255,12 +257,12 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '788934';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '789058';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
-  curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg;
+  curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; if (!ROMIO) $('menub').hidden = !!isProg;
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
   const SR = ac ? ac.sampleRate : 44100;
   nes = new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) px[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } });
@@ -280,6 +282,7 @@ LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: ()
 setInterval(() => { if (nes && frames) $('st').textContent = '1 秒に ' + frames + ' コマ'; frames = 0; }, 1000);
 const reset = () => { run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 $('go').onclick = () => LAB.started ? reset() : curRom ? runRom(curRom[0], curRom[1]) : start();
+if (!ROMIO) { document.querySelectorAll('#menu .mh, #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = $('toprog').hidden; }
 const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
@@ -626,8 +629,8 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
   const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, 0);   // いまの 画面を とって おく (色を かえて 作り直す ため)
   try { saveBlob(await PHOTO.cart(lastRom, '', col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: (c, named) => PHOTO.cart(lastRom, named ? t : '', c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
 // 画面に ファイルを 落としても 開ける (ROM も 写真も)
-document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
-document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
+document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
 </body>
 </html>
