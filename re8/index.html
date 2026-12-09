@@ -89,7 +89,8 @@
   #savewin img { display: block; max-width: 100%; max-height: 58vh; margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
   #savewin .swc2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 2px 0; font-size: 13px; color: #e8e2d0; } #savewin .swc2[hidden] { display: none; }
   #savewin .swc2 button { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); } #savewin .swc2 button[aria-pressed=true] { border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f; }
-  #savewin .swc2 input { width: 34px; height: 28px; padding: 0; border: 0; background: none; }
+  #savewin .swc2 .swn { flex-basis: 100%; display: flex; align-items: center; gap: 6px; } #savewin .swc2 .swn input { width: 18px; height: 18px; }
+  #savewin .swc2 input[type=color] { width: 34px; height: 28px; padding: 0; border: 0; background: none; }
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
 </style>
@@ -254,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775768';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '775836';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -565,9 +566,11 @@ const k = c.width / 640;
     for (let y = 10; y < 34; y += 6) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(W * .27, y, W * .46, 2); g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(W * .27, y + 2, W * .46, 2); }
     const lx = W * .11, ly = BH * .135, lw = W * .78, lh = lw * 3 / 4;
     g.fillStyle = '#f4efe2'; g.fillRect(lx - 8, ly - 8, lw + 16, lh + 16); g.imageSmoothingEnabled = false; g.drawImage(screen, lx, ly, lw, lh);
+    if (title) {
     g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(lx, ly + lh - 58, lw, 58);
     g.fillStyle = '#fff'; g.font = 'bold 30px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textBaseline = 'middle';
     let t = title; while (g.measureText(t).width > lw - 36 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
+    }
     return both(c, g, rom);
   }
   return { make, take, cart };
@@ -596,9 +599,11 @@ async function saveBlob(r, name, what, col) {
   btn('とじる', close).className = 'swc';
   // カセットの 色: 一覧と 同じ 12 色と、好きな 色
   if (col) { const box = w.querySelector('.swc2'); box.hidden = false; box.append('カセットの 色: ');
-    let busy = false; const pick = async c => { if (busy) return; busy = true; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === c)); try { await build(await col.make(c)); show(); } finally { busy = false; } };
+    let busy = false, now = col.now, named = false; const pick = async c => { if (busy) return; busy = true; now = c; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === c)); try { await build(await col.make(c, named)); show(); } finally { busy = false; } };
     COL.forEach(c => { const x = document.createElement('button'); x.dataset.c = c; x.style.background = c; x.setAttribute('aria-label', c); x.setAttribute('aria-pressed', c === col.now); x.onclick = () => pick(c); box.appendChild(x); });
-    const ip = document.createElement('input'); ip.type = 'color'; ip.title = '好きな 色'; ip.value = /^#[0-9a-f]{6}$/i.test(col.now) ? col.now : '#c8412f'; ip.onchange = () => pick(ip.value); box.appendChild(ip); }
+    const ip = document.createElement('input'); ip.type = 'color'; ip.title = '好きな 色'; ip.value = /^#[0-9a-f]{6}$/i.test(col.now) ? col.now : '#c8412f'; ip.onchange = () => pick(ip.value); box.appendChild(ip);
+    // 名前を ラベルに 入れるか (はじめは 入れない)
+    const lb = document.createElement('label'), cb = document.createElement('input'); cb.type = 'checkbox'; lb.className = 'swn'; lb.append(cb, ' ゲームの 名前を 入れる'); cb.onchange = () => { named = cb.checked; pick(now); }; box.appendChild(lb); }
   w.onclick = e => { if (e.target === w) close(); };
   show(); document.body.appendChild(w); $('err').textContent = '';
 }
@@ -608,7 +613,7 @@ const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-
 async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
   const cur = document.querySelector('#games button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
   const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, 0);   // いまの 画面を とって おく (色を かえて 作り直す ため)
-  try { saveBlob(await PHOTO.cart(lastRom, t, col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: c => PHOTO.cart(lastRom, t, c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
+  try { saveBlob(await PHOTO.cart(lastRom, '', col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: (c, named) => PHOTO.cart(lastRom, named ? t : '', c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
 function photoPick() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; } $('photo').click(); }
 $('photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lastRom) return;
   try { saveBlob(await PHOTO.make(f, lastRom), fileName(romName()) + '-re8', '写真'); }
