@@ -19,7 +19,7 @@ sprite.set(5, ["30000003","03000030","03333330","02222220","01211210","01121120"
 sprite.set(6, ["00000000","00300300","03333330","02222220","01211210","01121120","02222220","00000000"]);  // たいこ (たたく)
 sprite.set(7, ["21111000","21122100","21111000","20000000","20000000","20000000","20000000","20000000"]);  // はた (ぼうの 上)
 sprite.set(8, ["20000000","20000000","20000000","20000000","20000000","20000000","20000000","20000000"]);  // はたの ぼう
-let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0, h = 0, x = 90, q = 0, s = 0, leg = 3, hit = 5, fr = 0, flap = 0;
+let i = 0, t = 0, line = -1, was = 0, now = 0, mode = 0, k = 0, h = 0, x = 90, q = 0, s = 0, leg = 3, hit = 5, fr = 0, flap = 0, jy = 0, jv = 0, tn = 0, tw = 0;
 for (i = 0; i < 32; i++) { tile.put(i, 5, 1 + i % 2); tile.put(i, 16, 3); tile.put(i, 17, 3); tile.put(i, 27, 3); tile.put(i, 28, 3); tile.put(i, 29, 3); }
 for (i = 0; i < 4; i++) { tile.put(1 + i, 15, 4 + i % 2); }
 for (i = 0; i < 3; i++) { tile.put(2 + i, 14, 5 - i % 2); }
@@ -32,11 +32,11 @@ function soldiers() {
   // 3 にんの へいたい。まん中の 人は はたを もつ。りょうはしの 人は たいこ
   for (i = 0; i < 3; i++) {
     s = i * 5; h = x + i * 22;
-    sprite.put(s, 1, h, 104, 1);
-    sprite.put(s + 1, i === 1 ? 7 : hit, i === 1 ? h + 7 : h, i === 1 ? 96 : 117, i === 1 ? 0 : 3);
-    sprite.put(s + 2, 2, h, 112, 0);
-    sprite.put(s + 3, leg, h, 120, 2);
-    if (i === 1) sprite.put(s + 4, 8, h + 7, 104, 0);
+    sprite.put(s, 1, h, 104 + jy, 1);
+    sprite.put(s + 1, i === 1 ? 7 : hit, i === 1 ? h + 7 : h, (i === 1 ? 96 : 117) + jy, i === 1 ? 0 : 3);
+    sprite.put(s + 2, 2, h, 112 + jy, 0);
+    sprite.put(s + 3, leg, h, 120 + jy, 2);
+    if (i === 1) sprite.put(s + 4, 8, h + 7, 104 + jy, 0);
   }
 }
 function start() {
@@ -53,6 +53,10 @@ while (true) {
   // t は ほんとうの コマ数 (frame() の すすみ を たす)。しょりが 1 コマに おさまらなくても 歌と ずれない
   t += (frame() - fr + 256) % 256; fr = frame();
   now = strig(0) ? 1 : 0;
+  tn = touch.down() ? 1 : 0;
+  // A か タッチで へいたいが ジャンプ (歌って いる あいだ)
+  if (mode !== 3 && jy === 0 && ((now === 1 && was === 0) || (tn === 1 && tw === 0))) { jv = -7; beep(60); }
+  if (jv !== 0 || jy < 0) { jy += jv; jv += 1; if (jy >= 0) { jy = 0; jv = 0; } }
   if (mode === 1 && sing.state() === 2) {
     print(2, 19, "                            ");
     bgm("T120V5L16O4BAG+AO5C8R8DC<B>CO5E8R8FED+EO5BAG+ABAG+AO6C4<A8>C8O5B8A8G8A8O5B8A8G8A8O5B8A8G8F+8O5E4L16O4BAG+AO5C8R8DC<B>CO5E8R8FED+EO5BAG+ABAG+AO6C4<A8B8O6C8<B8A8G+8A8E8F8D8C4<B4A4L16O5E8F8G8G8AGFED4E8F8G8G8AGFED4C8D8E8E8FEDCO4B4>C8D8E8E8FEDCO4B4L16O4BAG+AO5C8R8DC<B>CO5E8R8FED+EO5BAG+ABAG+AO6C4<A8B8O6C8<B8A8G+8A8E8F8D8C4<B4A4L8O5AB>C+4<AB>C+<BAG+F+G+ABG+EAB>C+4<AB>C+<BAG+F+BG+EA4L8O5AB>C+4<AB>C+<BAG+F+G+ABG+EAB>C+4<AB>C+<BAG+F+BG+EA4L16O4BAG+AO5C8R8DC<B>CO5E8R8FED+EO5BAG+ABAG+AO6C4<A8B8O6C8<B8A8G+8A8E8F8D8C4<B4A4L8O5A8R8A8R8", "T120R4O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3E8R8O3B8R8O3E8R8O3B8R8O2B8R8O3F+8R8O3E8R8R4O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3D8R8O3A8R8O3E8R8O3A8R8R4O3C8R8O3G8R8O3G8R8O3D8R8O3C8R8O3G8R8O3G8R8O3D8R8O3A8R8O3E8R8O3E8R8O3B8R8O3A8R8O3E8R8O3E8R8R4O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3D8R8O3A8R8O3E8R8O3A8R8R4O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3D8O3D8O3D8O3D8O3E8O3E8O3E8O3E8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O2B8O2B8O3E8O3E8O3A8O3A8R4O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3D8O3D8O3D8O3D8O3E8O3E8O3E8O3E8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O3A8O2B8O2B8O3E8O3E8O3A8O3A8R4O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3E8R8O3A8R8O3D8R8O3A8R8O3E8R8O3A8R8O2A8R8A8R8", "T120V3R4R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4G8O4G8O4G8R8O4G8O4G8O4G8R8O4D+8O4D+8O4D+8R8O4G8R4R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4F8O4F8R8O4C8O4G+8O4G+8R8O4C8R4R8O4E8O4E8O4E8R8O4B8O4B8O4B8R8O4E8O4E8O4E8R8O4B8O4B8O4B8R8O4C8O4C8O4C8R8O4G+8O4G+8O4G+8R8O4C8O4C8O4C8R8O4G+8R4R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4F8O4F8R8O4C8O4G+8O4G+8R8O4C8R4R8O5C+8R8O5C+8R8O5C+8R8O5C+8R8O4F+8R8O4F+8R8O4G+8R8O4G+8R8O5C+8R8O5C+8R8O5C+8R8O5C+8R8O5D8R8O4G+8R8O5C+8R4R8O5C+8R8O5C+8R8O5C+8R8O5C+8R8O4F+8R8O4F+8R8O4G+8R8O4G+8R8O5C+8R8O5C+8R8O5C+8R8O5C+8R8O5D8R8O4G+8R8O5C+8R4R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4C8O4C8R8O4C8O4F8O4F8R8O4C8O4G+8O4G+8R8O4C8O5C8R8C8R8");
@@ -86,9 +90,11 @@ while (true) {
     x = q < 192 ? 8 + q : 392 - q;
     if (t / 60 !== flap) { flap = t / 60; for (i = 0; i < 32; i++) tile.put(i, 5, 1 + (i + flap) % 2); }
     if (t > 3450 || sing.state() === 4) { bgm.stop(); mode = 3; leg = 3; hit = 5; print(2, 24, "A か タッチで もう いちど"); }
+    if (mode === 2 && t < 300) print(2, 24, "A か タッチで ジャンプ");
+    if (mode === 2 && t >= 300 && t < 306) print(2, 24, "                    ");
   }
   if (mode === 3 && ((now === 1 && was === 0) || touch.count() > 0)) start();
-  was = now;
+  was = now; tw = tn;
   soldiers();
   vsync();
 }
