@@ -28,10 +28,12 @@ sprite.set(4, ["00000022","00000022","00000022","00000022","00000022","00000022"
 const b = new Array(100).fill(0);
 const dx = [1, 1, 0, -1, -1, -1, 0, 1];
 const dy = [0, 1, 1, 1, 0, -1, -1, -1];
+const dd = [1, 11, 10, 9, -1, -11, -10, -9];
+const lg = new Array(100).fill(0);
 // ばしょの たいせつさ (かどが いちばん)。ひだり うえ 4 × 4 を 4 すみに うつして つかう
 const wt = [60, -15, 8, 6, -15, -25, -2, -2, 8, -2, 3, 1, 6, -2, 1, 1];
 let p = 0, n = 0, n1 = 0, n2 = 0, ws = 0, hb = 0, nb = 0, ps = 0, turn = 0, cx = 3, cy = 4, i = 0, j = 0, q = 0, k = 0;
-let bs = 0, bi = 0, bj = 0, v = 0, now = 0, was = 0, tw = 0, dir = 0, rep = 0, tx = 0, ty = 0, go = 0, held = 0;
+let bs = 0, bi = 0, v = 0, now = 0, was = 0, tw = 0, dir = 0, rep = 0, tx = 0, ty = 0, go = 0, held = 0;
 hb = keep.load("HI");
 function cls() { for (j = 0; j < 30; j++) for (i = 0; i < 32; i++) tile.put(i, j, 0); }
 // ます (ci, cj) に タイル k から 4 まいを おく。ばんは 画面の よこ 8、たて 6 から
@@ -40,43 +42,48 @@ function put4(ci, cj, t) {
   tile.put(x, y, t); tile.put(x + 1, y, t + 1); tile.put(x, y + 1, t + 2); tile.put(x + 1, y + 1, t + 3);
 }
 function draw(ci, cj) { put4(ci, cj, 1 + 4 * b[ci + cj * 10]); }
+function drawp(s) { put4(s % 10, s / 10, 1 + 4 * b[s]); }
 function wv(ci, cj) {
   if (ci > 4) ci = 9 - ci; if (cj > 4) cj = 9 - cj;
-  return wt[(cj - 1) * 4 + ci - 1];
+  return wt[((cj - 1) << 2) + ci - 1];
 }
-// (ci, cj) に p を おくと いくつ ひっくりかえるか (doit = 1 なら ほんとうに おく)
-function tryp(ci, cj, doit) {
-  let d = 0, a = 0, c = 0, m = 0, r = 0, s = 0;
-  if (b[ci + cj * 10]) return 0;
-  s = 0;
+// ます s (= よこ + たて × 10) に p を おくと いくつ ひっくりかえるか (doit = 1 なら ほんとうに おく)
+// かけ算と わり算は おそいので、ます番号に dd を たして すすむ
+function tryp(s0, doit) {
+  let d = 0, a = 0, e = 0, m = 0, r = 0, s = 0, o = 3 - p;
+  if (b[s0]) return 0;
   for (d = 0; d < 8; d++) {
-    a = ci + dx[d]; c = cj + dy[d];
-    if (b[a + c * 10] !== 3 - p) continue;
+    e = dd[d]; a = s0 + e;
+    if (b[a] !== o) continue;
     m = 0;
-    while (b[a + c * 10] === 3 - p) { m++; a += dx[d]; c += dy[d]; }
-    if (b[a + c * 10] !== p) continue;
+    while (b[a] === o) { m++; a += e; }
+    if (b[a] !== p) continue;
     s += m;
-    if (doit) for (r = 1; r <= m; r++) { a = ci + dx[d] * r; c = cj + dy[d] * r; b[a + c * 10] = p; draw(a, c); }
+    if (doit) { a = s0; for (r = 0; r < m; r++) { a += e; b[a] = p; drawp(a); } }
   }
-  if (doit && s > 0) { b[ci + cj * 10] = p; draw(ci, cj); }
+  if (doit && s > 0) { b[s0] = p; drawp(s0); }
   return s;
 }
-// おける ますの 数
-function any() { let c = 0; for (j = 1; j < 9; j++) for (i = 1; i < 9; i++) if (b[i + j * 10] === 0 && tryp(i, j, 0)) c++; return c; }
+// おける ますを lg に 入れて 数を かえす
+function any() {
+  let c = 0, s = 11;
+  for (j = 1; j < 9; j++) { for (i = 1; i < 9; i++) { lg[s] = b[s] === 0 ? tryp(s, 0) : 0; if (lg[s]) c++; s++; } s += 2; }
+  return c;
+}
 // おける ますに しるしを 出す (t = 13) か けす (t = 1)
-function hint(t) { for (j = 1; j < 9; j++) for (i = 1; i < 9; i++) if (b[i + j * 10] === 0 && tryp(i, j, 0)) put4(i, j, t); }
+function hint(t) { let s = 11; for (j = 1; j < 9; j++) { for (i = 1; i < 9; i++) { if (lg[s]) put4(i, j, t); s++; } s += 2; } }
 function count() {
   n1 = 0; n2 = 0;
-  for (j = 1; j < 9; j++) for (i = 1; i < 9; i++) { if (b[i + j * 10] === 1) n1++; else if (b[i + j * 10] === 2) n2++; }
+  for (i = 11; i < 89; i++) { if (b[i] === 1) n1++; else if (b[i] === 2) n2++; }
   print(2, 1, "くろ (あなた)"); print(21, 1, "   "); print(21, 1, n1);
   print(2, 2, "しろ (コンピュータ)"); print(21, 2, "   "); print(21, 2, n2);
 }
-function streak() { print(2, 3, "れんしょう"); print(8, 3, "   "); print(8, 3, ws); print(14, 3, "BEST"); print(18, 3, "   "); print(18, 3, hb); }
+function streak() { print(2, 3, "れんしょう"); print(8, 3, "   "); print(8, 3, ws); print(14, 3, "BEST"); print(18, 3, "   "); print(19, 3, hb); }
 function msg() { print(2, 23, "                            "); }
 function waitf(f) { for (q = 0; q < f; q++) vsync(); }
 function cur() {
   let c = 0, x = 48 + cx * 16, y = 31 + cy * 16;
-  if (b[cx + cy * 10] === 0 && tryp(cx, cy, 0)) c = 1;
+  if (lg[cx + cy * 10]) c = 1;
   sprite.put(0, 1, x, y, c); sprite.put(1, 2, x + 8, y, c); sprite.put(2, 3, x, y + 8, c); sprite.put(3, 4, x + 8, y + 8, c);
 }
 function curoff() { sprite.hide(0); sprite.hide(1); sprite.hide(2); sprite.hide(3); }
@@ -92,9 +99,11 @@ print(6, 24, "ますを タップしても おける");
 print(7, 27, "A か タップで スタート");
 was = 1;
 while (true) { now = pressed(); if (now === 1 && was === 0) break; was = now; rnd(2); vsync(); }
+cls();
 while (true) {
   // あたらしい ゲーム
-  bgm.stop(); cls();
+  bgm.stop();
+  for (j = 23; j < 28; j++) print(0, j, "                                ");
   for (i = 0; i < 100; i++) b[i] = 0;
   b[44] = 2; b[55] = 2; b[45] = 1; b[54] = 1;
   for (j = 1; j < 9; j++) for (i = 1; i < 9; i++) draw(i, j);
@@ -111,7 +120,7 @@ while (true) {
         msg(); print(2, 23, "あなたは パス"); waitf(25); turn = 2; continue;
       }
       ps = 0; msg(); print(2, 23, "あなたの ばん (くろ)"); hint(13); cur();
-      go = 0;
+      go = 0; tw = touch.down() ? 1 : 0; was = strig(0) ? 1 : 0;
       while (go === 0) {
         vsync();
         // タップ: さわった ますに おく
@@ -132,27 +141,29 @@ while (true) {
         now = k & 128 ? 1 : 0;
         if (now === 1 && was === 0) go = 1;
         was = now;
-        if (go === 1 && tryp(cx, cy, 0) === 0) { beep(900); go = 0; }
+        if (go === 1 && lg[cx + cy * 10] === 0) { beep(900); go = 0; }
       }
-      hint(1); tryp(cx, cy, 1); beep(160); cur(); turn = 2;
+      hint(1); tryp(cx + cy * 10, 1); beep(160); cur(); turn = 2;
     } else {
       // コンピュータの ばん: ばしょの たいせつさ × 2 + かえせる 数 + らんすう (0〜3) が いちばん 大きい ます
       p = 2; msg(); print(2, 23, "かんがえちゅう...");
       bs = -999;
-      for (j = 1; j < 9; j++) for (i = 1; i < 9; i++) {
-        if (b[i + j * 10] === 0) { n = tryp(i, j, 0); if (n > 0) { v = wv(i, j) * 2 + n + rnd(4); if (v > bs) { bs = v; bi = i; bj = j; } } }
-      }
+      k = 11;
+      for (j = 1; j < 9; j++) { for (i = 1; i < 9; i++) {
+        if (b[k] === 0) { n = tryp(k, 0); if (n > 0) { v = wv(i, j) * 2 + n + rnd(4); if (v > bs) { bs = v; bi = k; } } }
+        k++;
+      } k += 2; }
       if (bs === -999) {
         ps++; if (ps === 2) break;
         msg(); print(2, 23, "コンピュータは パス"); waitf(25); turn = 1; continue;
       }
-      ps = 0; waitf(8); curoff(); tryp(bi, bj, 1); beep(240); turn = 1;
+      ps = 0; waitf(8); curoff(); tryp(bi, 1); beep(240); turn = 1;
     }
   }
   // おわり
   curoff(); count(); msg(); print(2, 26, "                              "); print(2, 27, "                              ");
   if (n1 > n2) { print(2, 23, "あなたの かち!"); ws++; } else if (n1 < n2) { print(2, 23, "コンピュータの かち"); ws = 0; } else print(2, 23, "ひきわけ");
-  print(2, 24, "くろ"); print(4, 24, n1); print(9, 24, "しろ"); print(11, 24, n2);
+  print(2, 24, "くろ"); print(5, 24, n1); print(10, 24, "しろ"); print(13, 24, n2);
   if (ws > hb) { hb = ws; keep.save("HI", hb); print(18, 24, "NEW BEST!"); }
   streak();
   bgm("T150V13L8O5CEG>C4", "", "T150V11L8O4EG>CE4");
