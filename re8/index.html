@@ -87,6 +87,9 @@
   #savewin { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(0,0,0,.72); }
   #savewin .sw { max-width: 560px; width: 100%; max-height: 100%; overflow: auto; background: #2b2924; border: 2px solid #ffd23f; border-radius: 12px; padding: 12px; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.6); }
   #savewin img { display: block; max-width: 100%; max-height: 58vh; margin: 0 auto; border-radius: 6px; -webkit-touch-callout: default; }
+  #savewin .swc2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 10px 2px 0; font-size: 13px; color: #e8e2d0; } #savewin .swc2[hidden] { display: none; }
+  #savewin .swc2 button { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); } #savewin .swc2 button[aria-pressed=true] { border-color: #ffd23f; box-shadow: 0 0 0 2px #ffd23f; }
+  #savewin .swc2 input { width: 34px; height: 28px; padding: 0; border: 0; background: none; }
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
 </style>
@@ -251,7 +254,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775181';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '775429';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -556,21 +559,31 @@ const k = c.width / 640;
 })();
 // 保存: 画面の 上に 窓を 出して 絵を 見せる。「写真に 保存」(共有メニューの「画像を 保存」) か、絵の 長押し、ダウンロード で 保存。
 // ふつうは PNG (もよう なし: 色の いちばん 下の けたに かくす)。JPEG (もよう つき) にも 切りかえられる。PNG に 入りきらない ときは JPEG だけ
-async function saveBlob(r, name, what) {
-  const kinds = [];
-  if (r.png) { const b = await r.png(); kinds.push({ b, f: new File([b], name + '.png', { type: 'image/png' }), t: 'PNG (もよう なし)', d: '見た目は 絵 だけ。色の いちばん 下の けたに ROM が かくれて います。JPEG に 作り直されると 読めなく なります。' }); }
-  kinds.push({ b: r.jpg, f: new File([r.jpg], name + '.jpg', { type: 'image/jpeg' }), t: 'JPEG (もよう つき)', d: '上と 下の もように ROM が 入って います。JPEG に 作り直されても 読めます。' });
-  kinds.forEach(k => k.url = URL.createObjectURL(k.b));
-  let cur = kinds[0];
+// col: カセットの 絵の とき、色を えらぶ ための { now: いまの 色, make: 色 → 新しい r }
+async function saveBlob(r, name, what, col) {
+  let kinds = [], cur = null, mode = 0;
   const w = document.createElement('div'); w.id = 'savewin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', what + 'を 保存');
-  w.innerHTML = '<div class="sw"><img alt=""><p></p><div class="swb"></div></div>';
-  const close = () => { w.remove(); setTimeout(() => kinds.forEach(k => URL.revokeObjectURL(k.url)), 60000); };
+  w.innerHTML = '<div class="sw"><img alt=""><div class="swc2" hidden></div><p></p><div class="swb"></div></div>';
+  const free = () => { const old = kinds; setTimeout(() => old.forEach(k => URL.revokeObjectURL(k.url)), 60000); };
+  const build = async r => {
+    free(); kinds = [];
+    if (r.png) { const b = await r.png(); kinds.push({ b, f: new File([b], name + '.png', { type: 'image/png' }), t: 'PNG (もよう なし)', d: '見た目は 絵 だけ。色の いちばん 下の けたに ROM が かくれて います。JPEG に 作り直されると 読めなく なります。' }); }
+    kinds.push({ b: r.jpg, f: new File([r.jpg], name + '.jpg', { type: 'image/jpeg' }), t: 'JPEG (もよう つき)', d: '上と 下の もように ROM が 入って います。JPEG に 作り直されても 読めます。' });
+    kinds.forEach(k => k.url = URL.createObjectURL(k.b)); cur = kinds[Math.min(mode, kinds.length - 1)];
+  };
+  await build(r);
+  const close = () => { w.remove(); free(); };
   const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.onclick = f; w.querySelector('.swb').appendChild(x); return x; };
-  const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。'; if (sw) sw.textContent = (cur === kinds[0] ? kinds[1] : kinds[0]).t + ' に する'; };
+  const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。'; if (sw) { sw.hidden = kinds.length < 2; sw.textContent = (cur === kinds[0] ? kinds[1] || kinds[0] : kinds[0]).t + ' に する'; } };
   if (navigator.canShare && navigator.canShare({ files: [cur.f] })) btn('📷 写真に 保存', () => navigator.share({ files: [cur.f] }).catch(() => {}));
   btn('ダウンロード', () => { const a = document.createElement('a'); a.href = cur.url; a.download = cur.f.name; document.body.appendChild(a); a.click(); a.remove(); });
-  const sw = kinds.length > 1 ? btn('', () => { cur = cur === kinds[0] ? kinds[1] : kinds[0]; show(); }) : null;
+  const sw = btn('', () => { mode = cur === kinds[0] ? 1 : 0; cur = kinds[Math.min(mode, kinds.length - 1)]; show(); });
   btn('とじる', close).className = 'swc';
+  // カセットの 色: 一覧と 同じ 12 色と、好きな 色
+  if (col) { const box = w.querySelector('.swc2'); box.hidden = false; box.append('カセットの 色: ');
+    let busy = false; const pick = async c => { if (busy) return; busy = true; box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.c === c)); try { await build(await col.make(c)); show(); } finally { busy = false; } };
+    COL.forEach(c => { const x = document.createElement('button'); x.dataset.c = c; x.style.background = c; x.setAttribute('aria-label', c); x.setAttribute('aria-pressed', c === col.now); x.onclick = () => pick(c); box.appendChild(x); });
+    const ip = document.createElement('input'); ip.type = 'color'; ip.title = '好きな 色'; ip.value = /^#[0-9a-f]{6}$/i.test(col.now) ? col.now : '#c8412f'; ip.onchange = () => pick(ip.value); box.appendChild(ip); }
   w.onclick = e => { if (e.target === w) close(); };
   show(); document.body.appendChild(w); $('err').textContent = '';
 }
@@ -578,7 +591,8 @@ const romName = () => (document.querySelector('#games button.cur span') || {}).t
 const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
 async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
   const cur = document.querySelector('#games button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
-  try { saveBlob(await PHOTO.cart(lastRom, t, col, document.getElementById('cv')), fileName(t) + '-cart', 'カセットの 絵'); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
+  const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, 0);   // いまの 画面を とって おく (色を かえて 作り直す ため)
+  try { saveBlob(await PHOTO.cart(lastRom, t, col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: c => PHOTO.cart(lastRom, t, c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
 function photoPick() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; } $('photo').click(); }
 $('photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lastRom) return;
   try { saveBlob(await PHOTO.make(f, lastRom), fileName(romName()) + '-re8', '写真'); }
