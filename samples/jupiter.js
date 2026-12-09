@@ -172,7 +172,7 @@ const LX = new Array(23).fill(0);  // ながれる ほしの x
 const LY = new Array(23).fill(0);  // ながれる ほしの 帯からの ずれ
 const WA = new Array(6).fill(0);   // とびだす ほし: 向き
 const WR = new Array(6).fill(0);   // とびだす ほし: きょり
-let jx = 0, ny = 0, u = 0, w = 0, ox = 0, oy = 0, k = 0, v = 0, t = 0, g = 0, fr = 0, d = 0, sec = 0, mode = 0, now = 0, was = 0, i = 0, a = 0, x = 0, y = 0, c = 0, tw = 0, q = 0, j = 0, j0 = 0, j1 = 0, sh = 0, sp = 0, dx = 0, dy = 0;
+let dr = 0, jx = 0, ny = 0, u = 0, w = 0, ox = 0, oy = 0, k = 0, v = 0, t = 0, g = 0, fr = 0, d = 0, sec = 0, mode = 0, now = 0, was = 0, i = 0, a = 0, x = 0, y = 0, c = 0, tw = 0, q = 0, j = 0, j0 = 0, j1 = 0, sh = 0, sp = 0, dx = 0, dy = 0;
 
 // もくせいの マスの 絵の 番号 (0 は 空)
 // もくせいの 行 y の 左はし (右はしは 31 - xl(y))。上下 対称
@@ -196,9 +196,9 @@ function blk(x, y) {
   x = x - (x & 1); y = y - (y & 1);
   return pt(x, y) + pt(x + 1, y) + pt(x, y + 1) + pt(x + 1, y + 1) > 0 ? 1 : 0;
 }
-function scene() {
-  // ほしくず: 空 ぜんぶに ばらばらに まく。もくせいと 字の ところは よける
-  for (y = 0; y < 30; y++) for (x = 0; x < 32; x++) {
+// ほしくず: 空 いっぱいに ばらばらに まく (1 コマに 1 行ずつ)。もくせいと 字の ところは よける
+function dust(y) {
+  for (x = 0; x < 32; x++) {
     if (y === 25 || y === 27 || (y === 2 && x > 5 && x < 20) || (y === 4 && x > 3 && x < 27)) continue;
     v = y > 5 && y < 24 && x > 5 && x < 26 ? blk(x, y) : 0;   // もくせいの ちかくだけ しらべる (はやく する)
     if (v && pt(x, y)) continue;
@@ -207,9 +207,11 @@ function scene() {
     else if (c < 7) tile.put(x, y, 119 + rnd(20));
   }
   // となりの 画面 (x 32〜63): scroll で 左右に ゆれた ときに はしに 見える 空
-  for (y = 0; y < 30; y++) for (x = 32; x < 64; x++) if (rnd(10) < 7) tile.put(x, y, 119 + rnd(20));
+  for (x = 32; x < 64; x++) if (rnd(10) < 7) tile.put(x, y, 119 + rnd(20));
+}
+function scene() {
   // 色の くみ (16×16 ごと): もくせいに かかる ところは 0、空は 1。tile.put の 30・31 行め = $23C0〜 (となりは $27C0〜)
-  for (i = 0; i < 0; i++) {
+  for (i = 0; i < 64; i++) {
     x = (i & 7) * 4; y = (i >> 3) * 4; v = 0;
     if (blk(x, y) === 0) v += 1;
     if (blk(x + 2, y) === 0) v += 4;
@@ -263,6 +265,7 @@ print(8, 25, "じゅんび ちゅう");
 fr = frame(); t = 0;
 while (true) {
   g = (g + 1) & 4095;
+  if (dr < 30) { dust(dr); dr++; }
   d = (frame() - fr) & 255; fr = frame(); t += d;   // 文字を 書いて コマが おくれても 曲と ずれない
   now = strig(0) || touch.down() ? 1 : 0;
   if (mode === 0 && t > 60) play();
