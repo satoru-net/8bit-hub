@@ -279,7 +279,7 @@ while (true) {
   }
   // ほしが またたく
   if ((g & 7) === 0) {
-    if (tw > 0) tile.put(tw & 31, tw >> 5, 2);
+    if (tw > 0) tile.put(tw & 31, tw >> 5, 119 + rnd(20));   // べつの ほしくずに もどす
     x = rnd(32); y = 1 + rnd(28); tw = 0;
     if (y !== 25 && y !== 27 && y !== 2 && y !== 4 && pt(x, y) === 0) { tw = y * 32 + x; tile.put(x, y, 3); }
   }
