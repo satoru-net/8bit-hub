@@ -1,6 +1,6 @@
 # emu-bit8-game
 
-[RE-8 (emu.satoru.net)](https://emu.satoru.net/) の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
+[8BIT-HUB (emu.satoru.net)](https://emu.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
 RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
 プログラムは JavaScript (使える ものを しぼった もの) で 書き、RE-8 の コンパイラが 6502 の 機械語の ROM に します。
@@ -13,6 +13,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `re8/` | サイトの 本体 (emu.satoru.net に 置いて いる もの そのまま) |
 | `samples/` | 自作の ゲームの ソース |
 | `tools/` | サンプルを コマンドで ROM に する 道具 |
+| `ja/` | この サイトで 作った 日本語版の ソース。作者の 元の ソースも いっしょに 入れて あります (ライセンスは それぞれの フォルダの `LICENSE`) |
 
 ## re8/
 
@@ -83,3 +84,9 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
+
+## ja/
+
+| フォルダ | 中身 |
+|---|---|
+| `ja/ghostsgraves/` | Ghosts And Graves 日本語版 (非公式)。元の ゲームは [Anthony Bongers さん](https://bongers.ca/) の [Ghosts And Graves](https://github.com/AnthonyBongers/GhostsAndGraves) (The Unlicense)。作者の 許可を もらって 訳しました。`original/` に 作者の 元の ソース、`ja/gg_ja.py` に 日本語版を 作る スクリプト |

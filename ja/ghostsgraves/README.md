@@ -1,0 +1,49 @@
+# Ghosts And Graves 日本語版 (非公式)
+
+NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に した 版です。
+
+- 元の ゲーム: **Ghosts And Graves** — 作者 **Anthony Bongers** さん
+  - ソース: https://github.com/AnthonyBongers/GhostsAndGraves
+  - 作者の サイト: https://bongers.ca/
+  - ライセンス: The Unlicense (パブリックドメイン)
+- この 日本語版は、作者から 2026-12-09 に メールで 翻訳・改変の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
+- 遊ぶ: https://emu.satoru.net/run/ghostsgraves_ja (8BIT-HUB)
+
+## 中身
+
+| 場所 | 何か |
+|---|---|
+| `original/` | 作者の 元の ソース (GitHub の タグ `release_1.0.3` を そのまま)。ライセンスは `original/LICENSE` |
+| `rom/ghostsgraves.nes` | 元の ROM (release 1.0.3) |
+| `rom/ghostsgraves_ja.nes` | 日本語版の ROM |
+| `ja/gg_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
+| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+
+## 作り方
+
+```
+python3 ja/gg_ja.py rom/ghostsgraves_ja.nes
+```
+
+元の ROM (`rom/ghostsgraves.nes`、md5 `c4c595891e98a420384c9a45e711a392`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+
+- 遊び方の 14 ページと 全面クリアの 画面: 名前表 (RLE) を ほどいて 英語の 文字を 消し、かなを 書いて もどす
+- 英語の 文字の タイル (A〜Z) を かなの タイルに 使う
+- End / Time / World / TUTORIAL / GREAT / TIME UP の 絵を、同じ 大きさの かなの 絵に 描きなおす
+- 題の 画面の 下に「にほんごばん (ひこうしき)」を 書く 小さな 手続きを、PRG の 空き ($F7C7〜) に 置く
+
+作者の ロゴ・bongers.ca・SEL ボタンの 絵は そのままです。
+
+## ライセンス
+
+元の ゲームと 同じ **The Unlicense** です (`LICENSE`)。かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
+
+---
+
+# Ghosts And Graves — Japanese version (unofficial)
+
+A Japanese (kana) translation of the NES puzzle game **Ghosts And Graves** by **Anthony Bongers**
+(https://github.com/AnthonyBongers/GhostsAndGraves, https://bongers.ca/, The Unlicense).
+Made with the author's permission (by email, 2026-12-09); not affiliated with the author.
+`original/` holds the author's source at tag `release_1.0.3`; `ja/gg_ja.py` patches the original ROM into the Japanese one.
+Play it at https://emu.satoru.net/run/ghostsgraves_ja .
