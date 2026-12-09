@@ -137,7 +137,7 @@
 <script src="fcjs.js?v=63749ca3"></script>
 <script src="chip.js?v=25f6c854"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=58ccadee"></script>
+<script src="fit.js?v=749f599e"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -257,7 +257,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '789058';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '789386';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -440,13 +440,13 @@ function padPoll() {
   });
 }
 const btn = (k, d) => { if (!nes) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
-$('pad').addEventListener('touchstart', e => { if (!LAB.free) e.preventDefault(); }, { passive: false });
+$('pad').addEventListener('touchstart', e => { if (!LAB.free || e.target.closest && e.target.closest('.dp, .ab, button')) e.preventDefault(); }, { passive: false });   // 固定なし でも スティックと ボタンは きく (すきまは スクロール)
 addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('textarea, input')) e.preventDefault(); });
 LAB.dpad(document.querySelector('.dp'), (b, d) => btn(b.dataset.k, d));
 LAB.slide(document.querySelector('.ab'), (b, d) => btn(b.dataset.k, d));
 document.querySelectorAll('#pad button').forEach(b => { if (b.closest('.dp, .ab')) return;
   const send = d => { b.classList.toggle('on', !!d); btn(b.dataset.k, d); };
-  b.addEventListener('pointerdown', e => { if (LAB.free && LAB.started) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} send(1); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} send(1); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => b.addEventListener(t, () => send(0)));
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
@@ -454,8 +454,9 @@ document.querySelectorAll('#pad button').forEach(b => { if (b.closest('.dp, .ab'
 const KM = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', KeyZ: 'A', KeyX: 'B', Space: 'SELECT', Enter: 'START', NumpadEnter: 'START', ShiftLeft: 'SELECT', ShiftRight: 'SELECT' };
 // キーボードで 押した ときも、画面の ボタンを 光らせる
 const lit = (k, d) => { const b = document.querySelector('#pad button[data-k="' + k + '"]'); if (b) b.classList.toggle('on', !!d); };
-// 画面を 軽く タップ すると スタート (なぞって スクロールした ときは 押さない)
-{ let t0 = null; const tapStart = () => { btn('START', 1); lit('START', 1); setTimeout(() => { btn('START', 0); lit('START', 0); }, 120); };
+// 画面を 軽く タップ すると スタート (なぞって スクロールした ときは 押さない)。いったん やめた (2026-12-09、持ち主の 指示)。もどす ときは TAPSTART = true
+const TAPSTART = false;
+if (TAPSTART) { let t0 = null; const tapStart = () => { btn('START', 1); lit('START', 1); setTimeout(() => { btn('START', 0); lit('START', 0); }, 120); };
   cv.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
   cv.addEventListener('pointerup', e => { const s = t0; t0 = null; if (s && s.id === e.pointerId && nes && performance.now() - s.t < 500 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12 && !(window.RE8CHIP && RE8CHIP.usesTouch())) tapStart(); });
   cv.addEventListener('pointercancel', () => { t0 = null; }); }

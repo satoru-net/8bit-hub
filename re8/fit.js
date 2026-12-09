@@ -1,6 +1,7 @@
 // じっけんページ用: 本家と 同じ「フィット」と「固定 (ロック)」。
 //   LAB.fit()  … たての スマホで、ボタンの 帯が 画面の 上に 来る 所まで 動かし、固定する
-//   LAB.free   … true の あいだは 固定が はずれて いて、ページを スクロール できる (パッドは きかない)
+//   LAB.free   … true の あいだは 固定が はずれて いて、ページを スクロール できる。
+//                 パッドの スティックと ボタンは 固定なし でも きく (2026-12-09 から)。パッドの すきまや 画面の 外を さわると スクロール
 (function () {
   'use strict';
   const ICON = {
@@ -17,13 +18,13 @@
     '#lock { background: #ffd23f; color: #000; border-color: #ffd23f; padding: 8px 10px; line-height: 0; }' +
     '#lock[aria-pressed=true] { background: #3d3a34; color: #ffd23f; }' +
     'html.lab-lock #cv, html.lab-lock #scr, html.lab-lock #scr *, html.lab-lock #pad, html.lab-lock #pad * { touch-action: none; }' +
-    'html:not(.lab-lock) #pad, html:not(.lab-lock) #pad * { touch-action: pan-y; }' +
-    'html:not(.lab-lock) #pad button { opacity: .45; }';
+    'html:not(.lab-lock) #pad { touch-action: pan-y; }' +
+    'html:not(.lab-lock) #pad .dp, html:not(.lab-lock) #pad .dp *, html:not(.lab-lock) #pad .ab, html:not(.lab-lock) #pad .ab *, html:not(.lab-lock) #pad button { touch-action: none; }';
   document.head.appendChild(css);
   const st = document.getElementById('st'); bar.insertBefore(btn, st);
   const paint = () => {
     btn.innerHTML = LAB.free ? ICON.unlock : ICON.lock;
-    btn.title = LAB.free ? '画面を固定する (パッドで 遊べる)' : '画面の固定をはずす (ページをスクロールできる)';
+    btn.title = LAB.free ? '画面を固定する (さわっても ページが うごかない)' : '画面の固定をはずす (ページをスクロールできる)';
     btn.setAttribute('aria-label', LAB.free ? '画面を固定する' : '画面の固定をはずす'); btn.setAttribute('aria-pressed', LAB.free);
     document.documentElement.classList.toggle('lab-lock', !LAB.free);
   };
@@ -69,7 +70,7 @@
     const byClass = () => { if (pid !== null) return; const on = b => b.classList.contains('on'), lim = dp.getBoundingClientRect().width * 0.25; let x = (on(R) ? 1 : 0) - (on(Lf) ? 1 : 0), y = (on(D) ? 1 : 0) - (on(U) ? 1 : 0); const n = Math.hypot(x, y) || 1;
       dp.classList.toggle('act', !!(x || y)); move(x / n * lim, y / n * lim); };
     new MutationObserver(byClass).observe(dp, { attributes: true, attributeFilter: ['class'], subtree: true });
-    dp.addEventListener('pointerdown', e => { if (LAB.free && LAB.started) return; e.preventDefault(); pid = e.pointerId; dp.classList.add('act'); try { dp.setPointerCapture(pid); } catch (_) {} set(at(e)); });
+    dp.addEventListener('pointerdown', e => { e.preventDefault(); pid = e.pointerId; dp.classList.add('act'); try { dp.setPointerCapture(pid); } catch (_) {} set(at(e)); });
     dp.addEventListener('pointermove', e => { if (e.pointerId === pid) set(at(e)); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => dp.addEventListener(t, e => { if (e.pointerId === pid) { pid = null; set(new Set()); dp.classList.remove('act'); move(0, 0); } }));
     dp.addEventListener('contextmenu', e => e.preventDefault());
@@ -84,7 +85,7 @@
       return w; };
     const apply = () => { const want = new Set(); for (const s of pts.values()) for (const b of s) want.add(b);
       for (const b of bs) { const on = want.has(b); if (on !== held.has(b)) { on ? held.add(b) : held.delete(b); b.classList.toggle('on', on); press(b, on ? 1 : 0); } } };
-    zone.addEventListener('pointerdown', e => { if (LAB.free && LAB.started) return; e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, hit(e.clientX, e.clientY)); apply(); });
+    zone.addEventListener('pointerdown', e => { e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (_) {} pts.set(e.pointerId, hit(e.clientX, e.clientY)); apply(); });
     zone.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) { pts.set(e.pointerId, hit(e.clientX, e.clientY)); apply(); } });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => zone.addEventListener(t, e => { if (pts.delete(e.pointerId)) apply(); }));
     zone.addEventListener('contextmenu', e => e.preventDefault());
