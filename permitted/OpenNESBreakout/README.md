@@ -27,7 +27,7 @@ python3 ja/openbreakout_ja.py ja/openbreakout_ja.nes
 
 元の ROM (`original/openbreakout.nes`、md5 `deb6b95a36ac132af913c6cf6ad30d04`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
 
-- 3 つの 画面 (はじめの ことば・題・ゲーム) の 名前表 (RLE) を ほどいて、英語の 文字を かなに 書きかえ、RLE に もどす。
+- 4 つの 画面 (はじめの ことば・題・ゲーム・ゲームオーバー) の 名前表 (RLE) を ほどいて、英語の 文字を かなに 書きかえ、RLE に もどす。
   長く なった ものは PRG の 空き ($F000〜) に 置いて、ポインタを 直す
 - かなの 字形は、背景の タイルの 空いて いて どの 画面でも 使わない 場所 ($C0〜) に 置く。英字・数字は 元の ゲームの 字を 使う
 - 点数は 元の コードが 書くので、その 左に 「スコア」を 書く
@@ -41,8 +41,8 @@ python3 ja/openbreakout_ja.py ja/openbreakout_ja.nes
 | in honor of / Steve Jobs / Steve Wozniak / & / Nolan Bushnell | スティーブ・ジョブズ / スティーブ・ウォズニアック / ノーラン・ブッシュネル / この 3にんに けいいを こめて |
 | PRESS START | スタートを おしてね |
 | SCORE: (ゲームの 上) | スコア: |
-
-ゲームオーバーの 画面 (GAME OVER! / SCORE) は、元の 英語の まま です。
+| GAME OVER! | ゲームオーバー! |
+| SCORE (ゲームオーバー) | スコア |
 | (足した 文) | にほんごばん (ひこうしき) |
 
 ## ライセンス
@@ -63,6 +63,6 @@ For game development commissions: retrogaming@sebastiandine.com
 
 - `original/` holds the author's source at the latest commit (`1f7c6d3`) and the original ROM used on 8BIT-HUB.
 - `ja/openbreakout_ja.py` patches the original ROM into the Japanese one: `python3 ja/openbreakout_ja.py ja/openbreakout_ja.nes`.
-  It unpacks the RLE nametables (dedication, title, game; the game over screen stays in English), replaces the English text with kana (Misaki font, `ja/kana8.json`)
+  It unpacks the RLE nametables (dedication, title, game, game over), replaces the English text with kana (Misaki font, `ja/kana8.json`)
   in unused background tiles, and repacks them (moved to free PRG space at $F000 when larger). Gameplay is unchanged.
 - Play it at https://emu.satoru.net/run/openbreakout_ja .

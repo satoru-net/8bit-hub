@@ -9,7 +9,7 @@
 #  - メニューの 「(ふつう)」などは 切りかえると 同じ 場所に 書くので、同じ なかまの 中で 同じ 長さに そろえる
 #  - SAVED・SCORE・GHOST・LINES・BOMBS・Off は 絵の タイル (6 まい / Off は 4 まい) なので、
 #    同じ タイルに かなを まん中 そろえで 描きなおす。HIGH・NEXT は 背景の 名前表 (RLE) の 字を 書きかえる
-#  - GAME OVER / YOU WIN の ブロックの 大きな 字は、ブロックで 描いた かな (7 行) 「ゲーム オーバー」「ゲーム クリア!」に する。
+#  - YOU WIN の ブロックの 大きな 字は、ブロックで 描いた かな (7 行) 「ゲーム クリア!」に する。GAME OVER は 英語の まま。
 #    画面を 消した すぐ あと (画面を 止めて いる 間) に 直接 書き、元の ロゴを 書いて いた 所では 同じ 10 フレーム 待つ
 #    (フレームの 数は 元と 同じ)。「ゲーム」の 行は 2 つで 同じ データを 使う
 #  - 題の 画面: TitleScreen の jsr ClearScreen を 小さな 手続きに 向けて、画面を 消した すぐ あとに
@@ -145,13 +145,14 @@ def blocks(s, y):                              # PrintWordsWithBlocks の デー
     for r in rows: o += bytes(14 if ch == '#' else BLANK for ch in r) + bytes([254])
     o.append(255); assert len(o) <= 255; return bytes(o)
 GAME, OVER, CLEAR = blocks('ゲーム', 1), blocks('オーバー', 9), blocks('クリア!', 9)
-free = [off(GAMEOVER), off(LOGOEND)]           # 元の 2 つの ロゴの 場所 (318 バイト)
+# GAME OVER の ロゴは 元の 英語の まま (2026-12-09、持ち主の 指示)。YOU WIN だけ 「ゲーム クリア!」に する
+free = [off(YOUWIN), off(LOGOEND)]             # 元の YOU WIN の ロゴの 場所
 def put(b, where):
     a = where[0]; where[0] += len(b); assert where[0] <= where[1]; d[a:a + len(b)] = b; return cpu(a)
-aG, aC = put(GAME, free), put(CLEAR, free)
-d[free[0]:off(LOGOEND)] = bytes(off(LOGOEND) - free[0])
 tail = [off(FREE0), off(FREE1)]
-aO = put(OVER, tail)
+fits = len(GAME) + len(CLEAR) <= free[1] - free[0]
+aG = put(GAME, free if fits else tail); aC = put(CLEAR, free if fits else tail)
+d[free[0]:off(LOGOEND)] = bytes(off(LOGOEND) - free[0])
 # 元の ロゴは 1 行ずつ NMI で 書くので 10 フレーム (5 行 + 5 行) かかる。7 行の 字を 同じ ように 書くと 4 フレーム ふえて
 # ゲームオーバーの あとの 動きが ずれる。そこで、画面を 消した すぐ あと (画面を 止めて いる 間) に 直接 書き、
 # 元の jsr PrintWordsWithBlocks の 場所では 10 フレーム 待つ だけに する。フレームの 数は 元と 同じ
@@ -184,7 +185,7 @@ def drawtwo(a1, a2):                           # jsr ClearScreen → 画面を �
     ld = lambda a: bytes([0xa9, a & 255, 0x85, L, 0xa9, a >> 8, 0x85, L + 1, 0x20, aDRAW & 255, aDRAW >> 8])
     return bytes([0x20, CLEARSCREEN & 255, CLEARSCREEN >> 8, 0x20, TURNOFF & 255, TURNOFF >> 8, 0xad, 0x02, 0x20]) \
         + ld(a1) + ld(a2) + bytes([0x4c, TURNON & 255, TURNON >> 8])
-for old, a2 in [(GAMEOVER, aO), (YOUWIN, aC)]:  # lda #<logo / sta logoaddr / lda #>logo / sta logoaddr+1 / jsr PWWB
+for old, a2 in [(YOUWIN, aC)]:  # lda #<logo / sta logoaddr / lda #>logo / sta logoaddr+1 / jsr PWWB
     pat = bytes([0xa9, old & 255, 0x85, L, 0xa9, old >> 8, 0x85, L + 1, 0x20, PWWB & 255, PWWB >> 8])
     i = d.find(pat, P, C); assert i > 0 and d.find(pat, i + 1, C) < 0
     d[i + 9:i + 11] = bytes([aWAIT & 255, aWAIT >> 8])
@@ -213,4 +214,4 @@ d[TS + 4:TS + 6] = bytes([h & 255, h >> 8])
 
 open(OUT, 'wb').write(d)
 print('かな %d 字 (のこり %d タイル) / ロゴ %d+%d+%d バイト / 後ろの 空き のこり %d バイト'
-      % (len(TILES), len(FREE), len(GAME), len(OVER), len(CLEAR), tail[1] - tail[0]))
+      % (len(TILES), len(FREE), len(GAME), 0, len(CLEAR), tail[1] - tail[0]))

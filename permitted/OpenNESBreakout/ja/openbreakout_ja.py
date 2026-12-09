@@ -8,7 +8,7 @@
 #    PRG の 空き ($F000〜、0 で うまって いる) に 置いて、lda #< / ldx #> の ポインタを 直す
 #  - かなの 字形 (美咲フォント 8x8) は、背景の パターン表 ($1000〜) の 空いて いて どの 画面でも 使わない タイル ($C0〜) に 置く。
 #    英字・数字・記号は 元の ゲームの 字を そのまま 使う
-#  - 点数は 元の コードが 書く (ゲーム: 行 2 列 9〜11) ので、その 左に 「スコア」を 書く。ゲームオーバーの 画面は 英語の まま
+#  - 点数は 元の コードが 書く (ゲーム: 行 2 列 9〜11、ゲームオーバー: 行 12 列 17〜19) ので、その 左に 「スコア」を 書く
 #  - ロゴ (openNES BREAKOUT) と 「Sebastian Dine,2017」は そのまま。題の 画面に 「にほんごばん (ひこうしき)」を 足す
 import sys, os, json, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -99,7 +99,9 @@ store(GAME, n)
 # ---------- 4. ゲームオーバー ----------
 n, _ = unrle(OVER)
 assert bytes(n[10 * 32 + 11:10 * 32 + 21]) == asc('GAME OVER!') and bytes(n[12 * 32 + 11:12 * 32 + 16]) == asc('SCORE')
-# 「GAME OVER!」「SCORE」は 元の 英語の まま に する (2026-12-09、持ち主の 指示)。この 画面は 変えない
+text(n, 10, 12, 'ゲームオーバー!', clear=(11, 20))
+text(n, 12, 13, 'スコア', clear=(11, 15))
+store(OVER, n)
 
 open(OUT, 'wb').write(d)
 print('かな %d 字 (のこり %d タイル) / PRG の 空き 使った %d バイト' % (len(TILES), len(FREE), FREE_PRG[0] - off(0xf000)))

@@ -28,7 +28,7 @@ python3 ja/dushlan_ja.py ja/dushlan_ja.nes
 
 - 文 (メニュー・レベルの 名前・せつめい など) は、元と 同じ 場所に かなの タイル番号を 書く (どれも 元より 短い)
 - SAVED・SCORE・GHOST・LINES・BOMBS・Off は 絵の タイルなので、同じ タイルに かなを 描きなおす。HIGH・NEXT は 名前表の 字を 書きかえる
-- GAME OVER / YOU WIN の ブロックの 大きな 字を、ブロックで 描いた かな 「ゲーム オーバー」「ゲーム クリア!」に する。
+- YOU WIN の ブロックの 大きな 字を、ブロックで 描いた かな 「ゲーム クリア!」に する。GAME OVER の 大きな 字は 元の 英語の まま。
   画面を 消した すぐ あとに 書き、元の ロゴを 書いて いた 所では 同じ フレーム 数 (10) だけ 待つ ので、時間の ながれは 元と 同じです
 - 題の 画面を 消した すぐ あとに 「にほんごばん (ひこうしき)」を 書く 小さな 手続きを、PRG の さいごの 空き ($FE37〜) に 置く
 - かなの 字形は、パターン表 0 の 空いて いる タイルに 置く。英字・数字・記号は 元の ゲームの 字を 使う
@@ -67,7 +67,6 @@ python3 ja/dushlan_ja.py ja/dushlan_ja.nes
 | 10 - Rising Fall | 10 - のぼる ゆか |
 | DEFUSE ALL THE BOMBS / BEFORE TIME RUNS OUT | じかんが なくなる まえに / ばくだんを ぜんぶ とめよう |
 | REACH YOUR TARGET LINES / BEFORE YOUR PIECES RUN OUT | ブロックが なくなる まえに / きめられた かずの ラインを けそう |
-| GAME OVER (ブロックの 字) | ゲーム オーバー (ブロックの 字) |
 | YOU WIN (ブロックの 字) | ゲーム クリア! (ブロックの 字) |
 | CONGRATULATIONS | おめでとう! |
 | NEW HIGH SCORE | あたらしい ハイスコア |
@@ -95,7 +94,7 @@ The name of the author is not used to endorse or promote this translation.
 - `ja/dushlan_ja.py` patches the original ROM into the Japanese one: `python3 ja/dushlan_ja.py ja/dushlan_ja.nes`.
   The text strings are rewritten in place as kana tile numbers (Misaki font, `ja/kana8.json`, in unused tiles);
   the SAVED/SCORE/GHOST/LINES/BOMBS/Off label tiles are redrawn in kana; HIGH/NEXT are changed in the RLE nametable;
-  the GAME OVER / YOU WIN block logos become block-drawn katakana (drawn while the screen is off, then the same 10 frames are waited,
+  the YOU WIN block logo becomes block-drawn katakana (the GAME OVER logo stays in English) (drawn while the screen is off, then the same 10 frames are waited,
   so timing is unchanged); and a small routine in the free PRG space ($FE37–) writes 「にほんごばん (ひこうしき)」 on the title screen.
   Gameplay is unchanged.
 - Play it at https://emu.satoru.net/run/dushlan_ja .
