@@ -126,10 +126,10 @@
   <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button data-rom="~photo">いまの ROM を 写真に 入れる…</button></div>
-<script src="acorn.js"></script>
-<script src="jsnes.min.js"></script>
-<script src="font8.js?v=6137326a"></script>
-<script src="asm.js?v=6137326a"></script>
+<script src="acorn.js?v=ab4da577"></script>
+<script src="jsnes.min.js?v=ad726b25"></script>
+<script src="font8.js?v=ba1bb1a4"></script>
+<script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=63749ca3"></script>
 <script src="chip.js?v=e7ebed50"></script>
 <script src="howto.js?v=ef8b72ee"></script>
@@ -251,6 +251,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
+const RV = '775040';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -361,7 +362,7 @@ async function insertCart(b) {
 }
 const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
 async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err').textContent = ''; setHash('g=' + gameId(k)); const ani = fly ? insertCart(b) : null;
-  try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/')); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani; runRom(u, b.textContent); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
+  try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/') + '?v=' + RV); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani; runRom(u, b.textContent); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
@@ -546,27 +547,25 @@ const PHOTO = (() => {
   }
   return { make, take, cart };
 })();
-// 保存: 画面の 上に 窓を 出して 絵を 見せる。「写真に 保存」(共有メニューの「画像を 保存」) か、絵の 長押し、ダウンロード で 保存
-function saveBlob(r, name, what) {
-  const b = r.jpg, file = new File([b], name + '.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(b);
-  const dl = () => { const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); };
-  const can = navigator.canShare && navigator.canShare({ files: [file] });
+// 保存: 画面の 上に 窓を 出して 絵を 見せる。「写真に 保存」(共有メニューの「画像を 保存」) か、絵の 長押し、ダウンロード で 保存。
+// ふつうは PNG (もよう なし: 色の いちばん 下の けたに かくす)。JPEG (もよう つき) にも 切りかえられる。PNG に 入りきらない ときは JPEG だけ
+async function saveBlob(r, name, what) {
+  const kinds = [];
+  if (r.png) { const b = await r.png(); kinds.push({ b, f: new File([b], name + '.png', { type: 'image/png' }), t: 'PNG (もよう なし)', d: '見た目は 絵 だけ。色の いちばん 下の けたに ROM が かくれて います。JPEG に 作り直されると 読めなく なります。' }); }
+  kinds.push({ b: r.jpg, f: new File([r.jpg], name + '.jpg', { type: 'image/jpeg' }), t: 'JPEG (もよう つき)', d: '上と 下の もように ROM が 入って います。JPEG に 作り直されても 読めます。' });
+  kinds.forEach(k => k.url = URL.createObjectURL(k.b));
+  let cur = kinds[0];
   const w = document.createElement('div'); w.id = 'savewin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', what + 'を 保存');
   w.innerHTML = '<div class="sw"><img alt=""><p></p><div class="swb"></div></div>';
-  w.querySelector('img').src = url;
-  w.querySelector('p').textContent = what + 'に ROM が 入りました (JPEG ' + Math.round(b.size / 1024) + ' KB)。' + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。';
-  const close = () => { w.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  const close = () => { w.remove(); setTimeout(() => kinds.forEach(k => URL.revokeObjectURL(k.url)), 60000); };
   const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.onclick = f; w.querySelector('.swb').appendChild(x); return x; };
-  if (can) btn('📷 写真に 保存', () => navigator.share({ files: [file] }).catch(() => {}));
-  btn('ダウンロード', dl);
-  // PNG (もよう なし): 見た目は 絵 だけ。JPEG に 作り直されると 読めない
-  if (r.png) btn('PNG (もよう なし)', async () => { const pb = await r.png(), pf = new File([pb], name + '.png', { type: 'image/png' });
-    w.querySelector('img').src = URL.createObjectURL(pb); w.querySelector('p').textContent = 'PNG (もよう なし) に しました (' + Math.round(pb.size / 1024) + ' KB)。色の いちばん 下の けたに ROM が かくれて います。JPEG に 作り直されると 読めなく なります。';
-    if (navigator.canShare && navigator.canShare({ files: [pf] })) navigator.share({ files: [pf] }).catch(() => {});
-    else { const a = document.createElement('a'); a.href = URL.createObjectURL(pb); a.download = pf.name; document.body.appendChild(a); a.click(); a.remove(); } });
+  const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。'; if (sw) sw.textContent = (cur === kinds[0] ? kinds[1] : kinds[0]).t + ' に する'; };
+  if (navigator.canShare && navigator.canShare({ files: [cur.f] })) btn('📷 写真に 保存', () => navigator.share({ files: [cur.f] }).catch(() => {}));
+  btn('ダウンロード', () => { const a = document.createElement('a'); a.href = cur.url; a.download = cur.f.name; document.body.appendChild(a); a.click(); a.remove(); });
+  const sw = kinds.length > 1 ? btn('', () => { cur = cur === kinds[0] ? kinds[1] : kinds[0]; show(); }) : null;
   btn('とじる', close).className = 'swc';
   w.onclick = e => { if (e.target === w) close(); };
-  document.body.appendChild(w); $('err').textContent = '';
+  show(); document.body.appendChild(w); $('err').textContent = '';
 }
 const romName = () => (document.querySelector('#games button.cur span') || {}).textContent || lastLabel || 'ROM';
 const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
