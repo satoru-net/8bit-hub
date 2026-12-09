@@ -1,0 +1,43 @@
+/* 試作: 本体カラーの テーマ (アイボリー × えんじ × 金の 線)。?theme=fc の ときだけ 読む */
+html.fc body { background: #ece5d3; color: #2b2520; }
+html.fc p, html.fc #learn td, html.fc #learn ol, html.fc #learn ul { color: #4a4238; }
+html.fc .mast { background: #8c1d1d; border-bottom: 0; box-shadow: 0 3px 0 #c9a227, 0 6px 0 #5e1212; }
+html.fc .logo { color: #f4eedd; } html.fc .logo b { color: #f4eedd; background: none; } html.fc .logo small { color: #e7c9b9; }
+html.fc .mast nav a { color: #f4eedd; } html.fc .mast nav a:hover { background: #ffffff22; }
+html.fc .mast nav a[aria-current], html.fc .mast nav a.on { background: #f4eedd; color: #8c1d1d; }
+html.fc .mast nav a.post { background: #f4eedd; color: #8c1d1d; } html.fc .mast nav a.post:hover { background: #fff; }
+html.fc button:where(:not(#pad *):not(#games button):not(.tour-box *)) { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; }
+html.fc #go { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
+html.fc #gtitle h2 { color: #2b2520; } html.fc #gtitle h2 small { color: #8c1d1d; }
+html.fc #gtitle .gm { color: #5a5045; } html.fc #gtitle .gg { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; }
+html.fc #cv { border: 14px solid #1b1a18; border-radius: 14px; box-shadow: 0 0 0 3px #3a3733, 0 8px 18px #0005; background: #000; }
+html.fc #howto { background: #f6f1e4; border: 2px solid #b8ab90; border-left: 6px solid #8c1d1d; color: #2b2520; }
+html.fc #howto h3 { color: #8c1d1d; } html.fc #howto p { color: #2b2520; } html.fc #howto .k { color: #1f5fa8; } html.fc #howto .n, html.fc #howto .s { color: #6a6052; }
+html.fc .gsec { border-bottom: 2px solid #c9a227; } html.fc .gsec b { color: #8c1d1d; } html.fc .gsec small { color: #6a6052; }
+html.fc #gtabs button, html.fc #gsort button { background: #f6f1e4; color: #2b2520; box-shadow: none; border-width: 1px; }
+html.fc #gtabs button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; } html.fc #gtabs button[aria-selected=true] small { color: #e7c9b9; }
+html.fc #games button { color: #2b2520; background: none; border: 0; box-shadow: none; } html.fc #games button.cur { outline-color: #8c1d1d; }
+html.fc #games button[data-ja] span::before { background: #8c1d1d; color: #f4eedd; }
+html.fc .pad .ab button { background: radial-gradient(circle at 35% 30%, #c0392b, #8c1d1d 60%, #5e1212); color: #f4eedd; border-color: #4a0e0e; }
+html.fc .pad .ss button { background: #3a3733; color: #ece5d3; border-color: #1b1a18; border-radius: 999px; box-shadow: none; }
+html.fc #learn h2 { color: #8c1d1d; } html.fc #learn h3 { color: #2b2520; } html.fc #learn pre { background: #1b1a18; color: #ece5d3; }
+html.fc footer.sitefoot { background: #2b2520; border-top: 4px solid #c9a227; color: #cfc6b4; }
+html.fc .ft-mark { background: #8c1d1d; border-color: #c9a227; } html.fc .ft-mark b { color: #f4eedd; }
+html.fc #menu { background: #f6f1e4; border-color: #8c1d1d; color: #2b2520; } html.fc #menu .mh { color: #8c1d1d; } html.fc #menu button { box-shadow: none; }
+html.fc #langb { background: #f4eedd; color: #8c1d1d; }
+html.fc .gh { color: #8c1d1d; }
+html.fc .mast nav a[data-t] { box-shadow: none; border-bottom-color: transparent; }
+html.fc .mast nav a.cur, html.fc .mast nav a[aria-selected=true] { background: #f4eedd; color: #8c1d1d; box-shadow: 0 3px 0 #c9a227; }
+html.fc #games button span { color: #2b2520; }
+html.fc .mast nav a.post { background: #c9a227; color: #2b2520; }
+/* 入門・作る */
+html.fc .tourcall { background: #f6f1e4; border: 2px solid #c9a227; border-left: 6px solid #8c1d1d; } html.fc .tourcall b { color: #8c1d1d; } html.fc .tourcall small { color: #5a5045; }
+html.fc .exacts .try { background: #8c1d1d; color: #f4eedd; box-shadow: 0 2px 0 #5e1212; } html.fc .exacts .try:hover { background: #a52a2a; }
+html.fc .exbox.live .exacts .try { background: #4b4740; color: #f1ecdf; }
+html.fc #go2 { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
+html.fc .snd summary { color: #8c1d1d; }
+html.fc #learn a { color: #1f5fa8; } html.fc #learn .exacts .open { color: #b9c7dc; } html.fc #learn .go { background: #8c1d1d; color: #f4eedd; }
+html.fc #learn table td { border-top-color: #d6ccb4; } html.fc #learn td:first-child { color: #1f6b2e; }
+html.fc footer.sitefoot p, html.fc footer.sitefoot li, html.fc footer.sitefoot span { color: #cfc6b4; } html.fc footer.sitefoot a { color: #f1e6c8; } html.fc footer.sitefoot h3 { color: #c9a227; }
+html.fc #howto a, html.fc #howto a.url, html.fc #howto .modsrc { color: #1f5fa8; } html.fc #howto .modsrc { border-color: #b8ab90; }
+html.fc #gsort, html.fc #gsort span { color: #5a5045; } html.fc #gtabs button small { color: #7a6f60; }
