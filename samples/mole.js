@@ -2,6 +2,7 @@
 // 9 この あなから でる もぐらを たたく。おうさま +30、くろい ばくだん もぐら +20、でっかい もぐら (3 かい) +50、
 // あるく もぐら +30。ばくだんと ばくだんを もった もぐらは -20。つづけて たたくと コンボで ボーナス
 // 十字キーで えらんで A (か B) で たたく。タップでも、ゆびを すべらせても たたける
+// ばんは 29 マス はばなので、scroll(508) で 背景を 4 ドット みぎへ ずらして まんなかに おく (スプライトと タップも +4)
 palette.bg([0x0F, 0x1A, 0x16, 0x30]);
 // スプライトの いろ: 0 もぐら (ちゃ・くろ・しろ)、1 ばくだん (くろ・しろ・オレンジ)、2 ひかり (あか・きいろ・しろ)、3 おうさま (むらさき・くろ・きいろ)
 palette.sprite([0x0F, 0x17, 0x0F, 0x30, 0x0F, 0x0F, 0x30, 0x27, 0x0F, 0x16, 0x28, 0x30, 0x0F, 0x14, 0x0F, 0x28]);
@@ -97,7 +98,7 @@ function blk(n, a, x, y, w, h, c) { let m = 0; for (m = 0; m < w * h; m++) sprit
 function hide(n, h) { let m = 0; for (m = 0; m < h; m++) sprite.hide(n + m); }
 // あなの え (スプライト 6 まい: 4 + i * 6 から)
 function draw(i) {
-  let n = 4 + i * 6, k = hh[i], u = uu[i], x = 36 + (i % 3) * 80, y = 24 + (i / 3) * 64, a = ka[k], w = 2, h = 2, yy = y + 40 - u * 4;
+  let n = 4 + i * 6, k = hh[i], u = uu[i], x = 40 + (i % 3) * 80, y = 24 + (i / 3) * 64, a = ka[k], w = 2, h = 2, yy = y + 40 - u * 4;
   hide(n, 6);
   if (k === 0) return;
   if (k === 9 || k === 11) { w = 3; x -= 4; }
@@ -115,7 +116,7 @@ function draw(i) {
 function hpt(i) { let m = 0; for (m = 0; m < 3; m++) tile.put(2 + (i % 3) * 10 + m, 9 + (i / 3) * 8, hh[i] === 9 && m < hp[i] ? 5 : 1); }
 // あなの みぎうえに コンボの かず (2 から)。けす ときは くさに もどす
 function ccs(i) { let m = 0; for (m = 0; m < 4; m++) tile.put(6 + (i % 3) * 10 + m, 3 + (i / 3) * 8, 1); if (cc[i] > 1) print(6 + (i % 3) * 10, 3 + (i / 3) * 8, cc[i]); }
-function cur() { let m = 0; for (m = 0; m < 4; m++) sprite.put(m, 43 + m, 8 + (cu % 3) * 80 + (m % 2) * 64, 24 + (cu / 3) * 64 + (m / 2) * 48, 2); }
+function cur() { let m = 0; for (m = 0; m < 4; m++) sprite.put(m, 43 + m, 12 + (cu % 3) * 80 + (m % 2) * 64, 24 + (cu / 3) * 64 + (m / 2) * 48, 2); }
 function hud() { print(1, 1, "てん      のこり    びょう  BEST"); print(4, 1, s); print(13, 1, (t + 17) / 18); print(26, 1, hs); }
 function snd(f) { beep(f * semi[fe] / 64); }
 // コンボ: つづけて たたくと ふえて、ボーナス (コンボ - 1) × 5 てん (50 まで)。ばくだんか からぶりで 0 に もどる
@@ -137,7 +138,7 @@ function pop() {
 // あるく もぐら: wq は まんなかの x の 4 ばい
 function wcell() { return wr * 3 + (wq / 4 - 8) / 80; }
 function wdraw() {
-  let x = wq / 4 - 8, y = 38 + wr * 64;
+  let x = wq / 4 - 4, y = 38 + wr * 64;
   hide(58, 4);
   if (wk === 2) { blk(58, 27, x, y + 8, 2, 1, 0); sprite.put(60, 36, x - 10, y, 2); sprite.put(61, 36, x + 18, y, 2); return; }
   if (wk) { blk(58, 37, x, y, 2, 2, 0); if ((wq / 24) % 2) blk(60, 41, x, y + 8, 2, 1, 0); }
@@ -184,7 +185,7 @@ function tick() {
 }
 function start() {
   let x = 0, y = 0, m = 0;
-  hide(0, 64);
+  hide(0, 64); scroll(508);
   for (y = 1; y < 29; y++) for (x = 0; x < 32; x++) tile.put(x, y, 0);
   for (m = 0; m < 9; m++) {
     for (y = 0; y < 7; y++) for (x = 0; x < 9; x++) tile.put(1 + (m % 3) * 10 + x, 3 + (m / 3) * 8 + y, 1);
@@ -223,7 +224,7 @@ while (true) {
     td = touch.down() ? 1 : 0;
     if (td) {
       q = -1; i = touch.x(); j = touch.y();
-      if (i >= 8 && j >= 24) { i = (i - 8) / 80; j = (j - 24) / 64; if (i < 3 && j < 3) q = j * 3 + i; }
+      if (i >= 12 && j >= 24) { i = (i - 12) / 80; j = (j - 24) / 64; if (i < 3 && j < 3) q = j * 3 + i; }
       if (q >= 0 && tw === 0) p = q;
       else if (p < 0 && q >= 0 && q !== ls && ((ww[q] > 0 && live(hh[q])) || (wk === 1 && q === wcell()))) p = q;
       if (p >= 0) ls = p;
