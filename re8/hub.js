@@ -7,7 +7,8 @@
   window.HUB8 = H;
   const tt = s => (window.T ? T(s) : s);
   const ea = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GEN = ['アクション', 'シューティング', 'パズル', '探検・RPG・育てる', 'スポーツ・対戦', 'ヘビ・ブロックくずし', '音楽・歌', 'ボードゲーム'];
+  const GEN = ['アクション', 'アクション', 'パズル・ボード', '探検・RPG', 'スポーツ・対戦', 'アクション', '音楽・歌', 'パズル・ボード'];   // 1・5・7 は 前の ジャンル (いまは まとめた 先の 名前)
+  const GSEL = [0, 2, 3, 4, 6], G5 = { 1: 0, 5: 0, 7: 2 };
   const LIC = { 'MIT': 'MIT', 'CC0-1.0': 'CC0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0' };
   const LICURL = { 'MIT': 'https://opensource.org/license/mit', 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
   const COLS = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'];
@@ -59,7 +60,7 @@
   const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
   up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
   const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
-  const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = p.genre; b.style.setProperty('--c', colorOf(p.id));
+  const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
     b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
       (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
       `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span>`;
@@ -175,7 +176,7 @@
     dlg.innerHTML = `<form class="pw" novalidate><h3><span>${ed ? '作品を 更新する' : 'ゲームを 投稿する'}</span></h3>
       <label><span>題名</span> <input name="title" maxlength="60" required></label>
       <label><span>説明</span> <textarea name="about" maxlength="1000" rows="3" placeholder="${ea(tt('遊び方や 工夫した ところ'))}"></textarea></label>
-      <label><span>ジャンル</span> <select name="genre">${GEN.map((g, i) => `<option value="${i}">${ea(tt(g))}</option>`).join('')}</select></label>
+      <label><span>ジャンル</span> <select name="genre">${GSEL.map(i => `<option value="${i}">${ea(tt(GEN[i]))}</option>`).join('')}</select></label>
       <fieldset><legend><span>ソース (プログラム)</span></legend>
         <label class="rad"><input type="radio" name="pub" value="1"> <span>公開する (オープンソース)。だれでも 見て、ダウンロード して、改造 できます</span></label>
         <label class="lic"><span>ライセンス</span> <select name="license"><option value="MIT">MIT (おすすめ)</option><option value="CC0-1.0">CC0 (権利を 主張しない)</option><option value="CC-BY-4.0">CC BY 4.0 (名前を 出せば 自由)</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0 (改造も 同じ ライセンスで 公開)</option></select></label>
@@ -187,7 +188,7 @@
       <p class="perr" role="alert"></p>
       <p class="pbtns"><button type="submit" class="red psend"><span>${ed ? '更新する' : '投稿する'}</span></button> <button type="button" class="pcancel"><span>やめる</span></button></p></form>`;
     const f = dlg.querySelector('form');
-    f.title.value = ed ? e.title : ''; f.about.value = ed ? (e.about || '') : ''; f.genre.value = String(e.genre || 0);
+    f.title.value = ed ? e.title : ''; f.about.value = ed ? (e.about || '') : ''; f.genre.value = String(G5[e.genre] ?? (e.genre || 0));
     f.license.value = lic; f.querySelector(`input[name=pub][value="${pub ? 1 : 0}"]`).checked = true;
     if (sa) { f.license.disabled = true; f.querySelector('input[name=pub][value="0"]').disabled = true; }
     const sync = () => { f.license.closest('.lic').classList.toggle('off', f.pub.value !== '1'); }; f.addEventListener('change', sync); sync();
