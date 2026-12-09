@@ -55,6 +55,7 @@
   #menu #toprog[hidden] + .mh { border-top: 0; margin-top: 0; }
   #menu .mh { color: #ffd23f; font-size: 12px; padding: 8px 10px 2px; border-top: 1px solid #5a554b; margin-top: 4px; }
   #go { background: #ffd23f; color: #000; border-color: #ffd23f; }
+  #howto .s .bl { display: block; }
   #howto .s .ln { display: flex; gap: .3em; white-space: nowrap; } #howto .s .ln a.url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 長い URL は … で 省略 */
   #howto .modsrc { display: inline-block; padding: 0 7px; border: 1px solid #555; border-radius: 999px; font-size: 11px; text-decoration: none; white-space: nowrap; }
   #howto .vswap { font-size: 13px; padding: 6px 12px; border-radius: 999px; background: #ffd23f; color: #000; border-color: #ffd23f; margin: 2px 0 8px; }
@@ -461,7 +462,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Kana font for the Japanese versions: &lt;a href=&quot;https://littlelimit.net/misaki.htm&quot;&gt;Misaki font (Num Kadoma)&lt;/a&gt;">日本語版の かなの 字形: <a href="https://littlelimit.net/misaki.htm">美咲フォント (門真なむ)</a></span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=3b53ff9b"></script>
+<script src="en.js?v=4d7afd00"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -606,7 +607,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '808132';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '808212';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide(); pauseSet(false);
@@ -651,13 +652,14 @@ const pairOf = b => { if (!b) return null; const id = gameId(b.dataset.rom), oth
 // 遊び方の 箱の 見出しの 下に 置く。遊んで いる ときは pickGame が すぐ 始める
 const showSwap = (b, box) => { const o = pairOf(b); if (!o) return; const v = document.createElement('button'); v.type = 'button'; v.className = 'vswap';
   v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('h3'); h.after(v); };
-const showHowto = b => { const box = $('howto'); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+const showHowto = b => { const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \(.*$/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
     (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + '<span class="ln"><span>元の ソース:</span> <a class="url" href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></span>' +
-      (d.site ? '<span class="ln"><span>' + T2('作者の サイト:') + '</span> <a class="url" href="' + esc(d.site) + '" target="_blank" rel="noopener noreferrer">' + esc(d.site) + '</a></span>' : '') + (d.cr ? '<br>' + esc(d.cr) : '') +
-      (d.mod ? '<br>' + esc(d.mod) : '') + (d.modsrc ? ' <a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + T2('改造した ソース') + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T2('ソース') + '</a>' : '') + '</p>' : ''); showSwap(b, box); box.hidden = false; };
+      (d.site ? '<span class="ln"><span>' + T2('作者の サイト:') + '</span> <a class="url" href="' + esc(d.site) + '" target="_blank" rel="noopener noreferrer">' + esc(d.site) + '</a></span>' : '') +
+      (d.modsrc ? '<span class="ln"><span>' + T2(isJa ? '日本語版の ソース:' : '改造した ソース:') + '</span> <a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T2('見る') + '</a></span>' : '') + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') +
+      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : ''); showSwap(b, box); box.hidden = false; };
 // ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
 // カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
