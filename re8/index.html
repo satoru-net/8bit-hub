@@ -93,6 +93,7 @@
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
   html[lang=en] .u { display: none; }
+  #sndb[aria-pressed=true] { color: #ffd23f; }
   #langb { float: right; font-size: 12px; padding: 3px 10px; margin-top: -2px; }
   #menu button:disabled { opacity: .4; }
   html[lang=en] #games button[data-priv] span::after { content: " (private)"; }
@@ -202,15 +203,16 @@ while (true) {
 </div>
   <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES (Apache License 2.0). Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB). Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;, speech voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;. Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.). The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included. Images opened with “Open cartridge image” in the ≡ menu stay on this page and are not sent to the server.&lt;br&gt;“Samples” were made on this site (source included). All other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and the ROMs are provided unchanged. “Japanese ver.” games are unofficial translations made on this site. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt; (each game’s author and license are shown under its “How to play”)&lt;/small&gt;"><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">クレジット</a> (ゲームごとの 作者と ライセンスは、各ゲームの 遊び方の 下)</small></p>
 </div>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=735448dd"></script>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
+<script src="en.js?v=1b4d9885"></script>
 <script src="lang.js?v=ca354792"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=63749ca3"></script>
-<script src="chip.js?v=dd117a98"></script>
+<script src="fcjs.js?v=a4492fd2"></script>
+<script src="midi.js?v=578b129c"></script>
+<script src="chip.js?v=1356ce03"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=eae7bdf4"></script>
 <script>
@@ -332,7 +334,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '795505';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '795754';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -358,7 +360,7 @@ LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: ()
 setInterval(() => { frames = 0; }, 1000);
 const reset = () => { run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 $('go').onclick = () => LAB.started ? reset() : curRom ? runRom(curRom[0], curRom[1]) : start();
-if (!ROMIO) { document.querySelectorAll('#menu .mh, #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = false; }
+if (!ROMIO) { document.querySelectorAll('#menu .mh:not(.mh2), #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = false; }
 const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
@@ -475,6 +477,9 @@ const tabOf = () => location.hash === '#make' || /^#s=/.test(location.hash) ? 'm
 document.querySelectorAll('#tabs a, #learn a.go').forEach(a => a.onclick = e => { e.preventDefault(); tab(a.dataset.t || 'make', true); });
 addEventListener('popstate', () => tab(tabOf()));
 tab(tabOf());
+// ♪ 音: レトロ (ゲーム機の 音) と MIDI (楽器の 録音) を 切りかえる。保存は しない (BASIC-HUB と 同じ)。プログラムの sound.midi() でも かわる
+RE8MIDI.onChange = on => { $('sndb').textContent = on ? '♪ 音: MIDI (楽器の 録音)' : '♪ 音: レトロ'; $('sndb').setAttribute('aria-pressed', on); };
+$('sndb').onclick = e => { e.stopPropagation(); audio(); RE8MIDI.pref = !RE8MIDI.on; RE8MIDI.set(RE8MIDI.pref); };
 loadGames().then(route);
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
 // ZIP: 中の いちばん はじめの .nes を 取り出す (しまい方は「そのまま」と「deflate」)。中央の 目次 (central directory) を 読む

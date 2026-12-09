@@ -816,6 +816,9 @@ MSTL2: JSR MSOFF
           a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id, i >= 3); if (i >= 3) { E('LDA #0'); E('STA MWAV+' + i); }
             E('LDA #<M' + id); E('STA MPTR+' + i * 2); E('LDA #>M' + id); E('STA MPTR+' + (i * 2 + 1)); E('LDA #1'); E('STA MCNT+' + i); E('LDA #10'); E('STA MVOL+' + i); E('LDA #1'); E('STA MACT+' + i); }); return; }
         case 'bgm.stop': return E('JSR MSTOP');
+        // MIDI 音源 (仮想の 部品、midi.js): sound.midi(1) で 曲を 楽器の 録音で 鳴らす、0 で レトロ。sound.inst(パート 0〜2, GM の 番号 1〜128)
+        case 'sound.midi': if (a.length !== 1) err(n, 'sound.midi(1) か sound.midi(0) と 書きます'); return dev(23, a[0]);
+        case 'sound.inst': if (a.length !== 2) err(n, 'sound.inst(パート, 楽器の 番号) と 書きます (パート 0〜2、番号 1〜128)'); return dev(24, { type: 'BinaryExpression', operator: '+', left: { type: 'BinaryExpression', operator: '*', left: a[0], right: { type: 'Literal', value: 256 }, loc: n.loc }, right: a[1], loc: n.loc });
         case 'sound.chip': { if (a.length !== 1 || a[0].type !== 'Literal' || !(a[0].value in XID)) err(n, 'sound.chip("n163") の ように 書きます (n163・vrc6・vrc7・fds・none)'); xused = true; E('JSR MSTOP'); E('LDA #' + XID[a[0].value]); E('STA MCHIP'); return E('JSR XINIT'); }
         // うた チップ (仮想の 部品): $4018・$4019 に 歌の 文字列の 番地、$401A に 命令 (1 よみこむ・2 うたう・3 やめる)。$401A を 読むと 0 なし・1 じゅんび・2 うたえる・3 うたって いる
         // 声は ページの 側 (BASIC-HUB と 同じ utau.js、つくよみちゃん) が つくる。ゲーム機の 中の プログラムは 番地に 書くだけ

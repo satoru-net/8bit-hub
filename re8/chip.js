@@ -11,6 +11,7 @@
         12・13・17 つぎの しゃべる 速さ (1〜30)・高さ (0〜20)・音量 (0〜10)。どれも 10 が ふつう。しゃべると 10 に もどる
         18 つぎに 聞く 秒 (1〜60、はじめ 10)
         14・15 スマホの かたむき よこ・たて (-90〜90 度)・16 マウスの 右ボタン (1/0)
+        23 MIDI (引数 1) か レトロ (0)・24 楽器 (引数 = パート × 256 + GM の 番号 1〜128)。どちらも midi.js
         19 保存の なまえを えらぶ (文字列、32 バイトまで)・20 その なまえで 読む・21 その なまえで 保存 (引数)
    保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
 (() => {
@@ -170,6 +171,8 @@ const pump = async () => {
   const dev = v => {
     const s16 = x => (x << 16) >> 16;
     if (v === 22) { xon = true; return; }
+    if (v === 23) { if (window.RE8MIDI) RE8MIDI.set(arg & 1); return; }                                   // sound.midi(1/0)
+    if (v === 24) { if (window.RE8MIDI) RE8MIDI.inst(arg >> 8 & 0xFF, arg & 0xFF); return; }              // sound.inst(パート, GM の 番号)
     if (v === 1) { useTouch(); res = T.x; }
     else if (v === 2) { useTouch(); res = T.y; }
     else if (v === 3) { useTouch(); res = T.down; }
@@ -282,11 +285,13 @@ const pump = async () => {
   C.ext = sr => { const x = n163(sr) + vrc6(sr) + vrc7(sr) + fds(sr), y = x - dcx + 0.995 * dcy; dcx = x; dcy = y; return y; };
 
   /* ---- ゲーム機に つなぐ ---- */
-  C.reset = () => { xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
+  C.reset = () => { if (window.RE8MIDI) RE8MIDI.reset(); xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
     nes = n; key = k; getAc = ac;
-    const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm);
+    const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm); mm.__w0 = w0;
+    if (window.RE8MIDI) RE8MIDI.attach(n, ac);
     mm.write = (a, v) => {
+      if (a <= 0x400B && a >= 0x4000 && window.RE8MIDI && RE8MIDI.on && RE8MIDI.write(a, v)) return;   // MIDI の ときは 曲の 音を 楽器の 録音で 鳴らす (midi.js)
       // 拡張音源の 番地は、プログラムが「拡張音源を 使う」と 知らせた ($401C に 22) ときだけ 横取りする。
       // ふつうに 読みこんだ ROM は 同じ 番地 ($8000〜 など) で カセットの 中身を 切りかえる ので、そのまま 通す
       if (xon) {
