@@ -58,3 +58,5 @@ html.fc .mast nav > a:not(.post) { background: #6e1515 !important; color: #f4eed
 html.fc .mast nav > a:not(.post):hover { background: #7d1a1a !important; }
 html.fc .mast nav > a:not(.post)[aria-current] { background: #f4eedd !important; color: #8c1d1d !important; border-color: #f4eedd !important; box-shadow: 0 2px 0 #c9a227 !important; }
 html.fc .mast nav > a.post { border: 1.5px solid #e8c552 !important; }
+/* 実行 ↔ リセットで 幅が 変わらない ように (どの フォントでも 同じ 幅) */
+#go { width: 7.4em; min-width: 7.4em; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; box-sizing: border-box; }
