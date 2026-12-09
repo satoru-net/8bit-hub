@@ -197,7 +197,7 @@ while (true) {
 
   // t: せりふ / en: 英語 / at: 光らせる 場所 / code: キャラが 書く プログラム / pre: はじめに すぐ 入れる プログラム / k: 色を つけて 線で むすぶ 言葉
   // wait: 'run' は 実行されるまで 待つ / mine: 自分で かえる 番 / pose: 動き
-  const RUN = (t, en) => ({ t: t || '黄色い「▶ 実行」を おしてみて！', en: en || 'Press the yellow “▶ Run” button!', at: '#go2', wait: 'run' });
+  const RUN = (t, en) => ({ t: t || '右上の「▶ 実行」を おしてみて！', en: en || 'Press the “▶ Run” button at the top right!', at: '#go2', wait: 'run' });
   const ED = (t, en, code, k) => ({ t, en, at: '#edwrap', code, k });
   const SCR = (t, en, pose) => ({ t, en, at: '#cv', pose: pose || 'jump' });
   const MINE = (t, en, k) => ({ t, en, at: '#edwrap', wait: 'run', mine: 1, k });

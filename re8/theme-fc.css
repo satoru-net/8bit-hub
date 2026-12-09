@@ -41,3 +41,15 @@ html.fc #learn table td { border-top-color: #d6ccb4; } html.fc #learn td:first-c
 html.fc footer.sitefoot p, html.fc footer.sitefoot li, html.fc footer.sitefoot span { color: #cfc6b4; } html.fc footer.sitefoot a { color: #f1e6c8; } html.fc footer.sitefoot h3 { color: #c9a227; }
 html.fc #howto a, html.fc #howto a.url, html.fc #howto .modsrc { color: #1f5fa8; } html.fc #howto .modsrc { border-color: #b8ab90; }
 html.fc #gsort, html.fc #gsort span { color: #5a5045; } html.fc #gtabs button small { color: #7a6f60; }
+/* 作る・ツアー・そのほかの 黄色を えんじ / 金に */
+html.fc .tour-hole { border-color: #c9a227; box-shadow: 0 0 0 3px #8c1d1d, 0 0 0 200vmax #0009; }
+html.fc .tour-box canvas { background: #c9a227; }
+html.fc .ed-tool .run, html.fc #mktabs button[aria-selected=true], html.fc .mtabs button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
+html.fc .mtabs { border-bottom-color: #8c1d1d; }
+html.fc .exrun canvas, html.fc #learn canvas { border-color: #c9a227; }
+html.fc .edc textarea { caret-color: #f4eedd; }
+html.fc #pausemsg span { border-color: #c9a227; color: #f4eedd; }
+html.fc #savewin .sw { background: #f6f1e4; border-color: #8c1d1d; color: #2b2520; } html.fc #savewin .swc2 button[aria-pressed=true] { border-color: #8c1d1d; }
+html.fc #sndb[aria-pressed=true] { color: #8c1d1d; }
+html.fc #howto .vswap { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
+html.fc .steps li { background: #f6f1e4; border-color: #b8ab90; color: #2b2520; }
