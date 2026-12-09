@@ -13,7 +13,7 @@
   window.T = T;
   document.documentElement.lang = L;
   // 切りかえの ボタン (h1 の 右)
-  const h1 = document.querySelector('.mast nav') || document.querySelector('h1');
+  const h1 = document.querySelector('.mast') || document.querySelector('h1');
   if (h1) { const b = document.createElement('button'); b.id = 'langb'; b.type = 'button'; b.textContent = L === 'en' ? '日本語' : 'English';
     b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); }; h1.appendChild(b); }
   if (L !== 'en') return;
