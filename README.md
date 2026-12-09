@@ -98,7 +98,7 @@ Every game here is published **with its author's permission**. The Japanese vers
 | Folder | Game | Author | License | Link | Contents |
 |---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | `original/` + `ja/`: unofficial Japanese version |
-| `TwinDragons` | Twin Dragons (prototype) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: unofficial Japanese version |
+| `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: unofficial Japanese version |
 | `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [source](https://github.com/DineshRichard/Vaadivasal-NES), [site](https://simulatedsphere.com) | `original/` + `ja/`: unofficial Japanese version |
 | `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [source](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: a 1-player mod with a CPU opponent |
 | `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [source](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: unofficial Japanese version |

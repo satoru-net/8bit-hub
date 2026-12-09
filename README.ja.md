@@ -98,7 +98,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | フォルダ | ゲーム | 作者 | ライセンス | リンク | 中身 |
 |---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | `original/` + `ja/`: 日本語版 (非公式) |
-| `TwinDragons` | Twin Dragons (試作版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: 日本語版 (非公式) |
 | `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [ソース](https://github.com/DineshRichard/Vaadivasal-NES), [サイト](https://simulatedsphere.com) | `original/` + `ja/`: 日本語版 (非公式) |
 | `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [ソース](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: 1 人で 遊べる CPU 対戦の 改造版 (非公式) |
 | `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [ソース](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: 日本語版 (非公式) |
