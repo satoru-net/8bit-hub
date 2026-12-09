@@ -135,7 +135,7 @@
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=63749ca3"></script>
-<script src="chip.js?v=e7ebed50"></script>
+<script src="chip.js?v=25f6c854"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=58ccadee"></script>
 <script>
@@ -255,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '779522';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '779881';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;

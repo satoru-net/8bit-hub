@@ -132,16 +132,28 @@ const pump = async () => {
      zunda(0) 出さない・zunda(1) 声の ときだけ (はじめは これ)・zunda(2) いつも 出す (だまって いる ときは まばたき) */
   let zmode = 1, zkind = '', zoffT = 0, zjs = null;
   const zlib = () => zjs || (zjs = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = '/zunda.js?r=1'; s.onload = () => (window.HUB && HUB.zundaFig ? ok(HUB.zundaFig) : ng()); s.onerror = () => { zjs = null; ng(); }; document.head.appendChild(s); }));
+  // ずんだもんは 元の 絵の 大きさ (1 コマ 204×298) で 出す。zunda.js は 渡した 要素の 高さの 0.8 倍に する ので、
+  // 画面 (cv) の 右下に そろえた 高さ 373 の 見えない 要素を 渡す (画面が 大きくても 引きのばさない)
+  let zh = null;
+  const zhost = () => {
+    if (!zh) { zh = document.createElement('div'); zh.setAttribute('aria-hidden', 'true'); Object.assign(zh.style, { position: 'absolute', height: '373px', visibility: 'hidden', pointerEvents: 'none' }); }
+    if (zh.parentNode !== cv.parentNode || zh.previousSibling !== cv) cv.parentNode.insertBefore(zh, cv.nextSibling);
+    const r = cv.getBoundingClientRect(), op = zh.offsetParent, b = op && getComputedStyle(op).position !== 'static' ? op.getBoundingClientRect() : { left: -scrollX, top: -scrollY };
+    zh.style.width = r.width + 'px'; zh.style.left = r.left - b.left - (op && op !== document.body ? op.clientLeft : 0) + 'px'; zh.style.top = r.bottom - 373 - b.top - (op && op !== document.body ? op.clientTop : 0) + 'px';
+    return zh;
+  };
   const zfig = () => {
+    if (cv && zkind) zhost();
     const u = U(), singing = !!(u && u.state() === 3 && !u.over()), talk = !!(talking || queue.length);
     const k = !zmode || !cv ? '' : talk ? 'talk' + talkStyle : singing ? 'sing' : zmode === 2 ? 'idle' : '';
     if (k === zkind) { clearTimeout(zoffT); zoffT = 0; return; }
     if (!k) { if (!zoffT && zkind) zoffT = setTimeout(() => { zoffT = 0; zkind = ''; zlib().then(z => z.hide()).catch(() => {}); }, zmode ? 700 : 0); return; }   // 文と 文の あいだで ちらつかない ように すこし まつ
     clearTimeout(zoffT); zoffT = 0; zkind = k;
     zlib().then(z => { if (zkind !== k) return;
-      if (k === 'sing') z.show(() => (u && u.level ? u.level() : 0), 0, true, cv);
-      else if (k === 'idle') z.show(() => 0, 0, false, cv);
-      else z.show(talkLevel, talkStyle, false, cv); }).catch(() => {});
+      const host = zhost();
+      if (k === 'sing') z.show(() => (u && u.level ? u.level() : 0), 0, true, host);
+      else if (k === 'idle') z.show(() => 0, 0, false, host);
+      else z.show(talkLevel, talkStyle, false, host); }).catch(() => {});
   };
   setInterval(() => { if (nes) zfig(); }, 150);
 
