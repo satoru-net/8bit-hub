@@ -202,6 +202,17 @@
     .mtabs button { padding: 10px 6px; font-size: 14px; }
     #learn h2 { font-size: 16px; } #learn h3 { font-size: 14px; }
   }
+  /* フッター (BASIC-HUB の sitefoot に ならう) */
+  footer.sitefoot { margin-top: 48px; padding: 0 16px 26px; background: linear-gradient(#1d1b1700, #12110e); border-top: 3px solid #d62b20; font-size: 14px; color: #b9b2a2; }
+  .ft { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 1.7fr 1.1fr 1fr; gap: 30px 44px; padding: 36px 0 28px; }
+  .ft-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #f1ecdf !important; } .ft-logo b { display: block; font-size: 18px; line-height: 1.3; } .ft-logo small { color: #8f8878; font-size: 12.5px; }
+  .ft-mark { width: 52px; height: 44px; white-space: nowrap; border-radius: 10px; background: #000; border: 2px solid #ffd23f; display: grid; place-items: center; font: 800 13px/1 system-ui; color: #fff; letter-spacing: -.02em; } .ft-mark b { display: inline !important; font-size: 13px !important; line-height: 1 !important; color: #ffd23f; }
+  .ft-about p { margin: 14px 0 0; line-height: 1.8; } .ft-about p a { color: #9fc5ff; text-decoration: none; }
+  .ft-col h3 { margin: 4px 0 12px; font-size: 12px; letter-spacing: .08em; color: #ffd23f; }
+  .ft-col a { display: flex; align-items: center; gap: 8px; padding: 5px 0; color: #f1ecdf; text-decoration: none; } .ft-col a:hover { text-decoration: underline; }
+  .ft-col img { border-radius: 3px; background: #000; object-fit: cover; flex: none; image-rendering: pixelated; }
+  .ft-btm { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
+  @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
 </head>
 <body>
@@ -432,8 +443,13 @@ while (true) {
   <p data-en="Every sample game on the Play tab has its program. Choose a game and open the source link under How to play.">遊ぶ タブの サンプルの ゲームは、どれも プログラムが 見られます。ゲームを えらんで、遊び方の 下の ソースの リンクから 開きます。</p>
   <a class="go" href="/#make" data-en="＋ Start making">＋ 作って みる</a>
 </div>
-  <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES · Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt; · Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt; · Live2D: Zundamon. No programs, graphics or sound from console makers are included. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt;&lt;/small&gt;"><small class="c">エミュレータ: JSNES・歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>・声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>・Live2D: ずんだもん。ゲーム機メーカーの プログラム・絵・音は 入って いません。<a href="roms/CREDITS.txt">クレジット</a></small></p>
 </div>
+<footer class="sitefoot"><div class="ft">
+  <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>RE<b>-8</b></span></span><span><b>RE-8</b><small>emu.satoru.net</small></span></a>
+    <p data-en="An 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
+  <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
+  <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
+</div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="en.js?v=f67674da"></script>
 <script src="lang.js?v=4a197662"></script>
@@ -580,7 +596,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '798347';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '798389';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
