@@ -251,7 +251,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775040';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '775181';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -443,10 +443,16 @@ const PHOTO = (() => {
     return both(c, g, rom);
   }
   // JPEG は もよう つき。PNG は もよう なしで 色の いちばん 下の けたに かくす (入りきらない ときは 作らない)
-  async function both(c, g, rom) { const jpg = await jpeg(c, rom), fits = (12 + rom.length) * 8 <= c.width * c.height * 3; return { jpg, png: fits ? () => hide(c, g, rom) : null }; }
-  function hide(c, g, rom) {
-    const head = new Uint8Array(12), all = new Uint8Array(12 + rom.length), w = c.width, h = c.height;
-    head.set([0x52, 0x45, 0x38, 0x50]); new DataView(head.buffer).setUint32(4, rom.length); new DataView(head.buffer).setUint32(8, crc(rom)); all.set(head); all.set(rom, 12);
+  // PNG は 縮めた ROM を かくす ("RE8Z")。絵に 入りきらない ときは 絵を 2 倍・3 倍… に 大きく する (ドットは そのまま)
+  async function both(c, g, rom) {
+    const jpg = await jpeg(c, rom), z = await zip(rom, 'c'), data = z && z.length < rom.length ? z : rom, magic = data === rom ? 'RE8P' : 'RE8Z';
+    let k = 1; while ((12 + data.length) * 8 > c.width * k * c.height * k * 3) k++;
+    if (c.width * k * c.height * k > 16e6) return { jpg, png: null };
+    return { jpg, png: () => { let cc = c, gg = g; if (k > 1) { cc = document.createElement('canvas'); cc.width = c.width * k; cc.height = c.height * k; gg = cc.getContext('2d', { willReadFrequently: true }); gg.imageSmoothingEnabled = false; gg.drawImage(c, 0, 0, cc.width, cc.height); } return hide(cc, gg, data, rom, magic); } };
+  }
+  function hide(c, g, data, rom, magic) {
+    const head = new Uint8Array(12), all = new Uint8Array(12 + data.length), w = c.width, h = c.height;
+    head.set([...magic].map(x => x.charCodeAt(0))); new DataView(head.buffer).setUint32(4, data.length); new DataView(head.buffer).setUint32(8, crc(rom)); all.set(head); all.set(data, 12);
     const id = g.getImageData(0, 0, w, h), p = id.data; let bit = 0;
     for (let i = 0; i < p.length; i += 4) { p[i + 3] = 255; for (let ch = 0; ch < 3; ch++, bit++) { if (bit >= all.length * 8) continue; p[i + ch] = p[i + ch] & 0xFE | all[bit >> 3] >> (7 - (bit & 7)) & 1; } }
     g.putImageData(id, 0, 0);
@@ -508,7 +514,8 @@ const PHOTO = (() => {
   function look(c, g, pn) {
     const atTop = pn && pn.y0 < 16, t = atTop ? pn.end : 0, ph = atTop ? pn.bottom - pn.end : pn ? pn.y0 - 8 : c.height, o = document.createElement('canvas'); o.width = 256; o.height = 192; const og = o.getContext('2d');
     let col = '#c8412f';
-    if (c.width === 640 && ph === 520) { const d = g.getImageData(14, t + 260, 1, 1).data; col = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; og.imageSmoothingEnabled = false; og.drawImage(c, 70.4, t + 64, 499.2, 374.4, 0, 0, 256, 192); }
+const k = c.width / 640;
+    if (k >= 1 && k === Math.floor(k) && ph === 520 * k) { const d = g.getImageData(14 * k, t + 260 * k, 1, 1).data; col = 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')'; og.imageSmoothingEnabled = false; og.drawImage(c, 70.4 * k, t + 64 * k, 499.2 * k, 374.4 * k, 0, 0, 256, 192); }
     else { const w = Math.min(c.width, ph * 4 / 3), h = w * 3 / 4; og.drawImage(c, (c.width - w) / 2, t + (ph - h) / 2, w, h, 0, 0, 256, 192); }
     return { label: o.toDataURL(), col };
   }
@@ -522,9 +529,9 @@ const PHOTO = (() => {
     if (!rom && bad) throw new Error('crc');
     if (rom) return Object.assign(rom, look(c, g, pn));
     const read = (from, n) => { const o = new Uint8Array(n); for (let j = 0; j < n * 8; j++) { const b = from * 8 + j, px = Math.floor(b / 3) * 4 + b % 3; if (px >= p.length) return null; o[j >> 3] |= (p[px] & 1) << (7 - (j & 7)); } return o; };
-    const h = read(0, 12); if (!h || String.fromCharCode(...h.slice(0, 4)) !== 'RE8P') return null;
-    const v = new DataView(h.buffer), n = v.getUint32(4); if (n < 16 || n > 1 << 20) return null;
-    rom = read(12, n); if (!rom || crc(rom) !== v.getUint32(8)) throw new Error('crc');
+    const h = read(0, 12), mg = h && String.fromCharCode(...h.slice(0, 4)); if (mg !== 'RE8P' && mg !== 'RE8Z') return null;
+    const v = new DataView(h.buffer), n = v.getUint32(4); if (n < 16 || n > 1 << 23) return null;
+    rom = read(12, n); if (rom && mg === 'RE8Z') rom = await zip(rom, 'd'); if (!rom || crc(rom) !== v.getUint32(8)) throw new Error('crc');
     return Object.assign(rom, look(c, g, null));
   }
   // カセットの 絵: 一覧の カセットと 同じ 形。ラベルは いまの 画面、下に 名前。この 絵の 中に ROM が 入る
