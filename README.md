@@ -13,7 +13,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `re8/` | サイトの 本体 (emu.satoru.net に 置いて いる もの そのまま) |
 | `samples/` | 自作の ゲームの ソース |
 | `tools/` | サンプルを コマンドで ROM に する 道具 |
-| `ja/` | この サイトで 作った 日本語版の ソース。作者の 元の ソースも いっしょに 入れて あります (ライセンスは それぞれの フォルダの `LICENSE`) |
+| `permitted/` | 作者の 許可を 得た ゲーム。`permitted/<題名>/original/` に 作者の 元の ソース、`ja/` に この サイトで 作った 日本語版 (ライセンスは それぞれの フォルダの `LICENSE`) |
 
 ## re8/
 
@@ -85,8 +85,8 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 - `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
 
-## ja/
+## permitted/
 
 | フォルダ | 中身 |
 |---|---|
-| `ja/ghostsgraves/` | Ghosts And Graves 日本語版 (非公式)。元の ゲームは [Anthony Bongers さん](https://bongers.ca/) の [Ghosts And Graves](https://github.com/AnthonyBongers/GhostsAndGraves) (The Unlicense)。作者の 許可を もらって 訳しました。`original/` に 作者の 元の ソース、`ja/gg_ja.py` に 日本語版を 作る スクリプト |
+| `permitted/GhostsAndGraves/` | Ghosts And Graves。作者は [Anthony Bongers さん](https://bongers.ca/) ([GitHub](https://github.com/AnthonyBongers/GhostsAndGraves)、The Unlicense)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) の ROM と 作る スクリプト |

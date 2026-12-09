@@ -14,18 +14,18 @@ NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に �
 | 場所 | 何か |
 |---|---|
 | `original/` | 作者の 元の ソース (GitHub の タグ `release_1.0.3` を そのまま)。ライセンスは `original/LICENSE` |
-| `rom/ghostsgraves.nes` | 元の ROM (release 1.0.3) |
-| `rom/ghostsgraves_ja.nes` | 日本語版の ROM |
+| `original/ghostsgraves.nes` | 元の ROM (release 1.0.3) |
+| `ja/ghostsgraves_ja.nes` | 日本語版の ROM |
 | `ja/gg_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
 ```
-python3 ja/gg_ja.py rom/ghostsgraves_ja.nes
+python3 ja/gg_ja.py ja/ghostsgraves_ja.nes
 ```
 
-元の ROM (`rom/ghostsgraves.nes`、md5 `c4c595891e98a420384c9a45e711a392`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+元の ROM (`original/ghostsgraves.nes`、md5 `c4c595891e98a420384c9a45e711a392`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
 
 - 遊び方の 14 ページと 全面クリアの 画面: 名前表 (RLE) を ほどいて 英語の 文字を 消し、かなを 書いて もどす
 - 英語の 文字の タイル (A〜Z) を かなの タイルに 使う

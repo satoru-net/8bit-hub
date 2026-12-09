@@ -12,7 +12,7 @@
 import sys, json, hashlib, subprocess
 import os
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROM = os.path.join(HERE, '..', 'rom', 'ghostsgraves.nes')   # 元の ROM (release 1.0.3)
+ROM = os.path.join(HERE, '..', 'original', 'ghostsgraves.nes')   # 元の ROM (release 1.0.3)
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'ghostsgraves_ja.nes'
 d = bytearray(open(ROM, 'rb').read())
 assert hashlib.md5(d).hexdigest() == 'c4c595891e98a420384c9a45e711a392', '元の ROM が ちがう (release 1.0.3 の もの)'
