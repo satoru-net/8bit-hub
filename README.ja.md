@@ -1,11 +1,11 @@
-# 8BIT-HUB / RE-8 (日本語)
+# 8BIT-HUB / RE-8
 
 English: [README.md](README.md)
 
 [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
-> **本体は gitcode** ( https://git.satoru.net/emu-bit8-game/source/ ) です。GitHub ( https://github.com/satoru-net/8bit-hub ) は 自動で 同じ 中身に なる コピー です。
-> The main repository is on gitcode; the GitHub repository is an automatic mirror.
+> **本体は gitcode** です: https://git.satoru.net/emu-bit8-game/source/
+> GitHub ( https://github.com/satoru-net/8bit-hub ) は、自動で 同じ 中身に なる コピー です。
 
 RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
 プログラムは JavaScript (使える ものを しぼった もの) で 書き、RE-8 の コンパイラが 6502 の 機械語の ROM に します。
@@ -57,7 +57,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 ページで:
 
 1. https://8bit-hub.satoru.net/ を 開く
-2. ≡ の メニューから プログラムの 画面に して、ファイルの 中身を はりつける
+2. 「＋ 作る」を 開いて、ファイルの 中身を はりつける
 3. ▶ 実行
 
 コマンドで ROM に する (node が いります):
@@ -75,7 +75,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 - 仮想の 部品 (ゲーム機の あいて いる 番地 $4018〜$401E に つないだ もの。声などは ページの 側が つくる):
   - うた: `sing.load("歌詞つきの MML")` `sing.state()` `sing.go()` `sing.stop()`
   - 読み上げ: `talk("ことば", 速さ, 高さ, 音量)` (速さ 1〜30・高さ 0〜20・音量 0〜10、どれも 10 が ふつうで 省ける) `talk.wait()` `talk.state()` `talk.stop()`
-  - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()` `touch.right()` (マウスの 右ボタン)
+  - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()` `touch.right()` (マウスの 右ボタン)、`touch.lock(n)` (スマホで ページを 止めて、画面 全体を タッチの 板に する)
   - スマホの かたむき: `tilt.x()` `tilt.y()` (-90〜90 度)
   - 保存: `keep.save(番号, 数)` `keep.load(番号)`、なまえでも `keep.save("なまえ", 数)` `keep.load("なまえ")`
   - そのほか: `rumble(コマ数)` `menu(よこ, たて, "A,B,C")` `listen("はい,いいえ", 秒)` (秒は 省くと 10)
@@ -89,20 +89,37 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
+- `permitted/`: それぞれの ゲームの ライセンス (各 フォルダの `LICENSE`)
 
 ## permitted/
 
-全部の 一覧 (26 本) は [README.md](README.md) の permitted/ の 表に あります。下は その 一部 です。
+ここの ゲームは どれも、**作者の 許可を もらって** のせて います。日本語版と 改造版は、作者の 許可を もらって この サイトが 作った **非公式** の もの です (元の 作者が 作った もの では ありません)。
 
-| フォルダ | 中身 |
-|---|---|
-| `permitted/GhostsAndGraves/` | Ghosts And Graves。作者は [Anthony Bongers さん](https://bongers.ca/) ([GitHub](https://github.com/AnthonyBongers/GhostsAndGraves)、The Unlicense)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) の ROM と 作る スクリプト |
-| `permitted/TwinDragons/` | Twin Dragons (試作版)。作者は Antonio Montes さん ([Garydos](https://github.com/Garydos/twin-dragons-nes)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/Vaadivasal/` | Vaadivasal。作者は Dinesh Richard さん ([simulatedsphere.com](https://simulatedsphere.com)、[GitHub](https://github.com/DineshRichard/Vaadivasal-NES)、MIT)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/TableTennis/` | 8-Bit Table Tennis。作者は Michael Billington さん ([GitHub](https://github.com/mike42/8bit-table-tennis)、MIT)。`original/` に 作者の 元の ソースと ROM、`cpu/` に 1 人で 遊べる CPU 対戦の 改造版 (非公式、作者の 許可 あり) |
-| `permitted/Dushlan/` | Dúshlán。作者は Peter McQuillan さん ([GitHub](https://github.com/soiaf/Dushlan)、BSD 3 条項)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/OpenNESPong/`・`OpenNESSnake/`・`OpenNESBreakout/` | openNES の 3 本。作者は Sebastian Dine さん ([GitHub](https://github.com/sebastiandine)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/Petris/` | Petris。作者は Mark T. Tomczak さん ([GitHub](https://github.com/fixermark/petris)、MIT)。`original/` に 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/AirHockey/` | Air Hockey。作者は Brandon Thacker さん ([GitHub](https://github.com/BThacker/nes_air_hockey_public)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
-| `permitted/FINes/` | FINes。作者は Adam Gastineau さん ([GitHub](https://github.com/agg23/FINes)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
-| `permitted/Gruniozerca/` | Gruniożerca。作者は Łukasz Kur さん・Ryszard Brzukała さん ([GitHub](https://github.com/arhneu/gruniozerca)、Unlicense、音楽は Ozzed さん CC BY-SA 3.0)。`original/` と `ja/` (非公式、Arkadiusz Kamiński さんの 許可 あり) |
+| フォルダ | ゲーム | 作者 | ライセンス | リンク | 中身 |
+|---|---|---|---|---|---|
+| `permitted/GhostsAndGraves/` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/TwinDragons/` | Twin Dragons (試作版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Vaadivasal/` | Vaadivasal | Dinesh Richard | MIT | [ソース](https://github.com/DineshRichard/Vaadivasal-NES), [サイト](https://simulatedsphere.com) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/TableTennis/` | 8-Bit Table Tennis | Michael Billington | MIT | [ソース](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: 1 人で 遊べる CPU 対戦の 改造版 (非公式) |
+| `permitted/Dushlan/` | Dúshlán | Peter McQuillan | BSD 3-Clause | [ソース](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/OpenNESPong/` | Pong | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Pong) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/OpenNESSnake/` | Snake | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Snake) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/OpenNESBreakout/` | Breakout | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Breakout) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Petris/` | Petris | Mark T. Tomczak | MIT | [ソース](https://github.com/fixermark/petris) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/AirHockey/` | Air Hockey | Brandon Thacker (音楽: Grayson Solis) | MIT | [ソース](https://github.com/BThacker/nes_air_hockey_public) | `original/` + `ja/` と `fix/`: CPU が 止まる バグの 直し |
+| `permitted/FINes/` | FINes | Adam Gastineau | MIT | [ソース](https://github.com/agg23/FINes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Gruniozerca/` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (音楽: Ozzed, CC BY-SA 3.0) | Unlicense (パブリックドメイン) | [ソース](https://github.com/arhneu/gruniozerca) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Annalog/` | Annalog | Matthew D. Steele | GPL v3 | [ソース](https://github.com/mdsteele/annalog), [サイト](https://mdsteele.games/annalog/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Codemaster/` | Codemaster | Daniel Vukelich | GPL v3 | [ソース](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Waddles/` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/waddles-the-duck/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/FluffySpaceEscape/` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/ld40/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/DreamDogDilemma/` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/FelineFloodFiasco/` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/MissingLands/` | Missing Lands | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/missing-lands/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/ThroughDimensions/` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/through-dimensions/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/ClosingIn/` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/daring-escape/) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Depths/` | Depths | IGW Games (Sarah Parker) | MIT | [サイト](https://depths.nes.science) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/JezNES/` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/SnakeNES/` | Snake NES | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/Rainfall/` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | `original/` + `ja/`: 日本語版 (非公式) |
+| `permitted/LinearCollision/` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | `original/` + `ja/`: 日本語版 (非公式) |
