@@ -4,7 +4,7 @@
 #   POST … 1 本の 同意の 記録を 書きかえ、公開する ファイルを pub/ に 作り直す
 # 公開するのは 同意が「ok」の ゲームだけ。nginx は /roms/・/thumb/・/card/ を まず pub/ から 探し、なければ id/pw を 求める
 # コマンドで 作り直す とき: python3 admin.cgi --publish (root で 走らせたら chown -R nginx: pub data を 忘れずに)
-import fcntl, json, os, re, sys, time
+import fcntl, importlib.machinery, json, os, re, sys, time
 from pathlib import Path
 
 L = Path(__file__).resolve().parent
@@ -43,8 +43,8 @@ Singing, speech, Zundamon, touch and saving are virtual parts of this site, atta
 Images opened with "Open cartridge image" in the ≡ menu stay on the page and are not sent to the server.
 ≡ の「カセットの 絵を 開く」で 選んだ 絵は 画面の 中だけで 動き、サーバーには 送りません。
 
-"Samples" were made on this site (source included). Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.); the ROMs are unchanged. "Japanese ver." games are unofficial translations made on this site.
-「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは 作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。
+"Samples" were made on this site (source included). Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and are listed only with their authors' permission. ROMs are unchanged unless noted; "Japanese ver." games and mods are unofficial versions made on this site with the author's permission.
+「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは 作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、作者の 許可を もらって のせて います。ことわりが ない かぎり ROM は そのまま です。「日本語版」と 改造版は、作者の 許可を もらって この サイトで 作った 非公式の 版です。
 
 The copyright of each game belongs to its author.
 各ゲームの 著作権は、それぞれの ゲームの 作者に あります。
@@ -92,6 +92,14 @@ def publish(cat, con):
     return len(ok)
 
 
+def uposts():
+    import sqlite3
+    if not (DATA / 'hub8.sqlite').exists():
+        return []
+    con = sqlite3.connect(DATA / 'hub8.sqlite', timeout=10); con.row_factory = sqlite3.Row
+    return [dict(r) for r in con.execute('SELECT p.slug, p.title, p.source_public, p.license, p.created, p.updated, u.name FROM posts p JOIN users u ON u.uid=p.uid WHERE p.deleted=0 ORDER BY p.created DESC LIMIT 500')]
+
+
 def send(v, status='200 OK'):
     b = json.dumps(v, ensure_ascii=False).encode()
     sys.stdout.buffer.write(f'Status: {status}\r\nContent-Type: application/json; charset=utf-8\r\nCache-Control: no-store\r\n'
@@ -103,6 +111,8 @@ def main():
         print(publish(jread(DATA / 'catalog.json', {'games': []}), jread(DATA / 'consent.json', {})), '本 公開')
         return
     m = os.environ.get('REQUEST_METHOD', 'GET')
+    if m == 'GET' and 'uposts' in os.environ.get('QUERY_STRING', ''):   # みんなの ゲーム (hub.cgi の 投稿) の 一覧
+        return send({'posts': uposts()})
     if m == 'GET':
         return send({'catalog': jread(DATA / 'catalog.json', {'games': []}), 'consent': jread(DATA / 'consent.json', {}), 'status': STATUS, 'show_all': bool(jread(DATA / 'settings.json', {}).get('show_all'))})
     # ほかの サイトから 送らせない (id/pw は ブラウザが 自動で つけるので): 自前の ヘッダーと JSON を 求める
@@ -113,6 +123,18 @@ def main():
         req = json.loads(sys.stdin.buffer.read(min(n, 20000)).decode())
     except Exception:
         return send({'error': 'bad json'}, '400 Bad Request')
+    if 'udel' in req:   # みんなの ゲームを 管理する 人が 消す
+        import sqlite3
+        con = sqlite3.connect(DATA / 'hub8.sqlite', timeout=10); con.row_factory = sqlite3.Row
+        r = con.execute('SELECT * FROM posts WHERE slug=? AND deleted=0', (str(req['udel'])[:10],)).fetchone()
+        if not r:
+            return send({'error': 'no such post'}, '404 Not Found')
+        sys.path.insert(0, str(L)); import importlib.util
+        spec = importlib.util.spec_from_file_location('hub8', str(L / 'hub.cgi'), loader=importlib.machinery.SourceFileLoader('hub8', str(L / 'hub.cgi')))
+        h = importlib.util.module_from_spec(spec); spec.loader.exec_module(h); h.delete_post(con, r)
+        with open(DATA / 'log.txt', 'a', encoding='utf-8') as f:
+            f.write(json.dumps({'t': time.strftime('%Y-%m-%d %H:%M'), 'udel': r['slug'], 'title': r['title']}, ensure_ascii=False) + '\n')
+        return send({'ok': True})
     with open(DATA / '.lock', 'w') as lk:
         fcntl.flock(lk, fcntl.LOCK_EX)
         if 'show_all' in req:   # 全部 出す・同意の ものだけ の 切りかえ

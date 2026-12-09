@@ -1,0 +1,226 @@
+// 8BIT-HUB の ログインと 投稿 (2026-12-10)。サーバーは hub.cgi (/hub・/auth・/p/<ID>・/u/<ID>)
+// ログインは BASIC-HUB の ID (SSO)。投稿した ゲームは サーバーで ROM に して おき、遊ぶ ときは ROM だけを ゲーム機に 入れる
+// (ページの JavaScript と しては 動かさない)。ソース 非公開の 作品の プログラムは、作者 本人に しか 返って こない
+(() => {
+  'use strict';
+  const H = { me: null, list: [], more: false, cur: null, edit: null };
+  window.HUB8 = H;
+  const tt = s => (window.T ? T(s) : s);
+  const ea = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const GEN = ['アクション', 'シューティング', 'パズル', '探検・RPG・育てる', 'スポーツ・対戦', 'ヘビ・ブロックくずし', '音楽・歌', 'ボードゲーム'];
+  const LIC = { 'MIT': 'MIT', 'CC0-1.0': 'CC0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0' };
+  const LICURL = { 'MIT': 'https://opensource.org/license/mit', 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
+  const COLS = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'];
+  const api = async (q, body) => {
+    const r = await fetch('/hub?' + new URLSearchParams(q), body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), credentials: 'same-origin' } : { cache: 'no-store', credentials: 'same-origin' });
+    let d = {}; try { d = await r.json(); } catch (_) { d = { error: tt('サーバーで エラーが 起きました') }; }
+    d._status = r.status; return d;
+  };
+  // BASIC-HUB と 同じ アイコン (16×16 の 色番号、なければ ID から 作る)
+  const PAL = ['#000000', '#5555ff', '#ff5555', '#ff55ff', '#55ff55', '#55ffff', '#ffff55', '#ffffff', '#1f2a6b', '#8b1a1a', '#7b4a26', '#ffb27a', '#1c7a3a', '#888888', '#c8c8c8', '#ff9a1f'];
+  const avatar = (name, size, icon) => {
+    if (/^[0-9a-f]{256}$/.test(icon || '')) { let r = '';
+      for (let y = 0; y < 16; y++) for (let x = 0, w; x < 16; x += w) { const c = icon[y * 16 + x]; w = 1; while (x + w < 16 && icon[y * 16 + x + w] === c) w++; r += `<rect x="${x}" y="${y}" width="${w}" height="1" fill="${PAL[parseInt(c, 16)]}"/>`; }
+      return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`; }
+    let h = 2166136261; for (const c of String(name)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const fg = ['#5555ff', '#ff5555', '#ff55ff', '#55ff55', '#55ffff', '#ffff55', '#ffaa00'][h % 7]; let rects = '';
+    for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; if (h & 1) { rects += `<rect x="${x + 1}" y="${y + 1}" width="1" height="1"/>`; if (x < 2) rects += `<rect x="${5 - x}" y="${y + 1}" width="1" height="1"/>`; } }
+    return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect width="7" height="7" fill="#14130f"/><g fill="${fg}">${rects}</g></svg>`; };
+  const loginUrl = (back, isNew) => '/auth/login?' + new URLSearchParams(Object.assign({ back: back || (location.pathname + location.hash) }, isNew ? { new: '1' } : {}));
+
+  // ───── ヘッダー: ログイン / 自分の アイコン ─────
+  const mast = document.querySelector('.mast');
+  const acct = document.createElement('div'); acct.id = 'acct'; mast.appendChild(acct);
+  const lb = document.getElementById('langb'); if (lb) acct.appendChild(lb);
+  const umenu = document.createElement('div'); umenu.id = 'umenu'; umenu.hidden = true; document.body.appendChild(umenu);
+  function drawAcct() {
+    const old = acct.querySelector('.who'); if (old) old.remove();
+    const w = document.createElement(H.me ? 'button' : 'a'); w.className = 'who';
+    if (H.me) { w.type = 'button'; w.setAttribute('aria-haspopup', 'true'); w.setAttribute('aria-expanded', 'false'); w.innerHTML = avatar(H.me.name, 22, H.me.icon) + '<span></span>'; w.querySelector('span').textContent = H.me.display || H.me.name; w.title = '@' + H.me.name;
+      w.onclick = e => { e.stopPropagation(); const on = umenu.hidden; umenu.hidden = !on; w.setAttribute('aria-expanded', on); if (on) { const r = w.getBoundingClientRect(); umenu.style.top = (r.bottom + scrollY + 6) + 'px'; umenu.style.left = Math.max(8, r.right + scrollX - umenu.offsetWidth) + 'px'; } };
+      umenu.innerHTML = `<a href="/u/${ea(H.me.name)}"><span>自分の ゲーム</span></a><a href="https://basic-hub.satoru.net/u/${ea(H.me.name)}/" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a><button type="button" data-out="1"><span>ログアウト</span></button>`;
+    } else { w.href = loginUrl(); w.textContent = 'ログイン'; w.onclick = () => saveDraft(); }
+    acct.insertBefore(w, acct.firstChild);
+  }
+  umenu.onclick = async e => { const b = e.target.closest('[data-out]'); if (!b) return; await api({ a: 'logout' }, {}); location.reload(); };
+  addEventListener('click', e => { if (!umenu.hidden && !umenu.contains(e.target)) { umenu.hidden = true; const w = acct.querySelector('.who'); if (w) w.setAttribute('aria-expanded', 'false'); } });
+
+  // ───── 遊ぶ: みんなの ゲーム ─────
+  const up = document.createElement('div'); up.id = 'uplay';
+  up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなの ゲーム</span> <small class="ucount"></small></h2>' +
+    '<p class="usub"><span>RE-8 で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
+    '<div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
+  const pl = document.getElementById('playlist'); pl.insertBefore(up, pl.firstChild);
+  up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
+  const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
+  const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = p.genre; b.style.setProperty('--c', colorOf(p.id));
+    b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
+      (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
+      `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span>`;
+    b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.display || p.name; return b; };
+  let listUser = null;
+  async function loadList(more) {
+    const q = { a: 'list', offset: more ? H.list.length : 0 }; if (listUser) q.user = listUser;
+    const d = await api(q); if (!d.posts) return;
+    H.list = more ? H.list.concat(d.posts) : d.posts; H.more = d.more;
+    const g = document.getElementById('ugames'); if (!more) g.innerHTML = '';
+    d.posts.forEach(p => g.appendChild(card(p)));
+    up.querySelector('.ucount').textContent = '(' + H.list.length + (H.more ? '+' : '') + ')';
+    document.getElementById('unone').hidden = H.list.length > 0; up.querySelector('.umore').hidden = !H.more;
+    if (H.cur) mark(H.cur.id);
+  }
+  document.getElementById('umore').onclick = () => loadList(true);
+  const mark = id => document.querySelectorAll('#ugames button').forEach(x => x.classList.toggle('cur', x.dataset.slug === id));
+  document.getElementById('ugames').onclick = e => { const b = e.target.closest('button[data-slug]'); if (b) pickPost(b.dataset.slug, b).then(() => LAB.toTop && LAB.toTop()); };
+  // 公開ゲームを えらんだら、こちらの 印は 消す
+  document.getElementById('games').addEventListener('click', () => { H.cur = null; mark(null); }, true);
+  document.getElementById('menu').addEventListener('click', () => { H.cur = null; mark(null); }, true);
+
+  // 人の ページ (/u/ID)
+  async function userPage(name) {
+    const d = await api({ a: 'user', name }); const h = document.getElementById('uhead');
+    if (d.error) { h.innerHTML = '<p class="uerr"></p>'; h.firstChild.textContent = tt(d.error); h.hidden = false; return; }
+    h.innerHTML = `<div class="uprof">${avatar(d.name, 48, d.icon)}<div><b class="ud"></b> <small>@${ea(d.name)}</small><br><a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a> · <a href="/" class="uall"><span>みんなの ゲーム</span></a></div></div>`;
+    h.querySelector('.ud').textContent = d.display; h.hidden = false;
+    document.getElementById('utitle').textContent = tt('この 人の ゲーム');
+    document.title = d.display + ' (@' + d.name + ') | 8BIT-HUB';
+  }
+
+  // ───── 作品を 遊ぶ ─────
+  const showInfo = p => {
+    const box = document.getElementById('howto'), lic = p.source_public ? (LIC[p.license] || p.license) : '';
+    const by = `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>`;
+    box.innerHTML = '<h3 class="uh"></h3><p class="ua"></p>' +
+      `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` +
+      (p.from ? (p.from.deleted ? '<span class="ln"><span>元の 作品:</span> <span>(消されました)</span></span>' : `<span class="ln"><span>元の 作品:</span> <a href="/p/${ea(p.from.id)}" class="ufrom"></a> <small>@${ea(p.from.name)}</small></span>`) : '') +
+      (p.source_public ? `<span class="ln"><span>ライセンス:</span> <a href="${LICURL[p.license] || '#'}" target="_blank" rel="noopener noreferrer">${ea(lic)}</a></span>` : '<span class="ln"><span>ソースは 非公開です (ROM だけ 遊べます)</span></span>') + '</p>' +
+      '<div class="uact"></div><pre class="usrc" hidden></pre>' +
+      (p.kids && p.kids.length ? '<p class="s ukids"><span>この 作品を 改造した ゲーム:</span> ' + p.kids.map(k => `<a href="/p/${ea(k.id)}"></a>`).join(' · ') + '</p>' : '');
+    box.querySelector('.uh').textContent = p.title; box.querySelector('.ua').textContent = p.about || '';
+    box.querySelector('.ua').hidden = !p.about; box.querySelector('.bn').textContent = (p.display || p.name) + ' @' + p.name;
+    if (p.from && !p.from.deleted) box.querySelector('.ufrom').textContent = p.from.title;
+    if (p.kids) box.querySelectorAll('.ukids a').forEach((a, i) => { a.textContent = p.kids[i].title; });
+    const act = box.querySelector('.uact'), btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
+    if (p.code !== undefined && (p.source_public || p.mine)) {
+      const v = btn('ソースを 見る', () => { const pre = box.querySelector('.usrc'); pre.hidden = !pre.hidden; if (!pre.textContent) pre.textContent = p.code; v.setAttribute('aria-expanded', !pre.hidden); });
+      const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/hub?a=src&id=' + p.id; a.setAttribute('download', 're8-' + p.id + '.js'); a.innerHTML = '<span>ダウンロード (.js)</span>'; act.appendChild(a);
+      if (p.mine) btn('作る で 開いて 編集', () => openEditor(p, 'edit'), 'red');
+      if (p.source_public && !p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'), 'red');
+      if (p.source_public && p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'));
+    }
+    if (p.mine) btn('削除', async () => { if (!confirm(tt('この ゲームを 消します。よろしいですか?'))) return; const d = await api({ a: 'delete' }, { id: p.id }); if (d.error) return alert(tt(d.error)); location.href = '/'; }, 'del');
+    box.hidden = false;
+  };
+  const showTitle = p => { const g = document.getElementById('gtitle'), pp = document.querySelector('#player > p'); if (!g) return;
+    g.querySelector('h2').textContent = p.title;
+    g.querySelector('.gm').innerHTML = `<span class="gg"></span><span class="ub">${avatar(p.name, 14, p.icon)} <span class="bn"></span></span>` + (p.source_public ? `<span class="oss"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</span>` : '');
+    g.querySelector('.gg').textContent = tt(GEN[p.genre] || ''); g.querySelector('.bn').textContent = p.display || p.name;
+    g.hidden = false; if (pp) pp.hidden = true; };
+  async function pickPost(id, b, fly = true) {
+    const playing = !!(LAB.started && nes);
+    markGame(null); H.cur = { id }; mark(id); document.getElementById('err').textContent = '';
+    try { history.replaceState(null, '', '/p/' + id); } catch (_) {}
+    const ani = fly && b ? insertCart(b) : null;
+    try {
+      const d = await api({ a: 'get', id }); if (d.error) throw new Error(tt(d.error)); H.cur = d;
+      const r = await fetch('/hub?a=rom&id=' + id + '&v=' + d.updated); if (!r.ok) throw new Error(r.status);
+      const u = new Uint8Array(await r.arrayBuffer()); await ani;
+      document.title = d.title + ' | 8BIT-HUB'; showTitle(d); showInfo(d);
+      const label = d.title; curRom = [u, label]; document.body.classList.add('rom-mode'); document.getElementById('toprog').hidden = false;
+      const im = b ? b.querySelector('img') : '/uthumb/' + id + '.png?v=' + d.thumb;
+      if (playing) runRom(u, label); else tapShow(() => runRom(u, label), im, label);
+    } catch (x) { await ani; document.getElementById('err').textContent = tt('読みこめません:') + ' ' + x.message; }
+  }
+
+  // ───── 作る: 投稿・編集・改造 ─────
+  const tool = document.querySelector('.ed-tool'), pb = document.createElement('button');
+  pb.type = 'button'; pb.id = 'postbtn'; pb.innerHTML = '<span>⇪ 投稿する</span>'; tool.insertBefore(pb, document.getElementById('go2'));
+  const ebar = document.createElement('div'); ebar.id = 'ebar'; ebar.hidden = true; const edw = document.getElementById('edwrap'); edw.parentNode.insertBefore(ebar, edw);
+  const KEY = 'h8-edit', DRAFT = 'h8-draft';
+  const setEdit = e => { H.edit = e; try { e ? sessionStorage.setItem(KEY, JSON.stringify(e)) : sessionStorage.removeItem(KEY); } catch (_) {} drawEbar(); };
+  function drawEbar() { const e = H.edit; ebar.hidden = !e; pb.firstChild.textContent = tt(e && e.mode === 'edit' ? '⇪ 更新する' : '⇪ 投稿する'); if (!e) return;
+    ebar.innerHTML = `<span class="em"></span> <a href="/p/${ea(e.mode === 'edit' ? e.id : e.from)}" class="et"></a> <button type="button" class="x" aria-label="${ea(tt('やめる'))}">×</button>`;
+    ebar.querySelector('.em').textContent = tt(e.mode === 'edit' ? '編集中:' : '改造中 (元の 作品):'); ebar.querySelector('.et').textContent = e.title;
+    ebar.querySelector('.x').onclick = () => setEdit(null); }
+  function openEditor(p, mode) {
+    tab('make', true); document.getElementById('src').value = p.code.replace(/\r\n/g, '\n'); showErr(''); srcN();
+    setEdit(mode === 'edit' ? { mode, id: p.id, title: p.title, about: p.about, genre: p.genre, pub: p.source_public, license: p.license } : { mode, from: p.id, title: p.title, license: p.license, genre: p.genre });
+  }
+  function saveDraft() { try { if (document.body.classList.contains('t-make')) sessionStorage.setItem(DRAFT, document.getElementById('src').value); } catch (_) {} }
+  // 投稿の 窓 (body に 置く: iPhone の Safari で 切れない ように)
+  const dlg = document.createElement('div'); dlg.id = 'pdlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); document.body.appendChild(dlg);
+  let shot = null, shotTimer = 0;
+  function close() { dlg.hidden = true; clearTimeout(shotTimer); document.body.classList.remove('pdlg-on'); }
+  function needLogin() {
+    dlg.innerHTML = `<div class="pw"><h3><span>投稿する には ログイン</span></h3><p><span>BASIC-HUB の ID で ログイン します。プログラムは この 画面に 残ります。</span></p>
+      <p class="pbtns"><a class="ubtn red" href="${ea(loginUrl('/#make'))}"><span>BASIC-HUB の ID で ログイン</span></a> <a class="ubtn" href="${ea(loginUrl('/#make', true))}"><span>ID を 作る (BASIC-HUB)</span></a></p>
+      <p class="pbtns"><button type="button" class="pcancel"><span>やめる</span></button></p></div>`;
+    dlg.querySelectorAll('a.ubtn').forEach(a => a.onclick = () => { saveDraft(); try { sessionStorage.setItem('h8-open', '1'); } catch (_) {} });
+    dlg.querySelector('.pcancel').onclick = close; dlg.hidden = false;
+  }
+  const take = () => { try { const c = document.createElement('canvas'); c.width = 256; c.height = 240; c.getContext('2d').drawImage(cv, 0, 0, 256, 240); return c.toDataURL('image/png'); } catch (_) { return null; } };
+  function openPost() {
+    if (!H.me) return needLogin();
+    // まず ▶ 実行 (書き方の まちがいは ここで わかる)。3 秒 たったら 画面を サムネイルに
+    if (LAB.started) reset(); start();
+    if (document.getElementById('err2').textContent) return;
+    const e = H.edit || {}, ed = e.mode === 'edit', sa = e.mode === 'remix' && e.license === 'CC-BY-SA-4.0';
+    const lic = ed ? (e.license || 'MIT') : sa ? 'CC-BY-SA-4.0' : 'MIT', pub = ed ? e.pub : true;
+    dlg.innerHTML = `<form class="pw" novalidate><h3><span>${ed ? '作品を 更新する' : 'ゲームを 投稿する'}</span></h3>
+      <label><span>題名</span> <input name="title" maxlength="60" required></label>
+      <label><span>説明</span> <textarea name="about" maxlength="1000" rows="3" placeholder="${ea(tt('遊び方や 工夫した ところ'))}"></textarea></label>
+      <label><span>ジャンル</span> <select name="genre">${GEN.map((g, i) => `<option value="${i}">${ea(tt(g))}</option>`).join('')}</select></label>
+      <fieldset><legend><span>ソース (プログラム)</span></legend>
+        <label class="rad"><input type="radio" name="pub" value="1"> <span>公開する (オープンソース)。だれでも 見て、ダウンロード して、改造 できます</span></label>
+        <label class="lic"><span>ライセンス</span> <select name="license"><option value="MIT">MIT (おすすめ)</option><option value="CC0-1.0">CC0 (権利を 主張しない)</option><option value="CC-BY-4.0">CC BY 4.0 (名前を 出せば 自由)</option><option value="CC-BY-SA-4.0">CC BY-SA 4.0 (改造も 同じ ライセンスで 公開)</option></select></label>
+        <label class="rad"><input type="radio" name="pub" value="0"> <span>公開しない。ほかの 人は 遊ぶ だけ (ROM だけ 送ります)</span></label>
+        ${e.mode === 'remix' ? `<p class="pnote"><span>${sa ? '元の 作品が CC BY-SA 4.0 なので、ソースを 公開して 同じ CC BY-SA 4.0 に します。' : '元の 作品への リンクが つきます。'}</span></p>` : ''}
+      </fieldset>
+      <div class="pshot"><img alt=""><div><span class="pst">画面を 撮って います…</span><br><button type="button" class="retake"><span>いまの 画面で 撮りなおす</span></button></div></div>
+      ${ed ? '<label class="rad"><input type="checkbox" name="newshot" checked> <span>サムネイルも 新しく する</span></label>' : ''}
+      <p class="perr" role="alert"></p>
+      <p class="pbtns"><button type="submit" class="red psend"><span>${ed ? '更新する' : '投稿する'}</span></button> <button type="button" class="pcancel"><span>やめる</span></button></p></form>`;
+    const f = dlg.querySelector('form');
+    f.title.value = ed ? e.title : ''; f.about.value = ed ? (e.about || '') : ''; f.genre.value = String(e.genre || 0);
+    f.license.value = lic; f.querySelector(`input[name=pub][value="${pub ? 1 : 0}"]`).checked = true;
+    if (sa) { f.license.disabled = true; f.querySelector('input[name=pub][value="0"]').disabled = true; }
+    const sync = () => { f.license.closest('.lic').classList.toggle('off', f.pub.value !== '1'); }; f.addEventListener('change', sync); sync();
+    const im = dlg.querySelector('.pshot img'), st = dlg.querySelector('.pst');
+    const snap = () => { shot = take(); if (shot) { im.src = shot; st.textContent = tt('この 絵が 一覧に 出ます'); } };
+    shot = null; clearTimeout(shotTimer); shotTimer = setTimeout(snap, 3000);
+    dlg.querySelector('.retake').onclick = snap; dlg.querySelector('.pcancel').onclick = close;
+    f.onsubmit = async ev => { ev.preventDefault(); const er = dlg.querySelector('.perr'); er.textContent = '';
+      if (!f.title.value.trim()) { er.textContent = tt('題名を 入れて ください'); f.title.focus(); return; }
+      if (!shot) snap(); if (!shot) { er.textContent = tt('画面の 絵が 撮れません'); return; }
+      const body = { title: f.title.value, about: f.about.value, genre: +f.genre.value, public: f.pub.value === '1' ? 1 : 0, license: f.license.value, code: document.getElementById('src').value };
+      if (!ed || (f.newshot && f.newshot.checked)) body.thumb = shot;
+      if (ed) body.id = e.id; else if (e.mode === 'remix') body.from = e.from;
+      const sb = dlg.querySelector('.psend'); sb.disabled = true; st.textContent = tt('送って います…');
+      const d = await api({ a: ed ? 'update' : 'post' }, body); sb.disabled = false;
+      if (d.code === 'login') { H.me = null; drawAcct(); return needLogin(); }
+      if (d.code === 'build') { close(); edSub && edSub('ed'); showErr(d.error); return; }
+      if (d.error) { er.textContent = tt(d.error); return; }
+      setEdit(null); try { sessionStorage.removeItem(DRAFT); } catch (_) {}
+      location.href = '/p/' + d.id;
+    };
+    dlg.hidden = false; document.body.classList.add('pdlg-on'); f.title.focus({ preventScroll: true });
+  }
+  pb.onclick = openPost;
+  dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
+
+  // ───── はじめに ─────
+  (async () => {
+    try { H.edit = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (_) { H.edit = null; }
+    drawEbar();
+    // ログインから もどった とき: 書いて いた プログラムを もどす
+    let reopen = false; try { const dr = sessionStorage.getItem(DRAFT); if (dr != null && location.hash === '#make') { document.getElementById('src').value = dr; srcN(); } sessionStorage.removeItem(DRAFT); reopen = sessionStorage.getItem('h8-open') === '1'; sessionStorage.removeItem('h8-open'); } catch (_) {}
+    try { H.me = JSON.parse(localStorage.getItem('h8-me') || 'null'); } catch (_) {} drawAcct();
+    const m = await api({ a: 'me' }); H.me = m.user || null; try { localStorage.setItem('h8-me', JSON.stringify(H.me)); } catch (_) {} drawAcct();
+    const pu = /^\/u\/([a-z0-9][a-z0-9_-]{2,19})$/.exec(location.pathname); if (pu) { listUser = pu[1]; userPage(pu[1]); }
+    await loadList(false);
+    const pp = /^\/p\/([0-9a-f]{10})$/.exec(location.pathname);
+    if (pp) { const b = document.querySelector(`#ugames button[data-slug="${pp[1]}"]`); pickPost(pp[1], b, false); }
+    if (reopen && H.me && document.body.classList.contains('t-make')) openPost();
+  })();
+})();

@@ -26,29 +26,29 @@
   .gh { font-size: 14px; color: #ffd23f; margin: 18px 0 6px; }
   #games { margin-bottom: 14px; }
   .gsec { grid-column: 1 / -1; margin: 10px 0 2px; padding: 0 0 6px; border-bottom: 1px solid #3d3a34; } .gsec:first-child { margin-top: 0; } .gsec[hidden] { display: none; } .gsec b { color: #ffd23f; font-size: 15px; margin-right: 10px; } .gsec small { color: #8f8878; font-size: 12px; }
-  #games.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; }
-  #games button[hidden], #gtabs button[hidden] { display: none; } #gnone { color: #cfc8b8; font-size: 13px; }
+  #games.gl, #ugames.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; }
+  #games button[hidden], #ugames button[hidden], #gtabs button[hidden] { display: none; } #gnone { color: #cfc8b8; font-size: 13px; }
   #games button[data-priv] img { opacity: .55; } #games button[data-priv] span::after { content: " (非公開)"; color: #ff8a80; }
   #gtabs[hidden], #gsort[hidden] { display: none; } #gsort { font-size: 12px; color: #cfc8b8; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; } #gsort button { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gsort button[aria-pressed=true] { background: #5a554b; color: #fff; font-weight: 700; }
   #gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
   #gtabs button { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gtabs button small { color: #8f8878; margin-left: 2px; }
   #gtabs button[aria-selected=true] { background: #ffd23f; color: #000; border-color: #ffd23f; font-weight: 700; } #gtabs button[aria-selected=true] small { color: #5a4a00; }
   /* カセット風 (横長): 本体 ::before、下の 差しこむ 所 ::after、ラベルは 絵、名前は 下に */
-  #games button, button.flycart { --c: #c8412f; position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; text-align: left; font-weight: 400; font-size: 10px; line-height: 1.3; color: #d8d1c0; background: none; border: 0; border-radius: 4px; box-shadow: none; }
-  #games button::before, button.flycart::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 100 / 74; border-radius: 6% 6% 2% 2% / 8% 8% 3% 3%; border: 1px solid rgba(0,0,0,.6); box-sizing: border-box;
+  #games button, #ugames button, button.flycart { --c: #c8412f; position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; text-align: left; font-weight: 400; font-size: 10px; line-height: 1.3; color: #d8d1c0; background: none; border: 0; border-radius: 4px; box-shadow: none; }
+  #games button::before, #ugames button::before, button.flycart::before { content: ""; position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 100 / 74; border-radius: 6% 6% 2% 2% / 8% 8% 3% 3%; border: 1px solid rgba(0,0,0,.6); box-sizing: border-box;
     background: repeating-linear-gradient(180deg, rgba(0,0,0,.35) 0 1px, rgba(255,255,255,.2) 1px 2px, transparent 2px 3px) 50% 3% / 46% 6% no-repeat, linear-gradient(180deg, rgba(255,255,255,.25), rgba(255,255,255,0) 14%, rgba(0,0,0,0) 72%, rgba(0,0,0,.3)), var(--c);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25), 0 2px 3px rgba(0,0,0,.5); }
-  #games button::after, button.flycart::after { content: ""; position: absolute; left: 7%; right: 7%; top: 0; margin-top: 74%; height: 0; padding-top: 6%; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0)), var(--c); filter: brightness(.7); border: 1px solid rgba(0,0,0,.6); border-top: 0; border-radius: 0 0 3px 3px; box-sizing: border-box; }
-  #games button img, button.flycart img { position: relative; z-index: 1; width: 78%; margin: 10% 11% 0; height: auto; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 2px solid #f4efe2; border-radius: 2px; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.2); }
-  #games button span { display: block; margin-top: 17%; padding: 0 2px; font-weight: 700; }
-  #games button span .jav { font-size: .78em; font-weight: 400; opacity: .85; }
-  #games button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
+  #games button::after, #ugames button::after, button.flycart::after { content: ""; position: absolute; left: 7%; right: 7%; top: 0; margin-top: 74%; height: 0; padding-top: 6%; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0)), var(--c); filter: brightness(.7); border: 1px solid rgba(0,0,0,.6); border-top: 0; border-radius: 0 0 3px 3px; box-sizing: border-box; }
+  #games button img, #ugames button img, button.flycart img { position: relative; z-index: 1; width: 78%; margin: 10% 11% 0; height: auto; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 2px solid #f4efe2; border-radius: 2px; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.2); }
+  #games button span , #ugames button span { display: block; margin-top: 17%; padding: 0 2px; font-weight: 700; }
+  #games button span .jav , #ugames button span .jav { font-size: .78em; font-weight: 400; opacity: .85; }
+  #games button.cur , #ugames button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
   #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 0 4px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg) scale(.7); transform-origin: left top; }
   button.tmpcart { position: fixed; z-index: 59; opacity: 0; pointer-events: none; margin: 0; padding: 0; border: 0; }
   button.flycart { position: fixed; z-index: 60; margin: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
   .tvfx { position: absolute; z-index: 59; overflow: hidden; border-radius: 6px; background: #000; pointer-events: none; } .tvfx canvas { display: block; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; image-rendering: pixelated; } .tvfx div { position: absolute; box-shadow: 0 0 0 9999px #000, 0 0 14px 4px rgba(255,255,255,.7); }
   .cslot { position: fixed; z-index: 61; height: 6px; margin-top: -3px; background: #0b0a08; border-radius: 3px; box-shadow: 0 0 0 1px #5a554b, inset 0 2px 2px rgba(0,0,0,.8); pointer-events: none; }
-  #games button:active { transform: translateY(1px); }
+  #games button:active, #ugames button:active { transform: translateY(1px); }
   #menub { font-size: 18px; line-height: 1; padding: 7px 12px; }
   #menu { position: absolute; z-index: 50; width: min(300px, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto; background: #2b2924; border: 1px solid #ffd23f; border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.6); box-sizing: border-box; }
   #menu button img { width: 64px; height: 60px; border-radius: 4px; image-rendering: pixelated; flex: none; background: #000; }
@@ -262,7 +262,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=301d2924">
+<link rel="stylesheet" href="/theme-fc.css?v=e112a99b">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -570,10 +570,10 @@ while (true) {
 </div>
 <footer class="sitefoot"><div class="ft">
   <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>8bit-hub.satoru.net</small></span></a>
-    <p data-en="A place to play and make games on RE-8, an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
+    <p data-en="A place to play and make games on RE-8, an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic-hub.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic-hub.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
-  <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
-</div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Kana font for the Japanese versions: &lt;a href=&quot;https://littlelimit.net/misaki.htm&quot;&gt;Misaki font (Num Kadoma)&lt;/a&gt;">日本語版の かなの 字形: <a href="https://littlelimit.net/misaki.htm">美咲フォント (門真なむ)</a></span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
+  <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
+</div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形などは <a href="roms/CREDITS.txt">クレジット</a> へ</span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="en.js?v=d59cf85c"></script>
 <script src="lang.js?v=4a197662"></script>
@@ -721,7 +721,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '856856';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '860015';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1020,7 +1020,7 @@ function padPoll() {
 // スタートボタンで 一時停止 (この サイトで 作った ゲーム・音楽・自分の プログラム)。止まって いる 間は 画面の 色を 少し 変える
 // ほかの 作者の ゲームは スタートを ゲームに わたす (タイトルで スタートを 使う ため)
 let paused = false;
-const pausable = () => !!nes && (!curRom || !!document.querySelector('#games button.cur[data-own]'));
+const pausable = () => !!nes && (!curRom || !!document.querySelector('#games button.cur[data-own], #ugames button.cur'));   // みんなの ゲーム (RE-8 の JS で 作った もの) も スタートで 止まる
 function pauseSet(p) { paused = !!p; cv.classList.toggle('paused', paused); const m = $('pausemsg');
   if (paused) { m.firstChild.textContent = T2('⏸ 一時停止中 (スタートで つづき)'); Object.assign(m.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); }
   m.hidden = !paused; if (ac) { try { paused ? ac.suspend() : ac.resume(); } catch (_) {} } }
@@ -1285,5 +1285,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
+<script src="hub.js?v=342fd92e"></script>
 </body>
 </html>

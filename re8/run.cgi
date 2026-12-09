@@ -35,7 +35,7 @@ title = f'{name} | 8BIT-HUB'
 desc = goal or full
 url = f'{U}run/{gid}'
 card = BASE / 'card' / f'{gid}.png'
-img = f'{U}card/{gid}.png?v={int(card.stat().st_mtime)}' if card.exists() else 'https://basic.satoru.net/og/default.png'
+img = f'{U}card/{gid}.png?v={int(card.stat().st_mtime)}' if card.exists() else 'https://basic-hub.satoru.net/og/default.png'
 meta = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
         f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
         f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n'

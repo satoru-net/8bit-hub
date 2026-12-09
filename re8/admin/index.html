@@ -43,6 +43,8 @@
   <input id="q" type="search" placeholder="名前・作者・ID で しぼる">
   <div id="err"></div>
   <div id="list"></div>
+  <h1 style="margin-top:24px">みんなの ゲーム (投稿) <small style="font-weight:400;font-size:12px;color:#cfc8b8">BASIC-HUB の ID で 投稿された もの。消すと 一覧・/p/ID・ROM・サムネが 出なく なります</small></h1>
+  <div id="ulist"></div>
 </div>
 <dialog id="dlg">
   <div class="nm" id="dt"></div>
@@ -157,5 +159,11 @@ function openAskLink() { const a = $('dissue'); if (a.hidden) return; const t = 
 $('dcopy').onclick = async () => { try { await navigator.clipboard.writeText($('dx').value); $('dcopy').textContent = 'コピーしました'; } catch (_) { $('dx').select(); document.execCommand('copy'); } setTimeout(() => $('dcopy').textContent = 'コピー', 1500); };
 $('dclose').onclick = () => $('dlg').close();
 load();
+// みんなの ゲーム: 管理する 人が 消す
+async function uload() { const r = await fetch('/admin/api?uposts=1', { cache: 'no-store' }); const d = await r.json();
+  $('ulist').innerHTML = (d.posts || []).map(p => `<div class="row" data-s="${p.source_public ? 'ok' : 'none'}"><img src="/uthumb/${esc(p.slug)}.png" alt=""><div><div class="nm"><a href="/p/${esc(p.slug)}" style="color:inherit">${esc(p.title)}</a><small>@${esc(p.name)} · ${new Date(p.created * 1000).toLocaleString('ja-JP')}</small></div><div class="meta">${p.source_public ? 'ソース公開 ' + esc(p.license) : 'ソース非公開'} · ${esc(p.slug)}</div><div class="acts"><button data-udel="${esc(p.slug)}">消す</button></div></div></div>`).join('') || '<p class="lead">まだ ありません</p>'; }
+$('ulist').onclick = async e => { const b = e.target.closest('[data-udel]'); if (!b || !confirm('この 投稿を 消します')) return;
+  const r = await fetch('/admin/api', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Req': '1' }, body: JSON.stringify({ udel: b.dataset.udel }) }); const d = await r.json(); if (d.error) alert(d.error); uload(); };
+uload();
 </script>
 </body>

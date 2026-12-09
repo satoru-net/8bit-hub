@@ -6,7 +6,7 @@ html.fc .logo { color: #f4eedd; } html.fc .logo b { color: #f4eedd; background: 
 html.fc .mast nav a { color: #f4eedd; } html.fc .mast nav a:hover { background: #ffffff22; }
 html.fc .mast nav a[aria-current], html.fc .mast nav a.on { background: #f4eedd; color: #8c1d1d; }
 html.fc .mast nav a.post { background: #f4eedd; color: #8c1d1d; } html.fc .mast nav a.post:hover { background: #fff; }
-html.fc button:where(:not(.pad *):not(#games button):not(.tour-box *)) { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; }
+html.fc button:where(:not(.pad *):not(#games button):not(#ugames button):not(.tour-box *)) { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; }
 html.fc #go { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
 html.fc #gtitle h2 { color: #2b2520; } html.fc #gtitle h2 small { color: #8c1d1d; }
 html.fc #gtitle .gm { color: #5a5045; } html.fc #gtitle .gg { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; }
@@ -16,7 +16,7 @@ html.fc #howto h3 { color: #8c1d1d; } html.fc #howto p { color: #2b2520; } html.
 html.fc .gsec { border-bottom: 2px solid #c9a227; } html.fc .gsec b { color: #8c1d1d; } html.fc .gsec small { color: #6a6052; }
 html.fc #gtabs button, html.fc #gsort button { background: #f6f1e4; color: #2b2520; box-shadow: none; border-width: 1px; }
 html.fc #gtabs button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; } html.fc #gtabs button[aria-selected=true] small { color: #e7c9b9; }
-html.fc #games button { color: #2b2520; background: none; border: 0; box-shadow: none; } html.fc #games button.cur { outline-color: #8c1d1d; }
+html.fc #games button, html.fc #ugames button { color: #2b2520; background: none; border: 0; box-shadow: none; } html.fc #games button.cur, html.fc #ugames button.cur { outline-color: #8c1d1d; }
 html.fc #games button[data-ja] span::before { background: #8c1d1d; color: #f4eedd; }
 html.fc .pad .ab button { background: radial-gradient(circle at 35% 30%, #c0392b, #8c1d1d 60%, #5e1212); color: #f4eedd; border-color: #4a0e0e; }
 html.fc .pad .ss button { background: #3a3733; color: #ece5d3; border-color: #1b1a18; border-radius: 999px; box-shadow: none; }
@@ -28,7 +28,7 @@ html.fc #langb { background: #f4eedd; color: #8c1d1d; }
 html.fc .gh { color: #8c1d1d; }
 html.fc .mast nav a[data-t] { box-shadow: none; border-bottom-color: transparent; }
 html.fc .mast nav a.cur, html.fc .mast nav a[aria-selected=true] { background: #f4eedd; color: #8c1d1d; box-shadow: 0 3px 0 #c9a227; }
-html.fc #games button span { color: #2b2520; }
+html.fc #games button span, html.fc #ugames button span { color: #2b2520; }
 html.fc .mast nav a.post { background: #c9a227; color: #2b2520; }
 /* 入門・作る */
 html.fc .tourcall { background: #f6f1e4; border: 2px solid #c9a227; border-left: 6px solid #8c1d1d; } html.fc .tourcall b { color: #8c1d1d; } html.fc .tourcall small { color: #5a5045; }
@@ -60,3 +60,63 @@ html.fc .mast nav > a:not(.post)[aria-current] { background: #f4eedd !important;
 html.fc .mast nav > a.post { border: 1.5px solid #e8c552 !important; }
 /* 実行 ↔ リセットで 幅が 変わらない ように (どの フォントでも 同じ 幅) */
 #go { width: 7.4em; min-width: 7.4em; padding-left: 0; padding-right: 0; text-align: center; white-space: nowrap; box-sizing: border-box; }
+/* ── 2026-12-10 ログインと 投稿 (hub.js) ── */
+.mast #acct { position: absolute; right: 12px; top: 12px; display: flex; gap: 6px; align-items: center; z-index: 5; }
+.mast #acct #langb { position: static; }
+#acct .who { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 6px; text-decoration: none; background: #f4eedd; color: #8c1d1d; border: 2px solid #e8d9a8; box-shadow: none; max-width: 170px; }
+#acct .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#acct .who .av, #umenu .av { border-radius: 3px; flex: none; }
+#umenu { position: absolute; z-index: 70; min-width: 200px; background: #f6f1e4; border: 2px solid #8c1d1d; border-radius: 8px; padding: 6px; box-shadow: 0 6px 18px #0004; }
+#umenu a, #umenu button { display: block; width: 100%; text-align: left; padding: 8px 10px; font-size: 14px; color: #2b2520; text-decoration: none; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 6px; }
+#umenu a:hover, #umenu button:hover { background: #ece5d3 !important; }
+@media (min-width: 641px) { .mast nav { margin-right: 84px; } }
+@media (min-width: 641px) and (max-width: 1099px) { .mast nav { margin-right: 140px; } #acct .who span { display: none; } }
+@media (max-width: 640px) { #acct .who span { display: none; } #acct .who { padding: 4px 6px; } }
+#acct a.who span, #acct a.who { display: inline-flex; }
+/* みんなの ゲーム */
+#uplay { margin: 0 0 22px; }
+#uplay .gh small { font-size: 13px; color: #6a6052; font-weight: 400; }
+#uplay .usub { font-size: 13px; color: #5a5045; margin: 2px 0 10px; } #uplay .usub a { color: #1f5fa8; font-weight: 700; margin-left: 4px; }
+#unone { font-size: 13px; color: #6a6052; } #uplay .umore { text-align: center; }
+#ugames button > span { margin-top: 17%; }
+#ugames button .ut { display: block; }
+#ugames button .by { display: flex; align-items: center; gap: 3px; font-style: normal; font-weight: 400; font-size: 9.5px; color: #6a6052; margin-top: 2px; overflow: hidden; white-space: nowrap; }
+#ugames button .by .av { flex: none; border-radius: 2px; } #ugames button .by .bn { overflow: hidden; text-overflow: ellipsis; }
+#ugames button .oss { position: absolute; z-index: 2; top: 2px; left: -4px; padding: 0 4px; border-radius: 3px; background: #1f6b2e; color: #f4eedd; font-size: 9px; font-style: normal; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg) scale(.8); transform-origin: left top; white-space: nowrap; }
+#ugames button .oss span { display: inline; margin: 0; padding: 0; font-weight: 700; color: inherit !important; }
+#uhead .uprof { display: flex; gap: 12px; align-items: center; background: #f6f1e4; border: 2px solid #b8ab90; border-left: 6px solid #8c1d1d; border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+#uhead .uprof .av { border-radius: 6px; flex: none; } #uhead .uprof b { font-size: 17px; color: #2b2520; } #uhead .uprof small { color: #6a6052; } #uhead .uprof a { color: #1f5fa8; }
+#uhead .uerr { color: #8c1d1d; }
+/* 作品の 題と 説明 */
+#gtitle .gm .ub { display: inline-flex; align-items: center; gap: 4px; } #gtitle .gm .ub .av { border-radius: 2px; }
+#gtitle .gm .oss { display: inline-block; padding: 0 8px; border-radius: 999px; background: #1f6b2e; color: #f4eedd; font-size: 12px; font-weight: 700; }
+#howto .ua { white-space: pre-wrap; word-break: break-word; }
+#howto .uby { display: inline-flex; align-items: center; gap: 4px; } #howto .uby .av { border-radius: 2px; }
+#howto .uact { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+#howto .uact button, #howto .uact .ubtn { font-size: 13px; padding: 6px 12px; }
+#howto .usrc { max-height: 360px; overflow: auto; background: #1b1a18; color: #ece5d3; padding: 10px; border-radius: 6px; font-size: 12px; line-height: 1.5; white-space: pre; margin: 8px 0 0; }
+.ubtn { display: inline-block; background: #f6f1e4; color: #2b2520 !important; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; text-decoration: none; font-weight: 700; padding: 8px 14px; font-size: 14px; }
+.ubtn.red, html.fc #howto .uact button.red, html.fc #pdlg button.red { background: #8c1d1d; color: #f4eedd !important; border-color: #5e1212; box-shadow: 0 2px 0 #5e1212; }
+html.fc #howto .uact button.del { color: #8c1d1d; }
+/* 作る: 投稿の ボタンと 窓 */
+html.fc #postbtn { background: #c9a227; color: #2b2520; border-color: #8a6d12; box-shadow: 0 3px 0 #8a6d12; font-weight: 700; margin-right: 6px; }
+#ebar { display: flex; align-items: center; gap: 8px; font-size: 13px; background: #f6f1e4; border: 2px solid #c9a227; border-radius: 6px; padding: 4px 6px 4px 10px; margin: 0 0 6px; }
+#ebar .em { color: #8c1d1d; font-weight: 700; } #ebar a { color: #1f5fa8; font-weight: 700; } #ebar .x { margin-left: auto; padding: 0 8px; font-size: 16px; line-height: 1.4; }
+#pdlg { position: fixed; inset: 0; z-index: 90; background: #0008; display: flex; align-items: flex-start; justify-content: center; overflow-y: auto; padding: 24px 12px; -webkit-overflow-scrolling: touch; }
+#pdlg[hidden] { display: none; }
+#pdlg .pw { background: #f6f1e4; color: #2b2520; border: 3px solid #8c1d1d; border-radius: 10px; box-shadow: 0 4px 0 #c9a227, 0 14px 30px #0006; width: 100%; max-width: 520px; padding: 16px 18px; box-sizing: border-box; font-size: 14px; }
+#pdlg h3 { margin: 0 0 10px; color: #8c1d1d; font-size: 18px; }
+#pdlg label { display: block; margin: 8px 0; font-weight: 700; }
+#pdlg input:not([type=radio]):not([type=checkbox]), #pdlg textarea, #pdlg select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-weight: 400; padding: 7px 9px; border: 2px solid #b8ab90; border-radius: 6px; background: #fffdf6; color: #2b2520; }
+#pdlg fieldset { border: 2px solid #d6ccb4; border-radius: 8px; padding: 6px 12px 8px; margin: 10px 0; }
+#pdlg legend { font-weight: 700; padding: 0 4px; color: #8c1d1d; }
+#pdlg label.rad { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; } #pdlg label.rad input { margin-top: 4px; flex: none; }
+#pdlg label.lic { margin-left: 26px; font-weight: 400; font-size: 13px; } #pdlg label.lic.off { opacity: .45; }
+#pdlg .pnote { font-size: 12.5px; color: #1f6b2e; margin: 4px 0 0; }
+#pdlg .pshot { display: flex; gap: 12px; align-items: center; margin: 10px 0; font-size: 13px; }
+#pdlg .pshot img { width: 128px; height: 120px; background: #000; border: 2px solid #1b1a18; border-radius: 4px; image-rendering: pixelated; flex: none; }
+#pdlg .pshot img:not([src]) { visibility: visible; }
+#pdlg .pshot button { margin-top: 6px; font-size: 12.5px; padding: 5px 10px; }
+#pdlg .perr { color: #b3261e; font-weight: 700; min-height: 1em; margin: 6px 0; }
+#pdlg .pbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+#pdlg .pbtns button, #pdlg .pbtns .ubtn { font-size: 15px; padding: 8px 16px; font-weight: 700; }
