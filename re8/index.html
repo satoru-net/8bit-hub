@@ -255,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775836';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '776233';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -595,7 +595,7 @@ async function saveBlob(r, name, what, col) {
   const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。'; if (sw) { sw.hidden = kinds.length < 2; sw.textContent = (cur === kinds[0] ? kinds[1] || kinds[0] : kinds[0]).t + ' に する'; } };
   if (navigator.canShare && navigator.canShare({ files: [cur.f] })) btn('📷 写真に 保存', () => navigator.share({ files: [cur.f] }).catch(() => {}));
   btn('ダウンロード', () => { const a = document.createElement('a'); a.href = cur.url; a.download = cur.f.name; document.body.appendChild(a); a.click(); a.remove(); });
-  const sw = btn('', () => { mode = cur === kinds[0] ? 1 : 0; cur = kinds[Math.min(mode, kinds.length - 1)]; show(); });
+  const sw = null;   // もよう つき JPEG への 切りかえは 出さない (PNG に 入りきらない ときだけ JPEG に なる)
   btn('とじる', close).className = 'swc';
   // カセットの 色: 一覧と 同じ 12 色と、好きな 色
   if (col) { const box = w.querySelector('.swc2'); box.hidden = false; box.append('カセットの 色: ');
