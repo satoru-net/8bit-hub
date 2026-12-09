@@ -176,6 +176,12 @@
   #learn h3 { color: #f1ecdf; font-size: 15px; margin: 18px 0 4px; } #learn ul { color: #cfc8b8; font-size: 14px; padding-left: 1.4em; }
   .tour-say p { color: #1d1b17; }
 
+  /* 遊ぶ: えらんだ ゲームは サムネを 出して、画面を タップすると はじまる (BASIC-HUB と 同じ) */
+  #player { position: relative; }
+  #tapgo { position: absolute; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .25); cursor: pointer; }
+  #tapgo[hidden] { display: none; }
+  #tapgo span { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border: 2px solid #fff; border-radius: 14px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 17px; font-weight: 700; box-shadow: 0 4px 18px #0008; }
+  #tapgo:hover span { background: rgba(0, 0, 0, .8); }
 </style>
 </head>
 <body>
@@ -189,6 +195,7 @@
   <p data-en="An 8-bit game console emulator. Games written in JavaScript are turned into 6502 machine code and run inside the console.">8 ビットの ゲーム機の エミュレータです。JavaScript で 書いた ゲームが、6502 の 機械語に なって ゲーム機の 中で 動きます。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
+  <button type="button" id="tapgo" hidden><span>▶ タップで スタート</span></button>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
     <div class="ss"><button data-k="SELECT">セレクト</button><button data-k="START">スタート</button></div>
@@ -420,7 +427,7 @@ curl -X POST "https://emu.satoru.net/api?a=tmp" --data-binary @game.js
   <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES (Apache License 2.0). Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB). Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;, speech voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;. Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.). The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included. Images opened with “Open cartridge image” in the ≡ menu stay on this page and are not sent to the server.&lt;br&gt;“Samples” were made on this site (source included). All other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and the ROMs are provided unchanged. “Japanese ver.” games are unofficial translations made on this site. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt; (each game’s author and license are shown under its “How to play”)&lt;/small&gt;"><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">クレジット</a> (ゲームごとの 作者と ライセンスは、各ゲームの 遊び方の 下)</small></p>
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=a96fe28d"></script>
+<script src="en.js?v=fb55dcd6"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -431,7 +438,7 @@ curl -X POST "https://emu.satoru.net/api?a=tmp" --data-binary @game.js
 <script src="chip.js?v=1356ce03"></script>
 <script src="tour.js?v=4b8435ed"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=eae7bdf4"></script>
+<script src="fit.js?v=51bd8e46"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -565,9 +572,10 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '796460';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '796529';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
+  tapHide();
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
@@ -678,8 +686,23 @@ async function insertCart(b) {
   if (c) { const cc = c, ss = slot; [cc, ss].forEach(e => { if (e) { e.style.position = 'absolute'; e.style.top = parseFloat(e.style.top) + scrollY + 'px'; e.style.left = parseFloat(e.style.left) + scrollX + 'px'; } }); setTimeout(() => { [cc, ss].forEach(e => e && e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }).finished.then(() => e.remove())); }, 500); }
 }
 const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
+// えらんだ ゲームは すぐ 始めず、サムネを 画面に 出して「▶ タップで スタート」を 待つ
+let ready = null;
+const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assign(t.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); };
+function tapShow(fn, thumb, label) {
+  if (LAB.started) reset(); ready = fn;
+  px.fill(0xFF000000); g.putImageData(img, 0, 0);
+  if (thumb && thumb.complete && thumb.naturalWidth) { g.imageSmoothingEnabled = false; g.drawImage(thumb, 0, 0, 256, 240); }
+  if (label) $('st').textContent = label;
+  $('tapgo').firstChild.textContent = '▶ タップで スタート'; $('tapgo').hidden = false; tapPlace();
+}
+const tapHide = () => { $('tapgo').hidden = true; ready = null; };
+$('tapgo').onclick = () => { const f = ready; tapHide(); audio(); if (f) f(); };
+addEventListener('resize', tapPlace); new ResizeObserver(tapPlace).observe(cv);
 async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err').textContent = ''; setHash('g=' + gameId(k)); const ani = fly ? insertCart(b) : null;
-  try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/') + '?v=' + RV); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani; runRom(u, b.textContent); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
+  try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/') + '?v=' + RV); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani;
+    const label = b.textContent; curRom = [u, label]; document.body.classList.add('rom-mode'); $('toprog').hidden = false;
+    tapShow(() => runRom(u, label), b.querySelector('img'), label); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
@@ -706,7 +729,7 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
 function tab(t, push) {
   ['play', 'make', 'learn'].forEach(k => document.body.classList.toggle('t-' + k, k === t));
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'make') { if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
+  if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
   if (push) { try { history.pushState(null, '', t === 'play' ? '/' : '/#' + t); } catch (_) {} }
   if (push) scrollTo(0, 0);
 }
@@ -747,6 +770,7 @@ document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => {
   $('aione').textContent = en ? 'Read https://emu.satoru.net/ai-en.txt and make an RE-8 game: (your idea here). Give me the program and the #c= link.' : 'https://emu.satoru.net/ai.txt を 読んで、RE-8 の ゲームを 作って: (作りたい ゲーム)。プログラムと #c= の リンクを ください。';
   $('aicopy').onclick = async () => { try { const t = await (await fetch(f, { cache: 'no-cache' })).text(); await navigator.clipboard.writeText(t + (en ? '\n\n---\nGame I want to make: ' : '\n\n---\n作りたい ゲーム: ')); $('aimsg').textContent = en ? 'Copied! Paste it into an AI chat.' : 'コピーしました。AI の チャットに はりつけて ください'; } catch (_) { location.href = f; } }; }
 loadGames().then(async () => { if (!(await openLink())) route(); });
+if (!location.hash && !/^\/run\//.test(location.pathname)) { tapShow(() => start()); $('tapgo').firstChild.textContent = '▶ 起動'; }
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
 // ZIP: 中の いちばん はじめの .nes を 取り出す (しまい方は「そのまま」と「deflate」)。中央の 目次 (central directory) を 読む
 async function fromZip(u) {

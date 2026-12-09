@@ -100,8 +100,10 @@
   css2.textContent = '#full { padding: 8px 10px; line-height: 0; }' +
     'html.lab-full, html.lab-full body { overflow: hidden; height: 100%; overscroll-behavior: none; }' +
     'html.lab-full .wrap { position: fixed; inset: 0; z-index: 40; max-width: none; margin: 0; padding: 6px; padding-bottom: max(6px, env(safe-area-inset-bottom)); box-sizing: border-box; background: #000; display: flex; flex-direction: column; align-items: center; overflow: hidden; touch-action: none; }' +
-    'html.lab-full .wrap > *:not(.bar):not(#cv):not(#scr):not(#pad) { display: none !important; }' +
-    'html.lab-full .wrap > .bar { width: 100%; margin: 0 0 6px; flex: none; }' +
+    'html.lab-full .wrap > *:not(.bar):not(#cv):not(#scr):not(#pad):not(#player) { display: none !important; }' +
+    'html.lab-full .wrap > #player { display: contents !important; }' +   // emu の ページは 画面などを #player で 包んで いる (タブの ため)。全画面では 包みを ないものと して あつかう
+    'html.lab-full #player > *:not(.bar):not(#cv):not(#scr):not(#pad):not(#tapgo) { display: none !important; }' +
+    'html.lab-full .wrap > .bar, html.lab-full #player > .bar { width: 100%; margin: 0 0 6px; flex: none; }' +
     'html.lab-full #lock { display: none; }' +
     'html.lab-full #cv, html.lab-full #scr { flex: none; max-width: none; }' +
     'html.lab-full #pad { flex: 1; width: 100%; max-width: 560px; margin: 0; padding: 8px 6px; box-sizing: border-box; min-height: 0; }' +
