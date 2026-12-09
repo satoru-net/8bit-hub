@@ -26,7 +26,7 @@ def jwrite(p, v):
     os.replace(t, p)
 
 
-CREDITS = """RE-8 (emu.satoru.net) - Credits / クレジット
+CREDITS = """8BIT-HUB (emu.satoru.net) - Credits / クレジット
 
 Emulator: JSNES (Apache License 2.0) https://github.com/bfirsh/jsnes
 Singing voice / 歌声: つくよみちゃんUTAU音源 (CV.夢前黎) https://tyc.rei-yumesaki.net/

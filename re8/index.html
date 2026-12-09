@@ -5,7 +5,7 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>RE-8 (じっけん) | BASIC-HUB</title>
+<title>8BIT-HUB (じっけん)</title>
 <style>
   .wrap, .wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   .wrap textarea, .wrap input { -webkit-user-select: text; user-select: text; }
@@ -217,7 +217,7 @@
 </head>
 <body>
 <header class="mast"><div class="in">
-  <h1 class="logo">RE<b>-8</b><small>8 ビットの ゲーム機 (じっけん)</small></h1>
+  <h1 class="logo">8BIT<b>-HUB</b><small>8 ビットの ゲーム機 RE-8 (じっけん)</small></h1>
   <nav id="tabs"><a href="/" data-t="play">遊ぶ</a><a href="/#learn" data-t="learn">入門</a><a class="post" href="/#make" data-t="make">＋ 作る</a></nav>
 </div></header>
 <div class="wrap">
@@ -259,7 +259,7 @@
     <tr><td>keep.save("k", v) / keep.load("k")</td><td data-en="Save and load a number (high scores, etc.)">数を 保存・読みこみ (ハイスコアなど)</td></tr>
     <tr><td>scroll(x)</td><td data-en="Scroll the background sideways">背景を 横に ずらす</td></tr>
     <tr><td>palette.bg([..]) / palette.sprite([..])</td><td data-en="Change colors (up to 16 numbers)">色を かえる (16 個まで)</td></tr>
-    <tr><td>sound.midi(1) / sound.inst(p, n)</td><td data-en="Play the music with recorded instruments (MIDI). Part p (0–2) uses General MIDI instrument n (1–128)">曲を 楽器の 録音 (MIDI) で 鳴らす。パート p (0〜2) の 楽器を GM の 番号 n (1〜128) に</td></tr>
+    <tr><td>sound.midi(1) / sound.inst(p, n)</td><td data-en="Play the music with recorded instruments (MIDI). Part p (0–8; 3–8 are the vrc7 expansion parts) uses General MIDI instrument n (1–128)">曲を 楽器の 録音 (MIDI) で 鳴らす。パート p (0〜8。3〜8 は vrc7 の 拡張パート) の 楽器を GM の 番号 n (1〜128) に</td></tr>
     <tr><td>talk("..") / sing.load("..")</td><td data-en="Speak or sing (virtual parts of this site)">しゃべる・歌う (この サイトの 仮想の 部品)</td></tr>
   </table>
   <p data-en="Available: integers (-32768–32767), &lt;code&gt;let&lt;/code&gt; &lt;code&gt;if&lt;/code&gt; &lt;code&gt;while&lt;/code&gt; &lt;code&gt;for&lt;/code&gt; &lt;code&gt;function&lt;/code&gt;, arrays (up to 127).&lt;br&gt;&lt;code&gt;tile.set(no, pattern)&lt;/code&gt; &lt;code&gt;tile.put(x, y, no)&lt;/code&gt; &lt;code&gt;sprite.set(no, pattern)&lt;/code&gt; &lt;code&gt;sprite.put(slot, no, x, y, color)&lt;/code&gt; &lt;code&gt;sprite.hide(slot)&lt;/code&gt; &lt;code&gt;scroll(x)&lt;/code&gt; &lt;code&gt;stick(0)&lt;/code&gt; &lt;code&gt;strig(0)&lt;/code&gt; &lt;code&gt;pad()&lt;/code&gt; &lt;code&gt;print(x, y, text or number)&lt;/code&gt; &lt;code&gt;bgm(&quot;MML&quot;, &quot;MML&quot;, &quot;MML&quot;, …)&lt;/code&gt; &lt;code&gt;sound.chip(&quot;n163&quot;)&lt;/code&gt; &lt;code&gt;bgm.stop()&lt;/code&gt; &lt;code&gt;beep(pitch)&lt;/code&gt; &lt;code&gt;rnd(n)&lt;/code&gt; &lt;code&gt;sing.load(&quot;MML with lyrics&quot;)&lt;/code&gt; &lt;code&gt;sing.state()&lt;/code&gt; &lt;code&gt;sing.go()&lt;/code&gt; &lt;code&gt;sing.stop()&lt;/code&gt; &lt;code&gt;talk(&quot;words&quot;)&lt;/code&gt; &lt;code&gt;talk.wait()&lt;/code&gt; &lt;code&gt;talk.state()&lt;/code&gt; &lt;code&gt;talk.stop()&lt;/code&gt; &lt;code&gt;touch.x()&lt;/code&gt; &lt;code&gt;touch.y()&lt;/code&gt; &lt;code&gt;touch.down()&lt;/code&gt; &lt;code&gt;touch.count()&lt;/code&gt; &lt;code&gt;keep.save(no, value)&lt;/code&gt; &lt;code&gt;keep.load(no)&lt;/code&gt; &lt;code&gt;rumble(frames)&lt;/code&gt; &lt;code&gt;menu(x, y, &quot;A,B,C&quot;)&lt;/code&gt; &lt;code&gt;listen(&quot;yes,no&quot;)&lt;/code&gt; &lt;code&gt;zunda(0–2)&lt;/code&gt; &lt;code&gt;tilt.x()&lt;/code&gt; &lt;code&gt;tilt.y()&lt;/code&gt; &lt;code&gt;touch.right()&lt;/code&gt; &lt;code&gt;stick(1)&lt;/code&gt; &lt;code&gt;strig(1)&lt;/code&gt; &lt;code&gt;pad(1)&lt;/code&gt; &lt;code&gt;talk(&quot;…&quot;, speed, pitch, volume)&lt;/code&gt; &lt;code&gt;talk(&quot;[いいね]…&quot;)&lt;/code&gt; &lt;code&gt;talk(&quot;[ざんねん]…&quot;)&lt;/code&gt; &lt;code&gt;listen(&quot;…&quot;, seconds)&lt;/code&gt; &lt;code&gt;keep.save(&quot;name&quot;, value)&lt;/code&gt; &lt;code&gt;frame()&lt;/code&gt; &lt;code&gt;vsync()&lt;/code&gt;&lt;br&gt;Characters are the same as RE-BASIC (letters, digits, kana, symbols). Music has 3 parts (square, triangle, square); &lt;code&gt;[ ]0&lt;/code&gt; repeats.&lt;br&gt;Screen is 256×240, background is 8×8 tiles (64 wide × 30 high), 64 sprites, 60 frames per second.">使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
@@ -436,7 +436,7 @@ while (true) {
     <tr><td>keep.save("k", v) / keep.load("k")</td><td data-en="Save and load a number (high scores, etc.)">数を 保存・読みこみ (ハイスコアなど)</td></tr>
     <tr><td>scroll(x)</td><td data-en="Scroll the background sideways">背景を 横に ずらす</td></tr>
     <tr><td>palette.bg([..]) / palette.sprite([..])</td><td data-en="Change colors (up to 16 numbers)">色を かえる (16 個まで)</td></tr>
-    <tr><td>sound.midi(1) / sound.inst(p, n)</td><td data-en="Play the music with recorded instruments (MIDI). Part p (0–2) uses General MIDI instrument n (1–128)">曲を 楽器の 録音 (MIDI) で 鳴らす。パート p (0〜2) の 楽器を GM の 番号 n (1〜128) に</td></tr>
+    <tr><td>sound.midi(1) / sound.inst(p, n)</td><td data-en="Play the music with recorded instruments (MIDI). Part p (0–8; 3–8 are the vrc7 expansion parts) uses General MIDI instrument n (1–128)">曲を 楽器の 録音 (MIDI) で 鳴らす。パート p (0〜8。3〜8 は vrc7 の 拡張パート) の 楽器を GM の 番号 n (1〜128) に</td></tr>
     <tr><td>talk("..") / sing.load("..")</td><td data-en="Speak or sing (virtual parts of this site)">しゃべる・歌う (この サイトの 仮想の 部品)</td></tr>
   </table>
   <h2 data-en="Learn from the samples">見本から 学ぶ</h2>
@@ -445,21 +445,21 @@ while (true) {
 </div>
 </div>
 <footer class="sitefoot"><div class="ft">
-  <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>RE<b>-8</b></span></span><span><b>RE-8</b><small>emu.satoru.net</small></span></a>
-    <p data-en="An 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
+  <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>emu.satoru.net</small></span></a>
+    <p data-en="A place to play and make games on RE-8, an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=f67674da"></script>
+<script src="en.js?v=d085c97c"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=a4492fd2"></script>
-<script src="midi.js?v=578b129c"></script>
-<script src="chip.js?v=1356ce03"></script>
+<script src="fcjs.js?v=54db9960"></script>
+<script src="midi.js?v=125648c7"></script>
+<script src="chip.js?v=ff7b831f"></script>
 <script src="tour.js?v=4b8435ed"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=51bd8e46"></script>
@@ -596,7 +596,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '798389';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '798743';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();

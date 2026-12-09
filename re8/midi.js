@@ -10,7 +10,7 @@
 (() => {
   'use strict';
   const M = window.RE8MIDI = { on: false, pref: false, onChange: null };   // pref = ページの「♪ 音」で えらんだ もの (ROM を 読むと これに もどる)
-  const DEF = [1, 33, 1];                    // はじめの 楽器: ピアノ・ウッドベース・ピアノ
+  const DEF = [1, 33, 1, 49, 49, 49, 49, 49, 49];   // はじめの 楽器: ピアノ・ウッドベース・ピアノ、拡張音源 (VRC7) の 6 パートは ストリングス
   let inst = DEF.slice(), getAc = () => null, table = null, tableWait = null, out = null;
   const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
   const loadTable = () => tableWait || (tableWait = fetch('sf/voices.json?v=18').then(r => r.json()).then(j => { table = j; }).catch(() => { table = { gm: [] }; }));
@@ -45,7 +45,7 @@
   };
 
   // パートごとの いま 鳴って いる 音
-  const ch = [{}, {}, {}].map(() => ({ src: null, g: null, vol: 10, lo: 0, hi: 0, beep: false, name: '' }));
+  const ch = Array.from({ length: 9 }, () => ({})).map(() => ({ src: null, g: null, vol: 10, lo: 0, hi: 0, beep: false, name: '' }));
   const stop = (c, t, fast) => {
     if (!c.src) return; const st = styleOf(c.name), rel = fast ? 0.03 : st[0] === 1 ? 0.25 : st[2];
     try { c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, rel / 3); c.src.stop(t + rel * 2 + 0.05); } catch (_) {}
@@ -62,7 +62,7 @@
     const s = ac.createBufferSource(), g = ac.createGain(), st = styleOf(name);
     s.buffer = z.buf; s.playbackRate.value = Math.pow(2, (100 * midi - z.base) / 1200);
     if (z.le > z.ls && z.ls > 0 && z.le <= z.buf.duration + 0.01) { s.loop = true; s.loopStart = z.ls; s.loopEnd = Math.min(z.le, z.buf.duration); }
-    const v = it.g * Math.pow(c.vol / 15, 1.5) * (p === 1 ? 1.1 : 0.9);
+    const v = it.g * Math.pow(c.vol / 15, 1.5) * (p === 1 ? 1.1 : p > 2 ? 0.7 : 0.9);
     g.gain.setValueAtTime(0, t);
     if (st[0] === 1) { g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setTargetAtTime(0, t + 0.004, st[1] / 3); }
     else g.gain.linearRampToValueAtTime(v, t + st[1]);
@@ -86,6 +86,18 @@
     noteOn(p, p === 1 ? 1789773 / (32 * (per + 1)) : 1789773 / (16 * (per + 1)));
     return true;
   };
+  // 拡張音源 VRC7 (6 パート) も MIDI では 楽器の 録音で 鳴らす。パート 3〜8 に なる。
+  // 曲の しくみは $20+c に 0 (はなす) → $10+c 高さ → $30+c 音色と 音量 → $20+c に キー (bit4) の 順に 書く
+  const V7R = new Uint8Array(64);
+  M.v7 = (a, v) => {
+    if (!M.on || a > 0x3F) return false; V7R[a] = v;
+    if (a >= 0x20 && a <= 0x25) {
+      const c = a - 0x20, p = 3 + c, C = ch[p], ac = getAc(), t = ac ? ac.currentTime + 0.03 : 0;
+      if (v & 0x10) { C.vol = 15 - (V7R[0x30 + c] & 15); const fn = V7R[0x10 + c] | (v & 1) << 8, b = v >> 1 & 7; noteOn(p, fn * 49716 / Math.pow(2, 19 - b)); }
+      else stop(C, t);
+    }
+    return true;   // MIDI の ときは FM の 音は 鳴らさない
+  };
   const silenceApu = nes => { try { const w = nes.mmap.__w0; if (w) { w(0x4000, 0x30); w(0x4004, 0x30); w(0x4008, 0x80); } } catch (_) {} };
   M.set = on => {
     on = !!on; if (on === M.on) return; M.on = on;
@@ -93,7 +105,7 @@
     else { const ac = getAc(); ch.forEach(c => { stop(c, ac ? ac.currentTime : 0); c.beep = false; }); }
     if (M.onChange) M.onChange(on);
   };
-  M.inst = (p, g) => { if (p >= 0 && p < 3 && g >= 1 && g <= 128) { inst[p] = g; if (M.on) loadTable().then(() => loadInst(nameOf(g))); } };
+  M.inst = (p, g) => { if (p >= 0 && p < 9 && g >= 1 && g <= 128) { inst[p] = g; if (M.on) loadTable().then(() => loadInst(nameOf(g))); } };
   M.attach = (nes, ac) => { M.nes = nes; getAc = ac; };
   M.reset = () => { const ac = getAc(); ch.forEach(c => { stop(c, ac ? ac.currentTime : 0, true); c.beep = false; c.vol = 10; }); inst = DEF.slice(); M.set(M.pref); };
   M.preload = () => loadTable().then(() => inst.forEach(g => loadInst(nameOf(g))));

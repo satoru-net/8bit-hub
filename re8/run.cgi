@@ -31,13 +31,13 @@ full = html.unescape(b.group(1))
 name = full.split(' (')[0]
 goal = PUBL.get('howto', {}).get(gid, {}).get('goal', '')
 e = lambda x: html.escape(x, quote=True)
-title = f'{name} | RE-8 (じっけん) | BASIC-HUB'
+title = f'{name} | 8BIT-HUB'
 desc = goal or full
 url = f'{U}run/{gid}'
 card = BASE / 'card' / f'{gid}.png'
 img = f'{U}card/{gid}.png?v={int(card.stat().st_mtime)}' if card.exists() else 'https://basic.satoru.net/og/default.png'
 meta = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
-        f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="BASIC-HUB">\n'
+        f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
         f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n'
         f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{img}">\n'
         f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'

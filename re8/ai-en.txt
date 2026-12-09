@@ -74,12 +74,13 @@ Other
 Sound
 - beep(n)        sound effect. Bigger n = lower (about 50–1000)
 - bgm("part1", "part2", "part3")  play music in MML. 1 = square (melody), 2 = triangle (bass), 3 = square
+  Write sound.chip("vrc7") first to add 6 expansion parts: up to 9 parts (parts 4–9 = FM chip)
 - bgm.stop()     stop the music
 - MML: C D E F G A B notes, # or + sharp, - flat, R rest, number = length (C4 is a quarter note), . dotted,
   O octave (O4 is middle), < > octave down/up, L default length, T tempo, V volume (0–15), & tie,
   [ ]3 repeat 3 times, [ ]0 repeat forever. Very long tunes cause an error.
 - sound.midi(1)  play the music with recorded instruments (MIDI). 0 returns to retro. Sound effects stay retro
-- sound.inst(p, n)  instrument of part p (0–2) = General MIDI number n (1–128: 1 piano, 33 bass, 41 violin, 57 trumpet, 74 flute, ...)
+- sound.inst(p, n)  instrument of part p (0–8; 3–8 are the vrc7 expansion parts) = General MIDI number n (1–128: 1 piano, 33 bass, 41 violin, 57 trumpet, 74 flute, ...)
 
 Voices (virtual parts of this site)
 - talk("words")         read aloud in Zundamon's voice (Japanese). talk.wait() waits until done. talk.state() is 1 while talking
