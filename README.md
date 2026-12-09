@@ -124,8 +124,3 @@ Every game here is published **with its author's permission**. The Japanese vers
 | `permitted/Rainfall/` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | `original/` + `ja/`: unofficial Japanese version |
 | `permitted/LinearCollision/` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | `original/` + `ja/`: unofficial Japanese version |
 
-Notes:
-- **Sebastian Dine** (Pong / Snake / Breakout) takes game-development commissions: retrogaming@sebastiandine.com
-- **Gruniożerca**: permission from Arkadiusz Kamiński (ARHN.EU).
-- **Depths** deals with suicide (passive suicidal ideation). The author's own content warning appears at the start of the game.
-- **Air Hockey** `fix/`: a small patch that fixes the CPU opponent freezing (an 8.8 fixed-point overflow when aiming at a puck right of centre). See its README.
