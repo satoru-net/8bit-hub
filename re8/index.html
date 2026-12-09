@@ -254,7 +254,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775429';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '775558';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -551,8 +551,7 @@ const k = c.width / 640;
     g.fillStyle = '#f4efe2'; g.fillRect(lx - 8, ly - 8, lw + 16, lh + 16); g.imageSmoothingEnabled = false; g.drawImage(screen, lx, ly, lw, lh);
     g.fillStyle = 'rgba(0,0,0,.72)'; g.fillRect(lx, ly + lh - 58, lw, 58);
     g.fillStyle = '#fff'; g.font = 'bold 30px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textBaseline = 'middle';
-    let t = title; while (g.measureText(t).width > lw - 110 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
-    g.fillStyle = '#ffd23f'; g.font = 'bold 22px sans-serif'; g.textAlign = 'right'; g.fillText('RE-8', lx + lw - 16, ly + lh - 29); g.textAlign = 'left';
+    let t = title; while (g.measureText(t).width > lw - 36 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
     return both(c, g, rom);
   }
   return { make, take, cart };
@@ -587,7 +586,8 @@ async function saveBlob(r, name, what, col) {
   w.onclick = e => { if (e.target === w) close(); };
   show(); document.body.appendChild(w); $('err').textContent = '';
 }
-const romName = () => (document.querySelector('#games button.cur span') || {}).textContent || lastLabel || 'ROM';
+// カセットに 書く 名前: 拡張子と かっこ (ジャンルなど) は 外す
+const romName = () => { const t = ((document.querySelector('#games button.cur span') || {}).textContent || lastLabel || 'ROM').replace(/\.(nes|png|jpe?g)$/i, '').replace(/\s*[(（\[［【「][^)）\]］】」]*[)）\]］】」]/g, '').replace(/_/g, ' ').trim(); return t || 'ROM'; };
 const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
 async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
   const cur = document.querySelector('#games button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
