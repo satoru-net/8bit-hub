@@ -254,7 +254,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '775558';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '775768';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -383,7 +383,23 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
   else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
 loadGames().then(route);
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
+// ZIP: 中の いちばん はじめの .nes を 取り出す (しまい方は「そのまま」と「deflate」)。中央の 目次 (central directory) を 読む
+async function fromZip(u) {
+  const v = new DataView(u.buffer, u.byteOffset, u.byteLength); let e = -1;
+  for (let i = u.length - 22; i >= Math.max(0, u.length - 65557); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) return null;
+  let at = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true), list = [];
+  for (let k = 0; k < n && v.getUint32(at, true) === 0x02014b50; k++) {
+    const how = v.getUint16(at + 10, true), csz = v.getUint32(at + 20, true), usz = v.getUint32(at + 24, true), nl = v.getUint16(at + 28, true), xl = v.getUint16(at + 30, true), cl = v.getUint16(at + 32, true), off = v.getUint32(at + 42, true);
+    const name = new TextDecoder().decode(u.subarray(at + 46, at + 46 + nl)); list.push({ how, csz, usz, off, name }); at += 46 + nl + xl + cl; }
+  const it = list.find(x => /\.nes$/i.test(x.name) && !/(^|\/)__MACOSX\//.test(x.name)); if (!it) return null;
+  const lo = it.off, d = lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), raw = u.subarray(d, d + it.csz);
+  let out = it.how === 0 ? raw : it.how === 8 ? new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()) : null;
+  if (!out || out.length !== it.usz) return null;
+  return { rom: out, name: it.name.split('/').pop() };
+}
 async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer()), name = f.name;
+  if (u[0] === 0x50 && u[1] === 0x4B) { const z = await fromZip(u).catch(() => null); if (!z) { $('err').textContent = 'ZIP の 中に .nes ファイルが ありません'; return; } u = z.rom; name = z.name; }
   if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r;
     name = f.name.replace(/\.(jpe?g|png)$/i, '').replace(/-(cart|re8)$/, '').replace(/_/g, ' ').trim() || 'しゃしんの ROM';
     // 写真の カセットを 画面の 下から とばして さす (一覧の カセットと 同じ 動き)
