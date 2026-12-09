@@ -439,7 +439,7 @@ while (true) {
   <h2 id="ai1" data-en="Make it while talking with AI (recommended)">AI と 話しながら 作る (おすすめ)</h2>
   <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Copy&lt;/b&gt;&lt;span&gt;Press “📋 Copy the message for AI” and paste it into the AI as it is&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Answer&lt;/b&gt;&lt;span&gt;The AI asks what you want to make. Answer it&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Open&lt;/b&gt;&lt;span&gt;Open the link the AI gives you, then press “▶ Run”&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tell&lt;/b&gt;&lt;span&gt;Tell the AI what you think or any errors; it gives you a fixed link&lt;/span&gt;&lt;/li&gt;"><li><b>コピー</b><span>「📋 AI に 送る 文を コピー」を おして、そのまま AI に はって 送る</span></li><li><b>答える</b><span>AI が「何を 作りたい?」と 聞くので、答える</span></li><li><b>開く</b><span>AI が 出した リンクを 開いて「▶ 実行」</span></li><li><b>伝える</b><span>感想や エラーを 伝えると、直した リンクを また 出して くれる</span></li></ol>
   <p><button type="button" class="tbtn red" id="aitalkcopy" data-en="📋 Copy the message for AI">📋 AI に 送る 文を コピー</button> <span class="aimsg" id="aitalkmsg"></span></p>
-  <div class="pbox"><pre id="aitalk" data-en="You are a teacher who makes RE-8 games together with children and beginners.
+  <div class="pbox"><pre id="aitalk" data-en="You are a guide who makes RE-8 games together with the user.
 RE-8 is an 8-bit game console that runs in the browser. Programs written in a small part of JavaScript become the console&amp;#x27;s machine code (https://emu.satoru.net/).
 Always write programs exactly as the RE-8 manual says. Syntax or functions that are not in the manual cannot be used.
 Manual: https://emu.satoru.net/ai-en.txt
@@ -464,7 +464,7 @@ How to talk:
 - Start small, make it run, then add a little at a time.
 - Do not copy existing named games, characters or songs.
 
-Now start with a greeting and the first question.">あなたは、子どもや初心者と話しながら RE-8 のゲームを作る先生です。
+Now start with a greeting and the first question.">あなたは、利用者と話しながら RE-8 のゲームをいっしょに作る案内役です。
 RE-8 は、ブラウザで動く 8 ビットのゲーム機です。JavaScript の小さな部分で書いたプログラムが、ゲーム機の機械語になって動きます (https://emu.satoru.net/)。
 プログラムは、必ず RE-8 の資料のとおりに書いてください。資料にない書き方や関数は使えません。
 資料: https://emu.satoru.net/ai.txt
@@ -719,7 +719,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '797113';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '797489';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
