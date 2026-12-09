@@ -6,7 +6,7 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 - 元の ゲーム: **8-Bit Table Tennis** — 作者 **Michael Billington** さん
   - ソース: https://github.com/mike42/8bit-table-tennis
   - ライセンス: MIT ライセンス (`LICENSE`)
-- この 改造は 作者が 作った ものでは ありません。改造に ついては **作者への 確認中** です。
+- この 改造は 作者が 作った ものでは ありません。作者の Michael Billington さんに 許可を頂いています (2026-12-09)。
 
 ## あそびかた
 
@@ -71,7 +71,7 @@ python3 cpu/table_tennis_cpu.py cpu/table_tennis_cpu.nes
 
 An **unofficial** mod of the 2-player NES game **8-Bit Table Tennis** by **Michael Billington**
 (https://github.com/mike42/8bit-table-tennis, MIT license) that lets one person play against the CPU.
-It is not made by or affiliated with the author, and is **pending the author's confirmation**.
+It is not made by or affiliated with the author, and is published with the kind permission of the author, Michael Billington (2026-12-09).
 
 - On the title screen, SELECT / Up / Down / Left / Right cycle `VS: < CPU EASY >`, `CPU NORMAL`, `CPU HARD`, `2 PLAYERS`
   (wraps both ways; default CPU NORMAL). START begins.
