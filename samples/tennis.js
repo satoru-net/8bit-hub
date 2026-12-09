@@ -12,7 +12,7 @@ tile.set(2, ["00000000","00000000","00000000","00000000","00000000","00000000","
 let s1 = 0, s2 = 0, x = 285, e = 285, vx = 0, sd = 1, ht = 0, bx = 0, by = 0, dx = 0, dy = 0, lx = 0, ly = 0, n = 0;
 let st = 0, wt = 0, ws = 0, hb = 0, fin = 0, acc = 0, lf = 0, ox = 0, oy = 0, px = 0, pe = 0, i = 0, q = 0, now = 0, was = 0;
 hb = keep.load("HI");
-function hud() { print(1, 1, "あなた   コンピュータ   れんしょう   BEST"); print(4, 1, s1); print(13, 1, s2); print(21, 1, ws); print(28, 1, hb); }
+function hud() { print(1, 1, "あなた   コンピュータ   れんしょう    BEST"); print(5, 1, s1); print(14, 1, s2); print(22, 1, ws); print(30, 1, hb); }
 // ラケット: わく s から 4 まい
 function racket(s, rx, y) { for (i = 0; i < 4; i++) sprite.put(s + i, i === 3 ? 2 : 1, rx * 2 / 5 + i * 8, y, s / 4); }
 function serve() {
@@ -56,7 +56,7 @@ print(4, 10, "さきに 5 てん とった ほうが かち");
 print(3, 14, "じゅうじキーの ひだり みぎで うごく");
 print(6, 16, "ゆびで ひっぱっても うごく");
 print(6, 22, "A か タップで スタート");
-racket(0, 285, 150); sprite.put(8, 3, 140, 130, 2);
+racket(0, 285, 158); sprite.put(8, 3, 150, 142, 2);
 waitkey();
 while (true) {
   for (i = 0; i < 9; i++) sprite.hide(i);

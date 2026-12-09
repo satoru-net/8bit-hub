@@ -57,21 +57,20 @@ tile.set(15, ["00000000","00000000","11111000","11111000","11111000","11111000",
 tile.set(16, ["00000000","00000000","11111100","11111100","11111100","11111100","00000000","00000000"]);   // じかんの ぼう 6
 tile.set(17, ["00000000","00000000","11111110","11111110","11111110","11111110","00000000","00000000"]);   // じかんの ぼう 7
 tile.set(18, ["00000000","00000000","11111111","11111111","11111111","11111111","00000000","00000000"]);   // じかんの ぼう 8
-// れつごとの もと: はやさ (BASIC と 同じ)、ながさ (u)、かず、あいだ (u)。1 しゅうは 1236u
+// れつごとの もと: はやさ (BASIC と 同じ)、ながさ (ドット)、かず、あいだ (ドット)。1 しゅうは 312 ドット (1248u)
 const lv0 = [0, 4, -5, 6, -3, 0, -8, 6, -10, 5];
-const lw = [0, 205, 154, 179, 205, 0, 77, 102, 77, 77];
+const lw = [0, 51, 38, 45, 51, 0, 19, 26, 19, 19];
 const ln = [0, 3, 4, 3, 3, 0, 4, 3, 3, 4];
-const ls = [0, 412, 309, 412, 412, 0, 309, 412, 412, 309];
+const ls = [0, 104, 78, 104, 104, 0, 78, 104, 104, 78];
 const vu = new Array(10).fill(0);   // いまの はやさ (u)
-const ax = new Array(40).fill(0);   // れつ r の k ばんめの ひだりはし (r * 4 + k)
+const pp = new Array(10).fill(0);   // れつの ずれ (u、0〜1247)。k ばんめの ひだりはしは pp + k * あいだ - 224
 const nc = [2, 8, 15, 21, 27];      // すの ある 列 (タイル)
-const hm = new Array(5).fill(0);
-const dn = [558, 638, 745, 893, 1117, 1490];   // やられた ときの 音 (200 から 75 ヘルツへ さがる)    // すに ひよこが いるか
-let fa = 0, fb = 0, fd = 0, fc = 0;
+const hm = new Array(5).fill(0);    // すに ひよこが いるか
+const dn = [558, 638, 745, 893, 1117, 1490];   // やられた ときの 音 (200 から 75 ヘルツへ さがる)
 let cx = 0, cr = 0, tm = 0, s = 0, m = 0, lv = 1, hb = 0, q9 = 0, q7 = 1, h = 0, t = 0;
-let i = 0, j = 0, k = 0, r = 0, a = 0, o = 0, v = 0, w = 0, nl = 0, nr = 0, ol = 0, orr = 0, base = 0, emp = 0, row = 0;
-let u = 0, d = 0, f = 0, now = 0, was = 0, ld = 0, hold = 0, tw = 0, bw = 0, dead = 0, over = 0, nb = 0, sel = 0, tx = 0, ty = 0;
-hb = keep.load("HI"); q9 = keep.load("ST");
+let i = 0, j = 0, k = 0, r = 0, a = 0, o = 0, v = 0, w = 0, nl = 0, ol = 0, orr = 0, base = 0, emp = 0, row = 0;
+let u = 0, d = 0, f = 0, tq = 0, pu = 0, acc = 0, fn = 0, fl = 0, now = 0, was = 0, ld = 0, hold = 0, tw = 0, bw = 0, over = 0, nb = 0, sel = 0, tx = 0, ty = 0;
+hb = keep.load("HI"); q9 = 3;
 
 function hud() {
   print(1, 1, "てん"); print(3, 1, "      "); print(3, 1, s);
@@ -79,74 +78,81 @@ function hud() {
   print(16, 1, "ステージ"); print(20, 1, "   "); print(20, 1, lv);
   print(24, 1, "BEST"); print(28, 1, hb);
 }
-// タイルの 列 qc (8 たした 数) に いまの もの (nl〜nr) を かく
-function col(qc) {
-  let c = qc - 8, x0 = qc << 3, n = emp;
-  if (c < 0 || c > 31) return 0;
-  if (nr <= x0 || nl >= x0 + 8) n = emp;
-  else if (nl >= x0) n = base + nl - x0;
-  else if (nr <= x0 + 8) n = base + 7 + nr - x0;
-  else n = base + 16;
-  tile.put(c, row, n);
-  return 0;
-}
-function lanes(rr) { base = rr < 5 ? 20 : 40; emp = rr < 5 ? 1 : 0; row = 3 + rr * 2; w = lw[rr]; v = vu[rr]; }
+// q の 列 c (8〜39 が 画面) に タイル n を おく
+function tp(c, n) { if (c >= 8 && c <= 39) tile.put(c - 8, row, n); return 0; }
+function lanes(rr) { base = rr < 5 ? 20 : 40; emp = rr < 5 ? 1 : 0; row = 3 + rr * 2; w = lw[rr]; }
 // れつ rr を ぜんぶ かく
 function drawlane(rr) {
+  let q = 0, c = 0, e = 0;
   lanes(rr);
   for (j = 0; j < 32; j++) tile.put(j, row, emp);
+  q = pp[rr] >> 2;
   for (k = 0; k < ln[rr]; k++) {
-    a = ax[rr * 4 + k]; nl = (a + 256) >> 2; nr = (a + w + 256) >> 2;
-    for (j = nl >> 3; j <= (nr - 1) >> 3; j++) col(j);
+    if (q >= 312) q -= 312;
+    nl = q + 8; e = nl + w - 1;
+    for (c = (nl >> 3) + 1; c < e >> 3; c++) tp(c, base + 16);
+    tp(nl >> 3, base + (nl & 7)); tp(e >> 3, base + 8 + (e & 7));
+    q += ls[rr];
   }
 }
-// れつ rr を うごかす (かわった ところの タイルだけ かきかえる)
+// れつ rr を うごかす。ずれた ドット dp だけ、はしの タイルを かきかえる
+// ばしょは 画面の ドット + 64 (q)。タイルの 列は q >> 3 から 8 を ひく
 function move(rr) {
-  let lo = 0, hi = 0, e = 0;
-  lanes(rr);
+  let q = 0, dp = 0, c = 0, co = 0, e = 0, full = 0, sp = 0;
+  lanes(rr); full = base + 16; sp = ls[rr];
+  o = pp[rr]; a = o + vu[rr];
+  if (a >= 1248) a -= 1248; else if (a < 0) a += 1248;
+  pp[rr] = a;
+  q = a >> 2; dp = q - (o >> 2);
+  if (dp > 100) dp -= 312; else if (dp < -100) dp += 312;
+  if (dp === 0) return 0;
+  if (dp > 0) { ol = emp; orr = full; } else { ol = full; orr = emp; }
   for (k = 0; k < ln[rr]; k++) {
-    e = rr * 4 + k; o = ax[e]; a = o + v;
-    if (a > 1027) a -= 1236; else if (a < -208) a += 1236;
-    ax[e] = a;
-    nl = (a + 256) >> 2; nr = (a + w + 256) >> 2; ol = (o + 256) >> 2; orr = (o + w + 256) >> 2;
-    if (a - o > 60 || o - a > 60) { col(ol >> 3); col((orr - 1) >> 3); col(nl >> 3); col((nr - 1) >> 3); continue; }
-    lo = Math.min(ol, nl) >> 3; hi = Math.max(ol, nl) >> 3;
-    for (j = lo; j <= hi; j++) col(j);
-    lo = (Math.min(orr, nr) - 1) >> 3; hi = (Math.max(orr, nr) - 1) >> 3;
-    for (j = lo; j <= hi; j++) col(j);
+    if (q >= 312) q -= 312;
+    nl = q + 8; e = nl + w - 1;
+    if (dp > 0 && q < dp) tile.put(31, row, emp);   // みぎから でて ひだりへ もどった
+    else if (dp < 0 && q >= 312 + dp) e = 0;          // ひだりから でて みぎへ (どちらも 画面の そと)
+    else if (e + 8 > 64 && nl - 8 < 320) {
+      c = nl >> 3; co = (nl - dp) >> 3;
+      tp(c, base + (nl & 7));
+      if (co !== c) tp(co, ol);
+      c = e >> 3; co = (e - dp) >> 3;
+      tp(c, base + 8 + (e & 7));
+      if (co !== c) tp(co, orr);
+    }
+    q += sp;
   }
+  return 0;
 }
-function me() {
-  sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, 0);
-  sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, 0);
+function me(pc) {
+  sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, pc);
+  sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, pc);
+  return 0;
 }
 // じかんの ぼう (はば 200 ドット)
 function bar() {
-  bw = tm / 5;
-  if (bw === tw) return 0;
-  tw = bw; j = bw & 7;
+  tq--;
+  if (tq > 0) return 0;
+  tq = 5; bw--; j = bw & 7;
   tile.put(4 + (bw >> 3), 26, j === 0 ? 0 : 10 + j);
   return 0;
 }
 function hatch() {
-  cx = 492; cr = 10; tm = 1000; ld = 0; hold = 0;
+  cx = 492; cr = 10; tm = 1000; ld = 0; hold = 0; pu = 0; acc = 0; fl = frame();
   for (j = 4; j < 29; j++) tile.put(j, 26, 18);
-  tw = 200; tile.put(29, 26, 0);
-  hud(); me();
+  bw = 200; tq = 5; tile.put(29, 26, 0);
+  hud(); me(0);
 }
+function hl(y, n) { for (j = 0; j < 32; j++) tile.put(j, y, n); return 0; }
 function cls() { for (i = 0; i < 64; i++) sprite.hide(i); for (i = 0; i < 30; i++) for (j = 0; j < 32; j++) tile.put(j, i, 0); }
 function stage() {
   if (lv > q9) { q9 = lv; keep.save("ST", q9); }
   cls(); h = 0;
   for (i = 0; i < 5; i++) hm[i] = 0;
   // す、かわ、みちばた、みち、スタート
-  for (j = 0; j < 32; j++) {
-    tile.put(j, 3, 3); tile.put(j, 4, 5);
-    for (i = 6; i <= 12; i += 2) tile.put(j, i, 2);
-    tile.put(j, 13, 4); tile.put(j, 14, 3);
-    if (j % 3 === 0) { tile.put(j, 16, 10); tile.put(j, 18, 10); tile.put(j, 20, 10); }
-    tile.put(j, 23, 4); tile.put(j, 24, 3);
-  }
+  hl(3, 3); hl(4, 5); hl(13, 4); hl(14, 3); hl(23, 4); hl(24, 3);
+  for (i = 6; i <= 12; i += 2) hl(i, 2);
+  for (j = 0; j < 32; j += 3) { tile.put(j, 16, 10); tile.put(j, 18, 10); tile.put(j, 20, 10); }
   for (i = 0; i < 5; i++) {
     tile.put(nc[i], 3, 6); tile.put(nc[i] + 1, 3, 6); tile.put(nc[i] + 2, 3, 7);
     tile.put(nc[i], 4, 8); tile.put(nc[i] + 1, 4, 8); tile.put(nc[i] + 2, 4, 9);
@@ -157,9 +163,7 @@ function stage() {
   for (r = 1; r <= 9; r++) {
     if (r === 5) continue;
     v = Math.abs(lv0[r]) + k; v = (v * 8 + 2) / 5; vu[r] = lv0[r] < 0 ? -v : v;
-    o = rnd(1236);
-    for (k = 0; k < ln[r]; k++) { a = o + k * ls[r]; while (a >= 1236) a -= 1236; ax[r * 4 + k] = a - 208; }
-    k = lv - 1; if (k > 4) k = 4;
+    pp[r] = rnd(1248);
     drawlane(r);
   }
   hatch();
@@ -206,8 +210,8 @@ function die() {
   for (i = 0; i < 6; i++) {
     beep(dn[i]);
     if (i & 1) { sprite.hide(0); sprite.hide(1); }
-    else { sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, 1); sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, 1); }
-    vsync(); vsync(); vsync();
+    else me(1);
+    for (j = 0; j < 7; j++) vsync();   // WAIT 2
   }
   sprite.hide(0); sprite.hide(1);
   m--;
@@ -234,7 +238,7 @@ function goal() {
   sprite.put(2 + f * 2, 1, nc[f] * 8 + 6, 22, 0); sprite.put(3 + f * 2, 2, nc[f] * 8 + 6, 30, 0);
   sprite.hide(0); sprite.hide(1);
   beep(111);
-  for (i = 0; i < 8; i++) vsync();
+  for (i = 0; i < 26; i++) vsync();   // WAIT 1 を 8 かい
   if (h < 5) { hatch(); return 0; }
   // ステージ クリア
   hud();
@@ -253,10 +257,9 @@ print(5, 11, "うえの すに 5 わ とどける");
 print(4, 14, "じゅうじキーで 1 ます とぶ");
 print(1, 16, "いきたい ほうを タップしても とぶ");
 print(6, 22, "A か タップで スタート");
-for (j = 0; j < 32; j++) { tile.put(j, 18, 1); tile.put(j, 19, 2); tile.put(j, 20, 3); }
+hl(18, 1); hl(19, 2); hl(20, 3);
 for (j = 4; j < 9; j++) tile.put(j, 18, 36);
 tile.put(3, 18, 21); tile.put(9, 18, 31);
-for (j = 21; j < 24; j++) tile.put(j, 20, 3);
 sprite.put(0, 1, 120, 150, 0); sprite.put(1, 2, 120, 158, 0);
 waitkey();
 
@@ -266,10 +269,8 @@ while (true) {
   stage();
   while (!over) {
     vsync();
-    fa = frame(); fd = (fa - fb + 256) & 255; fb = fa; if (fd > 1) fc++; print(1, 28, fc);
-    t = 1 - t;
-    // 1 ますずつ とぶ (おしっぱなしなら すこし まって くりかえし)
-    u = 0; d = stick(0); dead = 0;
+    // 1 ますずつ とぶ (おしっぱなしなら すこし まって くりかえし)。おした ことは つぎの 1 こまで おぼえて おく
+    u = 0; d = stick(0);
     if (d === 1 || d === 3 || d === 5 || d === 7) {
       if (d !== ld) hold = 0; else hold++;
       if (hold === 0 || (hold >= 18 && (hold - 18) % 8 === 0)) { if (d === 3) u = 1; else if (d === 7) u = -1; else if (d === 1) u = -2; else u = 2; }
@@ -281,6 +282,14 @@ while (true) {
       if (Math.abs(tx) > Math.abs(ty)) u = tx > 0 ? 1 : -1; else if (ty !== 0) u = ty > 0 ? 2 : -2;
     }
     was = now;
+    if (u !== 0) pu = u;
+    // もとの BASIC は WAIT 1 (1/18.2 びょう) ごとに 1 こま すすむ。ここでは 3, 3, 4 コマに 1 かい (1 びょうに 18 かい)
+    // (おそい コマが あっても はやさが かわらないように、すすんだ コマの 数で はかる)
+    fn = frame(); acc += ((fn - fl) & 255) * 10; fl = fn;
+    if (acc > 66) acc = 66;
+    if (acc < 33) continue;
+    acc -= 33;
+    t = 1 - t; u = pu; pu = 0;
     if (u === 2 && cr >= 10) u = 0;
     if (u !== 0) {
       if (u === 1) cx += 51; else if (u === -1) cx -= 51; else if (u === 2) cr++; else cr--;
@@ -297,15 +306,18 @@ while (true) {
     if (cx < 0) cx = 0; else if (cx > 984) cx = 984;
     // のって いるか、ぶつかって いるか
     if (cr !== 5 && cr !== 10) {
-      f = 0; w = lw[cr];
+      f = 0; w = lw[cr] * 4; a = pp[cr];
       for (k = 0; k < ln[cr]; k++) {
-        a = ax[cr * 4 + k];
+        if (k > 0) a += ls[cr] * 4;
+        if (a >= 1248) a -= 1248;
+        a -= 224;
         if (cr < 5) { if (cx + 22 > a && cx + 16 < a + w) f = 1; }
         else if (cx + 32 > a && cx + 5 < a + w) f = 1;
+        a += 224;
       }
-      if ((cr < 5 && f === 7) || (cr > 5 && f === 7)) { die(); continue; }
+      if ((cr < 5 && f === 0) || (cr > 5 && f === 7)) { die(); continue; }
     }
-    me();
+    me(0);
     tm--; bar();
     if (tm <= 0) die();
   }

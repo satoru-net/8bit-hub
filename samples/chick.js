@@ -69,7 +69,7 @@ const hm = new Array(5).fill(0);    // すに ひよこが いるか
 const dn = [558, 638, 745, 893, 1117, 1490];   // やられた ときの 音 (200 から 75 ヘルツへ さがる)
 let cx = 0, cr = 0, tm = 0, s = 0, m = 0, lv = 1, hb = 0, q9 = 0, q7 = 1, h = 0, t = 0;
 let i = 0, j = 0, k = 0, r = 0, a = 0, o = 0, v = 0, w = 0, nl = 0, ol = 0, orr = 0, base = 0, emp = 0, row = 0;
-let u = 0, d = 0, f = 0, tq = 0, pu = 0, acc = 0, now = 0, was = 0, ld = 0, hold = 0, tw = 0, bw = 0, over = 0, nb = 0, sel = 0, tx = 0, ty = 0;
+let u = 0, d = 0, f = 0, tq = 0, pu = 0, acc = 0, fn = 0, fl = 0, now = 0, was = 0, ld = 0, hold = 0, tw = 0, bw = 0, over = 0, nb = 0, sel = 0, tx = 0, ty = 0;
 hb = keep.load("HI"); q9 = keep.load("ST");
 
 function hud() {
@@ -124,9 +124,10 @@ function move(rr) {
   }
   return 0;
 }
-function me() {
-  sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, 0);
-  sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, 0);
+function me(pc) {
+  sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, pc);
+  sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, pc);
+  return 0;
 }
 // じかんの ぼう (はば 200 ドット)
 function bar() {
@@ -137,24 +138,21 @@ function bar() {
   return 0;
 }
 function hatch() {
-  cx = 492; cr = 10; tm = 1000; ld = 0; hold = 0; pu = 0;
+  cx = 492; cr = 10; tm = 1000; ld = 0; hold = 0; pu = 0; acc = 0; fl = frame();
   for (j = 4; j < 29; j++) tile.put(j, 26, 18);
   bw = 200; tq = 5; tile.put(29, 26, 0);
-  hud(); me();
+  hud(); me(0);
 }
+function hl(y, n) { for (j = 0; j < 32; j++) tile.put(j, y, n); return 0; }
 function cls() { for (i = 0; i < 64; i++) sprite.hide(i); for (i = 0; i < 30; i++) for (j = 0; j < 32; j++) tile.put(j, i, 0); }
 function stage() {
   if (lv > q9) { q9 = lv; keep.save("ST", q9); }
   cls(); h = 0;
   for (i = 0; i < 5; i++) hm[i] = 0;
   // す、かわ、みちばた、みち、スタート
-  for (j = 0; j < 32; j++) {
-    tile.put(j, 3, 3); tile.put(j, 4, 5);
-    for (i = 6; i <= 12; i += 2) tile.put(j, i, 2);
-    tile.put(j, 13, 4); tile.put(j, 14, 3);
-    if (j % 3 === 0) { tile.put(j, 16, 10); tile.put(j, 18, 10); tile.put(j, 20, 10); }
-    tile.put(j, 23, 4); tile.put(j, 24, 3);
-  }
+  hl(3, 3); hl(4, 5); hl(13, 4); hl(14, 3); hl(23, 4); hl(24, 3);
+  for (i = 6; i <= 12; i += 2) hl(i, 2);
+  for (j = 0; j < 32; j += 3) { tile.put(j, 16, 10); tile.put(j, 18, 10); tile.put(j, 20, 10); }
   for (i = 0; i < 5; i++) {
     tile.put(nc[i], 3, 6); tile.put(nc[i] + 1, 3, 6); tile.put(nc[i] + 2, 3, 7);
     tile.put(nc[i], 4, 8); tile.put(nc[i] + 1, 4, 8); tile.put(nc[i] + 2, 4, 9);
@@ -212,7 +210,7 @@ function die() {
   for (i = 0; i < 6; i++) {
     beep(dn[i]);
     if (i & 1) { sprite.hide(0); sprite.hide(1); }
-    else { sprite.put(0, 1, (cx >> 2) + 1, 22 + cr * 16, 1); sprite.put(1, 2, (cx >> 2) + 1, 30 + cr * 16, 1); }
+    else me(1);
     for (j = 0; j < 7; j++) vsync();   // WAIT 2
   }
   sprite.hide(0); sprite.hide(1);
@@ -259,10 +257,9 @@ print(5, 11, "うえの すに 5 わ とどける");
 print(4, 14, "じゅうじキーで 1 ます とぶ");
 print(1, 16, "いきたい ほうを タップしても とぶ");
 print(6, 22, "A か タップで スタート");
-for (j = 0; j < 32; j++) { tile.put(j, 18, 1); tile.put(j, 19, 2); tile.put(j, 20, 3); }
+hl(18, 1); hl(19, 2); hl(20, 3);
 for (j = 4; j < 9; j++) tile.put(j, 18, 36);
 tile.put(3, 18, 21); tile.put(9, 18, 31);
-for (j = 21; j < 24; j++) tile.put(j, 20, 3);
 sprite.put(0, 1, 120, 150, 0); sprite.put(1, 2, 120, 158, 0);
 waitkey();
 
@@ -287,7 +284,9 @@ while (true) {
     was = now;
     if (u !== 0) pu = u;
     // もとの BASIC は WAIT 1 (1/18.2 びょう) ごとに 1 こま すすむ。ここでは 3, 3, 4 コマに 1 かい (1 びょうに 18 かい)
-    acc += 10;
+    // (おそい コマが あっても はやさが かわらないように、すすんだ コマの 数で はかる)
+    fn = frame(); acc += ((fn - fl) & 255) * 10; fl = fn;
+    if (acc > 66) acc = 66;
     if (acc < 33) continue;
     acc -= 33;
     t = 1 - t; u = pu; pu = 0;
@@ -318,7 +317,7 @@ while (true) {
       }
       if ((cr < 5 && f === 0) || (cr > 5 && f === 1)) { die(); continue; }
     }
-    me();
+    me(0);
     tm--; bar();
     if (tm <= 0) die();
   }
