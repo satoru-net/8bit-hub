@@ -280,7 +280,7 @@
 </div>
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
-  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="own" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG・育てる <small>0</small></button><button role="tab" data-g="1" aria-selected="false">シューティング <small>0</small></button><button role="tab" data-g="5" aria-selected="false">ヘビ・ブロックくずし <small>0</small></button><button role="tab" data-g="ja" aria-selected="false" hidden>日本語版 <small>0</small></button></div>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="own" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG・育てる <small>0</small></button><button role="tab" data-g="1" aria-selected="false">シューティング <small>0</small></button><button role="tab" data-g="5" aria-selected="false">ヘビ・ブロックくずし <small>0</small></button><button role="tab" data-g="7" aria-selected="false">ボードゲーム <small>0</small></button><button role="tab" data-g="6" aria-selected="false">音楽・歌 <small>0</small></button><button role="tab" data-g="ja" aria-selected="false" hidden>日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
@@ -452,7 +452,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=462e223e"></script>
+<script src="en.js?v=d538edf0"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -597,7 +597,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '800015';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '800055';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
