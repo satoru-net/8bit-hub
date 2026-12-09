@@ -1,0 +1,843 @@
+@TownHouse5Bruno
+アレックスを さがしてるなら,
+まちの ひがしの はしで
+なにか みせたい って
+いってたよ.#
+
+@TownHouse5Marie_Part1
+おとなたちは かくしてる
+けど, さいきん みんな
+しんぱい そうなの.#
+
+@TownHouse5Marie_Part2
+ふゆを こせる だけの
+たべものが なかったら
+どう すれば いいの?#
+
+@CityCenterBreakerCity1_Part1
+ふん, また おまえか?
+いのちが おしければ,
+この いせきは われらに
+まかせて おけ, こぞう.#
+
+@CityCenterBreakerCity1_Part2
+でて いくのは そっちだ!
+ここは にんげんの まち.
+ぼくたちの ものだ!#
+
+@CityCenterBreakerCity1_Part3
+ほう? この たてものを
+たてたのは おまえか?
+この きかいは おまえの
+まちの ものが つくったか?#
+
+@CityCenterBreakerCity1_Part4
+ちがう だろう.
+つくった ものたちは
+なんびゃくねんも まえに
+みな しんで いる.#
+
+@CityCenterBreakerCity1_Part5
+その にんげんは じぶんの
+ちからを あつかえなかった.
+なのに おまえたちに
+しかくが あると?#
+
+@CityCenterBreakerCity1_Part6
+われら より しかくは ない.
+オークは すすんだ ぶんめいを
+ほろぼした ことは ないぞ.#
+
+@CityCenterBreakerCity1_Part7
+つくった ことも ない だろ.
+にんげんは まなべる.
+つぎは うまく やるさ!#
+
+@CityCenterBreakerCity1_Part8
+'つぎ' だと? にんげんが
+また しはい する 'つぎ'
+など, この めの くろい
+うちは こさせん!#
+
+@CityCenterBreakerCity2_Part1
+..また かいろか?
+と いう ことは, コアは
+もう すこしで.. ふむ.#
+
+@CityCenterAlex_Part1
+アンナ, みつけたんだね!
+それが オークの さがして
+いた リモートだよ!#
+
+@CityCenterAlex_Part2
+しせつを もとに もどす
+のに ひつようなんだ. でも
+かいろが あと ひとつ ある.#
+
+@CityCenterAlex_Part3
+ようがんの あなの そこに
+ゲートの ような ものが
+ある. ちずに しるしを
+つけて おくよ.#
+
+@CityCenterAlex_Part4
+つかいかたは わからない
+けど, アンナなら きっと
+わかる. あと すこしだ!#
+
+@CityCenterAlex_Part5
+もう すぐ, この ぎじゅつが
+ぜんぶ にんげんの てに
+もどるんだ!#
+
+@CityOutskirtsAlex_Part1
+アンナ, きたね! やれると
+おもってたよ. しんでんの
+したで なにが わかった?#
+
+@CityOutskirtsAlex_Part2
+え? にんぎょは にんげんが
+つくった? どうやって?
+なぜ? ああ, ぼくたちは
+しらない ことだらけだ..#
+
+@CityOutskirtsAlex_Part3
+アンナが いない あいだ
+しらべて まわってたけど,
+つい ここに もどって
+きちゃうんだ.#
+
+@CityOutskirtsAlex_Part4
+あれが みえる? ここは
+にんげんの まちの はずれ.
+ながい あいだ うもれて
+わすれられて いたんだ.#
+
+@CityOutskirtsAlex_Part5
+うちでは てつを うつのが
+やっとだ. むかしは あんな
+ものを つくれた なんて
+しんじられる?#
+
+@CityOutskirtsAlex_Part6
+あの まちに はいる みちを
+ぜったい みつけなきゃ.
+いい かんがえが あるんだ.#
+
+@CityOutskirtsAlex_Part7
+したの にんぎょの むらで
+あおう.#
+
+@CoreBossGrontaIntro_Part1
+ほほう.. きたな, ちいさな
+にんげん. リモートを
+もって いるな?#
+
+@CoreBossGrontaIntro_Part2
+ここを おさめるのが
+オークか にんげんかを
+きめる リモートだ.#
+
+@CoreBossGrontaIntro_Demand
+それを わたせ!%
+
+@CoreBossGrontaIntro_HandItOver
+すなおに わたす
+と いうのか?%
+
+@CoreBossGrontaIntro_PreparedToFight
+ほう! では たたかう
+かくごが あるのだな?%
+
+@CoreBossGrontaGive1
+ぐははは! なんて
+おくびょうものだ!#
+
+@CoreBossGrontaGive2
+これで われら オークが
+この せかいの あるじに
+なるのだ!#
+
+@CoreBossGrontaDying_Part1
+ぐっ.. こどもに まける
+とは!? ぎじゅつは
+これほどの ちからを
+あたえるのか..#
+
+@CoreBossGrontaDying_Part2
+だが にんげんの ぶんめいは
+また ほろびる! オークに
+まかせた ほうが よかった
+ものを..#
+
+@CoreBossGrontaDying_Part3
+おまえたちが もう いちど
+みずから ほろびた あと..
+われらの ばんが
+くる かもな..#
+
+@CoreBossScreen_Intro
+ビーリモートを にんしき.
+コアは きどう ずみ.
+めいれいを まって います.
+>>>#
+
+@CoreBossScreen_Reactivate
+しせつを さいきどう?
+>>>%
+
+@CoreBossScreen_SelfDestruct
+じばくを かいし?
+>>>%
+
+@CoreLockBreakerShadow_Part1
+ついに! コアへの みちが
+ひらいたぞ!#
+
+@CoreLockBreakerShadow_Part2
+にんげんは この ぎじゅつを
+いちど てに した.
+こんどは われらの ばんだ.#
+
+@MermaidHut2Guard_WatchOut1
+じょおうさまは オークを
+この たにに いれないし,
+ちからでも われらには
+かてない.#
+
+@MermaidHut2Guard_WatchOut2
+だが, やつらの いくさサイ
+には きを つけろ.
+あなどれない あいてだ.#
+
+@MermaidHut2Guard_Impressed1
+オークが いくさサイを
+つれて にんげんの いせきに
+せめこんだ と きいた.#
+
+@MermaidHut2Guard_Impressed2
+ひとりで たちむかって
+いきのびた と いうのは
+ほんとうか? だと したら
+たいした ものだ.#
+
+@MermaidHut3Phoebe_Initial
+ぼうけんに いける なんて
+いいなあ. わたしは ずっと
+おうちで おるすばん.#
+
+@MermaidHut3Phoebe_AfterTemple
+しんでんに かいぶつが
+いるの? いいなあ, パパと
+ママが みに いかせて
+くれたら なあ.#
+
+@MermaidHut3Phoebe_AfterCrypt
+きみの わるい クモと
+コウモリ だらけの おはかに
+とじこめられたの?
+すっごーい!#
+
+@MermaidHut3Phoebe_AfterMine
+おおきな ひの クモと
+たたかったの!? ずるい!
+うらやましいなあ!#
+
+@MermaidHut3Phoebe_AfterCity
+ほこりっぽい いせき?
+つまんなそう! でも オークに
+おいかけられた なら
+まあ いいか.#
+
+@MermaidHut3Phoebe_AfterShadow1
+'かげの けんきゅうじょ'?
+おばけ だらけ? もう,
+つくりばなし でしょ.#
+
+@MermaidHut3Phoebe_AfterShadow2
+ほんものの ぼうけんが
+そんなに かっこいい
+わけ ないもん.#
+
+@MermaidHut3Phoebe_ComeBack
+また すごい ところに
+いったら, かえって きて
+ぜんぶ きかせてね!#
+
+@MermaidHut4Florist_Meet1
+ああ.. あなたが うわさの
+にんげんね.#
+
+@MermaidHut4Florist_Meet2
+ひとつ たのみを きいて
+くれない かしら?%
+
+@MermaidHut4Florist_NeverMind1
+そうね, あちこち はしり
+まわって さわぎを おこす
+のに いそがしい でしょう.#
+
+@MermaidHut4Florist_NeverMind2
+きが かわったら
+また いらっしゃい.#
+
+@MermaidHut4Florist_Zero1
+ごらんの とおり, うちは
+さびしくてね. はなを
+もって きて くれない?#
+
+@MermaidHut4Florist_Zero2
+むらから ひがしへ いって
+すこし のぼると, ほしい
+はなが あるわ.#
+
+@MermaidHut4Florist_Zero3
+とても よわい はなよ.
+けがを すると こわれて
+とりなおしに なるわ.#
+
+@MermaidHut4Florist_Brought
+まあ, はなを もって きて
+くれたのね! やさしいこと.#
+
+@MermaidHut4Florist_One1
+あそこに かざると
+すてき でしょう?#
+
+@MermaidHut4Florist_One2
+でも.. ひとつ だけ では
+さびしそう. もっと
+さがして もらわないと.#
+
+@MermaidHut4Florist_One3
+もちろん おなじ ばしょ
+では なくて, ほかを
+さがして ちょうだい.#
+
+@MermaidHut4Florist_Two1
+なぜ じょおうさまが
+にんげんを しんじないか
+ふしぎ でしょう. ちゃんと
+わけが あるのよ.#
+
+@MermaidHut4Florist_Two2
+じつは わたしも にんげんを
+しんじて いないの. はなを
+くれるのは うれしい けど.#
+
+@MermaidHut4Florist_Two3
+もう ひとつ おねがい
+できる かしら?
+とても たすかるわ.#
+
+@MermaidHut4Florist_Three1
+にんげんと にんぎょは
+むかし なかよし だったのよ.#
+
+@MermaidHut4Florist_Three2
+でも にんげんは, にんぎょの
+ように らんぼうを
+やめられ なかった.#
+
+@MermaidHut4Florist_Three3
+らんぼう だけじゃ ないわ.
+さきを みない のよ. だから
+にんげんは わずかしか
+のこって いないの.#
+
+@MermaidHut4Florist_Four1
+もう かくせないわね.
+この たにの うえの
+しせつを みた でしょう.#
+
+@MermaidHut4Florist_Four2
+しんでんと ちがって,
+にんげん だけで たてた
+もの. わたしたち にんぎょ
+より ふるいのよ.#
+
+@MermaidHut4Florist_Four3
+あれさえ なければ,
+にんげんの ぶんめいは
+のこって いた かもね.#
+
+@MermaidHut4Florist_Four4
+たぶん むり だけれど.#
+
+@MermaidHut4Florist_Five1
+あなたが ふるい かいろに
+ひとつずつ ちからを
+もどして いるのは
+しって いるわ.#
+
+@MermaidHut4Florist_Five2
+じょおうさまは よろこんで
+いない. でも わたしたちは
+へいわの たみ. たすけると
+やくそく したもの.#
+
+@MermaidHut4Florist_Five3
+じぶんの なかまを また
+ほろぼしたい なら,
+すきに なさい.#
+
+@MermaidHut4Florist_Five4
+でも にんぎょ まで
+まきこんだら
+ただじゃ おかないわ.#
+
+@MermaidHut4Florist_Six1
+なんびゃくねんも まえ,
+この ちかくに にんげんの
+まちが あったのを
+しって いる?#
+
+@MermaidHut4Florist_Six2
+この あたりの ちゅうしん
+だったの. おかの うえで
+かがやく ひかり.#
+
+@MermaidHut4Florist_Six3
+にんげんは じぶんたちが
+きずいた ぶんめいに
+よいしれて いたわ.#
+
+@MermaidHut4Florist_Six4
+いまは すべて わすれられ,
+がれきの したに
+うもれた まま.#
+
+@MermaidHut4Florist_Seven1
+..ちかの はかに はいった
+のね? いきて いる もので
+あなた ひとり でしょう.#
+
+@MermaidHut4Florist_Seven2
+あるのは しって いる けど,
+はなしたく ないの.
+つらい れきしが おおくて.#
+
+@MermaidHut4Florist_Seven3
+いまの にんぎょで
+ゾーイ アルダの なを
+きいた ことの ある ものは
+ほとんど いないわ.#
+
+@MermaidHut4Florist_Seven4
+わたしは.. かのじょと
+その しごとに ふくざつな
+おもいが ある, と だけ
+いって おくわ.#
+
+@MermaidHut4Florist_Eight1
+なぜ オークが まちを
+おそったか, もう
+わかって いる でしょう.#
+
+@MermaidHut4Florist_Eight2
+ここの ふるい しせつを
+じぶんの ものに したいの.
+しかくが あると
+おもって いるのよ.#
+
+@MermaidHut4Florist_Eight3
+あなたたちは そんな
+やっかいな ものの うえに
+すんで いるとも
+しらなかった.#
+
+@MermaidHut4Florist_Eight4
+'せかいの しんじゅ' と
+おなじ. ない ほうが
+よかったのよ.#
+
+@MermaidHut4Florist_Nine1
+なぜ オークは いままで
+ふるい いせきを うばおうと
+しなかったの かしら.#
+
+@MermaidHut4Florist_Nine2
+むかしの オークは
+ほしく なかった
+だけ かしら?#
+
+@MermaidHut4Florist_Nine3
+いまの オークと ちがって,
+あれを つくった ものたちが
+どう なったか おぼえて
+いたのよ.#
+
+@MermaidHut4Florist_Nine4
+ながい あいだに れきしを
+わすれたのね. あなたたち
+にんげんと おなじ ように.#
+
+@MermaidHut4Florist_Ten1
+にんぎょが どこから きたか
+しって いるわね. わたしが
+それを しって いる ことも,
+もう わかった でしょう.#
+
+@MermaidHut4Florist_Ten2
+いまの にんぎょは ほとんど
+しらないし, にんげんから
+うまれたと しったら
+はじる でしょう.#
+
+@MermaidHut4Florist_Ten3
+わたしは はじないわ.
+にんぎょに なると きめた
+にんげんの せんぞは
+ただしかった!#
+
+@MermaidHut4Florist_Ten4
+でも, ゾーイ アルダたちの
+えらんだ みちは にんげんに
+とって ただしかったの
+かしら?#
+
+@MermaidHut4Florist_Eleven1
+もう にんげんの ふるい
+まちの いせきを じぶんの
+めで みた でしょう.#
+
+@MermaidHut4Florist_Eleven2
+オークとの いくさで
+こわれたのじゃ ないわ.
+たてものは ほとんど
+のこって いる!#
+
+@MermaidHut4Florist_Eleven3
+にんげんの ぶんめいが
+みずから ばらばらに なって,
+ただ さびれて いったのよ.#
+
+@MermaidHut4Florist_Eleven4
+ひずみは ずっと あった.
+でも それを はれつ させた
+のは あなたたちの
+ぎじゅつ なのよ.#
+
+@MermaidHut4Florist_Twelve1
+これで ちょうど 12ほん!
+すてきだわ. ほんとうに
+ありがとう, おちびさん.#
+
+@MermaidHut4Florist_Twelve2
+うつくしい おくりものの
+おれいに.. おんがくを
+おくりましょう.#
+
+@MermaidHut4Florist_Twelve3
+ちかしつの かぎを あけるわ.
+なかの ものを もって
+おいき なさい.#
+
+@MermaidHut4Florist_AllDone
+これで あの おそろしい
+きかいにも, ましな
+つかいみちが できる
+でしょう.#
+
+@MermaidHut5Marie_AfterRescue1
+にんぎょの じょおうさまは
+ここに いさせて くれる
+けど, うれしく なさそう.#
+
+@MermaidHut5Marie_AfterRescue2
+みんな おちついて きたよ.
+でも おとなたちが しんぱい.
+ぶじだと おもう?#
+
+@MermaidHut5Marie_AfterCrypt1
+アレックスは ふるい まちの
+はなし ばかり. なんだか
+むちゅうに なりすぎ.#
+
+@MermaidHut5Marie_AfterCrypt2
+ふたりで なにを する
+つもりか しらない けど..
+きを つけてね, アンナ.#
+
+@MermaidHut5Marie_AfterMine1
+アレックスは へんな
+かんがえ ばかり はなすの.
+おおむかしの せんぞの
+こと とか.#
+
+@MermaidHut5Marie_AfterMine2
+それに じょおうさまは
+さいきん おちつかない
+みたい. なにか きに
+なって いるのよ.#
+
+@MermaidHut5Marie_AfterMine3
+おいだされる まえに
+かえる みちを
+みつけなきゃ.#
+
+@MermaidHut5Marie_AfterCity1
+アンナ, アレックスの いう
+とおり だと おもう. あの
+きかいを にんげんの てに
+とりもどさなきゃ.#
+
+@MermaidHut5Marie_AfterCity2
+オークを たおす までは
+あんぜん じゃない. それには
+むかしの ぎじゅつが いるの.#
+
+@MermaidHut5Marie_AfterCity3
+にんぎょは いやがる かも.
+でも わたしたちは にんぎょ
+じゃない. やる べき ことを
+やろう.#
+
+@MermaidHut5Nora_AfterRescue
+はあ.. ここに いるしか
+ない なら, いもうとに
+おまるを おしえようかな.#
+
+@MermaidHut5Nora_AfterCrypt
+こら, はしり まわらないの,
+ニナ! おまるの なかに
+するの!#
+
+@MermaidHut5Nora_AfterMine
+ニナも おまるが じょうずに
+なって きたよ.
+だいたい だけどね.#
+
+@MermaidHut5Nora_AfterCity1
+いもうとも いつか おおきく
+なるんだね. どんな こに
+なるのかな?#
+
+@MermaidHut5Nora_AfterCity2
+はやく かえりたいな.
+いもうとが おおきく なる
+まえにね.#
+
+@MermaidVillageAlex_Part1
+アンナ! ここに くる
+とちゅうの ばしょを みた?
+ぼくらの まちの ました
+だよ!#
+
+@MermaidVillageAlex_Part2
+ぼくが みつけた きんぞくは
+きっと あそこの ものだ!
+..オークが さがしに きた
+のも あれだよ.#
+
+@MermaidVillageAlex_Part3
+もっと しらべないと. でも
+じょおうは たすけて くれ
+ない! しんでんの ことで
+おこってて..#
+
+@MermaidVillageAlex_Part4
+まてよ.. にんげんが
+しんでんに きかいを おいた
+って? てがかりが
+ある かも.#
+
+@MermaidVillageAlex_Part5
+ぼくは みに いって くる.
+あとで しんでんで
+あおう. じゃあね.#
+
+@MermaidVillageGuard_Guarding
+わたしは この むらを
+まもって いる. ここに いる
+あいだは れいぎ ただしく
+する ように.#
+
+@MermaidVillageGuard_Temple1
+しんでんの いりぐちは
+にわの ほくせいの はしを
+こえた ところだ.#
+
+@MermaidVillageGuard_Temple2
+じょおうさまが みはりに
+しらせて ある.
+とおして もらえる.#
+
+@MermaidVillageGuard_Temple3
+ただ きを つけろ.
+しんでんは むかしほど
+あんぜん では ない.#
+
+@MermaidVillageFarmer_Farming
+ことしの かいそうは
+まずまずの できだよ.#
+
+@MermaidVillageFarmer_TowerDanger
+ただ, にわの とうに
+こまって いてね.#
+
+@MermaidVillageFarmer_TowerSafe
+おかげで にわの とうも
+また あんぜんに なったよ.#
+
+@MermaidVillageFarmer_NeedHelp
+じょおうさまの つかい?
+よかった. ちからを
+かして ほしいんだ.#
+
+@MermaidVillageFarmer_Monster
+むらの にしの にわに
+とうが ある. そこに
+かいぶつが すみついて
+しまった.#
+
+@MermaidVillageFarmer_OpenTheWay
+あなたの ちえ なら
+おいはらえる かも.
+みちを あけて おくよ.#
+
+@MermaidVillageFarmer_ThankYou
+やった! たすかったよ,
+ありがとう. じょおうさまに
+あいに いくと いい.#
+
+@MermaidVillageFarmer_CoreSouth
+コーラを さがして いる?
+たにの うえの どうくつを
+たんけん しに いったと
+おもうよ.#
+
+@MermaidVillageFarmer_TempleEntry
+コーラを さがして いる?
+しんでんへ おいのりに
+いったと おもうよ.#
+
+@MermaidVillageFarmer_FactoryEast
+コーラを さがして いる?
+ふるい すいろの ちかくを
+たんけん しに いったと
+おもうよ.#
+
+@MermaidVillageFarmer_CorraGone1
+コーラを さがして いる?
+しばらく みて いないな.
+ぶじだと いいが.#
+
+@MermaidVillageFarmer_CorraGone2
+はやく かえって くると
+いいな..#
+
+@MermaidVillageCorra_Hello1
+あ, こんにちは! にわで
+あったよね. わたしは
+コーラ.#
+
+@MermaidVillageCorra_Hello2
+ときどき たんけん するの.
+また どこかで あえる かも?#
+
+@MermaidVillageCorra_FoundFriends
+おかえり! ともだちが
+みつかって よかった.
+ここなら あんぜんよ.#
+
+@MermaidVillageCorra_VisitTemple1
+しんでんに くると いつも
+こころが やすらぐの..
+なかに はいった ことは
+ない けど.#
+
+@MermaidVillageCorra_VisitTemple2
+そこに あると わかる
+だけで いいの かも.#
+
+@MermaidVillageBruno_AlexWithQueen
+アレックスを さがしてるなら,
+にんぎょの じょおうと
+はなしに いったと おもうよ.#
+
+@MermaidVillageBruno_AlexInTemple
+アレックスを さがしてるなら,
+しんでんで まってると
+おもうよ.#
+
+@MermaidVillageBruno_AlexNearCity
+アレックスを さがしてるなら,
+うえの コアの ところへ
+もどったと おもうよ.#
+
+@MermaidVillageBruno_AlexAtSpring
+アレックスを さがしてるなら,
+むらの ひがしの おんせんで
+まってるよ.#
+
+@MermaidVillageBruno_AlexInCity
+アレックスを さがしてるなら,
+にんげんの ふるい まちを
+しらべに いったと おもうよ.#
+
+@MermaidVillageBruno_AlexExploring
+アレックスは どこかへ
+たんけんに いった みたい.
+いま どこに いるかは
+わからないな.#
+
+@MineSouthSign
+
+そうび そうこ {kTileIdBgArrowDown}#
+
+@SewerPoolSign
+    - おしらせ -
+
+  アヒルに えさを
+  あげ--て ください.#
+
+@TempleEntryCorra_Wait
+アンナ, まって!#
+
+@TempleEntryCorra_Question
+こんにちは! しんでんに
+おいのりに きたの?%
+
+@TempleEntryCorra_Yes
+わたしも! いつも へいわを
+いのる ように おそわったの.
+にんげんも いのるんだね.#
+
+@TempleEntryCorra_Whom
+だれに いのって いるのかは
+わからない けど.
+..おそわらなかったの.#
+
+@TempleEntryCorra_No
+あ, そうか.. にんげんは
+わたしたち みたいに
+へいわを もとめる ように
+ならなかった もんね..#
+
+@TempleEntryCorra_Taught
+えっと, そう
+おそわった だけ.#
+
+@TempleEntryCorra_AlexAsked
+あ, わすれる ところ!
+あったら いばしょを
+つたえてって アレックスに
+たのまれたの.#
+
+@TempleEntryCorra_MarkMap
+ちずに しるしを
+つけて おくね.#
+
+@TempleEntryGuard_Intro
+わたしは この うえの
+しんでんの いりぐちを
+まもって いる.#
+
+@TempleEntryGuard_NoPermission
+じょおうさまの ゆるしが
+なければ とおせない.#
+
+@TempleEntryGuard_Enter
+じょおうさまから しらせが
+あった. とおって よい.#

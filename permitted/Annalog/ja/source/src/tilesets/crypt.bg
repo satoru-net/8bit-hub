@@ -1,0 +1,17 @@
+@BG 0 0 0 32x8
+>arch
+>cobweb
+>crypt
+>terrain_shared_0
+>terrain_shared_1
+>water_anim0
+>circuit_anim0
+
+    DMDN    DCDD    ACADECEDEIEJ    BE            BGBF  BDBF  BA
+    DODPDEDF    AAABACAD          BB      BABH          BE  BBBC
+CCCDCCCDCCCHCCCH  CJCJ    CJCJ    CKCL                  EKELFAFA
+CECFCGCFCECFCGCF  CJCJ                    CMCMCNCM      EMEN
+GEGF    GKGLGMGNGKGLGEGFBMBNBIBNBMBJBMBOBPBNBO    BPBOBPCICI
+GEGF  GKGLGMGN  GEGMCACB    BK    BL                    CACBCICI
+CBCACBCACB    CACB    CACBCA              CACB  CBCA        COCP
+CA    CBCA    CBCACBCACB    CACB  CBCA          CACB

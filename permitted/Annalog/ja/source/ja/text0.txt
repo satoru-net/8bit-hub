@@ -1,0 +1,924 @@
+@TownHouse1Nora
+いもうとが また
+おもらし したの!#
+
+@TownHouse2Stela_Part1
+ねむれないの, アンナ?#
+
+@TownHouse2Stela_Part2
+おにいちゃんの アレックスも
+まだ おきて いるわ.#
+
+@TownHouse2Stela_Part3
+そとの どこかへ
+いった みたい.
+さがして きたら?#
+
+@TownHouse3Smith_Part1
+あにきを さがして るのか?
+みて ないな. そのへんを
+うろついて るんだろう.#
+
+@TownHouse3Smith_Part2
+あいつは いい でしだ.
+いつか いい かじやに なる.
+こうきしんが つよすぎる
+のが たまに きず だがな.#
+
+@TownHouse4Laura_Waiting1
+マーチン おじさんと ここで
+ローマン ちょうろうを
+まって いるの.#
+
+@TownHouse4Laura_Waiting2
+どうして こんなに
+おそいの かしら?#
+
+@TownHouse4Martin
+ノラが いえで いもうとの
+ニナの めんどうを ちゃんと
+みて くれて いると いいが..#
+
+@TownHouse4BreakerLava1_Part1
+もう いちどだけ きく.
+ビーリモートは
+どこだ?#
+
+@TownHouse4BreakerLava1_Part2
+ビー.リ.モート って なに?
+なんの はなしか
+わからないよ!#
+
+@TownHouse4BreakerLava1_Part3
+かくしても むだだ!
+おまえたちの きかいは
+すべて われら オークが
+しはい する!#
+
+@TownHouse4BreakerLava1_Part4
+きかい って なに?
+にんげんに あるのは はたけと
+かじ だけだ. おまえたち
+らんぼうものと おなじさ!#
+
+@TownHouse4BreakerLava2_Part1
+くちごたえ する きか?
+おれは ガーグの むすこ
+サーグ! いだいな おさ
+グロンタさまの ふくかんだ!#
+
+@TownHouse4BreakerLava2_Part2
+にんげんは じぶんの
+はつめいすら つかいこなせ
+ない. こんどは われらが
+てほんを みせて やる.#
+
+@TownHouse4BreakerLava3
+したっぱ ホボク!
+とりしらべを つづけろ.
+おれは おさに
+ほうこく して くる.#
+
+@TownHouse6Elder_Part1
+..ぐうぐう..ローラと
+マーチンは まだ
+こないのか..#
+
+@TownHouse6Elder_Part2
+..ローマン じいさんは
+ずっと ここで まって
+おるのに..ぐうぐう..#
+
+@TownOutdoorsAlex1
+やあ アンナ! みせたい
+ものが あるんだ. ここの
+つちの なかで みつけた
+ものを みてよ!#
+
+@TownOutdoorsAlex2_Part1
+へんな きんぞくの かたまり
+だよ. かじやの ドミニクが
+つかう てつや はがね
+とは ぜんぜん ちがう.#
+
+@TownOutdoorsAlex2_Part2
+なにかは わからない.
+きかいの ぶひん みたい
+だけど, すごく..すすんだ
+ぎじゅつ みたいだ.#
+
+@TownOutdoorsAlex2_Part3
+こんな ものが いったい
+どこから きたん
+だろう..#
+
+@TownOutdoorsAlex3_Explore1
+この まちを でて
+ふたりで たんけんに
+いきたいって おもった
+こと ない?#
+
+@TownOutdoorsAlex3_Explore2
+かあさんは あぶない って
+いう けど, ぼくらなら
+なんだって のりこえ
+られるさ..#
+
+@TownOutdoorsAlex3_HandleThis
+これを のりこえて みろ.#
+
+@TownOutdoorsAlex3_WhaWhat
+な..なに?#
+
+@TownOutdoorsAlex3_Attack1
+オークども, かかれええ!#
+
+@TownOutdoorsAlex3_Attack2
+アンナ, にげろ!#
+
+@TownOutdoorsGronta_Search1
+サーグ ふくかん! したっぱに
+まちの ものを あつめさせ,
+この こどもらを
+とじこめて おけ.#
+
+@TownOutdoorsGronta_Search2
+それから さがしものを
+はじめるぞ.#
+
+@TownOutdoorsGronta_YesChief
+はい, グロンタさま!#
+
+@TownOutdoorsIvan_Part1
+ことしの しゅうかくは
+よく ないな, サンドラ.
+みんなに とって きびしい
+ふゆに なりそうだ.#
+
+@TownOutdoorsIvan_Part2
+おっと ごめん アンナ,
+そこに いたのか.#
+
+@TownOutdoorsSandra_Part1
+アレックスを さがしてるの?
+さっき うちに きて
+ブルーノと マリーに
+あって いたわよ.#
+
+@TownOutdoorsSandra_Part2
+どちらかが いきさきを
+しってる かも.#
+
+@TownOutdoorsSign
+
+ バルチクの やくば#
+
+@CityBuilding2Screen_Unlocked
+   けいびの じょうたい
+ひがしの とびら: かいほう
+かぎの れんぞく
+ランダムか:      なし#
+
+@CityBuilding2Screen_Locked
+   けいびの じょうたい
+ひがしの とびら:  ロック
+かぎの れんぞく
+ランダムか:    ゆうこう#
+
+@CityBuilding2Screen_Question
+かぎ せいせいきを にしの
+しんごうきに つなぐ?%
+
+@CityBuilding2Screen_Connected
+にしの しんごうきを
+かぎ せいせいきの
+しゅつりょくに つないだ.#
+
+@CityFlowerOrcAngry
+おい! どろぼう! おれの
+はな とったな!#
+
+@CityFlowerOrcCalm_Part1
+だれだ? にんげん? たたかう
+には ちいさいな..
+なんで にんげんと
+たたかうのか わからん.#
+
+@CityFlowerOrcCalm_Part2
+オークは きれいな むらが
+しあわせ. にんげんは
+きたない むらが しあわせ.
+なんで たたかう? むだだ.#
+
+@CoreSouthCorra_HelloAgain
+また あったね! オークから
+なかまを たすけに
+いくって きいたよ.#
+
+@CoreSouthCorra_NeverSeen
+こんな ばしょ, はじめて
+みた. だれが こんな
+ものを つくったの?#
+
+@CoreSouthCorra_ClimbUp
+うえに のぼるの?
+てつだえるか
+やって みるね..#
+
+@CoreSouthCorra_GoodLuck
+がんばって!
+きを つけてね!#
+
+@CryptTombPlaque_Page1
+ゾーイ アルダ はかせ ねむる
+      2192-2275
+ にんげんの むすめ にして
+  にんぎょたちの はは#
+
+@CryptTombPlaque_Page2
+   その はたらきを
+ いつまでも わすれず,
+   その あやまちを
+ くりかえさぬ ように.#
+
+@GardenEastCorra_Question
+あなた..にんげん?
+ほんものの にんげんの こ?%
+
+@GardenEastCorra_No
+ふふ! だまされないよ.#
+
+@GardenEastCorra_Yes
+でも..にんげんは ここに
+いない はず なのに!
+あうのは はじめて.#
+
+@GardenEastCorra_MeetQueen
+じょおうさまに あうと
+いいよ. どう すれば いいか
+おしえて くれるから.#
+
+@GardenEastCorra_MarkMap
+じょおうさまの こやに
+ちずの しるしを つけるね.#
+
+@FactoryEastCorra_Intro
+あ, アンナ! おにいさんが
+にんぎょは むかし にんげん
+だった って. わたしたちは
+おなじ なんだって.#
+
+@FactoryEastCorra_Question
+でも..そんなの うそ
+だよね? ほんとう なの?%
+
+@FactoryEastCorra_Yes
+そんな..しんじ
+られない..#
+
+@FactoryEastCorra_No
+だよね..ほんとうの
+はず ないって
+おもってた..#
+
+@FactoryEastCorra_Mid1
+にんぎょは にんげんと
+ぜんぜん ちがう. へいわに
+くらして, ひとを
+さばいたり しない.#
+
+@FactoryEastCorra_Mid2
+..アンナ, どう かんがえれば
+いいか わからない. でも
+あなたの なかまを
+たすける てつだいが したい.#
+
+@FactoryEastCorra_Mid3
+うえの まちに はいりたい
+なら, のぼるのを
+てつだえるよ.#
+
+@FactoryEastCorra_End
+がんばって, アンナ.
+いつか また
+あえると いいな.#
+
+@GardenShrineBreakerMine1_Part1
+はなしが あるなら てみじかに.
+この たにに オークは
+よばれて いません.#
+
+@GardenShrineBreakerMine1_Part2
+ふん! にんげんも だろう.
+なのに いまも
+かくまって いる.#
+
+@GardenShrineBreakerMine1_Part3
+やつらは おまえらの てき
+でも ある. われら いじょうに
+な. なぜ まもる?#
+
+@GardenShrineBreakerMine1_Part4
+にんげんを てき とは
+おもいません. ただの
+あぶない おろかもの.
+あなたたちと おなじ.#
+
+@GardenShrineBreakerMine1_Part5
+じつは, どうりを わかって
+くれるかと きたい
+して いたのですが.#
+
+@GardenShrineBreakerMine1_Part6
+かしこぶるな, さかな おんな.
+おまえらには われらと
+ちがって ゆめも
+いしも ない.#
+
+@GardenShrineBreakerMine1_Part7
+にんげんは しくじった.
+にんぎょは おくびょうものだ.
+だから オークが
+みちを きりひらく.#
+
+@GardenShrineBreakerMine2_Part1
+あら? にんげんの ように
+みずから ほろびる
+つもり ですか?#
+
+@GardenShrineBreakerMine2_Part2
+ここで くさって いく
+おまえらより, しぬ
+ほうが ましだ!#
+
+@FactoryElevatorBruno_Wait
+おーい アンナ, まって!#
+
+@FactoryElevatorBruno_Hi1
+ふう, ぶじに でられて
+よかった, アンナ. アレックスに
+きみを みてて くれって
+たのまれたんだ.#
+
+@FactoryElevatorBruno_Hi2
+るすの あいだに いろいろ
+あったよ. オークが うごいて,
+きかいも つぎつぎ
+うごきだして..#
+
+@FactoryElevatorBruno_Hi3
+エイレネ じょおうは
+ぴりぴり してる けど,
+いまは まだ おいて
+くれてる.#
+
+@FactoryElevatorBruno_Hi4
+それと..アレックスが へんな
+ものを みつけた. もどったら
+きて ほしい って.#
+
+@FactoryElevatorBruno_Hi5
+ちずに しるしを
+つけて おくよ.#
+
+@FactoryVaultAlex1_Part1
+アンナ, おかえり!
+この ばしょを みてよ.
+るすの あいだに
+ひらいたんだ.#
+
+@FactoryVaultAlex1_Part2
+むかしの にんげんが
+この こうじょうで つくって
+いた ものが, やっと
+わかった みたいだ.#
+
+@FactoryVaultAlex2_Part1
+ん, ラベルが ある.
+えーと..
+`にんげん かいぞう タンク
+ せいぞう No. 94209382'#
+
+@FactoryVaultAlex2_Part2
+にんげん..かいぞう?#
+
+@FactoryVaultAlex3_Part1
+アンナ..さいしょの にんぎょは
+にんげんが つくった って
+わかった こと,
+おぼえてる?#
+
+@FactoryVaultAlex3_Part2
+これが ただしければ..
+その にんぎょは
+にんげん 'から'
+つくられた みたいだ.#
+
+@FactoryVaultAlex3_Part3
+ぜんぶ なんびゃくねんも
+まえの こと. いまは べつの
+しゅぞくだ. でも なんで
+そんな ことを?#
+
+@FactoryVaultAlex3_Part4
+ぎじゅつも ちしきも
+いくらでも あったのに.
+なんで これを?
+わからないよ.#
+
+@FactoryVaultAlex4_Part1
+げすいどうへの みちが
+ひらいたなら, つぎの
+もくてきちは まちだ.#
+
+@FactoryVaultAlex4_Part2
+オークは もう そこで
+なにかを さがしてる.
+なにかは よく
+わからない.#
+
+@FactoryVaultAlex4_Part3
+なんで あれ, ぼくらが
+さきに みつけなきゃ!#
+
+@FactoryVaultScreen_Page1
+エラー: いでんし かいぞう
+タンクの せいぞう ラインが
+とまって います.#
+
+@FactoryVaultScreen_Page2
+いまの ロット: Q6382A
+わりあて:
+  しがんしゃ グループ 922
+  <にんぎょ タイプ>#
+
+@FactoryVaultScreen_Page3
+きげん: 2245 ねん 2 がつ 21
+おくれ: 495 ねん
+かんとくしゃに しじを
+あおいで ください.#
+
+@LavaVentSign
+しおの こうざん {kTileIdBgArrowRight}
+
+{kTileIdBgArrowDown} ちねつ はつでんしょ#
+
+@MermaidEntrySign
+{kTileIdBgArrowLeft} くうちゅう ていえん
+
+にんぎょの むら {kTileIdBgArrowRight}#
+
+@MermaidHut1Guard
+エイレネ じょおう ばんざい!#
+
+@MermaidHut1Queen_FirstMeeting1
+あなたが, うろついて いると
+きいた にんげん ですね.#
+
+@MermaidHut1Queen_FirstMeeting2
+にんげんの いばしょは
+ちじょう. ここでは ない.
+なぜ わたくしたちの
+ところに いるのです?#
+
+@MermaidHut1Queen_FirstMeeting3
+..なるほど. オークに
+おそわれて にげて きたと.
+やっかいな ことに
+なりましたね.#
+
+@MermaidHut1Queen_FirstMeeting4
+しょうじきに いいます.
+にんげんは しんよう
+しません. でも オークも
+すきでは ありません.#
+
+@MermaidHut1Queen_GrantAsylum
+この むらに かくまって
+あげましょう. ただし,
+わたくしたちを てつだう
+ことが じょうけん です.#
+
+@MermaidHut1Queen_HelpFarmers
+むらの のうふと はなし
+なさい. にんげんなら
+とける かも しれない
+もんだいが あります.#
+
+@MermaidHut1Queen_GardenBossDead1
+のうふを たすけて くれた
+そうですね. しかも
+いきのびた. れいを いいます.#
+
+@MermaidHut1Queen_GardenBossDead2
+もしかしたら..もう ひとつ
+てつだって もらえる
+かも しれません.#
+
+@MermaidHut1Queen_TempleProblem
+ていえんの にしに しんでんが
+あります. とても たいせつな
+ばしょ. すくなくとも,
+むかしは そうでした.#
+
+@MermaidHut1Queen_TempleEntry
+しんでんへ いって ほしい
+のです. こやの ひがしの
+みはりが くわしく
+おしえて くれます.#
+
+@MermaidHut1Queen_TempleBossDead1
+あれはてた しんでんを
+すべて みて きたの
+ですね? これで
+わかった でしょう.#
+
+@MermaidHut1Queen_TempleBossDead2
+なんびゃくねんも まえ,
+ふたつの しゅぞくが ともに
+たてました. へいわの
+しるしに なる はずでした.#
+
+@MermaidHut1Queen_TempleBossDead3
+でも まもなく にんげんは
+それを けがし, きかいの
+とりでに かえて
+しまったのです.#
+
+@MermaidHut1Queen_TempleBossDead4
+にんげんは オークと おなじ.
+らんぼうで しんよう
+できない. どれだけ
+つくしても.#
+
+@MermaidHut1Queen_TempleBossDead5
+でも もう いいでしょう.
+まちの なかまの ところへ
+いく みちが あると,
+ていさつが いって います.#
+
+@MermaidHut1Queen_OtherRuins
+この つつましい たにの
+すぐ うえに, べつの
+いせきが うまって います.
+もっと ふるい ものが.#
+
+@MermaidHut1Queen_FindYourFriends
+そこを うえへ のぼれば,
+なかまを みつけて
+たすけだせる かも
+しれません.#
+
+@MermaidHut1Queen_KidsRescued1
+あなたの まちの こども
+たちが ぶじに つきました.
+いまは かくまって
+あげて います.#
+
+@MermaidHut1Queen_KidsRescued2
+この むらの なんとうの
+こやに いますよ.#
+
+@MermaidHut1Queen_AfterCrypt1
+オークの きけんが さるまで,
+あなたも こどもたちも
+ここに いて かまいません.#
+
+@MermaidHut1Queen_AfterCrypt2
+その あいだに, わたくし
+たちの くらしの よさを
+よく かんがえて
+くれると いいのですが.#
+
+@MermaidHut1Queen_AfterMine1
+あなたの なかまが しんぱい
+です. おにいさんは ふれては
+ならない ものを
+ほりかえして います.#
+
+@MermaidHut1Queen_AfterMine2
+オークも そうです. ちがいは
+あっても, どちらにも
+きずついて ほしくは
+ありません.#
+
+@MermaidHut1Queen_AfterCity1
+アンナ, おねがいです.
+むかしの にんげんの
+ぎじゅつを すてる よう,
+おにいさんを ときなさい.#
+
+@MermaidHut1Queen_AfterCity2
+'サルの て' の はなしを
+しって いますか?
+どんな ねがいも
+かなえて くれる のです.#
+
+@MermaidHut1Queen_AfterCity3
+どんな ねがいでも, なにも
+きかずに. どれほど
+おろかでも. どれほど
+みを ほろぼす ものでも.#
+
+@MermaidHut1Queen_AfterCity4
+あなたたちが てを だして
+いるのは そういう ちから.
+そんな ものを だれに
+まかせられますか?#
+
+@MermaidHut1Queen_AfterCity5
+えいえんに すてなさい.
+かしこい ねがいは ひとつ
+だけ. もう なにも
+ねがわない ことです.#
+
+@MermaidHut1BreakerGarden
+なっ..あの にんげんの
+むすめ, いま なにを
+したのです!?#
+
+@MermaidHut1AlexPetition_Part1
+おねがいです, じょおうさま.
+この うえの しせつの
+ことを もっと
+しりたいんです!#
+
+@MermaidHut1AlexPetition_Part2
+ちしきは きけんな ものにも
+なります. あの いせきには
+かまわない ことです.#
+
+@MermaidHut1AlexPetition_Part3
+でも あの ぎじゅつは
+みんなの やくに たつ!
+どうして わすれられて
+しまったんですか?#
+
+@MermaidHut1AlexPetition_Part4
+あの ぎじゅつは あなたたちを
+ほろぼします. まえと
+おなじ ように. もう
+はなしません.#
+
+@MermaidHut1AlexPetition_Part5
+..わかりました, ひみつに
+すれば いい. じぶんで
+つきとめる しか
+ない みたいだ.#
+
+@MermaidHut1BreakerCrypt_Part1
+そもそも, なんで むかしの
+ぎじゅつを そんなに
+こわがるんですか? なんで
+てつだって くれないの?#
+
+@MermaidHut1BreakerCrypt_Part2
+ぎじゅつが ふえれば ちからも
+ふえます. おおきすぎる
+ちからは かならず,
+かならず ひとを くるわせる.#
+
+@MermaidHut1BreakerCrypt_Part3
+わたくしの ことばで なくても
+いい. にんげんの ぶんめいは
+ほろびた! あなたたちには
+まかせられません.#
+
+@MermaidHut1BreakerCrypt_Part4
+じゃあ みんな まずしい
+くらしに もどって,
+ふゆを うえずに こすのに
+ひっしに なれって?#
+
+@MermaidHut1BreakerCrypt_Part5
+まえの ぶんめいが しっぱい
+したなら, そこから
+まなんで もう いちど
+やれば いい!#
+
+@MermaidHut1BreakerCrypt_Part6
+なにか まなんだ のなら,
+この みちは あきらめる
+はず. いきどまり です.#
+
+@MermaidHut1BreakerCrypt_Part7
+にんげんの ことを すこしでも
+まなんだなら, ぼくらが
+'ぜったい' あきらめない
+って わかる はずだ.#
+
+@MermaidHut3Daphne_Intro
+この むらの すぐ ひがしに
+てんねんの おんせんが
+あるのよ.#
+
+@MermaidHut3Daphne_Open
+ずっと したの マグマで
+おゆが あたたまるの.
+のんびり するのに
+ぴったりよ.#
+
+@MermaidHut3Daphne_Closed
+ざんねん だけど, なぜか
+おゆが ぜんぶ ぬけて
+しまったの. いまは
+つかえないわ.#
+
+@MermaidSpringAlex_Part1
+きて くれて ありがとう.
+たのみにくい けど..
+きかいは アンナが
+いちばん だから.#
+
+@MermaidSpringAlex_Part2
+あの まちに こたえが
+あると おもう. でも
+いりぐちは ぜんぶ
+ふさがれてる.#
+
+@MermaidSpringAlex_Part3
+でも どうくつを とおって
+したから いけば,
+たどりつける と おもう.#
+
+@MermaidSpringAlex_Part4
+にんぎょは てつだって
+くれない. でも かくして
+あった ものを
+みつけたんだ..#
+
+@MermaidSpringAlex_Part5
+どう おもう? そろそろ
+この あたりを もっと
+ふかく もぐって
+みる ときだ.#
+
+@MermaidSpringSign_Open
+    - おんせん -
+ゆっくり つかって
+おくつろぎ ください.#
+
+@MermaidSpringSign_Closed
+    - おんせん -
+ただいま せいびの ため
+おやすみ です.#
+
+@PrisonFlowerSign
+ちじょう でぐち {kTileIdBgArrowRight}
+
+{kTileIdBgArrowLeft} ろうや#
+
+@PrisonUpperBreakerTemple1_Part1
+オクトク! グロンタ おさ
+すぐ こい いってる!#
+
+@PrisonUpperBreakerTemple1_Part2
+きかい もっと
+うごきだした!#
+
+@PrisonUpperBreakerTemple2
+..ちょっと! ぼくたちは?#
+
+@PrisonUpperAlexCell_Intro
+アンナ! きて くれて
+よかった! オークに
+とじこめられた けど,
+やつらは もう いない.#
+
+@PrisonUpperAlexCell_GetDoorOpen
+この とびらを あける
+ほうほうを さがして
+みて.#
+
+@PrisonUpperAlexFree_Part1
+ありがとう! その とびらは
+おもすぎた けど, ほかの
+ろうやの かぎなら
+あけられそうだ.#
+
+@PrisonUpperAlexFree_Part2
+みんなを だして, さきを
+みて くる.
+すぐ もどるよ.#
+
+@PrisonUpperAlexLast_Part1
+わるい しらせだ. ちじょうへの
+みちが くずれてる. ほかの
+みちは まだ わからない.#
+
+@PrisonUpperAlexLast_Part2
+あんぜんな ねどこが いる.
+アンナは にげて から
+どこに いたの?#
+
+@PrisonUpperAlexLast_Part3
+..にんぎょの むら?
+え, ほんとに?
+にんぎょ って いるの?#
+
+@PrisonUpperAlexLast_Part4
+わかった. ほかの こを
+つれて おりて, そこで
+あおう. また あとで.#
+
+@PrisonUpperBruno_Adults
+おとなたちは ぶじ かな?#
+
+@PrisonUpperBruno_ClimbUp
+いちばん うえまで
+のぼる しか
+なさそうだね.#
+
+@PrisonUpperMarie_GoTalkToAlex
+アンナだ! はやく
+アレックスと はなして!
+この さきの ろうやよ.#
+
+@PrisonUpperMarie_LooseBrick
+てつだうわ. うえに ゆるい
+レンガが あるの. おせば
+あしばに なるわ.#
+
+@PrisonUpperMarie_StandCareful
+ほら! きを つければ
+その レンガに
+のれると おもう.#
+
+@PrisonUpperNora
+いもうとが まだ
+おもらし するの!#
+
+@PrisonUpperWaitUp
+アンナ, まって!#
+
+@ShadowDrillScreen_Page1
+いでんし かいぞうに より,
+それぞれの グループは
+まったく べつの かんきょうで
+くらせる ように なる.#
+
+@ShadowDrillScreen_Page2
+かんがえの ちがいに よる
+じぶんからの すみわけ.
+しゃかいの りこん.
+なかよく わかれる みち.#
+
+@ShadowDrillScreen_Page3
+もう ちがいを うめる
+ひつようは ない.#
+
+@ShadowGateScreen_Page1
+しゃかいの みぞは もう
+うまらない. ちがう くらしが
+したい. ちがう 'もの' に
+なりたい.#
+
+@ShadowGateScreen_Page2
+ついに, それを
+ほんとうに できる.#
+
+@ShadowTeleportScreen_Page1
+ながい あいだ, あたらしい
+ぎじゅつで ふるい しゃかいの
+もんだいを とこうと して,
+しっぱい して きた.#
+
+@ShadowTeleportScreen_Page2
+だが ときに しんぽは,
+とけそうに ない もんだいを
+どうでも よい ものに
+かえて しまう.#
+
+@TempleAltarPlaque
+ - へいわの しんでん -
+ にんぎょと にんげんが
+    ともに たてた.
+ - せいれき 2250 ねん -#
+
+@TempleNaveAlexStand_Part1
+あえて よかった, アンナ.
+この しんでんを しらべて
+たんだ. いろいろ
+わかったよ.#
+
+@TempleNaveAlexStand_Part2
+にんげんと にんぎょは
+むかし ともだち だった
+みたい. ここも いっしょに
+たてたんだ.#
+
+@TempleNaveAlexStand_Part3
+でも この すすんだ ぎじゅつ
+は..にんげんの ものだ.
+なんで その ちしきを
+なくしたん だろう?#
+
+@TempleNaveAlexBoost1
+アンナ, この しんでんの
+したに なにか かくれてる
+と おもう. なにか
+たしかめよう.#
+
+@TempleNaveAlexBoost2
+のって. もちあげて
+あげるよ.#

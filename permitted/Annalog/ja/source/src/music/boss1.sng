@@ -1,0 +1,86 @@
+@PRGC_Boss
+
+!DPCM K Data_SampleKickDrum_arr657 657
+
+!SONG Boss1 "A|BCCHDDEEFFEEGGAB"
+
+=tempo q28
+=key 3#  % F# minor
+
+!INST 1A PulseVibrato $0a d3/4
+!INST 1B PulseVibrato $08 d3/4
+!INST 2A PulseVibrato $0a d1/8
+!INST 2B PulseVibrato $08 d1/8
+!INST TB Constant     $ff       % bass
+!INST TK TriangleDrum $20       % kick drum
+!INST ND Staccato     $0b       % drum
+!INST DK Constant     $4e       % kick drum
+
+!PART A
+
+1| iA c5e c  ' ds de ds :4 |
+2| iA c4e c  ' ds de ds :4 |
+T| p(iK d4s d d d ' fNe re)TA :4 |
+N| p(iD x3e x9 ' x5s x5e x5s)NA :4 |
+D| p(iK sK13q)DA :8 |
+
+!PART B
+
+T| p(iK d4e iB f3e ' iK d4e iB c3e)TB :4 |
+N=:AN
+D=:AD
+
+!PART C
+
+2| iB re f3 ' g a ' b as g ' ae f |
+ | a3e fs e ' fe c ' g e ' fq |
+T=:BT
+N=:AN
+D=:BD
+
+!PART D
+
+2| iB re f4 ' g a ' b as g ' ae f |
+ | a4e gs f ' ge e ' g e# ' fq |
+T=:BT
+N=:AN
+D=:BD
+
+!PART E
+
+1| iB rq ' c4q ' f ' c |
+2=:C2
+T=:CT
+N=:CN
+D=:CD
+
+!PART F
+
+1| iB rq    ' rq ' f5e gs a ' ge e |
+ | g5s g ee ' fq '
+2=:D2
+T=:DT
+N=:DN
+D=:DD
+
+!PART G
+
+1| f3q r f r | f3q r g r |
+ | a3q c4 a3 d4 | a3q f e# g |
+2| p(f4s f  f  f)2G  ' a4q ' p2G  ' bq |
+ | p2G  ' c5e a4 ' d5 b4 ' c5 e#4 |
+ | p2G  ' a4e f ' p2G  ' be f |
+ | p2G  ' c5s d c b4 ' a b a g ' c5 b4 a g |
+T| pTA ' pTA |
+ | p(iK d4s d d d ' fNe de ' fNe de ' fNe de)TG |
+ | pTA ' pTA |
+ | pTG |
+N| pNA :8 |
+D| pDA :16 |
+
+!PART H
+
+2=:A2
+T=:AT
+N=:AN
+D=:AD

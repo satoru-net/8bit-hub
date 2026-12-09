@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
+# かなの 字形は 美咲ゴシック第2 (門真なむ氏、自由に 使える フォント) の 8x8。
+import json, sys, os
+sys.path.insert(0, os.path.dirname(__file__))
+from kana import BANK_KANA, LOW_KANA
+FONT = json.load(open(os.path.join(os.path.dirname(__file__), 'misaki8.json'), encoding='utf-8'))
+def img(ch):
+    return '\n'.join(''.join('3' if (row >> (7 - x)) & 1 else '0' for x in range(8)) for row in FONT[ch])
+import subprocess
+def read_ahi(path):
+    # いつも 元の (改造前の d267768 の) ファイルから 作る。git が なくても 動くように ja/orig-tiles/ に 写しを 置いた
+    parts = open(os.path.join('ja', 'orig-tiles', os.path.basename(path)), encoding='utf-8').read().rstrip('\n').split('\n\n')
+    return parts[0], parts[1], parts[2:]
+def write_ahi(path, head, pal, imgs):
+    head = ' '.join(('i%d' % len(imgs)) if w.startswith('i') and w[1:].isdigit() else w for w in head.split(' '))
+    open(path, 'w').write(head + '\n\n' + pal + '\n\n' + '\n\n'.join(imgs) + '\n')
+T = 'src/tiles/'
+# 題名の 画面: メニューは スプライト ($00-$0f)、けす 確認の 文は BG ($b0-$b6)
+TITLE_OBJ = 'つ゛きからはしめスタッフやるけす'
+TITLE_BG = '゛をけしますか'
+h, p, _ = read_ahi(T + 'font_upper.ahi')
+write_ahi(T + 'font_kana.ahi', h, p, [img(c) for c in BANK_KANA])              # $80-$bf (会話の わくの 中だけ)
+h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
+write_ahi(T + 'font_lower.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル
+h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
+write_ahi(T + 'terrain_shared_1.ahi', h, p, im[:14] + [img(c) for c in LOW_KANA[:2]])   # $1e $1f (空いて いた 2 つ)
+h, p, _ = read_ahi(T + 'font_upper.ahi')
+write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
+write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
+# 地図の 画面: CHR00 の $01-$1d に かな 29 字 (地形の タイルは この 画面では 使わない)
+PAUSE_KANA = 'こた゛いのとしちかはさひうょつにわんきおろやすけえてまゅク'
+blank = '\n'.join(['00000000'] * 8)
+write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
