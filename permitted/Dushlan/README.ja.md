@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した 版です。
 
@@ -18,7 +18,7 @@ NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した �
 
 - [https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa](https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa) (日本語版などを 作る ときに 使った 版、2017-03-22)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/soiaf/Dushlan original
@@ -30,11 +30,11 @@ NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した �
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `ff9f864` を そのまま)。ライセンスは `original/license.txt` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `ff9f864` を そのまま)。ライセンスは `original/license.txt` |
 | `original/dushlan.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの) |
 | `ja/dushlan_ja.nes` | 日本語版の ROM |
-| `ja/dushlan_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/dushlan_ja.py`](ja/dushlan_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -94,5 +94,5 @@ python3 ja/dushlan_ja.py ja/dushlan_ja.nes
 
 ## ライセンス
 
-元の ゲームは **BSD 3 条項 ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **BSD 3 条項 ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 音の エンジン ggsound は The Unlicense です。かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
