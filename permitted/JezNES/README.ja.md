@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版です。
 
@@ -11,7 +11,7 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました (メールの 返事は 2026-12-09)。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者の Taylor さんは、日本語を ビルドの 切りかえとして 足す プルリクエストなら 受けると 言って くれました。
-  その 下書きを `ja/upstream-pr/` に 置きました (まだ 出して いません)。
+  その 下書きを [`ja/upstream-pr/`](ja/upstream-pr/) に 置きました (まだ 出して いません)。
 - 遊ぶ: https://8bit-hub.satoru.net/run/jeznes_ja (8BIT-HUB)
 
 ## 元の ソース
@@ -20,7 +20,7 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
 
 - [https://github.com/boingoing/jeznes/tree/6554ee4d5819852aaea0806705e050e8a76d66c4](https://github.com/boingoing/jeznes/tree/6554ee4d5819852aaea0806705e050e8a76d66c4) (日本語版などを 作る ときに 使った 版、2023-08-21)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/boingoing/jeznes original
@@ -32,12 +32,12 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
 | `original/jeznes.nes` (ここには ありません) | 元の ROM (作者の v0.4.0-alpha の リリースの jeznes.nes、そのまま) |
 | `ja/jeznes_ja.nes` | 日本語版の ROM |
-| `ja/jeznes_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
-| `ja/upstream-pr/` | 作者の リポジトリ (master `6554ee4`) に 「日本語の ビルド」を 足す パッチと、PR の 説明の 下書き |
+| [`ja/jeznes_ja.py`](ja/jeznes_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/upstream-pr/`](ja/upstream-pr/) | 作者の リポジトリ (master `6554ee4`) に 「日本語の ビルド」を 足す パッチと、PR の 説明の 下書き |
 
 ## 作り方
 
@@ -81,5 +81,5 @@ python3 ja/jeznes_ja.py ja/jeznes_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
