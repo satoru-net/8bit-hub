@@ -225,7 +225,7 @@
   <div id="howto" hidden></div>
   <section id="editor" class="mk">
   <div class="ed-tool">
-    <button type="button" id="samplebtn" aria-expanded="false">📚 サンプル</button><button type="button" id="refbtn" aria-pressed="false">📖 命令一覧</button><button type="button" id="tourbtn" aria-expanded="false">🔰 ツアー</button><a class="tbtn" id="aibtn" href="/#ai">🤖 AI と 作る</a>
+    <button type="button" id="samplebtn" aria-expanded="false">📚 サンプル</button><button type="button" id="refbtn" aria-pressed="false">📖 命令一覧</button><button type="button" id="tourbtn" aria-expanded="false">🔰 ツアー</button>
     <span class="sp"></span><button type="button" id="go2" class="run">▶ 実行</button>
   </div>
   <div class="ed-menu" id="samplemenu" hidden></div>
@@ -719,7 +719,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '797489';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '797732';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
@@ -896,7 +896,6 @@ window.edSub = m => { document.body.classList.toggle('ed-run', m === 'run'); doc
 $('mktabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) edSub(b.dataset.m); };
 $('go2').onclick = () => { if (LAB.started) reset(); setHash(''); start(); if (!$('err2').textContent && matchMedia('(max-width: 979px)').matches) { edSub('run'); scrollTo(0, 0); } };
 const tgl = (id, btn, on) => { $(id).hidden = !on; $(btn).setAttribute($(btn).hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-expanded', on); };
-$('aibtn').onclick = e => { e.preventDefault(); try { history.pushState(null, '', '/#ai'); } catch (_) {} tab('learn'); scrollTo(0, 0); };
 $('refbtn').onclick = () => tgl('ref', 'refbtn', $('ref').hidden); $('refx').onclick = () => tgl('ref', 'refbtn', false);
 $('tourbtn').onclick = () => { tgl('tourmenu', 'tourbtn', $('tourmenu').hidden); tgl('samplemenu', 'samplebtn', false); };
 // サンプル: この ページの 見本と、サンプルの ゲームの ソース (roms/own/*.js)
