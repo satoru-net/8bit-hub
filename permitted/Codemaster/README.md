@@ -2,7 +2,7 @@
 
 日本語: [README.ja.md](README.ja.md)
 
-> **The copyright belongs to the original author, who released this game under the GNU GPL v3.** The original source is on the author's GitHub (`LICENSE`).
+> **The copyright belongs to the original author, who released this game under the GNU GPL v3.** The original source is on the author's GitHub (`LICENSE`). Even when a game's license already allows free use, 8BIT-HUB always asks the original author for permission first.
 
 A Japanese (kana) version of the NES code-breaking game **Codemaster** by **Daniel Vukelich**
 (https://github.com/DanielVukelich/Codemaster-NES-homebrew, GNU GPL v3).
