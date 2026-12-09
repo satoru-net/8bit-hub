@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の エアホッケー **Air Hockey** を、かなの 日本語に した 版です。
 
@@ -19,7 +19,7 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 
 - [https://github.com/BThacker/nes_air_hockey_public/tree/42a70d57a3e73a74aa127d424a8f7f91d03be573](https://github.com/BThacker/nes_air_hockey_public/tree/42a70d57a3e73a74aa127d424a8f7f91d03be573) (日本語版などを 作る ときに 使った 版、2026-08-28)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/BThacker/nes_air_hockey_public original
@@ -31,13 +31,13 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/airhockey.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
 | `ja/airhockey_ja.nes` | 日本語版の ROM |
-| `ja/airhockey_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `fix/airhockey_fix.py` | CPU が 止まる バグを 直す スクリプト (日本語版も これを 使う) |
+| [`ja/airhockey_ja.py`](ja/airhockey_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`fix/airhockey_fix.py`](fix/airhockey_fix.py) | CPU が 止まる バグを 直す スクリプト (日本語版も これを 使う) |
 | `fix/airhockey.nes` | バグを 直した 英語の ROM |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -83,9 +83,9 @@ python3 fix/airhockey_fix.py fix/airhockey.nes
   x が 128 以上 だと 負の 数に なり (177 も 負に なる)、いつも 79 (左の かべ) が かえって くる。
 - 直しかた: その x の clamp を よぶ 2 か所 ($D4C5・$D510 の `jsr $FC53`) を、同じ 引数で 符号なしで くらべる 38 バイトの 小さな 手続き
   ($FF20〜、PRG の 空き) に 向ける。y の 計算や ほかの ところは そのまま。
-- 日本語版 (`ja/airhockey_ja.py`) も 同じ 直しを あてます。
+- 日本語版 ([`ja/airhockey_ja.py`](ja/airhockey_ja.py)) も 同じ 直しを あてます。
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
