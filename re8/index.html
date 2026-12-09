@@ -182,6 +182,10 @@
   #player { position: relative; }
   #tapgo { position: absolute; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 8px; background: rgba(0, 0, 0, .25); cursor: pointer; }
   #tapgo[hidden] { display: none; }
+  #cv.paused { filter: saturate(.35) sepia(.45) brightness(.72); }
+  #pausemsg { position: absolute; z-index: 4; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  #pausemsg[hidden] { display: none; }
+  #pausemsg span { padding: 10px 20px; border: 2px solid #ffd23f; border-radius: 14px; background: rgba(0, 0, 0, .65); color: #ffd23f; font-size: 16px; font-weight: 700; }
   #tapgo span { display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px; border: 2px solid #fff; border-radius: 14px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 17px; font-weight: 700; box-shadow: 0 4px 18px #0008; }
   #tapgo:hover span { background: rgba(0, 0, 0, .8); }
   /* 入門の「自分で 作る / AI と 作る」 (BASIC-HUB の manual.html と 同じ) */
@@ -228,6 +232,7 @@
   <p data-en="An 8-bit game console emulator. Games written in JavaScript are turned into 6502 machine code and run inside the console.">8 ビットの ゲーム機の エミュレータです。JavaScript で 書いた ゲームが、6502 の 機械語に なって ゲーム機の 中で 動きます。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
+  <button type="button" id="pausemsg" hidden><span></span></button>
   <button type="button" id="tapgo" hidden><span>▶ タップで スタート</span></button>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -453,7 +458,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><span>© 2026 <a href="https://satoru.net/">satoru.net</a></span><span data-en="Emulator: &lt;a href=&quot;https://github.com/bfirsh/jsnes&quot;&gt;JSNES&lt;/a&gt;">エミュレータ: <a href="https://github.com/bfirsh/jsnes">JSNES</a></span><span data-en="Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;">読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a></span><span data-en="Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;">歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a></span><span data-en="Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.)">Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)</span><span data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</span><span data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</span></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=f71aa596"></script>
+<script src="en.js?v=ee1acb92"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -598,10 +603,10 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '802551';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '802945';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
-  tapHide();
+  tapHide(); pauseSet(false);
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
@@ -615,7 +620,7 @@ function runRom(rom, label, isProg) {
   nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
   $('st').textContent = label;
   const id = ++run; let last = performance.now(), acc = 0;
-  const loop = t => { if (id !== run) return; padPoll(); acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, 0); requestAnimationFrame(loop); };
+  const loop = t => { if (id !== run) return; padPoll(); if (paused) { last = t; requestAnimationFrame(loop); return; } acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, 0); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 // 状態の セーブ・ロード (ボタンと 保存は fit.js の 共通の しくみ)。クイックセーブ (自動の 保存と「前に 遊んだ つづきが あります」) は ≡ で オンに した ゲームだけ (持ち主の 指示 2026-12-09)
@@ -755,7 +760,7 @@ menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menu
   if (b.dataset.s) return pickSample(b.dataset.s);
   const k = b.dataset.rom; if (k === undefined) return;   // 言葉の 切りかえ など、ROM で ない 項目
   if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~cart') return cartSave(); pickGame(b); };
-addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); }, true);
+addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended' && !paused) ac.resume(); }, true);
 // 公開ゲームの 一覧は list.json (同意 管理 /admin/ で 作る。同意を 得た もの、または「全部 公開」の ときは 全部)。
 // 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
 const addGames = (html, how, priv) => { const t = document.createElement('div'); t.innerHTML = html; const have = new Set([...document.querySelectorAll('#games button')].map(x => x.dataset.rom));
@@ -863,11 +868,21 @@ function padPoll() {
     const x = g.axes[0] || 0, y = g.axes[1] || 0;
     if (x < -.5) now.LEFT = 1; if (x > .5) now.RIGHT = 1; if (y < -.5) now.UP = 1; if (y > .5) now.DOWN = 1;
     const was = gpWas[pl];
-    for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (!!now[k] !== !!was[k]) { const b = jsnes.Controller['BUTTON_' + k]; now[k] ? nes.buttonDown(pl + 1, b) : nes.buttonUp(pl + 1, b); }
+    for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (!!now[k] !== !!was[k]) { const b = jsnes.Controller['BUTTON_' + k]; if (k === 'START' && startKey(now[k])) continue; now[k] ? nes.buttonDown(pl + 1, b) : nes.buttonUp(pl + 1, b); }
     gpWas[pl] = now;
   });
 }
-const btn = (k, d) => { if (!nes) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
+// スタートボタンで 一時停止 (この サイトで 作った ゲーム・音楽・自分の プログラム)。止まって いる 間は 画面の 色を 少し 変える
+// ほかの 作者の ゲームは スタートを ゲームに わたす (タイトルで スタートを 使う ため)
+let paused = false;
+const pausable = () => !!nes && (!curRom || !!document.querySelector('#games button.cur[data-own]'));
+function pauseSet(p) { paused = !!p; cv.classList.toggle('paused', paused); const m = $('pausemsg');
+  if (paused) { m.firstChild.textContent = T2('⏸ 一時停止中 (スタートで つづき)'); Object.assign(m.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); }
+  m.hidden = !paused; if (ac) { try { paused ? ac.suspend() : ac.resume(); } catch (_) {} } }
+$('pausemsg').onclick = () => pauseSet(false);
+addEventListener('resize', () => { if (paused) pauseSet(true); });
+const startKey = (d) => { if (!pausable()) return false; if (d) pauseSet(!paused); return true; };
+const btn = (k, d) => { if (!nes) return; if (k === 'START' && startKey(d)) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
 $('pad').addEventListener('touchstart', e => { if (!LAB.free || e.target.closest && e.target.closest('.dp, .ab, button')) e.preventDefault(); }, { passive: false });   // 固定なし でも スティックと ボタンは きく (すきまは スクロール)
 addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('textarea, input')) e.preventDefault(); });
 LAB.dpad(document.querySelector('.dp'), (b, d) => btn(b.dataset.k, d));
