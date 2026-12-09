@@ -719,7 +719,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '796900';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '796942';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
@@ -839,7 +839,9 @@ const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assi
 function tapShow(fn, thumb, label) {
   if (LAB.started) reset(); ready = fn;
   px.fill(0xFF000000); g.putImageData(img, 0, 0);
-  if (thumb && thumb.complete && thumb.naturalWidth) { g.imageSmoothingEnabled = false; g.drawImage(thumb, 0, 0, 256, 240); }
+  // サムネ: 一覧の 絵は 遅れて 読む (lazy) ので、まだ なら 読みおわってから 描く。iPhone でも 出る ように
+  const src = typeof thumb === 'string' ? thumb : thumb && (thumb.currentSrc || thumb.src);
+  if (src) { const im = new Image(), my = ready; im.onload = () => { if (ready !== my || $('tapgo').hidden) return; g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 256, 240); }; im.src = src; }
   if (label) $('st').textContent = label;
   $('tapgo').firstChild.textContent = '▶ タップで スタート'; $('tapgo').hidden = false; tapPlace();
 }
@@ -926,7 +928,7 @@ $('tab-ai').onclick = () => { mtab('ai'); try { history.replaceState(null, '', '
   $('aicopy').onclick = async () => { try { await navigator.clipboard.writeText(await doc()); done('aimsg', 1); } catch (_) { location.href = f; } };
   document.querySelectorAll('#learn .pcopy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = en ? 'Copied' : 'コピーしました'; setTimeout(() => { b.textContent = en ? 'Copy' : 'コピー'; }, 1500); } catch (_) {} }); }
 loadGames().then(async () => { if (!(await openLink())) route(); });
-if (!location.hash && !/^\/run\//.test(location.pathname)) { tapShow(() => start()); $('tapgo').firstChild.textContent = '▶ 起動'; }
+if (!location.hash && !/^\/run\//.test(location.pathname)) { tapShow(() => start(), 'start.png?v=' + RV); $('tapgo').firstChild.textContent = '▶ 起動'; }
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
 // ZIP: 中の いちばん はじめの .nes を 取り出す (しまい方は「そのまま」と「deflate」)。中央の 目次 (central directory) を 読む
 async function fromZip(u) {
