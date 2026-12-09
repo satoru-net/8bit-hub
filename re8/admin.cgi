@@ -26,6 +26,25 @@ def jwrite(p, v):
     os.replace(t, p)
 
 
+CREDITS = """RE-8 (emu.satoru.net) - Credits / クレジット
+
+Emulator: JSNES (Apache License 2.0) https://github.com/bfirsh/jsnes
+Singing voice / 歌声: つくよみちゃんUTAU音源 (CV.夢前黎) https://tyc.rei-yumesaki.net/
+Speech voice / 読み上げの 声: VOICEVOX:ずんだもん https://voicevox.hiroshiba.jp/
+Live2D: ずんだもん (illustration / イラスト: 坂本アヒル, modeling / モデリング: Live2D Inc.)
+Kana font for the Japanese versions / 日本語版の かなの 字形: 美咲フォント・美咲ゴシック第2 (門真なむ)
+
+The OS, compiler and samples were written for this site.
+No programs, graphics or sound from console makers are included.
+OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。
+
+Each game's author, license and source are shown under the game's "How to play" on the site.
+ゲームごとの 作者・ライセンス・ソースは、サイトの 各ゲームの 遊び方の 下に 出して います。
+
+Thank you to all the authors who share their games. / ゲームを 公開して くださって いる 作者の みなさんに 感謝します。
+"""
+
+
 def publish(cat, con):
     # 自作の サンプル (own) は 同意が いらないので いつも 公開。
     # data/settings.json の show_all が true の あいだは、同意の 記録に かかわらず 全部 公開する (2026-12-09 持ち主の 指示「いったん ぜんぶ 出して」)。
@@ -37,16 +56,8 @@ def publish(cat, con):
     want |= {'thumb/' + f for f in os.listdir(L / 'thumb') if f.startswith('s_')}
     PUB.mkdir(exist_ok=True)
     jwrite(PUB / 'list.json', {'html': ''.join(g['html'] for g in ok), 'howto': {g['id']: g['howto'] for g in ok}})
-    a = [g['credit'] for g in ok if not g['ja'] and not g.get('own')]
-    o = [g['credit'] for g in ok if g.get('own')]
-    b = [g['credit'] for g in ok if g['ja']]
-    head = ('RE-8 の 実験ページに 置いて いる 公開ゲーム (作者が オープンソースや 自由に 配れる ライセンスで 配った ROM を そのまま 置いた もの)' if show_all else
-            'RE-8 の 実験ページに 置いて いる 公開ゲーム (どれも 作者の 同意を 得て、作者が 配った ROM を そのまま 置いた もの)')
-    txt = head + '\n\n' + ('\n'.join(a) if a else '(いまは 同意を いただいて いる ところです)') + '\n'
-    if o:
-        txt += '\nこの サイトで 作った サンプル (同意は いらない もの)\n' + '\n'.join(o) + '\n'
-    if b:
-        txt += ('\nこの サイトで 日本語に した 版 (非公式。元の ライセンスに したがう)\n' if show_all else '\nこの サイトで 日本語に した 版 (元の 作者の 同意を 得た もの)\n') + '\n'.join(b) + '\n'
+    # CREDITS.txt は サイト 全体の 謝辞 だけ (2026-12-09、持ち主の 指示)。ゲームごとの 作者・ライセンスは 各ゲームの 説明 (howto の by・lic・cr・src) に 出す
+    txt = CREDITS
     (PUB / 'roms').mkdir(exist_ok=True)
     t = PUB / 'roms' / 'CREDITS.txt.tmp'
     t.write_text(txt, encoding='utf-8')
