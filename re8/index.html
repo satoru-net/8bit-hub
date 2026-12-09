@@ -180,9 +180,13 @@
   .tour-x { position: absolute; right: 8px; top: 6px; border: 0; background: transparent; font-size: 20px; line-height: 1; color: #5d574c; cursor: pointer; padding: 4px 8px; }
   @media (max-width: 640px) { .tour-box canvas { width: 56px; height: 63px; } .tour-say p { font-size: 14px; } }
   .tour-nav { flex-wrap: wrap; } .tour-nav button { white-space: nowrap; }
-  .tour-box:not(.end.c-basic) .tomid { display: none; }
   .tour-box:not(.end.c-more) .tomid { display: none !important; }
   .tour-box.saying .tour-say p::after { content: "▌"; opacity: .5; }
+  .tour-lines { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 62; pointer-events: none; }
+  .tour-say mark { color: #000; border-radius: 4px; padding: 1px 4px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+  .tour-lines .ln { stroke-dasharray: 1; stroke-dashoffset: 1; animation: tour-ln .3s ease-out forwards; } .tour-lines .pop { opacity: 0; animation: tour-pop .18s forwards; }
+  @keyframes tour-ln { to { stroke-dashoffset: 0; } } @keyframes tour-pop { to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .tour-lines .ln, .tour-lines .pop { animation: none; stroke-dashoffset: 0; opacity: 1; } }
   .tour-box canvas { width: 52px; height: 58px; padding: 5px 4px 2px; } .tour-say::before { bottom: 18px; }
   @media (max-width: 640px) { .tour-box canvas { width: 40px; height: 45px; } }
   .tourcall { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 22px; padding: 14px 16px; border: 2px solid #ffd23f; border-radius: 10px; background: #fff8dc; }
@@ -283,7 +287,7 @@
     <span class="sp"></span><button type="button" id="go2" class="run">▶ 実行</button>
   </div>
   <div class="ed-menu" id="samplemenu" hidden></div>
-  <div class="ed-menu" id="tourmenu" hidden><button type="button" data-c="basic">はじめての ツアー <small>字・タイル・スプライト・キー (3 分)</small></button><button type="button" data-c="game">ゲームを 作る ツアー <small>ほしを ひろう ゲームを 1 つ 作る (5 分)</small></button></div>
+  <div class="ed-menu" id="tourmenu" hidden><button type="button" data-c="basic">初級 <small>字・タイル・色・くりかえし (3 分)</small></button><button type="button" data-c="mid">中級 <small>スプライト・十字キー・タッチ・点数 (5 分)</small></button><button type="button" data-c="adv">上級 <small>配列・関数・音楽・ゲーム オーバー・ハイスコア (5 分)</small></button></div>
   <div id="ref" hidden><button type="button" class="x" id="refx" aria-label="とじる">×</button>
   <table class="reft">
     <tr><td>tile.set(n, [..])</td><td data-en="Make background tile n (1–255). Write at the top level.">背景の タイル n (1〜255) の 絵を 作る。プログラムの いちばん 外に 書く</td></tr>
@@ -331,7 +335,7 @@
 </div>
 <div id="learn">
   <div class="tourcall"><span class="tc-face" aria-hidden="true">🔰</span><div><b data-en="Want to try it first? Take a tour">まずは さわって みたい 人は、ツアーで</b><small data-en="On the Make screen, a character guides you one step at a time. Faster than reading.">「＋ 作る」の 画面で、キャラクターが 1 歩ずつ 案内します。読むより はやい。</small>
-    <p><button type="button" class="tbtn red" data-tour="basic" data-en="First tour (3 min)">はじめての ツアー (3 分)</button> <button type="button" class="tbtn" data-tour="game" data-en="Make-a-game tour (5 min)">ゲームを 作る ツアー (5 分)</button></p></div></div>
+    <p><button type="button" class="tbtn red" data-tour="basic" data-en="Beginner (3 min)">初級 (3 分)</button> <button type="button" class="tbtn" data-tour="mid" data-en="Intermediate (5 min)">中級 (5 分)</button> <button type="button" class="tbtn" data-tour="adv" data-en="Advanced (5 min)">上級 (5 分)</button></p></div></div>
   <h2 data-en="Make a game in 3 steps">3 つの 手順で ゲームを 作る</h2>
   <ol data-en="&lt;li&gt;Open the &lt;b&gt;＋ Make&lt;/b&gt; tab. A sample program is already there.&lt;/li&gt;&lt;li&gt;Change the program (JavaScript).&lt;/li&gt;&lt;li&gt;Press &lt;b&gt;▶ Run&lt;/b&gt;. The program becomes 6502 machine code and runs inside the console.&lt;/li&gt;"><li><b>＋ 作る</b> の タブを 開きます。見本の プログラムが 入って います。</li><li>プログラム (JavaScript) を 書きかえます。</li><li><b>▶ 実行</b> を 押すと、6502 の 機械語に なって ゲーム機の 中で 動きます。</li></ol>
   <h2 data-en="Small examples: try them here">小さな 見本: その場で ためす</h2>
@@ -576,7 +580,7 @@ while (true) {
 <script src="fcjs.js?v=17a597e5"></script>
 <script src="midi.js?v=125648c7"></script>
 <script src="chip.js?v=dbe6591d"></script>
-<script src="tour.js?v=4b8435ed"></script>
+<script src="tour.js?v=a29df1b7"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=5cd234b3"></script>
 <script>
@@ -712,7 +716,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '829776';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '831462';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
