@@ -78,7 +78,7 @@ function draw(a) {
   else if (v & 16) t = 13;
   else if ((v & 15) === 0) t = 9;
   else t = 13 + (v & 15) * 4;
-  x = (a % 16) * 2; y = 4 + (a / 16 | 0) * 2;
+  x = (a & 15) << 1; y = 4 + ((a >> 4) << 1);
   tile.put(x, y, t); tile.put(x + 1, y, t + 1); tile.put(x, y + 1, t + 2); tile.put(x + 1, y + 1, t + 3);
 }
 function cur() {
@@ -100,7 +100,8 @@ function mode() {
   if (fm) print(4, 25, "[ タップ: はたを たてる ]"); else print(4, 25, "[ タップ: ますを あける ]");
 }
 function start() {
-  for (k = 0; k < 160; k++) { set(k, 0); draw(k); }
+  for (k = 0; k < 80; k++) { ca[k] = 0; cb[k] = 0; }
+  for (k = 0; k < 160; k++) draw(k);
   n = 0; fl = 0; fm = 0; st = 0; sec = 0; fr = 0; cx = 8; cy = 5;
   hud(); tshow(); mode();
   print(3, 27, "A あける  B はた  したで きりかえ");
@@ -108,12 +109,17 @@ function start() {
 // ばくだんを おく (さいしょに あけた ますの まわりには おかない)
 function lay() {
   st = 1;
-  for (k = 0; k < BM; k++) {
+  for (i = 0; i < BM; i++) {
     tx = rnd(16); ty = rnd(10);
-    while ((get(tx + ty * 16) & 16) || (Math.abs(tx - cx) < 2 && Math.abs(ty - cy) < 2)) { tx = rnd(16); ty = rnd(10); }
-    set(tx + ty * 16, get(tx + ty * 16) | 16);
-    for (y = ty - 1; y <= ty + 1; y++) for (x = tx - 1; x <= tx + 1; x++) {
-      if (x >= 0 && x < 16 && y >= 0 && y < 10) set(x + y * 16, get(x + y * 16) + 1);
+    while ((get(tx + (ty << 4)) & 16) || (Math.abs(tx - cx) < 2 && Math.abs(ty - cy) < 2)) { tx = rnd(16); ty = rnd(10); }
+    kk = tx + (ty << 4); set(kk, get(kk) | 16);
+    for (y = ty - 1; y <= ty + 1; y++) {
+      if (y < 0 || y > 9) continue;
+      for (x = tx - 1; x <= tx + 1; x++) {
+        if (x < 0 || x > 15) continue;
+        kk = x + (y << 4);
+        if (kk < 80) ca[kk]++; else cb[kk - 80]++;
+      }
     }
   }
 }
@@ -122,12 +128,17 @@ function open(a) {
   qn = 0; set(a, get(a) | 32); n++; push(a);
   while (qn > 0) {
     k = pop(); draw(k);
-    if (get(k) & 15) continue;
-    tx = k % 16; ty = k / 16 | 0;
-    for (y = ty - 1; y <= ty + 1; y++) for (x = tx - 1; x <= tx + 1; x++) {
-      if (x < 0 || x > 15 || y < 0 || y > 9) continue;
-      kk = x + y * 16;
-      if ((get(kk) & 112) === 0) { set(kk, get(kk) | 32); n++; push(kk); }
+    if (v & 15) continue;
+    tx = k & 15; ty = k >> 4;
+    for (y = ty - 1; y <= ty + 1; y++) {
+      if (y < 0 || y > 9) continue;
+      for (x = tx - 1; x <= tx + 1; x++) {
+        if (x < 0 || x > 15) continue;
+        // 速く する ため get / set を 使わずに じかに 書く
+        kk = x + (y << 4);
+        if (kk < 80) { v = ca[kk]; if ((v & 112) === 0) { ca[kk] = v | 32; n++; push(kk); } }
+        else { v = cb[kk - 80]; if ((v & 112) === 0) { cb[kk - 80] = v | 32; n++; push(kk); } }
+      }
     }
   }
 }
@@ -190,7 +201,7 @@ while (true) {
   if (get(k) & 16) {
     // ばくだんを ふんだ: ぜんぶ 見せる
     beep(1240); rumble(20);
-    for (i = 0; i < 160; i++) if (get(i) & 16) { set(i, get(i) | 32); draw(i); }
+    for (i = 0; i < 80; i++) { if (ca[i] & 16) { ca[i] = ca[i] | 32; draw(i); } if (cb[i] & 16) { cb[i] = cb[i] | 32; draw(i + 80); } }
     nocur();
     for (i = 0; i < 40; i++) vsync();
     panel();

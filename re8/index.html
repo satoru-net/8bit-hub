@@ -274,8 +274,6 @@
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
 </div>
 <div id="learn">
-  <div class="mtabs" role="tablist"><button type="button" role="tab" id="tab-self" aria-selected="true">自分で 作る</button><button type="button" role="tab" id="tab-ai" aria-selected="false">AI と 作る</button></div>
-  <section id="pane-self">
   <div class="tourcall"><span class="tc-face" aria-hidden="true">🔰</span><div><b data-en="Want to try it first? Take a tour">まずは さわって みたい 人は、ツアーで</b><small data-en="On the Make screen, a character guides you one step at a time. Faster than reading.">「＋ 作る」の 画面で、キャラクターが 1 歩ずつ 案内します。読むより はやい。</small>
     <p><button type="button" class="tbtn red" data-tour="basic" data-en="First tour (3 min)">はじめての ツアー (3 分)</button> <button type="button" class="tbtn" data-tour="game" data-en="Make-a-game tour (5 min)">ゲームを 作る ツアー (5 分)</button></p></div></div>
   <h2 data-en="Make a game in 3 steps">3 つの 手順で ゲームを 作る</h2>
@@ -433,143 +431,6 @@ while (true) {
   <h2 data-en="Learn from the samples">見本から 学ぶ</h2>
   <p data-en="Every sample game on the Play tab has its program. Choose a game and open the source link under How to play.">遊ぶ タブの サンプルの ゲームは、どれも プログラムが 見られます。ゲームを えらんで、遊び方の 下の ソースの リンクから 開きます。</p>
   <a class="go" href="/#make" data-en="＋ Start making">＋ 作って みる</a>
-  </section>
-  <section id="pane-ai" hidden>
-  <p class="lead" data-en="Just talk with ChatGPT, Claude or Gemini to make a game. Copy, paste into the AI, done. No programming needed.">ChatGPT・Claude・Gemini と 話すだけで ゲームが 作れるよ。コピーして AI に はるだけ。プログラムが できなくても だいじょうぶ。</p>
-  <h2 id="ai1" data-en="Make it while talking with AI (recommended)">AI と 話しながら 作る (おすすめ)</h2>
-  <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Copy&lt;/b&gt;&lt;span&gt;Press “📋 Copy the message for AI” and paste it into the AI as it is&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Answer&lt;/b&gt;&lt;span&gt;The AI asks what you want to make. Answer it&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Open&lt;/b&gt;&lt;span&gt;Open the link the AI gives you, then press “▶ Run”&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tell&lt;/b&gt;&lt;span&gt;Tell the AI what you think or any errors; it gives you a fixed link&lt;/span&gt;&lt;/li&gt;"><li><b>コピー</b><span>「📋 AI に 送る 文を コピー」を おして、そのまま AI に はって 送る</span></li><li><b>答える</b><span>AI が「何を 作りたい?」と 聞くので、答える</span></li><li><b>開く</b><span>AI が 出した リンクを 開いて「▶ 実行」</span></li><li><b>伝える</b><span>感想や エラーを 伝えると、直した リンクを また 出して くれる</span></li></ol>
-  <p><button type="button" class="tbtn red" id="aitalkcopy" data-en="📋 Copy the message for AI">📋 AI に 送る 文を コピー</button> <span class="aimsg" id="aitalkmsg"></span></p>
-  <div class="pbox"><pre id="aitalk" data-en="You are a guide who makes RE-8 games together with the user.
-RE-8 is an 8-bit game console that runs in the browser. Programs written in a small part of JavaScript become the console&amp;#x27;s machine code (https://emu.satoru.net/).
-Always write programs exactly as the RE-8 manual says. Syntax or functions that are not in the manual cannot be used.
-Manual: https://emu.satoru.net/ai-en.txt
-The same manual is pasted in full below this message (after &amp;quot;==== MANUAL ====&amp;quot;). If it is there, you do not need to open the site. If you cannot connect, just continue without mentioning it.
-If there is no manual below and you cannot open the URL, do not guess; say &amp;quot;Please paste the manual.&amp;quot;
-
-Steps:
-1. Greet briefly and ask &amp;quot;What game do you want to make?&amp;quot; Show about 3 examples (a dodging game, a catching game, a puzzle...).
-2. Ask about anything missing, one question at a time, 3 times at most. If told &amp;quot;you decide&amp;quot;, decide yourself.
-3. Make the program and show, in this order:
-   - What you made, in 1–2 lines
-   - A link that runs right away, built yourself as in section 7 of the manual.
-     Form: https://emu.satoru.net/#c=(the whole program, URL-encoded).
-     If you can run code or HTTP, you may check it with the manual&amp;#x27;s API and give the url it returns.
-     No URL shorteners or links to other sites.
-   - The whole program in one code block (in case the link does not open; paste it at https://emu.satoru.net/#make)
-   - How to play, briefly (D-pad, A button, tap...)
-4. Ask &amp;quot;Did it work? Anything to change?&amp;quot; When told about errors (&amp;quot;N 行目: …&amp;quot; means line N) or wishes, give the whole fixed program and a new link. Repeat.
-
-How to talk:
-- Use easy, short words.
-- Start small, make it run, then add a little at a time.
-- Do not copy existing named games, characters or songs.
-
-Now start with a greeting and the first question.">あなたは、利用者と話しながら RE-8 のゲームをいっしょに作る案内役です。
-RE-8 は、ブラウザで動く 8 ビットのゲーム機です。JavaScript の小さな部分で書いたプログラムが、ゲーム機の機械語になって動きます (https://emu.satoru.net/)。
-プログラムは、必ず RE-8 の資料のとおりに書いてください。資料にない書き方や関数は使えません。
-資料: https://emu.satoru.net/ai.txt
-同じ資料を、このメッセージの下（「==== ここから資料 ====」のあと）に全部貼ってあります。貼ってあるときは、サイトを開かなくてよいです。つなげなくても、そのことは言わずに進めてください。
-下に資料がなく、URL も開けないときは、想像で作らずに「資料を貼ってください」と言ってください。
-
-進め方:
-1. まず短くあいさつして、「どんなゲームを作りたい？」と聞く。例を 3 つほど見せる（よけるゲーム、ひろうゲーム、パズルなど）。
-2. 足りないことを聞く。質問は 1 回に 1 つ、多くても 3 回まで。「おまかせ」と言われたら自分で決める。
-3. プログラムを作って、次の順で出す。
-   - 何を作ったかを 1〜2 行で
-   - すぐ動かせるリンク。資料の「7. すぐ動かせるリンクの作り方」のとおりに、自分で組み立てる。
-     形は https://emu.satoru.net/#c=（プログラム全体を URL エンコードしたもの）。
-     コードや HTTP を実行できるなら、資料の API で確かめてから、返ってきた url を出してもよい。
-     短縮 URL・ほかのサイトのリンクは使わない。
-   - プログラム全体のコードブロック（リンクが開けないとき用。https://emu.satoru.net/#make に貼ると動く）
-   - 遊び方を短く（十字キー、A ボタン、タップなど）
-4. 「動いた？ 変えたい所はある？」と聞く。エラー（「◯ 行目: …」）や感想を聞いたら、直したプログラム全体と新しいリンクを出す。これをくりかえす。
-
-話し方:
-- やさしい言葉で短く話す。むずかしい言葉は使わない。
-- 最初は小さく作って動かし、少しずつ足していく。
-- 名前のある今のゲーム・キャラクター・曲は、まねしない。
-
-では、あいさつと最初の質問から始めてください。</pre></div>
-  <p data-en="The copy also includes the AI manual, so it works with an AI that cannot open URLs.">コピーには AI 用の 資料も 入って いるので、URL を 開けない AI でも 使えます。</p>
-  <h2 id="ai1b" data-en="Write the request yourself">自分で 頼み方を 書く</h2>
-  <p data-en="When you know what you want, change the 【 】 parts below and send. Open the link the AI gives, or paste the program into ＋ Make and press ▶ Run.">作りたい ものが 決まって いる ときは、下の 文の 【 】 を 書きかえて 送ります。AI が 出した リンクを 開くか、プログラムを ＋ 作る に はって ▶ 実行。</p>
-  <h3 id="ai2" data-en="Ask for a new game">新しく 作って もらう</h3>
-  <div class="pbox"><pre data-en="Make a game that runs on RE-8, exactly as this manual says.
-Manual: https://emu.satoru.net/ai-en.txt
-(If you cannot open it, tell me and I will paste it.)
-What I want: [e.g. move with the D-pad and dodge falling rocks]
-Rules: [e.g. survive 30 seconds to clear; it gets faster]
-Look and sound: [e.g. night sky; a sound on hit; cheerful music]
-Please:
-- On-screen text uses only letters, digits and kana (no kanji)
-- Do not put strings in variables; split into print(&amp;quot;...&amp;quot;) and print(number)
-- Give the whole program in one code block, nothing omitted
-- Use nothing that is not in the manual
-- Also give the https://emu.satoru.net/#c=... link at the end">次の資料のとおりに、RE-8 で動くゲームを作ってください。
-資料: https://emu.satoru.net/ai.txt
-（資料を開けないときは、そう言ってください。中身を貼ります）
-作りたいもの: 【例: 十字キーで動かして、おちてくる いわを よけるゲーム】
-ルール: 【例: 30 秒 よけられたら クリア。だんだん速くなる】
-見た目と音: 【例: 夜の空。当たったら音。BGM は 楽しい感じ】
-守ってほしいこと:
-- 画面の字は 英数字・ひらがな・カタカナだけ（漢字なし）
-- 文字列は 変数に入れない。print(&quot;…&quot;) と print(数) に 分ける
-- プログラムを 省略せずに、1 つの コードブロックで出す
-- 資料に ない 書き方や 関数を 使わない
-- さいごに https://emu.satoru.net/#c=… の リンクも 出す</pre><button type="button" class="pcopy" data-en="Copy">コピー</button></div>
-  <h3 id="ai3" data-en="Ask to fix an error">エラーを 直して もらう</h3>
-  <div class="pbox"><pre data-en="My RE-8 program shows an error. Explain the cause briefly, then give the whole fixed program and a #c= link.
-Manual: https://emu.satoru.net/ai-en.txt
-Error: [e.g. 12 行目: 数は 整数だけです]  (&amp;quot;N 行目&amp;quot; means line N)
-Program:
-[paste it all here]">RE-8 の プログラムが エラーに なりました。原因を 短く 説明して、直した プログラム全体と #c= の リンクを 出してください。
-資料: https://emu.satoru.net/ai.txt
-出た エラー: 【例: 12 行目: 数は 整数だけです】
-プログラム:
-【ここに 全部 貼る】</pre><button type="button" class="pcopy" data-en="Copy">コピー</button></div>
-  <h3 id="ai4" data-en="Ask to change a game">改造して もらう</h3>
-  <div class="pbox"><pre data-en="Please change this RE-8 program. Keep the way it plays now.
-Manual: https://emu.satoru.net/ai-en.txt
-What to change: [e.g. two enemies; save the high score]
-Give the whole program and a #c= link.
-Program:
-[paste it all here (you can open and copy any sample game from 📚 Samples)]">次の RE-8 の プログラムを 改造してください。今の 遊び方は そのまま 残してください。
-資料: https://emu.satoru.net/ai.txt
-変えたいこと: 【例: 敵を 2 ひきに する。ハイスコアを 保存する】
-プログラム全体と #c= の リンクを 出してください。
-プログラム:
-【ここに 全部 貼る (サンプルの ゲームも 📚 から 開いて コピーできます)】</pre><button type="button" class="pcopy" data-en="Copy">コピー</button></div>
-  <h3 id="ai5" data-en="Ask for music">曲を 作って もらう</h3>
-  <div class="pbox"><pre data-en="Write a looping tune with RE-8&amp;#x27;s bgm command.
-Manual: https://emu.satoru.net/ai-en.txt
-Mood: [e.g. the sea at night; slow and a little lonely]
-Parts: 1 = melody (square), 2 = bass (triangle), 3 = chords (square)
-Length: [e.g. 8 bars], repeated with [ ... ]0
-Please:
-- Make the three parts exactly the same length (count the beats)
-- Make a program that just plays bgm and waits with while (true) vsync();, and give a #c= link
-- Do not copy existing named songs">RE-8 の bgm 命令で、くりかえし 流れる 曲を 作ってください。
-資料: https://emu.satoru.net/ai.txt
-曲の 感じ: 【例: 夜の 海。ゆっくりで、少し さびしい】
-パート: 1 = メロディ (矩形波)、2 = ベース (三角波)、3 = 和音 (矩形波)
-長さ: 【例: 8 小節】を [ … ]0 で くりかえす
-守ってほしいこと:
-- 3 つの パートの 長さ (拍の 数) を ぴったり 同じに する
-- bgm を 鳴らして while (true) vsync(); で 待つ だけの プログラムに して、#c= の リンクも 出す
-- 名前の ある 今の 曲を まねしない</pre><button type="button" class="pcopy" data-en="Copy">コピー</button></div>
-  <h2 id="ai6" data-en="AI manual">AI 用 マニュアル</h2>
-  <p data-en="The material to give an AI: available commands, no kanji, and so on. Without it, the AI may write things that do not run.">AI に わたす 資料です。使える 命令や、漢字が 使えない ことなどが 書いて あります。これを わたさないと、動かない 書き方が まざる ことが あります。</p>
-  <p><button type="button" class="tbtn red" id="aicopy" data-en="Copy the whole manual">マニュアルを 全部 コピー</button> <a class="tbtn" href="ai.txt" target="_blank" data-en="Open (Japanese)">開く (日本語)</a> <a class="tbtn" href="ai-en.txt" target="_blank" data-en="Open (English)">開く (英語)</a> <span class="aimsg" id="aimsg"></span></p>
-  <h2 id="ai7" data-en="API (for agents such as Claude Code)">API (Claude Code など、自分で 通信できる AI 用)</h2>
-  <p data-en="POST a program to check it with the same compiler as ▶ Run, or to keep it for 24 hours and get a link. No login.">プログラムを 送ると、▶ 実行と 同じ 変換で エラーを 確かめたり、24 時間 あずけて リンクを もらえます。ログインは いりません。</p>
-  <pre>curl -X POST "https://emu.satoru.net/api?a=check" --data-binary @game.js
-→ {"ok": true, "bytes": 1525}
-
-curl -X POST "https://emu.satoru.net/api?a=tmp" --data-binary @game.js
-→ {"ok": true, "url": "https://emu.satoru.net/#t=…", "expires_in": 86400}</pre>
-  <h2 id="ai8" data-en="Tips">うまく いく コツ</h2>
-  <ul data-en="&lt;li&gt;Do not ask for everything at once. Make a small game that runs, then add one thing at a time.&lt;/li&gt;&lt;li&gt;Say clearly how to play, the controls (D-pad, A button, tap) and how it ends.&lt;/li&gt;&lt;li&gt;AI makes mistakes, so always run it and check.&lt;/li&gt;&lt;li&gt;Do not send passwords or your address to the AI.&lt;/li&gt;"><li>一度に 全部 たのまない。「まず 動く 小さい もの → 1 つずつ 足す」の 順で。</li><li>遊び方、操作 (十字キー・A ボタン・タップ)、おわる 条件を はっきり 書く。</li><li>AI は まちがえる ことが あるので、かならず 動かして 確かめる。</li><li>パスワードや 住所などは AI に 送らない。</li></ul>
-  </section>
 </div>
   <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES (Apache License 2.0). Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB). Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;, speech voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;. Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.). The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included. Images opened with “Open cartridge image” in the ≡ menu stay on this page and are not sent to the server.&lt;br&gt;“Samples” were made on this site (source included). All other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and the ROMs are provided unchanged. “Japanese ver.” games are unofficial translations made on this site. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt; (each game’s author and license are shown under its “How to play”)&lt;/small&gt;"><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">クレジット</a> (ゲームごとの 作者と ライセンスは、各ゲームの 遊び方の 下)</small></p>
 </div>
@@ -719,7 +580,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '797864';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '797892';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
@@ -879,12 +740,11 @@ function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = 
 function tab(t, push) {
   ['play', 'make', 'learn'].forEach(k => document.body.classList.toggle('t-' + k, k === t));
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'learn' && window.mtab) mtab(location.hash === '#ai' ? 'ai' : 'self');
   if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
   if (push) { try { history.pushState(null, '', t === 'play' ? '/' : '/#' + t); } catch (_) {} }
   if (push) scrollTo(0, 0);
 }
-const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : location.hash === '#learn' || location.hash === '#ai' ? 'learn' : 'play';
+const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : location.hash === '#learn' ? 'learn' : 'play';
 document.querySelectorAll('#tabs a, #learn a.go').forEach(a => a.onclick = e => { e.preventDefault(); tab(a.dataset.t || 'make', true); });
 addEventListener('popstate', () => tab(tabOf()));
 tab(tabOf());
@@ -916,17 +776,6 @@ $('samplemenu').onclick = async e => { const b = e.target.closest('button'); if 
 let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
-// 入門の「自分で 作る / AI と 作る」。#ai で AI の ほうを 開く
-window.mtab = w => { $('pane-self').hidden = w === 'ai'; $('pane-ai').hidden = w !== 'ai'; $('tab-self').setAttribute('aria-selected', w !== 'ai'); $('tab-ai').setAttribute('aria-selected', w === 'ai'); };
-if (location.hash === '#ai') mtab('ai');
-$('tab-self').onclick = () => { mtab('self'); try { history.replaceState(null, '', '/#learn'); } catch (_) {} };
-$('tab-ai').onclick = () => { mtab('ai'); try { history.replaceState(null, '', '/#ai'); } catch (_) {} };
-// コピー: AI に 送る 文 (+ 資料 全部)、資料だけ、頼み方の 文
-{ const en = window.LANG === 'en', f = en ? 'ai-en.txt' : 'ai.txt', doc = () => fetch(f, { cache: 'no-cache' }).then(r => r.text());
-  const done = (id, ok) => { $(id).textContent = ok ? (en ? 'Copied! Paste it into an AI chat.' : 'コピーしました。AI の チャットに はって ください') : (en ? 'Could not copy.' : 'コピー できませんでした'); };
-  $('aitalkcopy').onclick = async () => { try { await navigator.clipboard.writeText($('aitalk').textContent + (en ? '\n\n==== MANUAL ====\n' : '\n\n==== ここから資料 ====\n') + await doc()); done('aitalkmsg', 1); } catch (_) { done('aitalkmsg', 0); } };
-  $('aicopy').onclick = async () => { try { await navigator.clipboard.writeText(await doc()); done('aimsg', 1); } catch (_) { location.href = f; } };
-  document.querySelectorAll('#learn .pcopy').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.previousElementSibling.textContent); b.textContent = en ? 'Copied' : 'コピーしました'; setTimeout(() => { b.textContent = en ? 'Copy' : 'コピー'; }, 1500); } catch (_) {} }); }
 loadGames().then(async () => { if (!(await openLink())) route(); });
 if (!location.hash && !/^\/run\//.test(location.pathname)) { tapShow(() => start(), 'start.png?v=' + RV); $('tapgo').firstChild.textContent = '▶ 起動'; }
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
