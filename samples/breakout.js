@@ -108,7 +108,7 @@ function cont() {
   if (sv < 2) return;
   cls(); sel = 0;
   print(9, 6, "ブロック くずし");
-  print(2, 12, "つづきから"); print(1, 14, "(ステージ"); print(6, 14, sv); print(9, 14, ")");
+  print(2, 12, "つづきから"); print(1, 14, "(ステージ"); print(6, 14, sv); print(sv < 10 ? 8 : 9, 14, ")");
   print(18, 12, "はじめから");
   print(2, 20, "タップ か ← → で えらんで A");
   cdraw();
@@ -207,7 +207,7 @@ function over() {
   hud();
   for (y = 9; y < 19; y++) for (x = 4; x < 28; x++) tile.put(x, y, 0);
   print(9, 10, "ゲーム オーバー");
-  print(9, 12, "てん"); print(11, 12, s);
+  print(9, 12, "てん"); print(12, 12, s);
   if (nb) print(9, 14, "NEW BEST!");
   print(4, 17, "A か タップで もういちど");
   bgm("T150V13L8O5CEG>C4", "T150V11L8O4EG>CE4", "");

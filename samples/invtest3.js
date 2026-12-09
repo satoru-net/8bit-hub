@@ -51,7 +51,7 @@ function waita() { was = 1; while (true) { now = strig(0) || touch.down() ? 1 : 
 function fire(fx, fy) { let f = 0; for (f = 0; f < 4; f++) if (ea[f] === 0) { ea[f] = 1; ex[f] = fx; ey[f] = fy; return; } }
 // 1 れつ うごかす。4 れつ うごくと、はしに ついたかを みる
 function row() {
-  let ri = 0, px = 0, c = 0, oc = 0, y0 = ry[r], y1 = 0, b = (r & 1) ? 1 : 9, tn = 0, ai = r << 3, dp = 0, v = rnd(1000), a = 0;
+  let ri = 0, px = 0, c = 0, oc = 0, y0 = ry[r], y1 = 0, b = (r & 1) ? 1 : 9, tn = 0, ai = r << 3, dp = 0, lo = 999, hi = -1, v = rnd(1000);
   if (dn) ry[r]++; else { dp = dr * stp; rx[r] += dp; }
   y1 = ry[r]; px = rx[r];
   for (ri = 0; ri < 8; ri++) {
@@ -62,14 +62,17 @@ function row() {
       else if (c < oc) tile.put(oc + 1, y0, 0);
       tn = b + (px & 6);
       tile.put(c, y1, tn); tile.put(c + 1, y1, tn + 1);
-      if ((px > 240 && dr > 0) || (px < 8 && dr < 0)) ef = 1;
-      // 1 ぴき ずつ fp / 1000 の かくりつで たまを うつ (ひとつの 乱数で まとめて きめる)
-      if (v >= a && v < a + fp) fire(px + 3, (y1 << 3) + 9);
-      a += fp;
+      if (lo > px) lo = px;
+      hi = px;
     }
     px += 16;
   }
-  if (y1 > 24 && a > 0) df = 1;
+  if (hi >= 0) {
+    if ((hi > 240 && dr > 0) || (lo < 8 && dr < 0)) ef = 1;
+    if (y1 > 24) df = 1;
+    // 1 ぴき ずつ fp / 1000 の かくりつで たまを うつ (乱数 1 つで まとめて きめる)
+    if (v < fp << 3) { ri = v & 7; if (al[ai + ri]) fire(rx[r] + (ri << 4) + 3, (y1 << 3) + 9); }
+  }
   r--; if (r >= 0) return;
   r = 3;
   if (df) { df = 0; dn = 9; return; }
@@ -80,6 +83,7 @@ function row() {
 // じぶんの たまが あたったか
 function shot() {
   let sj = 0, top = 0, off = 0, si = 0, c = 0;
+  if (by < 32) sj = 4; else if (by > (ry[3] << 3) + 7) return;
   for (sj = 0; sj < 4; sj++) {
     top = ry[sj] << 3;
     if (by > top + 7 || by + 4 < top) continue;
@@ -161,9 +165,9 @@ while (true) {
     if (qc > 0) { qc -= 2; if (qc < 0) qc = 0; }
     if (h9 > 0) { h9--; if (h9 === 0) print(6, 24, "                     "); }
     lx = x; sh = 0;
-    d = stick(0);
-    if (d === 3 || d === 2 || d === 4) x += 4; else if (d === 7 || d === 6 || d === 8) x -= 4;
-    if (pad() & 192) sh = 1;
+    d = pad();
+    if (d & 1) x += 4; else if (d & 2) x -= 4;
+    if (d & 192) sh = 1;
     // ゆびで ひっぱると その ほうへ うごいて じどうで うつ
     if (touch.down()) { sh = 1; k = touch.x() - 4 - lx; if (k > 6) k = 6; if (k < -6) k = -6; x = lx + k; }
     if (x < 0) x = 0; if (x > 248) x = 248;
@@ -180,17 +184,17 @@ while (true) {
     }
     if (ba) sprite.put(1, 2, bx, by, 1); else sprite.hide(1);
     // UFO
-    if (ux < 0) { if (rnd(1000) < 6) ux = 0; }
+    if (ux < 0) { if ((frame() & 7) === 0 && rnd(1000) < 48) ux = 0; }   // 1 コマ 6 / 1000 の かくりつ
     if (ux >= 0) { ux += 2; if (ux > 248) { ux = -1; sprite.hide(2); } else sprite.put(2, 3, ux, 24, 2); }
     // てきの たま
     for (j = 0; j < 4; j++) {
-      if (ea[j] === 0) { sprite.hide(3 + j); continue; }
-      ey[j] += es;
-      if (ey[j] > 212) { ea[j] = 0; sprite.hide(3 + j); continue; }
-      sprite.put(3 + j, 4, ex[j], ey[j], 3);
-      if (iv === 0 && ey[j] > 203 && ex[j] > x - 3 && ex[j] < x + 8) { m--; iv = 40; ea[j] = 0; sprite.hide(3 + j); snd(1242, 15); rumble(10); hud(); }
+      if (ea[j] === 0) continue;
+      k = ey[j] + es; ey[j] = k; d = ex[j];
+      if (k > 212) { ea[j] = 0; sprite.hide(3 + j); continue; }
+      sprite.put(3 + j, 4, d, k, 3);
+      if (iv === 0 && k > 203 && d > x - 3 && d < x + 8) { m--; iv = 40; ea[j] = 0; sprite.hide(3 + j); snd(1242, 15); rumble(10); hud(); }
     }
-    tw++; print(1, 3, tw);
+    tw++; if ((tw & 7) === 0) print(1, 3, tw);
     if (m <= 0) break;
     if (n === 0) {
       hideall(); print(8, 13, "ステージ クリア!");

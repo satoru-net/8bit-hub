@@ -76,146 +76,132 @@ const ww = new Array(9).fill(0);
 const uu = new Array(9).fill(0);
 const hp = new Array(9).fill(0);
 const cc = new Array(9).fill(0);
-const cs = new Array(9).fill(0);
+// なかみ ごとの え の ばんごう・いろ・てん・おと・たたいた あと
+const ka = [0, 1, 5, 9, 27, 32, 27, 13, 17, 21, 27, 29];
+const kc = [0, 0, 3, 1, 0, 2, 3, 0, 1, 0, 1, 0];
+const ks = [0, 10, 30, -20, 0, 0, 0, -20, 20, 50];
+const kf = [745, 160, 102, 1000, 745, 745, 745, 1000, 124, 86];
+const kn = [0, 4, 6, 5, 0, 0, 0, 5, 10, 11];
 // コンボで たたく おとが はんおんずつ たかく なる (64 = そのまま)
 const semi = [64, 60, 57, 54, 51, 48, 45, 43, 40, 38, 36, 34, 32];
+// タイトルの え の ばんごうと いろ
+const ta = [1, 5, 17, 21, 37, 9];
+const tc = [0, 3, 1, 0, 0, 1];
 let s = 0, t = 0, cu = 4, fv = 0, ft = 0, wk = 0, ls = -1, cb = 0, mc = 0, hs = 0, mx = 0, nb = 0, nm = 0;
-let wr = 0, wd = 1, wq = 0, wt = 0, bz = 0, acc = 0, fe = 0, fq = 0;
-let i = 0, j = 0, k = 0, p = 0, q = 0, pd = 0, prev = 0, ed = 0, old = 0, td = 0, tw = 0, now = 0, was = 0, hint = 0;
+let wr = 0, wd = 1, wq = 0, wt = 0, bz = 0, acc = 0, fe = 0;
+let i = 0, j = 0, k = 0, p = 0, q = 0, pd = 0, prev = 0, ed = 0, old = 0, td = 0, tw = 0, now = 0, was = 0;
 hs = keep.load("HI"); mx = keep.load("MC");
 function live(k) { return (k > 0 && k < 4) || (k > 6 && k < 10); }
+// スプライトを よこ w まい × たて h まい ならべる (絵の ばんごうは つづき)
+function blk(n, a, x, y, w, h, c) { let m = 0; for (m = 0; m < w * h; m++) sprite.put(n + m, a + m, x + (m % w) * 8, y + (m / w) * 8, c); }
+function hide(n, h) { let m = 0; for (m = 0; m < h; m++) sprite.hide(n + m); }
 // あなの え (スプライト 6 まい: 4 + i * 6 から)
 function draw(i) {
-  let n = 4 + i * 6, k = hh[i], u = uu[i], x = 36 + (i % 3) * 80, y = 24 + (i / 3) * 64, c = 0, a = 0, yy = 0, m = 0;
-  for (m = 0; m < 6; m++) sprite.hide(n + m);
+  let n = 4 + i * 6, k = hh[i], u = uu[i], x = 36 + (i % 3) * 80, y = 24 + (i / 3) * 64, a = ka[k], w = 2, h = 2, yy = y + 40 - u * 4;
+  hide(n, 6);
   if (k === 0) return;
-  if (k === 5) { sprite.put(n, 32, x, y + 28, 2); sprite.put(n + 1, 33, x + 8, y + 28, 2); sprite.put(n + 2, 34, x, y + 36, 2); sprite.put(n + 3, 35, x + 8, y + 36, 2); return; }
-  if (k === 4 || k === 6 || k > 9) {
+  if (k === 9 || k === 11) { w = 3; x -= 4; }
+  if (u < 2) h = 1;
+  if (k === 5) { yy = y + 28; h = 2; }
+  else if (k === 4 || k === 6 || k > 9) {
     if (u < 1) return;
-    yy = u === 1 ? y + 40 : y + 36;
-    if (k === 11) { sprite.put(n, 29, x - 4, yy, 0); sprite.put(n + 1, 30, x + 4, yy, 0); sprite.put(n + 2, 31, x + 12, yy, 0); }
-    else { c = k === 4 ? 0 : (k === 6 ? 3 : 1); sprite.put(n, 27, x, yy, c); sprite.put(n + 1, 28, x + 8, yy, c); }
-    if (u === 3) { sprite.put(n + 4, 36, x - 12, y + 24, 2); sprite.put(n + 5, 36, x + 20, y + 24, 2); }
-    return;
+    h = 1; yy = u === 1 ? y + 40 : y + 36;
+    if (u === 3) { sprite.put(n + 4, 36, x - 12, y + 24, 2); sprite.put(n + 5, 36, x + 20 + (w - 2) * 8, y + 24, 2); }
   }
-  yy = y + 40 - u * 4;
-  if (k === 9) {
-    sprite.put(n, 21, x - 4, yy, 0); sprite.put(n + 1, 22, x + 4, yy, 0); sprite.put(n + 2, 23, x + 12, yy, 0);
-    if (u >= 2) { sprite.put(n + 3, 24, x - 4, yy + 8, 0); sprite.put(n + 4, 25, x + 4, yy + 8, 0); sprite.put(n + 5, 26, x + 12, yy + 8, 0); }
-    return;
-  }
-  a = 1; c = 0;
-  if (k === 2) { a = 5; c = 3; } else if (k === 3) { a = 9; c = 1; } else if (k === 7 && u === 3) a = 13; else if (k === 8) { a = 17; c = 1; }
-  sprite.put(n, a, x, yy, c); sprite.put(n + 1, a + 1, x + 8, yy, c);
-  if (u >= 2) { sprite.put(n + 2, a + 2, x, yy + 8, c); sprite.put(n + 3, a + 3, x + 8, yy + 8, c); }
+  else if (k === 7 && u < 3) a = 1;
+  blk(n, a, x, yy, w, h, kc[k]);
 }
 // でっかい もぐらの のこり (あなの した)
-function hpt(i) { let m = 0, tx = 2 + (i % 3) * 10, ty = 9 + (i / 3) * 8; for (m = 0; m < 3; m++) tile.put(tx + m, ty, hh[i] === 9 && m < hp[i] ? 5 : 1); }
-// あなの みぎうえに コンボの かず
-function ccshow(i) { if (cc[i] > 1) { print(6 + (i % 3) * 10, 3 + (i / 3) * 8, cc[i]); cs[i] = 1; } }
-function ccoff(i) { let m = 0; if (cs[i]) { for (m = 0; m < 4; m++) tile.put(6 + (i % 3) * 10 + m, 3 + (i / 3) * 8, 1); cs[i] = 0; } }
-function cur() { let x = 8 + (cu % 3) * 80, y = 24 + (cu / 3) * 64; sprite.put(0, 43, x, y, 2); sprite.put(1, 44, x + 64, y, 2); sprite.put(2, 45, x, y + 48, 2); sprite.put(3, 46, x + 64, y + 48, 2); }
-function hud() { print(1, 1, "てん"); print(3, 1, "     "); print(3, 1, s); print(10, 1, "のこり"); print(13, 1, "   "); print(13, 1, (t + 17) / 18); print(16, 1, "びょう"); print(21, 1, "BEST"); print(25, 1, hs); }
-function board() {
-  let x = 0, y = 0, m = 0;
-  for (y = 1; y < 29; y++) for (x = 0; x < 32; x++) tile.put(x, y, 0);
-  for (m = 0; m < 9; m++) {
-    for (y = 0; y < 7; y++) for (x = 0; x < 9; x++) tile.put(1 + (m % 3) * 10 + x, 3 + (m / 3) * 8 + y, 1);
-    y = 8 + (m / 3) * 8; x = 3 + (m % 3) * 10;
-    tile.put(x, y, 2); tile.put(x + 1, y, 3); tile.put(x + 2, y, 3); tile.put(x + 3, y, 3); tile.put(x + 4, y, 4);
-  }
+function hpt(i) { let m = 0; for (m = 0; m < 3; m++) tile.put(2 + (i % 3) * 10 + m, 9 + (i / 3) * 8, hh[i] === 9 && m < hp[i] ? 5 : 1); }
+// あなの みぎうえに コンボの かず (2 から)。けす ときは くさに もどす
+function ccs(i) { let m = 0; for (m = 0; m < 4; m++) tile.put(6 + (i % 3) * 10 + m, 3 + (i / 3) * 8, 1); if (cc[i] > 1) print(6 + (i % 3) * 10, 3 + (i / 3) * 8, cc[i]); }
+function cur() { let m = 0; for (m = 0; m < 4; m++) sprite.put(m, 43 + m, 8 + (cu % 3) * 80 + (m % 2) * 64, 24 + (cu / 3) * 64 + (m / 2) * 48, 2); }
+function hud() { print(1, 1, "てん       のこり   びょう  BEST"); print(3, 1, s); print(13, 1, (t + 17) / 18); print(25, 1, hs); }
+function snd(f) { beep(f * semi[fe] / 64); }
+// コンボ: つづけて たたくと ふえて、ボーナス (コンボ - 1) × 5 てん (50 まで)。ばくだんか からぶりで 0 に もどる
+function cmb(n) {
+  cb = n ? cb + 1 : 0; if (cb > mc) mc = cb;
+  fe = cb > 0 ? Math.min(cb - 1, 12) : 0; s += Math.min(fe * 5, 50);
+  print(21, 2, "       "); if (cb > 1) { print(21, 2, cb); print(24, 2, "コンボ!"); }
 }
-function snd() { beep(fq * semi[fe] / 64); }
-function cmb() { cb++; if (cb > mc) mc = cb; let bn = (cb - 1) * 5; if (bn > 50) bn = 50; s += bn; fe = Math.min(cb - 1, 12); print(21, 2, "       "); if (cb > 1) { print(21, 2, cb); print(24, 2, "コンボ!"); } }
-function cb0() { cb = 0; print(21, 2, "       "); }
 // あいている あなを 1 つ えらんで だす
 function pop() {
-  let n = 0, m = 0, r = 0;
-  m = rnd(9); n = 1;
+  let n = 1, m = rnd(9), r = 0;
   while (ww[m] > 0 && n < 9) { m = rnd(9); n++; }
   if (ww[m] > 0) return;
   uu[m] = 0; hh[m] = 1; ww[m] = 14 + t / 30;
   if (rnd(100) < 20) hh[m] = 3; else if (rnd(100) < 15) { hh[m] = 2; ww[m] = 10; }
   if (hh[m] === 1) { r = rnd(100); if (r < 6) hh[m] = 7; else if (r < 12) hh[m] = 8; else if (r < 17) { hh[m] = 9; ww[m] += 16; hp[m] = 3; hpt(m); } }
-  ccoff(m); draw(m);
-}
-// ぜんぶの あなから でる (おうさまも まじる)
-function all() {
-  let m = 0;
-  fq = 75; fe = 0; snd(); ft = 24; print(1, 2, "ぜんぶ でてきた!");
-  for (m = 0; m < 9; m++) if (ww[m] === 0) { hh[m] = rnd(100) < 15 ? 2 : 1; ww[m] = 24; uu[m] = 0; ccoff(m); draw(m); }
+  draw(m);
 }
 // あるく もぐら: wq は まんなかの x の 4 ばい
 function wcell() { return wr * 3 + (wq / 4 - 8) / 80; }
 function wdraw() {
   let x = wq / 4 - 8, y = 38 + wr * 64;
-  if (wk === 2) { sprite.put(58, 27, x, y + 8, 0); sprite.put(59, 28, x + 8, y + 8, 0); sprite.put(60, 36, x - 10, y, 2); sprite.put(61, 36, x + 18, y, 2); return; }
-  sprite.put(58, 37, x, y, 0); sprite.put(59, 38, x + 8, y, 0);
-  if ((wq / 24) % 2) { sprite.put(60, 41, x, y + 8, 0); sprite.put(61, 42, x + 8, y + 8, 0); } else { sprite.put(60, 39, x, y + 8, 0); sprite.put(61, 40, x + 8, y + 8, 0); }
+  hide(58, 4);
+  if (wk === 2) { blk(58, 27, x, y + 8, 2, 1, 0); sprite.put(60, 36, x - 10, y, 2); sprite.put(61, 36, x + 18, y, 2); return; }
+  if (wk) { blk(58, 37, x, y, 2, 2, 0); if ((wq / 24) % 2) blk(60, 41, x, y + 8, 2, 1, 0); }
 }
-function whide() { sprite.hide(58); sprite.hide(59); sprite.hide(60); sprite.hide(61); }
 function hit(m) {
-  let k = hh[m], b3 = 0;
+  let k = hh[m];
   cu = m; cur(); fe = 0;
-  if (wk === 1 && m === wcell()) { s += 30; fq = 75; cmb(); snd(); wk = 2; wt = 6; wdraw(); hud(); return; }
-  if (k === 0 || (k > 3 && k < 7) || k > 9 || ww[m] === 0) { fq = 745; snd(); cb0(); return; }
+  if (wk === 1 && m === wcell()) { s += 30; cmb(1); snd(75); wk = 2; wt = 6; wdraw(); hud(); return; }
+  if (k === 0 || (k > 3 && k < 7) || k > 9 || ww[m] === 0) { snd(745); cmb(0); return; }
+  // でっかい もぐらは 3 かい たたくと たおれる (それまでは ひっこんで また でてくる)
   if (k === 9) {
-    hp[m]--;
-    if (hp[m] > 0) { fq = 224; cmb(); cc[m] = cb; ccoff(m); ccshow(m); snd(); uu[m] = 1; draw(m); hpt(m); hud(); return; }
+    hp[m]--; hpt(m);
+    if (hp[m] > 0) { cmb(1); cc[m] = cb; ccs(m); snd(224); uu[m] = 1; draw(m); hud(); return; }
   }
-  b3 = k === 3 || k === 7 ? 1 : 0;
-  if (k === 1) { s += 10; fq = 160; } else if (k === 2) { s += 30; fq = 102; } else if (k === 8) { s += 20; fq = 124; } else if (k === 9) { s += 50; fq = 86; }
-  else { s -= 20; fq = 1000; if (s < 0) s = 0; }
-  if (b3) cb0(); else { cmb(); cc[m] = cb; }
-  snd();
-  if (b3) { bz = 14; rumble(15); hh[m] = 5; ww[m] = 9; }
-  else { hh[m] = k === 1 ? 4 : (k === 2 ? 6 : (k === 8 ? 10 : 11)); ww[m] = 6; }
-  uu[m] = 3; draw(m); if (k === 9) hpt(m); ccoff(m); if (!b3) ccshow(m);
-  hud();
+  s += ks[k]; if (s < 0) s = 0;
+  if (kn[k] === 5) { cmb(0); bz = 14; rumble(15); ww[m] = 9; } else { cmb(1); ww[m] = 6; }
+  cc[m] = cb; snd(kf[k]); hh[m] = kn[k]; uu[m] = 3; draw(m); ccs(m); hud();
 }
 // 1 びょうに 18 かい すすむ
 function tick() {
-  let m = 0, k = 0, v = 0, ch = 0, np = 0, r = 0;
+  let m = 0, k = 0, v = 0, np = 0;
   t--; if (t % 9 === 0) hud();
-  if (t === 492) { hint = 0; print(5, 27, "                      "); }
+  if (t === 492) print(5, 27, "                      ");
   if (ft > 0) { ft--; if (ft === 0) print(1, 2, "          "); }
   if (bz > 0) { bz--; if (bz === 8) beep(900); }
   for (m = 0; m < 9; m++) {
-    ch = 0;
-    if (ww[m] > 0) { ww[m]--; if (ww[m] === 0) { k = hh[m]; hh[m] = 0; ch = 1; if (k === 9) hpt(m); ccoff(m); } }
     k = hh[m]; v = uu[m];
+    if (ww[m] > 0) { ww[m]--; if (ww[m] === 0) { hh[m] = 0; cc[m] = 0; v = 9; if (k === 9) hpt(m); ccs(m); } }
     // でる ときは すこしずつ あがり、ひっこむ まえに さがる
     if (live(k)) { if (ww[m] < 4) uu[m] = ww[m] - 1; else if (uu[m] < 3) uu[m]++; }
-    if (k === 4 || k === 6 || k > 9) uu[m] = ww[m] / 2;
-    if (uu[m] !== v) ch = 1;
-    if (ch) draw(m);
+    else uu[m] = ww[m] / 2;
+    if (uu[m] !== v) draw(m);
   }
-  if (rnd(10000) < 900 + (546 - t) * 2) { np = 1; r = rnd(100); if (r < 15) np = r < 6 ? 3 : 2; }
-  // ごく たまに ぜんぶの あなから でる
-  if (t < 480 && fv < 2 && rnd(1000) < 5) { fv++; all(); np = 0; }
+  if (rnd(10000) < 900 + (546 - t) * 2) { np = 1; v = rnd(100); if (v < 15) np = v < 6 ? 3 : 2; }
+  // ごく たまに ぜんぶの あなから でる (おうさまも まじる)
+  if (t < 480 && fv < 2 && rnd(1000) < 5) {
+    fv++; np = 0; snd(75); ft = 24; print(1, 2, "ぜんぶ でてきた!");
+    for (m = 0; m < 9; m++) if (ww[m] === 0) { hh[m] = rnd(100) < 15 ? 2 : 1; ww[m] = 24; uu[m] = 0; draw(m); }
+  }
   for (m = 0; m < np; m++) pop();
-  if (wk === 2) { wt--; if (wt <= 0) { wk = 0; whide(); } }
-  if (wk === 0 && t < 500 && t > 40 && rnd(1000) < 6) { wk = 1; wr = rnd(3); wd = rnd(2) ? -1 : 1; wq = wd > 0 ? 64 : 960; fq = 93; fe = 0; snd(); }
+  if (wk === 2) { wt--; if (wt <= 0) { wk = 0; wdraw(); } }
+  // たまに あなの うえを よこに あるく もぐら
+  if (wk === 0 && t < 500 && t > 40 && rnd(1000) < 6) { wk = 1; wr = rnd(3); wd = rnd(2) ? -1 : 1; wq = wd > 0 ? 64 : 960; snd(93); }
 }
-function hideall() { let m = 0; for (m = 0; m < 64; m++) sprite.hide(m); }
 function start() {
-  hideall(); board();
-  s = 0; t = 546; cu = 4; fv = 0; ft = 0; wk = 0; ls = -1; cb = 0; mc = 0; bz = 0; acc = 0; hint = 1;
-  for (i = 0; i < 9; i++) { hh[i] = 0; ww[i] = 0; uu[i] = 0; cs[i] = 0; }
+  let x = 0, y = 0, m = 0;
+  hide(0, 64);
+  for (y = 1; y < 29; y++) for (x = 0; x < 32; x++) tile.put(x, y, 0);
+  for (m = 0; m < 9; m++) {
+    for (y = 0; y < 7; y++) for (x = 0; x < 9; x++) tile.put(1 + (m % 3) * 10 + x, 3 + (m / 3) * 8 + y, 1);
+    for (x = 0; x < 5; x++) tile.put(3 + (m % 3) * 10 + x, 8 + (m / 3) * 8, x === 0 ? 2 : (x === 4 ? 4 : 3));
+    hh[m] = 0; ww[m] = 0; uu[m] = 0; cc[m] = 0;
+  }
+  s = 0; t = 546; cu = 4; fv = 0; ft = 0; wk = 0; ls = -1; cb = 0; mc = 0; bz = 0; acc = 0; fe = 0;
   cur(); hud(); print(5, 27, "もぐらが でたら タップ");
 }
 function waitkey() { was = 1; while (true) { now = strig(0) || touch.down() || (pad() & 64) ? 1 : 0; if (now === 1 && was === 0) break; was = now; rnd(2); vsync(); } }
 // はじまりの 画面
 print(10, 4, "もぐら たたき");
 print(4, 7, "30 びょうで なんびき たたけるか");
-sprite.put(4, 1, 24, 80, 0); sprite.put(5, 2, 32, 80, 0); sprite.put(6, 3, 24, 88, 0); sprite.put(7, 4, 32, 88, 0);
-sprite.put(8, 5, 24, 104, 3); sprite.put(9, 6, 32, 104, 3); sprite.put(10, 7, 24, 112, 3); sprite.put(11, 8, 32, 112, 3);
-sprite.put(12, 17, 24, 128, 1); sprite.put(13, 18, 32, 128, 1); sprite.put(14, 19, 24, 136, 1); sprite.put(15, 20, 32, 136, 1);
-sprite.put(16, 21, 136, 80, 0); sprite.put(17, 22, 144, 80, 0); sprite.put(18, 23, 152, 80, 0); sprite.put(19, 24, 136, 88, 0); sprite.put(20, 25, 144, 88, 0); sprite.put(21, 26, 152, 88, 0);
-sprite.put(22, 37, 140, 104, 0); sprite.put(23, 38, 148, 104, 0); sprite.put(24, 39, 140, 112, 0); sprite.put(25, 40, 148, 112, 0);
-sprite.put(26, 9, 140, 128, 1); sprite.put(27, 10, 148, 128, 1); sprite.put(28, 11, 140, 136, 1); sprite.put(29, 12, 148, 136, 1);
-print(6, 11, "もぐら +10"); print(6, 14, "おうさま +30"); print(6, 17, "くろい もぐら +20");
-print(21, 11, "3かいで +50"); print(21, 14, "あるく +30"); print(21, 17, "ばくだん -20");
+for (i = 0; i < 6; i++) blk(4 + i * 6, ta[i], i < 3 ? 24 : (i === 3 ? 132 : 136), 80 + (i % 3) * 24, i === 3 ? 3 : 2, 2, tc[i]);
+print(6, 11, "もぐら +10      3かいで +50");
+print(6, 14, "おうさま +30    あるく +30");
+print(6, 17, "くろい +20      ばくだん -20");
 print(3, 20, "つづけて たたくと コンボ ボーナス");
 print(3, 23, "じゅうじキーで えらんで A で たたく");
 print(3, 25, "タップや ゆびを すべらせても よい");
@@ -223,7 +209,7 @@ print(6, 27, "A か タップで スタート");
 waitkey();
 while (true) {
   start();
-  was = 1; tw = 1; prev = 0xFF;
+  tw = 1; prev = 0xFF;
   while (t > 0) {
     // ボタン: おした ときだけ (おしっぱなしは 1 かい)
     pd = pad(); ed = pd & (pd ^ prev); prev = pd; p = -1; old = cu;
@@ -244,14 +230,14 @@ while (true) {
     } else ls = -1;
     tw = td;
     if (p >= 0) hit(p);
-    if (wk === 1) { wq += wd * 3; if (wq < 64 || wq > 960) { wk = 0; whide(); } else wdraw(); }
+    if (wk === 1) { wq += wd * 3; if (wq < 64 || wq > 960) wk = 0; wdraw(); }
     acc += 3;
     if (acc >= 10) { acc -= 10; tick(); }
     vsync();
   }
   // じかんです
-  hideall(); bgm("T150V13L8O5CEG>C4", "", "T150V11L8O4EG>CE4");
-  t = 0; hud();
+  hide(0, 64); bgm("T150V13L8O5CEG>C4", "", "T150V11L8O4EG>CE4");
+  hud();
   nb = 0; if (s > hs) { hs = s; keep.save("HI", hs); nb = 1; }
   nm = 0; if (mc > mx) { mx = mc; keep.save("MC", mx); nm = 1; }
   for (j = 9; j < 20; j++) print(3, j, "                          ");
@@ -259,7 +245,7 @@ while (true) {
   print(6, 12, "てん"); print(8, 12, s); print(16, 12, "BEST"); print(20, 12, hs);
   if (nb) print(11, 14, "NEW BEST!");
   print(5, 16, "さいだい"); print(9, 16, mc); print(12, 16, "コンボ");
-  if (nm) print(16, 16, "きろく!"); else { print(16, 16, "(きろく"); print(20, 16, mx); print(23, 16, ")"); }
+  if (nm) print(16, 16, "きろく!"); else { print(16, 16, "きろく"); print(19, 16, mx); }
   print(4, 18, "A か タップで もういちど");
   waitkey();
 }
