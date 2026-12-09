@@ -174,7 +174,7 @@ while (true) {
     if (d & 1) x += 4; else if (d & 2) x -= 4;
     // ゆびで ひっぱると その ほうへ うごいて じどうで うつ
     if (touch.down()) { sh = 1; k = touch.x() - 4 - lx; if (k > 6) k = 6; if (k < -6) k = -6; x = lx + k; }
-    if (x < 0) x = 0; if (x > 248) x = 248;
+    if (x < 4) x = 4; if (x > 244) x = 244;
     if (iv > 0) iv--;
     if (iv & 2) sprite.hide(0); else sprite.put(0, 1, x, 206, 0);
     // てきの れつを うごかす (へると はやく なる)
