@@ -118,7 +118,7 @@
   <div id="srcbox" class="prog" hidden>
   <textarea id="src" spellcheck="false" aria-label="プログラム"></textarea>
   <p>使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
-  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML", …)</code> <code>sound.chip("n163")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
+  <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML", …)</code> <code>sound.chip("n163")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>talk("[いいね]…")</code> <code>talk("[ざんねん]…")</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
   字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
   画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
   </div>
@@ -135,7 +135,7 @@
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=63749ca3"></script>
-<script src="chip.js?v=25f6c854"></script>
+<script src="chip.js?v=dd117a98"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=8f9f0f1f"></script>
 <script>
@@ -257,7 +257,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '789572';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '790290';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;

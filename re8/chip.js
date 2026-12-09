@@ -61,18 +61,21 @@
 
   /* ---- 読み上げ (ずんだもん、VOICEVOX)。文の はじめに [なみだめ] などで 声の タイプ ---- */
   const STYLE = { 'あまあま': 1, 'ツンツン': 7, 'ささやき': 22, 'ヒソヒソ': 38, 'ヘロヘロ': 75, 'なみだめ': 76 };
+  // しぐさ: [いいね] (または [やった]) で 両手を あげて にこにこ。[ざんねん] (または [だめ]) で うでを 組んで なみだ顔 (えーん)。声は ふつう
+  const ACT = { 'いいね': 'yay', 'やった': 'yay', 'ざんねん': 'oops', 'だめ': 'oops' };
+  const tag = t => { const m = t.normalize('NFC').match(/^\s*\[([^\]]{2,8})\]\s*/), k = m && m[1].normalize('NFKC').replace(/\s/g, ''); return { m, v: k && STYLE[k], a: k && ACT[k] }; };
   const queue = []; let talking = null;
   const split = t => { const r = []; for (let x of t.match(/[^。!?！？]+[。!?！？]*/g) || []) { x = x.trim(); if (!/[\p{L}\p{N}]/u.test(x)) continue; if (r.length && r[r.length - 1].length < 6) r[r.length - 1] += x; else for (; x; x = x.slice(80)) r.push(x.slice(0, 80)); } return r; };
-  const urls = (text, vp) => { const t = text.normalize('NFC'), m = t.match(/^\s*\[([^\]]{2,8})\]\s*/), v = m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')], body = v ? t.slice(m[0].length) : t;
+  const urls = (text, vp) => { const t = text.normalize('NFC'), { m, v, a } = tag(t), body = v || a ? t.slice(m[0].length) : t;
     return split(body).map(x => '/voice.mp3?' + new URLSearchParams(Object.assign({ a: 'voice', t: x, s: String(vp.s), p: String(vp.p) }, v ? { v: String(v) } : {}, { c: '1' }))); };
-  let an = null, anBuf = null, talkStyle = 0, talkEnd = 0;
+  let an = null, anBuf = null, talkStyle = 0, talkAct = '', talkEnd = 0;
   const VP = { s: 10, p: 10, v: 10 };   // つぎの talk の 速さ 1〜30・高さ 0〜20・音量 0〜10
   const analyser = c => { if (!an || an.context !== c) { an = c.createAnalyser(); an.fftSize = 1024; an.connect(c.destination); anBuf = null; } return an; };
   const talkLevel = () => { if (!an || !talking) return 0; if (!anBuf) anBuf = new Float32Array(an.fftSize); an.getFloatTimeDomainData(anBuf); let q = 0; for (let i = 0; i < anBuf.length; i++) q += anBuf[i] * anBuf[i]; return Math.sqrt(q / anBuf.length); };
 const pump = async () => {
     if (talking || !queue.length) return;
     const me = talking = { src: null, alive: true }, g = gen;
-    const q = queue.shift(), text = q.text, m = text.normalize('NFC').match(/^\s*\[([^\]]{2,8})\]/); talkStyle = (m && STYLE[m[1].normalize('NFKC').replace(/\s/g, '')]) || 0;
+    const q = queue.shift(), text = q.text, tg = tag(text); talkStyle = tg.v || 0; talkAct = tg.a || '';
     const list = urls(text, q);
     for (const u of list) {
       if (!me.alive || g !== gen) break;
@@ -131,7 +134,7 @@ const pump = async () => {
   /* ---- ずんだもん (BASIC-HUB と 同じ zunda.js と 絵)。歌う・しゃべる あいだ、画面の 右下に 出て 口を うごかす ----
      zunda(0) 出さない・zunda(1) 声の ときだけ (はじめは これ)・zunda(2) いつも 出す (だまって いる ときは まばたき) */
   let zmode = 1, zkind = '', zoffT = 0, zjs = null;
-  const zlib = () => zjs || (zjs = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = '/zunda.js?r=1'; s.onload = () => (window.HUB && HUB.zundaFig ? ok(HUB.zundaFig) : ng()); s.onerror = () => { zjs = null; ng(); }; document.head.appendChild(s); }));
+  const zlib = () => zjs || (zjs = new Promise((ok, ng) => { const s = document.createElement('script'); s.src = '/zunda.js?r=4'; s.onload = () => (window.HUB && HUB.zundaFig ? ok(HUB.zundaFig) : ng()); s.onerror = () => { zjs = null; ng(); }; document.head.appendChild(s); }));
   // ずんだもんは 元の 絵の 大きさ (1 コマ 204×298) で 出す。zunda.js は 渡した 要素の 高さの 0.8 倍に する ので、
   // 画面 (cv) の 右下に そろえた 高さ 373 の 見えない 要素を 渡す (画面が 大きくても 引きのばさない)
   let zh = null;
@@ -145,7 +148,7 @@ const pump = async () => {
   const zfig = () => {
     if (cv && zkind) zhost();
     const u = U(), singing = !!(u && u.state() === 3 && !u.over()), talk = !!(talking || queue.length);
-    const k = !zmode || !cv ? '' : talk ? 'talk' + talkStyle : singing ? 'sing' : zmode === 2 ? 'idle' : '';
+    const k = !zmode || !cv ? '' : talk ? 'talk' + talkStyle + talkAct : singing ? 'sing' : zmode === 2 ? 'idle' : '';
     if (k === zkind) { clearTimeout(zoffT); zoffT = 0; return; }
     if (!k) { if (!zoffT && zkind) zoffT = setTimeout(() => { zoffT = 0; zkind = ''; zlib().then(z => z.hide()).catch(() => {}); }, zmode ? 700 : 0); return; }   // 文と 文の あいだで ちらつかない ように すこし まつ
     clearTimeout(zoffT); zoffT = 0; zkind = k;
@@ -153,7 +156,7 @@ const pump = async () => {
       const host = zhost();
       if (k === 'sing') z.show(() => (u && u.level ? u.level() : 0), 0, true, host);
       else if (k === 'idle') z.show(() => 0, 0, false, host);
-      else z.show(talkLevel, talkStyle, false, host); }).catch(() => {});
+      else z.show(talkLevel, talkStyle, false, host, talkAct); }).catch(() => {});
   };
   setInterval(() => { if (nes) zfig(); }, 150);
 
