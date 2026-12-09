@@ -1,104 +1,131 @@
-# emu-bit8-game
+# 8BIT-HUB / RE-8
 
-[8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
+Source code of **RE-8**, the 8-bit game console that runs on [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/), and sample games that run on it.
 
-> **本体は gitcode** ( https://git.satoru.net/emu-bit8-game/source/ ) です。GitHub ( https://github.com/satoru-net/8bit-hub ) は 自動で 同じ 中身に なる コピー です。
-> The main repository is on gitcode; the GitHub repository is an automatic mirror.
+> **The main repository is on gitcode**: https://git.satoru.net/emu-bit8-game/source/
+> The GitHub repository (https://github.com/satoru-net/8bit-hub) is an automatic mirror of it.
+>
+> 日本語の 説明は [README.ja.md](README.ja.md) に あります。
 
-RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
-プログラムは JavaScript (使える ものを しぼった もの) で 書き、RE-8 の コンパイラが 6502 の 機械語の ROM に します。
-書いた プログラムは かならず ゲーム機の 中で 動きます。ページで そのまま JavaScript を 動かす ことは ありません。
+RE-8 is an experiment: an 8-bit game console runs in an emulator inside the browser, and our own small OS runs on top of it.
+You write programs in JavaScript (a limited subset), and the RE-8 compiler turns them into a 6502 machine-code ROM.
+Programs always run inside the console. The page never runs your JavaScript directly.
 
-## フォルダ
+## Folders
 
-| フォルダ | 中身 |
+| Folder | Contents |
 |---|---|
-| `re8/` | サイトの 本体 (8bit-hub.satoru.net に 置いて いる もの そのまま) |
-| `samples/` | 自作の ゲームの ソース |
-| `tools/` | サンプルを コマンドで ROM に する 道具 |
-| `permitted/` | 作者の 許可を 得た ゲーム。`permitted/<題名>/original/` に 作者の 元の ソース、`ja/` に この サイトで 作った 日本語版 (ライセンスは それぞれの フォルダの `LICENSE`) |
+| `re8/` | The site itself, exactly as deployed on 8bit-hub.satoru.net |
+| `samples/` | Source of our own sample games |
+| `tools/` | A command-line tool to build the samples into ROMs |
+| `permitted/` | Homebrew games by other authors, published with their permission. `original/` holds the author's source and ROM; `ja/` holds the unofficial Japanese version we made. Each folder has its own `LICENSE`. |
 
 ## re8/
 
-| ファイル | 中身 |
+| File | Contents |
 |---|---|
-| `index.html` | ページ (ゲームの 一覧・ゲーム機の 画面・プログラムを 書く 画面) |
-| `fcjs.js` | コンパイラ: JavaScript → 6502 の アセンブリ。自前の OS (画面・音・入力) も ここ |
-| `asm.js` | 6502 の アセンブラ (2 パス) |
-| `chip.js` | 仮想の 部品。ゲーム機の あいて いる 番地 $4018〜$401E に つなぎ、うた・読み上げ・タッチ・保存・ふるえる・音声入力を ページの 側で する |
-| `font8.js` | 8×8 の 字 (英数字は 仮想 PC の BIOS の 字、かなと 記号は 美咲ゴシック第2) |
-| `fit.js` | スマホで 画面を ちょうど よく 見せる |
-| `run.cgi` | `/run/ID` の ページ (SNS の カード用に ゲームの 名前と 絵を 入れる) |
-| `admin.cgi`・`admin/` | ゲームを のせる 前の、作者の 同意の 管理 (id/pw の 中)。同意を 得た ゲームだけを 公開の 一覧に 出す |
-| `kana.cgi` | 音声入力で 聞きとった 漢字を ひらがなに する |
-| `acorn.js` | JavaScript の パーサー (acorn、MIT) |
-| `jsnes.min.js` | ゲーム機の エミュレータ (JSNES、Apache License 2.0) |
+| `index.html` | The page: game list, console screen and the code editor |
+| `fcjs.js` | The compiler: JavaScript → 6502 assembly. The small OS (screen, sound, input) lives here too |
+| `asm.js` | A two-pass 6502 assembler |
+| `chip.js` | Virtual expansion chips wired to the free addresses $4018–$401E. The page handles singing, speech, touch, saving, rumble and voice input |
+| `font8.js` | The 8×8 font (Latin letters from our virtual PC BIOS; kana and symbols from Misaki Gothic 2nd) |
+| `fit.js` | Fits the screen nicely on phones |
+| `run.cgi` | `/run/ID` pages (adds the game name and picture for social cards) |
+| `admin.cgi`, `admin/` | Tracks author consent before a game is listed (behind a login). Only games whose authors agreed appear in the public list |
+| `kana.cgi` | Turns kanji heard by voice input into hiragana |
+| `acorn.js` | JavaScript parser (acorn, MIT) |
+| `jsnes.min.js` | The console emulator (JSNES, Apache License 2.0) |
 
-ゲームの 台帳・同意の 記録・ほかの 人の ゲームの ROM は 入れて いません。
-歌声 (`/utau.js` など)・読み上げ (`/voice.mp3`)・ずんだもんの 絵と うごき (`/zunda.js`・`/live2d/zunda-*.png`。Live2D: ずんだもん、イラスト 坂本アヒル / モデリング Live2D Inc.) は、BASIC-HUB (basic.satoru.net) の ものを サーバーで 通して 使って います。この リポジトリには 入って いません。
+The game catalog, the consent records and other authors' ROMs for the site list are not included here.
+The singing voice (`/utau.js` and so on), speech (`/voice.mp3`) and the Zundamon character art and animation (`/zunda.js`, `/live2d/zunda-*.png`; Live2D: Zundamon, illustration by Ahiru Sakamoto / modeling by Live2D Inc.) come from BASIC-HUB (basic.satoru.net) through the server. They are not in this repository.
 
 ## samples/
 
-| ファイル | 中身 |
+| File | Contents |
 |---|---|
-| `catch.js` | ほし キャッチ (アクション): おちて くる ほしを とり、いわを よける |
-| `lights.js` | ぜんぶ けして (パズル): 5×5 の あかりを ぜんぶ 消す |
-| `music.js` | おんがく ボックス (音楽だけ): クラシック 3 曲 (メロディは 著作権の 切れた 曲、3 パートの 編曲は この サイト) |
-| `song.js` | ほしの こもりうた: 「うた チップ」で つくよみちゃんが 歌う (曲・歌詞とも 自作) |
-| `quiz.js` | しゃべる クイズ: ずんだもんが もんだいを 読む。メニュー・タッチ・音声入力で こたえ、いちばん いい 点を 保存する |
-| `demo.js` | RE-8 デモ: BASIC-HUB の トップの DEMO の 移植 (5 つの 場面、タッチで わ、ずんだもんと つくよみちゃん) |
-| `gymno.js` | ジムノペディ 第 1 番 (サティ): BASIC-HUB の 作品の 移植。全曲を 3 パートに 編曲 |
-| `suzume.js` | すずめの がっこう: BASIC-HUB の 作品の 移植。つくよみちゃんが 歌い、カラオケの 歌詞が 出る |
+| `catch.js` | Star Catch (action): catch falling stars and dodge rocks |
+| `lights.js` | Lights Out (puzzle): turn off all lights on a 5×5 board |
+| `music.js` | Music Box: 3 classical pieces (public-domain melodies, 3-part arrangements by this site) |
+| `song.js` | Star Lullaby: Tsukuyomi-chan sings with the "song chip" (music and lyrics by this site) |
+| `quiz.js` | Talking Quiz: Zundamon reads the questions. Answer by menu, touch or voice; the best score is saved |
+| `demo.js` | RE-8 demo: a port of the BASIC-HUB top-page demo |
+| `gymno.js` | Gymnopédie No. 1 (Satie): a port of a BASIC-HUB work, arranged in 3 parts |
+| `suzume.js` | Suzume no Gakkō: a port of a BASIC-HUB work. Tsukuyomi-chan sings with karaoke lyrics |
 
-## 動かしかた
+## How to run
 
-ページで:
+In the browser:
 
-1. https://8bit-hub.satoru.net/ を 開く
-2. ≡ の メニューから プログラムの 画面に して、ファイルの 中身を はりつける
-3. ▶ 実行
+1. Open https://8bit-hub.satoru.net/
+2. Go to **+ Make**, and paste a file's contents
+3. Press ▶ Run
 
-コマンドで ROM に する (node が いります):
+Build a ROM from the command line (needs node):
 
     node tools/build.js quiz     # samples/quiz.js → samples/quiz.nes
 
-できた ROM は、サイトに 置いて いる ROM と 同じ ものに なります。
+The ROM you get is the same as the one served on the site.
 
-## 使える もの (かんたんに)
+## What you can use (short version)
 
-- 整数 (-32768〜32767)、`let` `if` `while` `for` `function`、配列 (127 個まで)
-- 画面: `tile.set` `tile.put` `sprite.set` `sprite.put` `sprite.hide` `scroll` `print` `palette.bg` `palette.sprite`
-- 入力: `stick(0)` `strig(0)` `pad()`。2 人目は `stick(1)` `strig(1)` `pad(1)` (本物の ゲームパッドも つかえる。1 つめ = 1 人目、2 つめ = 2 人目)
-- 音: `bgm("MML", "MML", "MML")` `bgm.stop()` `beep(高さ)`
-- 仮想の 部品 (ゲーム機の あいて いる 番地 $4018〜$401E に つないだ もの。声などは ページの 側が つくる):
-  - うた: `sing.load("歌詞つきの MML")` `sing.state()` `sing.go()` `sing.stop()`
-  - 読み上げ: `talk("ことば", 速さ, 高さ, 音量)` (速さ 1〜30・高さ 0〜20・音量 0〜10、どれも 10 が ふつうで 省ける) `talk.wait()` `talk.state()` `talk.stop()`
-  - タッチ: `touch.x()` `touch.y()` `touch.down()` `touch.count()` `touch.right()` (マウスの 右ボタン)
-  - スマホの かたむき: `tilt.x()` `tilt.y()` (-90〜90 度)
-  - 保存: `keep.save(番号, 数)` `keep.load(番号)`、なまえでも `keep.save("なまえ", 数)` `keep.load("なまえ")`
-  - そのほか: `rumble(コマ数)` `menu(よこ, たて, "A,B,C")` `listen("はい,いいえ", 秒)` (秒は 省くと 10)
-  - ずんだもん: `zunda(0)` 出さない・`zunda(1)` 声の ときだけ (はじめは これ)・`zunda(2)` いつも 出す。歌う・しゃべる あいだ、画面の 右下で 口と 手を うごかす
+- Integers (-32768 to 32767), `let` `if` `while` `for` `function`, arrays (up to 127 items)
+- Screen: `tile.set` `tile.put` `sprite.set` `sprite.put` `sprite.hide` `scroll` `print` `palette.bg` `palette.sprite`
+- Input: `stick(0)` `strig(0)` `pad()`; player 2 is `stick(1)` `strig(1)` `pad(1)`. Real gamepads work too (1st pad = player 1, 2nd = player 2)
+- Sound: `bgm("MML", "MML", "MML")` `bgm.stop()` `beep(pitch)`
+- Virtual chips (wired to the free addresses $4018–$401E; the page makes the voices and so on):
+  - Singing: `sing.load("MML with lyrics")` `sing.state()` `sing.go()` `sing.stop()`
+  - Speech: `talk("words", speed, pitch, volume)` (speed 1–30, pitch 0–20, volume 0–10; 10 is normal and they can be left out) `talk.wait()` `talk.state()` `talk.stop()`
+  - Touch: `touch.x()` `touch.y()` `touch.down()` `touch.count()` `touch.right()` (right mouse button), `touch.lock(n)` (lock the page so the whole screen is a touch pad; phones only)
+  - Phone tilt: `tilt.x()` `tilt.y()` (-90 to 90 degrees)
+  - Saving: `keep.save(n, value)` `keep.load(n)`, or by name: `keep.save("name", value)` `keep.load("name")`
+  - Others: `rumble(frames)` `menu(x, y, "A,B,C")` `listen("yes,no", seconds)` (seconds defaults to 10)
+  - Zundamon: `zunda(0)` hidden, `zunda(1)` only while speaking (default), `zunda(2)` always. She moves her mouth and arms in the bottom-right while singing or talking
 
-歌声は つくよみちゃんUTAU音源 (CV.夢前黎)、読み上げの 声は VOICEVOX:ずんだもん です (どちらも RE-8 の ページの 側で 使う もの。この リポジトリには 入って いません)。
+The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voice is VOICEVOX: Zundamon. Both are used on the RE-8 page side and are not in this repository.
 
-## ライセンス
+## License
 
-- この リポジトリの 自作の 部分: MIT License (`LICENSE`)
-- `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
-- `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
-- `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
+- Our own code in this repository: MIT License (`LICENSE`)
+- `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
+- `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
+- Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)
+- `permitted/`: each game keeps its own license (see each folder's `LICENSE`)
 
 ## permitted/
 
-| フォルダ | 中身 |
-|---|---|
-| `permitted/GhostsAndGraves/` | Ghosts And Graves。作者は [Anthony Bongers さん](https://bongers.ca/) ([GitHub](https://github.com/AnthonyBongers/GhostsAndGraves)、The Unlicense)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) の ROM と 作る スクリプト |
-| `permitted/TwinDragons/` | Twin Dragons (試作版)。作者は Antonio Montes さん ([Garydos](https://github.com/Garydos/twin-dragons-nes)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/Vaadivasal/` | Vaadivasal。作者は Dinesh Richard さん ([simulatedsphere.com](https://simulatedsphere.com)、[GitHub](https://github.com/DineshRichard/Vaadivasal-NES)、MIT)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/TableTennis/` | 8-Bit Table Tennis。作者は Michael Billington さん ([GitHub](https://github.com/mike42/8bit-table-tennis)、MIT)。`original/` に 作者の 元の ソースと ROM、`cpu/` に 1 人で 遊べる CPU 対戦の 改造版 (非公式、作者の 許可 あり) |
-| `permitted/Dushlan/` | Dúshlán。作者は Peter McQuillan さん ([GitHub](https://github.com/soiaf/Dushlan)、BSD 3 条項)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/OpenNESPong/`・`OpenNESSnake/`・`OpenNESBreakout/` | openNES の 3 本。作者は Sebastian Dine さん ([GitHub](https://github.com/sebastiandine)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり)。ゲーム制作の ご依頼: retrogaming@sebastiandine.com |
-| `permitted/Petris/` | Petris。作者は Mark T. Tomczak さん ([GitHub](https://github.com/fixermark/petris)、MIT)。`original/` に 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
-| `permitted/AirHockey/` | Air Hockey。作者は Brandon Thacker さん ([GitHub](https://github.com/BThacker/nes_air_hockey_public)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
-| `permitted/FINes/` | FINes。作者は Adam Gastineau さん ([GitHub](https://github.com/agg23/FINes)、MIT)。`original/` と `ja/` (非公式、作者の 許可 あり) |
-| `permitted/Gruniozerca/` | Gruniożerca。作者は Łukasz Kur さん・Ryszard Brzukała さん ([GitHub](https://github.com/arhneu/gruniozerca)、Unlicense、音楽は Ozzed さん CC BY-SA 3.0)。`original/` と `ja/` (非公式、Arkadiusz Kamiński さんの 許可 あり) |
+Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
+
+| Folder | Game | Author | License | Link | Contents |
+|---|---|---|---|---|---|
+| `permitted/GhostsAndGraves/` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/TwinDragons/` | Twin Dragons (prototype) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Vaadivasal/` | Vaadivasal | Dinesh Richard | MIT | [source](https://github.com/DineshRichard/Vaadivasal-NES), [site](https://simulatedsphere.com) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/TableTennis/` | 8-Bit Table Tennis | Michael Billington | MIT | [source](https://github.com/mike42/8bit-table-tennis) | `original/` + `cpu/`: a 1-player mod with a CPU opponent |
+| `permitted/Dushlan/` | Dúshlán | Peter McQuillan | BSD 3-Clause | [source](https://github.com/soiaf/Dushlan) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/OpenNESPong/` | Pong | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Pong) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/OpenNESSnake/` | Snake | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Snake) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/OpenNESBreakout/` | Breakout | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Breakout) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Petris/` | Petris | Mark T. Tomczak | MIT | [source](https://github.com/fixermark/petris) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/AirHockey/` | Air Hockey | Brandon Thacker (music: Grayson Solis) | MIT | [source](https://github.com/BThacker/nes_air_hockey_public) | `original/` + `ja/`, plus `fix/`: a fix for a CPU freeze bug |
+| `permitted/FINes/` | FINes | Adam Gastineau | MIT | [source](https://github.com/agg23/FINes) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Gruniozerca/` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (music: Ozzed, CC BY-SA 3.0) | Unlicense (public domain) | [source](https://github.com/arhneu/gruniozerca) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Annalog/` | Annalog | Matthew D. Steele | GPL v3 | [source](https://github.com/mdsteele/annalog), [site](https://mdsteele.games/annalog/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Codemaster/` | Codemaster | Daniel Vukelich | GPL v3 | [source](https://github.com/DanielVukelich/Codemaster-NES-homebrew) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Waddles/` | Waddles the Duck | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/waddles-the-duck/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/FluffySpaceEscape/` | Fluffy Space Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/ld40/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/DreamDogDilemma/` | Dream Dog Dilemma | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/dream-dog-dilemma/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/FelineFloodFiasco/` | Feline Flood Fiasco | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/feline-flood-fiasco/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/MissingLands/` | Missing Lands | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/missing-lands/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/ThroughDimensions/` | Through Dimensions | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/through-dimensions/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/ClosingIn/` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/daring-escape/) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Depths/` | Depths | IGW Games (Sarah Parker) | MIT | [site](https://depths.nes.science) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/JezNES/` | JezNES | Taylor Woll | MIT | [source](https://github.com/boingoing/jeznes) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/SnakeNES/` | Snake NES | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/Rainfall/` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | `original/` + `ja/`: unofficial Japanese version |
+| `permitted/LinearCollision/` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | `original/` + `ja/`: unofficial Japanese version |
+
+Notes:
+- **Sebastian Dine** (Pong / Snake / Breakout) takes game-development commissions: retrogaming@sebastiandine.com
+- **Gruniożerca**: permission from Arkadiusz Kamiński (ARHN.EU).
+- **Depths** deals with suicide (passive suicidal ideation). The author's own content warning appears at the start of the game.
+- **Air Hockey** `fix/`: a small patch that fixes the CPU opponent freezing (an 8.8 fixed-point overflow when aiming at a puck right of centre). See its README.
