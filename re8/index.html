@@ -99,7 +99,7 @@
 <div class="wrap">
   <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
   <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" hidden><input id="photo" type="file" accept="image/*" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -129,7 +129,7 @@
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
   <p><small class="c">エミュレータは JSNES (Apache License 2.0)。7z・RAR を ひらく 部品は <a href="lib/libarchive/LICENSE.txt">libarchive.js (MIT)</a> と libarchive (BSD)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (ZIP・7z・写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button data-rom="~photo">いまの ROM を 写真に 入れる…</button></div>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (ZIP・7z・写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -255,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '776427';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '779522';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -370,7 +370,7 @@ async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err')
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
-  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~photo') return photoPick(); if (k === '~cart') return cartSave(); pickGame(b); };
+  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~cart') return cartSave(); pickGame(b); };
 addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); }, true);
 // 公開ゲームの 一覧は list.json (同意 管理 /admin/ で 作る。同意を 得た もの、または「全部 公開」の ときは 全部)。
 // 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
@@ -622,10 +622,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
   const cur = document.querySelector('#games button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
   const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, 0);   // いまの 画面を とって おく (色を かえて 作り直す ため)
   try { saveBlob(await PHOTO.cart(lastRom, '', col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: (c, named) => PHOTO.cart(lastRom, named ? t : '', c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
-function photoPick() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; } $('photo').click(); }
-$('photo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f || !lastRom) return;
-  try { saveBlob(await PHOTO.make(f, lastRom), fileName(romName()) + '-re8', '写真'); }
-  catch (_) { $('err').textContent = '写真に 入れられませんでした'; } };
 // 画面に ファイルを 落としても 開ける (ROM も 写真も)
 document.addEventListener('dragover', e => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
