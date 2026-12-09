@@ -1,0 +1,11 @@
+{
+    "terminal.integrated.shell.windows": "C:\\cygwin64\\bin\\bash.exe",
+    "terminal.integrated.shellArgs.windows": [
+        "/bin/xhere",
+        "/bin/bash"
+    ],
+    "files.associations": {
+        "bank_helpers.h": "c",
+        "input_helpers.h": "c"
+    }
+}

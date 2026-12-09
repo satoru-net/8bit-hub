@@ -1,0 +1,48 @@
+{
+    // We opt to use cygwin's bash here directly instead of the terminal because of some weird issues with setting
+    // the working directory while also passing a command through. This could probably be fixed pretty easily;
+    //  if you find a way feel free to submit a pr!
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "build",
+            "type": "shell",
+            "command": "/usr/bin/make build run",
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true,
+            }
+        },
+        {
+            "label": "do1",
+            "type": "shell",
+            "command": "/usr/bin/make L=green generate_graphics",
+            "group": "build"
+        },
+        {
+            "label": "do2",
+            "type": "shell",
+            "command": "/usr/bin/make L=autumn generate_graphics",
+            "group": "build"
+        },
+        {
+            "label": "do3",
+            "type": "shell",
+            "command": "/usr/bin/make L=desert generate_graphics",
+            "group": "build"
+        },
+        {
+            "label": "do4",
+            "type": "shell",
+            "command": "/usr/bin/make L=unstable generate_graphics",
+            "group": "build"
+        },
+        {
+            "label": "do5",
+            "type": "shell",
+            "command": "/usr/bin/make L=comp generate_graphics",
+            "group": "build"
+        }
+    ]
+}

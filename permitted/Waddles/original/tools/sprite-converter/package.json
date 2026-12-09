@@ -1,0 +1,12 @@
+{
+	"version": "0.0.1",
+	"name": "nes-compo-sprite-converter",
+	"license": "MIT",
+	"dependencies": {},
+	"engines": {
+		"node": ">= 4.2.x"
+	}, 
+	"scripts": {
+		"convert": "node ./index.js"
+	}
+}
