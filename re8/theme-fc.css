@@ -6,7 +6,7 @@ html.fc .logo { color: #f4eedd; } html.fc .logo b { color: #f4eedd; background: 
 html.fc .mast nav a { color: #f4eedd; } html.fc .mast nav a:hover { background: #ffffff22; }
 html.fc .mast nav a[aria-current], html.fc .mast nav a.on { background: #f4eedd; color: #8c1d1d; }
 html.fc .mast nav a.post { background: #f4eedd; color: #8c1d1d; } html.fc .mast nav a.post:hover { background: #fff; }
-html.fc button:where(:not(#pad *):not(#games button):not(.tour-box *)) { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; }
+html.fc button:where(:not(.pad *):not(#games button):not(.tour-box *)) { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 6px; box-shadow: 0 2px 0 #b8ab90; }
 html.fc #go { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
 html.fc #gtitle h2 { color: #2b2520; } html.fc #gtitle h2 small { color: #8c1d1d; }
 html.fc #gtitle .gm { color: #5a5045; } html.fc #gtitle .gg { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; }
