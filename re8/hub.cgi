@@ -15,7 +15,7 @@ from pathlib import Path
 BASE = Path(__file__).resolve().parent
 DATA = BASE / 'data'
 DB = DATA / 'hub8.sqlite'
-THUMB = BASE / 'uthumb'
+THUMB = DATA / 'uthumb'   # 投稿の 画面の 絵 (nginx が /uthumb/ で 出す。CGI が 書ける のは data/ と pub/ だけ)
 SITE = 'https://8bit-hub.satoru.net'
 HUB = 'https://basic-hub.satoru.net'
 HUB_API = '/var/www/sites/basic.satoru.net/api.cgi'
@@ -449,8 +449,8 @@ def api(con, method, q, now):
                           (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih))
         con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
         sl = set_slug(con, cur.lastrowid)
+        save_thumb(sl, png)      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
         con.commit()
-        save_thumb(sl, png)
         out({'id': sl, 'url': f'{SITE}/p/{sl}'})
     if a == 'update':
         r = con.execute('SELECT * FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()

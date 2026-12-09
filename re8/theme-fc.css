@@ -109,6 +109,7 @@ html.fc #postbtn { background: #c9a227; color: #2b2520; border-color: #8a6d12; b
 #pdlg h3 { margin: 0 0 10px; color: #8c1d1d; font-size: 18px; }
 #pdlg label { display: block; margin: 8px 0; font-weight: 700; }
 #pdlg input:not([type=radio]):not([type=checkbox]), #pdlg textarea, #pdlg select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; font: inherit; font-weight: 400; padding: 7px 9px; border: 2px solid #b8ab90; border-radius: 6px; background: #fffdf6; color: #2b2520; }
+#pdlg textarea { height: 5.6em; min-height: 0; resize: vertical; }
 #pdlg fieldset { border: 2px solid #d6ccb4; border-radius: 8px; padding: 6px 12px 8px; margin: 10px 0; }
 #pdlg legend { font-weight: 700; padding: 0 4px; color: #8c1d1d; }
 #pdlg label.rad { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; } #pdlg label.rad input { margin-top: 4px; flex: none; }
