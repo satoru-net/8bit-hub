@@ -1,0 +1,69 @@
+# Rainfall 日本語版 (非公式)
+
+NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語を 足した 版です。
+
+- 元の ゲーム: **Rainfall** — 作者 **Benjamin Bossa** さん、おんがく **Thomas PONS** さん (ゲームの クレジットの 表記の まま)
+  - ソース: https://github.com/bbossa/rainfall_nes
+  - ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)
+- この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
+- ヨーロッパ向け (PAL) の ROM です。
+- 遊ぶ: https://emu.satoru.net/run/rainfall_ja (8BIT-HUB)
+
+## 中身
+
+| 場所 | 何か |
+|---|---|
+| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/bin/rainfall.nes` | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ。ソースから ca65 / ld65 で ビルドしても 同じ バイトに なる) |
+| `ja/rainfall_ja.nes` | 日本語版の ROM |
+| `ja/rainfall_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
+| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+
+## 作り方
+
+```
+python3 ja/rainfall_ja.py ja/rainfall_ja.nes
+```
+
+元の ROM (`original/bin/rainfall.nes`、md5 `8b5ed881df58f067c1e8cb1f88e9d22d`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+できる ROM の md5 は `3caf0a8bd979c3e88803484506cee41f` です。
+
+- 題の 画面: 「PRESS START TO BEGIN」の かわりの 文字列を PRG の 空き ($9D00〜) に 置き、読む 場所 (lda #< / lda #>) を 向けなおす。
+  空白で 行 20 に 「スタートで はじめる」、行 24 に 「にほんごばん (ひこうしき)」が 出ます (画面を 止めて いる あいだに 書く)
+- 点の 行の 「MAX  :」と、クレジットの 見出し 「NES Game:」「Musics  :」は 同じ 場所で 書きかえ
+- かなの 字形と ( ) は、背景の パターン表の 空いて いて 使わない タイル ($80〜) に 置く
+
+題の 「R A I N  F A L L」、「SCORE:」「S T A G E」「P A U S E」「G A M E  O V E R」は やさしい 英語 なので そのままです。
+クレジットの 「C R E D I T」「R A I N F A L L」と 名前 (Benjamin BOSSA、Thomas PONS) も そのままです。
+
+## 訳した 文
+
+| 元 | 日本語 |
+|---|---|
+| PRESS START TO BEGIN | スタートで はじめる |
+| MAX (いちばん よい 点) | さいこう |
+| NES Game: (クレジット) | ゲーム : |
+| Musics : (クレジット) | おんがく : |
+| (足した 文) | にほんごばん (ひこうしき) |
+
+## ライセンス
+
+元の ゲームは **CC0 1.0** (パブリック ドメイン) です (`LICENSE`)。この 日本語版の スクリプトも CC0 1.0 と します。
+かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
+
+---
+
+# Rainfall — Japanese version (unofficial)
+
+A Japanese (kana) version of the NES game **Rainfall** by **Benjamin Bossa**, music by **Thomas PONS** (as credited in the game)
+(https://github.com/bbossa/rainfall_nes, CC0 1.0).
+This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author. It is a PAL ROM.
+
+- `original/` holds the author's source at the latest commit (`84350fd`) including the ROM `bin/rainfall.nes`
+  (identical to the one on 8BIT-HUB; rebuilding the source with ca65/ld65 gives the same bytes).
+- `ja/rainfall_ja.py` patches the original ROM into the Japanese one: `python3 ja/rainfall_ja.py ja/rainfall_ja.nes`.
+  The title text pointer is moved to a new string in free PRG space ($9D00) that writes 「スタートで はじめる」 on row 20 and
+  「にほんごばん (ひこうしき)」 on row 24 (while rendering is off). "MAX" on the score line and the credit labels are rewritten in place.
+  Kana glyphs and ( ) (Misaki font, `ja/kana8.json`) go into unused background tiles $80–.
+  The title "R A I N  F A L L", SCORE, STAGE, PAUSE, GAME OVER, the CREDIT heading and the names stay as they are. Gameplay is unchanged.
+- Play it at https://emu.satoru.net/run/rainfall_ja .
