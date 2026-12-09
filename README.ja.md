@@ -1,4 +1,6 @@
-# emu-bit8-game
+# 8BIT-HUB / RE-8 (日本語)
+
+English: [README.md](README.md)
 
 [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
@@ -89,6 +91,8 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
 
 ## permitted/
+
+全部の 一覧 (26 本) は [README.md](README.md) の permitted/ の 表に あります。下は その 一部 です。
 
 | フォルダ | 中身 |
 |---|---|
