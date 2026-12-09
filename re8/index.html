@@ -257,7 +257,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '790290';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '790440';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
