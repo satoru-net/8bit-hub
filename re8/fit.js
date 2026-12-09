@@ -1,5 +1,5 @@
 // じっけんページ用: 本家と 同じ「フィット」と「固定 (ロック)」。
-//   LAB.fit()  … たての スマホで、ボタンの 帯が 画面の 上に 来る 所まで 動かし、固定する
+//   LAB.fit()  … たての スマホで、ボタンの 帯が 画面の 上に 来る 所まで 動かす。固定は しない (2026-12-09 から。固定は 🔒 ボタンで)
 //   LAB.free   … true の あいだは 固定が はずれて いて、ページを スクロール できる。
 //                 パッドの スティックと ボタンは 固定なし でも きく (2026-12-09 から)。パッドの すきまや 画面の 外を さわると スクロール
 (function () {
@@ -33,7 +33,7 @@
   LAB.toTop = () => { const go = smooth => { const top = bar.getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
     requestAnimationFrame(() => requestAnimationFrame(() => { go(true); setTimeout(() => go(false), 700); })); };
   LAB.setFree = on => { LAB.free = on; paint(); if (!on) scroll(); };
-  LAB.fit = () => { LAB.started = true; goLabel(); btn.hidden = false; LAB.setFree(false); };
+  LAB.fit = () => { LAB.started = true; goLabel(); btn.hidden = false; LAB.free = true; paint(); scroll(); };
   // 実行ボタンは 実行と リセットの 切りかえ: 動いて いる あいだは「リセット」に なる (止める ボタンは ない)
   const goLabel = () => { const b = document.getElementById('go'); if (b) b.textContent = LAB.started ? '↺ リセット' : '▶ 実行'; };
   // 実行と リセットで ボタンの 幅が 変わらない ように、長い ほうの 幅に そろえる (字が 読みこまれた あとにも はかり直す)

@@ -137,7 +137,7 @@
 <script src="fcjs.js?v=63749ca3"></script>
 <script src="chip.js?v=25f6c854"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=749f599e"></script>
+<script src="fit.js?v=8f9f0f1f"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -257,7 +257,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '789386';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '789500';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
