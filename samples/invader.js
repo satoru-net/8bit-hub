@@ -37,7 +37,7 @@ const ea = [0, 0, 0, 0];
 const march = [860, 964, 1075, 1141];   // あしおとの 4 つの 音
 let s = 0, m = 3, lv = 1, hb = 0, sv = 0, n = 0, dr = 1, dn = 0, ef = 0, df = 0, r = 3, nt = 0, stp = 2;
 let x = 124, lx = 0, bx = 0, by = 0, ba = 0, ux = -1, iv = 0, qc = 0, h9 = 0, hf = 1, sh = 0, nb = 0, c8 = 1;
-let i = 0, j = 0, k = 0, q = 0, d = 0, now = 0, was = 0, tw = 0;
+let fp = 18, es = 4, i = 0, j = 0, k = 0, q = 0, d = 0, now = 0, was = 0, tw = 0;
 hb = keep.load("HI");
 sv = keep.load("ST");
 // こうかおん。v は つよさ (へって いく あいだは あしおとを ならさない)
@@ -51,21 +51,25 @@ function waita() { was = 1; while (true) { now = strig(0) || touch.down() ? 1 : 
 function fire(fx, fy) { let f = 0; for (f = 0; f < 4; f++) if (ea[f] === 0) { ea[f] = 1; ex[f] = fx; ey[f] = fy; return; } }
 // 1 れつ うごかす。4 れつ うごくと、はしに ついたかを みる
 function row() {
-  let ri = 0, px = 0, c = 0, oc = 0, y0 = ry[r], b = (r & 1) ? 1 : 9, tn = 0;
-  if (dn) ry[r]++; else rx[r] += dr * stp;
+  let ri = 0, px = 0, c = 0, oc = 0, y0 = ry[r], y1 = 0, b = (r & 1) ? 1 : 9, tn = 0, ai = r << 3, dp = 0, v = rnd(1000), a = 0;
+  if (dn) ry[r]++; else { dp = dr * stp; rx[r] += dp; }
+  y1 = ry[r]; px = rx[r];
   for (ri = 0; ri < 8; ri++) {
-    if (al[r * 8 + ri] === 0) continue;
-    px = rx[r] + ri * 16; c = px >> 3;
-    oc = (dn ? px : px - dr * stp) >> 3;
-    if (dn) { tile.put(oc, y0, 0); tile.put(oc + 1, y0, 0); }
-    else if (c > oc) tile.put(oc, y0, 0);
-    else if (c < oc) tile.put(oc + 1, y0, 0);
-    tn = b + ((px & 7) >> 1) * 2;
-    tile.put(c, ry[r], tn); tile.put(c + 1, ry[r], tn + 1);
-    if ((px > 240 && dr > 0) || (px < 8 && dr < 0)) ef = 1;
-    if (ry[r] > 24) df = 1;
-    if (rnd(1000) < 15 + lv * 3) fire(px + 3, ry[r] * 8 + 9);
+    if (al[ai + ri]) {
+      c = px >> 3; oc = (px - dp) >> 3;
+      if (dn) { tile.put(oc, y0, 0); tile.put(oc + 1, y0, 0); }
+      else if (c > oc) tile.put(oc, y0, 0);
+      else if (c < oc) tile.put(oc + 1, y0, 0);
+      tn = b + (px & 6);
+      tile.put(c, y1, tn); tile.put(c + 1, y1, tn + 1);
+      if ((px > 240 && dr > 0) || (px < 8 && dr < 0)) ef = 1;
+      // 1 ぴき ずつ fp / 1000 の かくりつで たまを うつ (ひとつの 乱数で まとめて きめる)
+      if (v >= a && v < a + fp) fire(px + 3, (y1 << 3) + 9);
+      a += fp;
+    }
+    px += 16;
   }
+  if (y1 > 24 && a > 0) df = 1;
   r--; if (r >= 0) return;
   r = 3;
   if (df) { df = 0; dn = 9; return; }
@@ -77,7 +81,7 @@ function row() {
 function shot() {
   let sj = 0, top = 0, off = 0, si = 0, c = 0;
   for (sj = 0; sj < 4; sj++) {
-    top = ry[sj] * 8;
+    top = ry[sj] << 3;
     if (by > top + 7 || by + 4 < top) continue;
     off = bx + 4 - rx[sj];
     if (off < 0 || off > 120) continue;
@@ -95,6 +99,7 @@ function stage() {
   hideall(); cls();
   n = 32; dr = 1; dn = 0; ef = 0; df = 0; r = 3; nt = 0; x = 124; ba = 0; ux = -1; iv = 0;
   if (z > 6) z = 6;
+  fp = 15 + lv * 3; if (fp > 120) fp = 120; es = 4 + lv / 3;
   stp = (5 + lv) * 2 / 5; stp -= stp & 1; if (stp > 6) stp = 6;
   for (j = 0; j < 4; j++) {
     rx[j] = 16; ry[j] = 5 + j * 2 + z; ea[j] = 0;
@@ -112,7 +117,7 @@ function cont() {
   c8 = 1; if (sv < 2) return;
   hideall(); cls();
   print(5, 6, "うちゅうじん しんりゃく");
-  print(4, 12, "つづきから"); print(4, 14, "(ステージ"); print(9, 14, sv); print(sv < 10 ? 11 : 12, 14, ")");
+  print(4, 12, "つづきから"); print(4, 14, "(ステージ"); print(9, 14, sv); print(sv < 10 ? 10 : 11, 14, ")");
   print(19, 12, "はじめから");
   print(4, 20, "ひだり みぎ か タップで えらぶ"); print(9, 22, "A で スタート");
   c8 = 0; cdraw(); was = 1; tw = 1;
@@ -180,7 +185,7 @@ while (true) {
     // てきの たま
     for (j = 0; j < 4; j++) {
       if (ea[j] === 0) { sprite.hide(3 + j); continue; }
-      ey[j] += 4 + lv / 3;
+      ey[j] += es;
       if (ey[j] > 212) { ea[j] = 0; sprite.hide(3 + j); continue; }
       sprite.put(3 + j, 4, ex[j], ey[j], 3);
       if (iv === 0 && ey[j] > 203 && ex[j] > x - 3 && ex[j] < x + 8) { m--; iv = 40; ea[j] = 0; sprite.hide(3 + j); snd(1242, 15); rumble(10); hud(); }
