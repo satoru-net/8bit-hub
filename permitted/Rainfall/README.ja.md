@@ -1,0 +1,70 @@
+# Rainfall 日本語版 (非公式)
+
+English: [README.md](README.md)
+
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+
+NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語を 足した 版です。
+
+- 元の ゲーム: **Rainfall** — 作者 **Benjamin Bossa** さん、おんがく **Thomas PONS** さん (ゲームの クレジットの 表記の まま)
+  - ソース: https://github.com/bbossa/rainfall_nes
+  - 作者が 元の ゲームに つけた ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)。ライセンスの 権利は 元の 作者に あります
+- この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
+- ヨーロッパ向け (PAL) の ROM です。
+- 遊ぶ: https://8bit-hub.satoru.net/run/rainfall_ja (8BIT-HUB)
+
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- [https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301](https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301) (日本語版などを 作る ときに 使った 版、2026-03-06)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ
+    git clone https://github.com/bbossa/rainfall_nes original
+    git -C original checkout 84350fd9ff4fe4e454eb5f44b4e1ace428346301
+
+元の ROM は この 中の `bin/rainfall.nes` です (md5 `8b5ed881df58f067c1e8cb1f88e9d22d`)。
+
+## 中身
+
+| 場所 | 何か |
+|---|---|
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/bin/rainfall.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ。ソースから ca65 / ld65 で ビルドしても 同じ バイトに なる) |
+| `ja/rainfall_ja.nes` | 日本語版の ROM |
+| `ja/rainfall_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
+| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+
+## 作り方
+
+```
+python3 ja/rainfall_ja.py ja/rainfall_ja.nes
+```
+
+元の ROM (`original/bin/rainfall.nes`、md5 `8b5ed881df58f067c1e8cb1f88e9d22d`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+できる ROM の md5 は `3caf0a8bd979c3e88803484506cee41f` です。
+
+- 題の 画面: 「PRESS START TO BEGIN」の かわりの 文字列を PRG の 空き ($9D00〜) に 置き、読む 場所 (lda #< / lda #>) を 向けなおす。
+  空白で 行 20 に 「スタートで はじめる」、行 24 に 「にほんごばん (ひこうしき)」が 出ます (画面を 止めて いる あいだに 書く)
+- 点の 行の 「MAX  :」と、クレジットの 見出し 「NES Game:」「Musics  :」は 同じ 場所で 書きかえ
+- かなの 字形と ( ) は、背景の パターン表の 空いて いて 使わない タイル ($80〜) に 置く
+
+題の 「R A I N  F A L L」、「SCORE:」「S T A G E」「P A U S E」「G A M E  O V E R」は やさしい 英語 なので そのままです。
+クレジットの 「C R E D I T」「R A I N F A L L」と 名前 (Benjamin BOSSA、Thomas PONS) も そのままです。
+
+## 訳した 文
+
+| 元 | 日本語 |
+|---|---|
+| PRESS START TO BEGIN | スタートで はじめる |
+| MAX (いちばん よい 点) | さいこう |
+| NES Game: (クレジット) | ゲーム : |
+| Musics : (クレジット) | おんがく : |
+| (足した 文) | にほんごばん (ひこうしき) |
+
+## ライセンス
+
+元の ゲームは **CC0 1.0** (パブリック ドメイン) です (`LICENSE`)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
