@@ -187,9 +187,21 @@
   .mtabs button[aria-selected=true] { background: #ffd23f; border-color: #ffd23f; color: #000; }
   #learn .lead { font-size: 15px; color: #f1ecdf; }
   .steps { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 !important; counter-reset: st; } .steps li { counter-increment: st; background: #2b2924; border: 1px solid #5a554b; border-radius: 10px; padding: 10px 12px; } .steps b { display: block; font-size: 15px; color: #f1ecdf; } .steps b::before { content: counter(st) '. '; color: #ffd23f; } .steps span { font-size: 13px; }
-  .pbox { position: relative; margin: 8px 0 16px; } .pbox pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 300px; overflow: auto; padding-bottom: 44px !important; font-family: system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.7; } .pbox .pcopy { position: absolute; right: 10px; bottom: 10px; font-size: 12px; padding: 6px 12px; }
+  .pbox { position: relative; margin: 8px 0 16px; } .pbox pre { white-space: pre-wrap !important; overflow-wrap: anywhere !important; max-height: 300px; overflow: auto; font-family: system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.7; } .pbox .pcopy { display: block; margin: 6px 0 0 auto; font-size: 12px; padding: 6px 14px; }
   .aimsg { color: #9fe870; font-size: 13px; }
   @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .mtabs button { flex: 1; } }
+  /* スマホの 入門: 字の 自動拡大を 止め、表は 2 段に、コードは 小さめの 字で 横に スクロール */
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  #learn, #learn * { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; } #learn pre, #learn pre * { overflow-wrap: normal; }
+  #learn pre { max-width: 100%; -webkit-overflow-scrolling: touch; }
+  @media (max-width: 640px) {
+    #learn pre { font-size: 11px; padding: 8px; }
+    #learn table, #learn tbody, #learn tr, #learn td, .reft, .reft tbody, .reft tr, .reft td { display: block; width: 100%; }
+    #learn td:first-child, .reft td:first-child { border-top: 1px solid #3d3a34; padding: 8px 4px 0; } #learn td + td, .reft td + td { border-top: 0; padding: 2px 4px 8px; }
+    .tourcall { display: block; padding: 12px; } .tourcall .tc-face { display: none; } .tourcall p { flex-direction: column; } .tourcall p .tbtn { width: 100%; }
+    .mtabs button { padding: 10px 6px; font-size: 14px; }
+    #learn h2 { font-size: 16px; } #learn h3 { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -707,7 +719,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '796783';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '796900';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();
