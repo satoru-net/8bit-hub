@@ -3,7 +3,7 @@
 # usage: python3 jeznes_ja.py [out.nes]
 #
 # しくみ
-#  - 8BIT-HUB の 元の ROM は v0.3.0-alpha の リリース (original/ の ソースも その タグ)
+#  - 元の ROM は 作者の v0.4.0-alpha の リリース (GitHub の Releases の jeznes.nes、original/ の ソースも その タグ)
 #  - 画面 (題・あそぶ 画面・レベル クリア・ゲーム オーバー) は neslib の RLE で ちぢめた 名前表 (src/screens/*.h)。
 #    ほどいて 文字を 書きかえ、同じ RLE で ちぢめなおして PRG の 空き ($E000〜、0 で うまって いる) に 置き、
 #    vram_unrle を よぶ 前の lda #< / ldx #> を 新しい 場所に 向ける
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROM = os.path.join(HERE, '..', 'original', 'jeznes.nes')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'jeznes_ja.nes'
 d = bytearray(open(ROM, 'rb').read())
-assert hashlib.md5(d).hexdigest() == '205f6dad5ade6f57ea85cba457a0fb0a', '元の ROM が ちがう'
+assert hashlib.md5(d).hexdigest() == '5d6baca880b0b8067bbf2973c5af909b', '元の ROM が ちがう'
 P, C = 16, 16 + 0x8000                        # NROM-256: PRG 32K ($8000〜)、CHR 8K (0〜: スプライト、$1000〜: 背景)
 BG = C + 0x1000
 off = lambda a: a - 0x8000 + P
@@ -64,27 +64,27 @@ def rle(n, tag=1):
 
 # 画面: (元の 場所、lda #< / ldx #> の 場所、すきまの タイル、[(行, 列, 元の 文, 新しい 文)])
 SCREENS = [
-    (0xc403, 0x9292, 0x70, [                   # 題
+    (0xc673, 0x9292, 0x70, [                   # 題
         (25, 9, '', 'にほんごばん (ひこうしき)'),
     ]),
-    (0xc2ca, 0x944b, 0x60, [                   # あそぶ 画面の HUD
+    (0xc53a, 0x944b, 0x60, [                   # あそぶ 画面の HUD
         (24, 12, 'CLEAR%', 'けした%'),
         (25, 3, 'LIVES', 'のこり'),
         (25, 12, 'TARGET', 'もくひょう'),
     ]),
-    (0xc170, 0xa71a, 0x70, [                   # レベル クリア
+    (0xc3aa, 0xa92a, 0x70, [                   # レベル クリア
         (5, 14, 'COMPLETE!', 'クリア!'),
         (7, 5, 'LIFE BONUS', 'のこり ボーナス'),
         (9, 5, 'CLEAR BONUS', 'けした ボーナス'),
         (24, 16, 'CONTINUE', 'つづける'),
     ]),
-    (0xc040, 0x94a2, 0x70, [                   # ゲーム オーバー
+    (0xc27a, 0x94a2, 0x70, [                   # ゲーム オーバー
         (24, 16, 'RETRY', 'もういちど'),
         (26, 16, 'QUIT', 'やめる'),
     ]),
 ]
 FREE0, FREE1 = 0xe000, 0xf000                  # PRG の 空き (DATA は 0 バイト、SAMPLES は 使って いない)
-assert not any(d[off(0xc565):off(0xfffa)])
+assert not any(d[off(0xc7d7):off(0xfffa)])
 at = FREE0
 for src, ref, blank, edits in SCREENS:
     nt = unrle(src); assert len(nt) == 1024

@@ -98,12 +98,7 @@ int main(void) {
       }
 
       // Check to see if any balls have collided with any lines.
-#if ENABLE_CHEATS
-      if (enable_ball_line_collisions != FALSE)
-#endif  // ENABLE_CHEATS
-      {
-        check_ball_line_collisions();
-      }
+      check_ball_line_collisions();
     } else if (game_state == GAME_STATE_PAUSED) {
       // Clear all sprites from the sprite buffer.
       oam_clear();
@@ -950,17 +945,11 @@ void draw_pause_sprites(void) {
   }
 }
 
-// The tile index delta is the number we add to a playfield tile index to move
-// to the next playfield tile along the line segment.
-// |orientation| is the line orientation and must be one of ORIENTATION_HORIZ
-// or ORIENTATION_VERT.
-#define compute_tile_index_delta(orientation) ((orientation)*31 + 1)
-
 unsigned char update_line(unsigned char line_index) {
-  temp_byte_6 = get_temp_ptr(struct Line)->flags;
+  set_flags_byte(get_temp_ptr(struct Line)->flags);
 
   // Do nothing if the line is not started.
-  if (!get_line_is_started_flag_from_byte(temp_byte_6)) {
+  if (!get_line_is_started_flag_from_byte(get_flags_byte())) {
     return FALSE;
   }
 
@@ -972,28 +961,30 @@ unsigned char update_line(unsigned char line_index) {
   // When we've reached completion of the tile, move the front of both
   // line segments forward in their directions.
   if (get_temp_ptr(struct Line)->current_block_completion == 8) {
-    set_line_orientation(get_line_orientation_flag_from_byte(temp_byte_6));
+    set_line_orientation(get_line_orientation_flag_from_byte(get_flags_byte()));
     set_tile_index_delta(compute_tile_index_delta(get_line_orientation()));
-    set_negative_line_segment_origin(get_temp_ptr(struct Line)->origin);
 
     // Try and move the front of the negative-direction line segment forward
     // and complete the line segment if it's reached a wall.
-    if (!get_line_is_negative_complete_flag_from_byte(temp_byte_6)) {
+    if (!get_line_is_negative_complete_flag_from_byte(get_flags_byte())) {
       // Before moving the line segment forward, update the metadata for the
       // tile we're moving from.
-      set_current_playfield_index(get_negative_line_segment_origin() -
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
+      set_sprite_x(get_temp_ptr(struct Line)->negative_sprite_x);
+      set_sprite_y(get_temp_ptr(struct Line)->negative_sprite_y);
+      set_current_playfield_index(
+          playfield_tile_from_pixel_coords(get_sprite_x(), get_sprite_y()));
 
       // While it was the front of the line segment, current playfield tile was
       // being drawn as a sprite. Now that it's complete, update the playfield
       // and bg tile. Note: The origin tile already has the playfield flags (and
-      // bg tile) set. We can ignore that one (when tile_step_count == 0).
-      if (get_temp_ptr(struct Line)->tile_step_count != 0) {
-        set_playfield_tile(
+      // bg tile) set. We can ignore that one.
+      if (!get_line_is_first_step_flag_from_byte(get_flags_byte())) {
+        set_playfield_tile_type(
             get_current_playfield_index(),
             get_playfield_tile_type_line(get_line_orientation(), line_index,
-                                         LINE_DIRECTION_NEGATIVE),
+                                         LINE_DIRECTION_NEGATIVE));
+        set_playfield_bg_tile(
+            get_sprite_x(), get_sprite_y(),
             get_playfield_bg_tile_line(get_line_orientation(),
                                        LINE_DIRECTION_NEGATIVE));
       }
@@ -1013,14 +1004,25 @@ unsigned char update_line(unsigned char line_index) {
                                       get_tile_index_delta());
           // Update the tile to cleared.
           cleared_tile_count++;
-          set_playfield_tile(get_current_playfield_index(), PLAYFIELD_WALL,
-                             TILE_INDEX_PLAYFIELD_CLEARED);
+          set_playfield_tile_type(get_current_playfield_index(),
+                                  PLAYFIELD_WALL);
+          set_playfield_bg_tile(get_sprite_x(), get_sprite_y(),
+                                TILE_INDEX_PLAYFIELD_CLEARED);
           add_score_for_cleared_tiles(1);
 
           // Stop when we reach the origin.
           if (get_current_playfield_index() ==
-              get_negative_line_segment_origin()) {
+              get_temp_ptr(struct Line)->origin) {
             break;
+          }
+
+          // Only walk the sprite coords back if we haven't reached origin.
+          // These are not updated above when we move current_playfield_index so
+          // walk them after we use them.
+          if (get_line_orientation() == ORIENTATION_HORIZ) {
+            set_sprite_x(get_sprite_x() + 8);
+          } else {
+            set_sprite_y(get_sprite_y() + 8);
           }
         }
 
@@ -1029,36 +1031,41 @@ unsigned char update_line(unsigned char line_index) {
             get_temp_ptr(struct Line)->flags);
 
         // When line segments in both directions are complete, the line is done.
-        if (get_line_is_positive_complete_flag_from_byte(temp_byte_6)) {
+        if (get_line_is_positive_complete_flag_from_byte(get_flags_byte())) {
           unset_line_is_started_flag_in_byte(get_temp_ptr(struct Line)->flags);
         }
 
         set_was_line_segment_completed(TRUE);
+      } else {
+        // If the next tile is uncleared, move the head of the line forward.
+        if (get_line_orientation() == ORIENTATION_HORIZ) {
+          get_temp_ptr(struct Line)->negative_sprite_x -= 8;
+        } else {
+          get_temp_ptr(struct Line)->negative_sprite_y -= 8;
+        }
       }
     }
 
     // Now do the positive direction.
-    if (!get_line_is_positive_complete_flag_from_byte(temp_byte_6)) {
-      // Calculate positive-direction line segment origin based
-      // on negative-direction line segment origin.
-      set_positive_line_segment_origin(get_negative_line_segment_origin() +
-                                       get_tile_index_delta());
-
+    if (!get_line_is_positive_complete_flag_from_byte(get_flags_byte())) {
       // Before moving the line segment forward, update the metadata for the
       // tile we're moving from.
-      set_current_playfield_index(get_positive_line_segment_origin() +
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
+      set_sprite_x(get_temp_ptr(struct Line)->positive_sprite_x);
+      set_sprite_y(get_temp_ptr(struct Line)->positive_sprite_y);
+      set_current_playfield_index(
+          playfield_tile_from_pixel_coords(get_sprite_x(), get_sprite_y()));
 
       // While it was the front of the line segment, current playfield tile was
       // being drawn as a sprite. Now that it's complete, update the playfield
       // and bg tile. Note: The origin tile already has the playfield flags (and
-      // bg tile) set. We can ignore that one (when tile_step_count == 0).
-      if (get_temp_ptr(struct Line)->tile_step_count != 0) {
-        set_playfield_tile(
+      // bg tile) set. We can ignore that one.
+      if (!get_line_is_first_step_flag_from_byte(get_flags_byte())) {
+        set_playfield_tile_type(
             get_current_playfield_index(),
             get_playfield_tile_type_line(get_line_orientation(), line_index,
-                                         LINE_DIRECTION_POSITIVE),
+                                         LINE_DIRECTION_POSITIVE));
+        set_playfield_bg_tile(
+            get_sprite_x(), get_sprite_y(),
             get_playfield_bg_tile_line(get_line_orientation(),
                                        LINE_DIRECTION_POSITIVE));
       }
@@ -1072,20 +1079,36 @@ unsigned char update_line(unsigned char line_index) {
       // segment origin and update them to cleared.
       if (get_playfield_tile_type(get_current_playfield_index()) ==
           PLAYFIELD_WALL) {
+        // Calculate positive-direction line segment origin based
+        // on negative-direction line segment origin.
+        set_positive_line_segment_origin(get_temp_ptr(struct Line)->origin +
+                                         get_tile_index_delta());
+
         while (1) {
           // Walk back towards origin by one tile.
           set_current_playfield_index(get_current_playfield_index() -
                                       get_tile_index_delta());
           // Update the tile to cleared.
           cleared_tile_count++;
-          set_playfield_tile(get_current_playfield_index(), PLAYFIELD_WALL,
-                             TILE_INDEX_PLAYFIELD_CLEARED);
+          set_playfield_tile_type(get_current_playfield_index(),
+                                  PLAYFIELD_WALL);
+          set_playfield_bg_tile(get_sprite_x(), get_sprite_y(),
+                                TILE_INDEX_PLAYFIELD_CLEARED);
           add_score_for_cleared_tiles(1);
 
           // Stop when we reach the origin.
           if (get_current_playfield_index() ==
               get_positive_line_segment_origin()) {
             break;
+          }
+
+          // Only walk the sprite coords back if we haven't reached origin.
+          // These are not updated above when we move current_playfield_index so
+          // walk them after we use them.
+          if (get_line_orientation() == ORIENTATION_HORIZ) {
+            set_sprite_x(get_sprite_x() - 8);
+          } else {
+            set_sprite_y(get_sprite_y() - 8);
           }
         }
 
@@ -1100,13 +1123,20 @@ unsigned char update_line(unsigned char line_index) {
         }
 
         set_was_line_segment_completed(TRUE);
+      } else {
+        // If the next tile is uncleared, move the head of the line forward.
+        if (get_line_orientation() == ORIENTATION_HORIZ) {
+          get_temp_ptr(struct Line)->positive_sprite_x += 8;
+        } else {
+          get_temp_ptr(struct Line)->positive_sprite_y += 8;
+        }
       }
     }
 
     get_temp_ptr(struct Line)->current_block_completion = 0;
-    get_temp_ptr(struct Line)->tile_step_count++;
+    unset_line_is_first_step_flag_in_byte(get_temp_ptr(struct Line)->flags);
   } else {
-    if (get_frame_count() % 2 == 0) {
+    if ((((unsigned char)get_frame_count()) & 0x1) == 0) {
       ++get_temp_ptr(struct Line)->current_block_completion;
     }
   }
@@ -1144,16 +1174,25 @@ void start_line(unsigned char player_index) {
     set_line_orientation(get_player_orientation_flag(player_index));
 
     // Update the playfield origin tile.
-    set_playfield_tile(
+    set_playfield_tile_type(
         get_negative_line_segment_origin(),
         get_playfield_tile_type_line(get_line_orientation(), player_index,
-                                     LINE_DIRECTION_NEGATIVE),
-        get_playfield_bg_tile_line_origin(get_line_orientation(),
-                                          LINE_DIRECTION_NEGATIVE));
+                                     LINE_DIRECTION_NEGATIVE));
+    set_sprite_x(
+        playfield_index_pixel_coord_x(get_negative_line_segment_origin()));
+    set_sprite_y(
+        playfield_index_pixel_coord_y(get_negative_line_segment_origin()));
+    set_playfield_bg_tile(get_sprite_x(), get_sprite_y(),
+                          get_playfield_bg_tile_line_origin(
+                              get_line_orientation(), LINE_DIRECTION_NEGATIVE));
 
     // Update the line data for the negative-direction line segment.
     lines[player_index].origin = get_negative_line_segment_origin();
     unset_line_is_negative_complete_flag(player_index);
+
+    // Track where the negative-direction head of line sprite should be drawn.
+    lines[player_index].negative_sprite_x = get_sprite_x();
+    lines[player_index].negative_sprite_y = get_sprite_y();
 
     // Now check to see if we can start a positive-direction line segment.
     set_tile_index_delta(compute_tile_index_delta(get_line_orientation()));
@@ -1165,17 +1204,27 @@ void start_line(unsigned char player_index) {
     if (get_playfield_tile_type(get_positive_line_segment_origin()) !=
         PLAYFIELD_WALL) {
       // Update the positive-direction line segment origin playfield tile.
-      set_playfield_tile(
+      set_playfield_tile_type(
           get_positive_line_segment_origin(),
           get_playfield_tile_type_line(get_line_orientation(), player_index,
-                                       LINE_DIRECTION_POSITIVE),
+                                       LINE_DIRECTION_POSITIVE));
+      set_sprite_x(
+          playfield_index_pixel_coord_x(get_positive_line_segment_origin()));
+      set_sprite_y(
+          playfield_index_pixel_coord_y(get_positive_line_segment_origin()));
+      set_playfield_bg_tile(
+          get_sprite_x(), get_sprite_y(),
           get_playfield_bg_tile_line_origin(get_line_orientation(),
                                             LINE_DIRECTION_POSITIVE));
       unset_line_is_positive_complete_flag(player_index);
+
+      // Track where the positive-direction head of line sprite should be drawn.
+      lines[player_index].positive_sprite_x = get_sprite_x();
+      lines[player_index].positive_sprite_y = get_sprite_y();
     }
 
     // Current line segment front tile is the origin tile.
-    lines[player_index].tile_step_count = 0;
+    set_line_is_first_step_flag(player_index);
     // The origin tiles start at complete.
     lines[player_index].current_block_completion = 8;
 
@@ -1187,38 +1236,24 @@ void start_line(unsigned char player_index) {
 }
 
 void draw_line(void) {
-  temp_byte_3 = get_temp_ptr(struct Line)->flags;
+  set_flags_byte(get_temp_ptr(struct Line)->flags);
 
-  if (get_line_is_started_flag_from_byte(temp_byte_3)) {
-    set_line_orientation(get_line_orientation_flag_from_byte(temp_byte_3));
-    set_tile_index_delta(compute_tile_index_delta(get_line_orientation()));
-    set_negative_line_segment_origin(get_temp_ptr(struct Line)->origin);
+  if (get_line_is_started_flag_from_byte(get_flags_byte())) {
+    set_line_orientation(get_line_orientation_flag_from_byte(get_flags_byte()));
 
-    if (!get_line_is_negative_complete_flag_from_byte(temp_byte_3)) {
-      set_current_playfield_index(get_negative_line_segment_origin() -
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
-
-      // Negative-direction line segment front tile sprite needs to be flipped
-      // (OAM_FLIP_H 0x40). If the line is vertical, we need to do vertical flip
-      // instead (OAM_FLIP_V 0x80).
-      temp_byte_2 = OAM_FLIP_H + OAM_FLIP_H * get_line_orientation();
-      oam_spr(playfield_index_pixel_coord_x(get_current_playfield_index()),
-              playfield_index_pixel_coord_y(get_current_playfield_index()) - 1,
-              get_line_sprite_index(
-                  get_line_orientation(),
-                  get_temp_ptr(struct Line)->current_block_completion),
-              1 | temp_byte_2);
+    if (!get_line_is_negative_complete_flag_from_byte(get_flags_byte())) {
+      oam_spr(
+          get_temp_ptr(struct Line)->negative_sprite_x,
+          get_temp_ptr(struct Line)->negative_sprite_y - 1,
+          get_line_sprite_index(
+              get_line_orientation(),
+              get_temp_ptr(struct Line)->current_block_completion),
+          1 | get_negative_direction_line_sprite_flags(get_line_orientation()));
     }
 
-    if (!get_line_is_positive_complete_flag_from_byte(temp_byte_3)) {
-      set_positive_line_segment_origin(get_negative_line_segment_origin() +
-                                       get_tile_index_delta());
-      set_current_playfield_index(get_positive_line_segment_origin() +
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
-      oam_spr(playfield_index_pixel_coord_x(get_current_playfield_index()),
-              playfield_index_pixel_coord_y(get_current_playfield_index()) - 1,
+    if (!get_line_is_positive_complete_flag_from_byte(get_flags_byte())) {
+      oam_spr(get_temp_ptr(struct Line)->positive_sprite_x,
+              get_temp_ptr(struct Line)->positive_sprite_y - 1,
               get_line_sprite_index(
                   get_line_orientation(),
                   get_temp_ptr(struct Line)->current_block_completion),
@@ -1251,6 +1286,15 @@ void check_ball_line_collisions(void) {
         get_current_playfield_index();
     temp_byte_2 = playfield[get_current_playfield_index()];
 
+    // If we're cheating and ignoring collisions, wait until we computed the
+    // nearest_playfield_tile for each ball before bailing out. Without this,
+    // marking the playfield will fail.
+#if ENABLE_CHEATS
+    if (enable_ball_line_collisions == FALSE) {
+      continue;
+    }
+#endif  // ENABLE_CHEATS
+
     // The ball collides with a line if the playfield tile under the ball is a
     // line tile.
     if (get_playfield_tile_type_from_byte(temp_byte_2) != PLAYFIELD_LINE) {
@@ -1258,12 +1302,12 @@ void check_ball_line_collisions(void) {
       continue;
     }
 
-    set_line_orientation(
-        get_playfield_line_orientation_flag_from_byte(temp_byte_2));
-    set_tile_index_delta(compute_tile_index_delta(get_line_orientation()));
     temp_byte_3 = get_playfield_line_index_flag_from_byte(temp_byte_2);
     set_temp_ptr(&lines[temp_byte_3]);
     set_negative_line_segment_origin(get_temp_ptr(struct Line)->origin);
+    set_line_orientation(
+        get_line_orientation_flag_from_byte(get_temp_ptr(struct Line)->flags));
+    set_tile_index_delta(compute_tile_index_delta(get_line_orientation()));
 
     if (get_playfield_line_direction_flag_from_byte(temp_byte_2) ==
         LINE_DIRECTION_NEGATIVE) {
@@ -1271,9 +1315,10 @@ void check_ball_line_collisions(void) {
       // This is drawn as a sprite and we haven't updated the playfield
       // metadata to include the line flags for this tile so we don't need
       // to do anything to the playfield for this tile index.
-      set_current_playfield_index(get_negative_line_segment_origin() -
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
+      set_sprite_x(get_temp_ptr(struct Line)->negative_sprite_x);
+      set_sprite_y(get_temp_ptr(struct Line)->negative_sprite_y);
+      set_current_playfield_index(
+          playfield_tile_from_pixel_coords(get_sprite_x(), get_sprite_y()));
 
       // Walk back across the line segment (to origin) and reset the playfield
       // tiles to uncleared.
@@ -1281,9 +1326,16 @@ void check_ball_line_collisions(void) {
         // Walk back towards origin by one tile.
         set_current_playfield_index(get_current_playfield_index() +
                                     get_tile_index_delta());
+        if (get_line_orientation() == ORIENTATION_HORIZ) {
+          set_sprite_x(get_sprite_x() + 8);
+        } else {
+          set_sprite_y(get_sprite_y() + 8);
+        }
         // Reset the tile to uncleared.
-        set_playfield_tile(get_current_playfield_index(), PLAYFIELD_UNCLEARED,
-                           TILE_INDEX_PLAYFIELD_UNCLEARED);
+        set_playfield_tile_type(get_current_playfield_index(),
+                                PLAYFIELD_UNCLEARED);
+        set_playfield_bg_tile(get_sprite_x(), get_sprite_y(),
+                              TILE_INDEX_PLAYFIELD_UNCLEARED);
         // Stop when we reach the origin.
         if (get_current_playfield_index() ==
             get_negative_line_segment_origin()) {
@@ -1310,9 +1362,10 @@ void check_ball_line_collisions(void) {
       // This is drawn as a sprite and we haven't updated the playfield
       // metadata to include the line flags for this tile so we don't need
       // to do anything to the playfield for this tile index.
-      set_current_playfield_index(get_positive_line_segment_origin() +
-                                  get_temp_ptr(struct Line)->tile_step_count *
-                                      get_tile_index_delta());
+      set_sprite_x(get_temp_ptr(struct Line)->positive_sprite_x);
+      set_sprite_y(get_temp_ptr(struct Line)->positive_sprite_y);
+      set_current_playfield_index(
+          playfield_tile_from_pixel_coords(get_sprite_x(), get_sprite_y()));
 
       // Walk back across the line segment (to origin) and reset the playfield
       // tiles to uncleared.
@@ -1320,9 +1373,16 @@ void check_ball_line_collisions(void) {
         // Walk back towards origin by one tile.
         set_current_playfield_index(get_current_playfield_index() -
                                     get_tile_index_delta());
+        if (get_line_orientation() == ORIENTATION_HORIZ) {
+          set_sprite_x(get_sprite_x() - 8);
+        } else {
+          set_sprite_y(get_sprite_y() - 8);
+        }
         // Reset the tile to uncleared.
-        set_playfield_tile(get_current_playfield_index(), PLAYFIELD_UNCLEARED,
-                           TILE_INDEX_PLAYFIELD_UNCLEARED);
+        set_playfield_tile_type(get_current_playfield_index(),
+                                PLAYFIELD_UNCLEARED);
+        set_playfield_bg_tile(get_sprite_x(), get_sprite_y(),
+                              TILE_INDEX_PLAYFIELD_UNCLEARED);
         // Stop when we reach the origin.
         if (get_current_playfield_index() ==
             get_positive_line_segment_origin()) {
@@ -1406,17 +1466,18 @@ void update_nearest_tile(void) {
 
 void line_completed(void) {
   for (temp_byte_9 = 0; temp_byte_9 < get_ball_count(); ++temp_byte_9) {
-    compute_playfield_mark_bit_one_ball(temp_byte_9);
+    set_current_position(balls[temp_byte_9].nearest_playfield_tile);
+    compute_playfield_mark_bit_one_region();
   }
 
   // Grant score for clearing a line segment.
   add_score_for_cleared_line();
 
-  // Reset |playfield_index|, set the game state to updating the playfield,
-  // which will cause us to call update_cleared_playfield_tiles() from the
+  // Set the game state to updating the playfield and re-initialize the sweep.
+  // This will cause us to call update_cleared_playfield_tiles() from the
   // beginning next frame. If we need to call it again after that, we will call
   // it in restartable mode.
-  set_playfield_index(0);
+  set_should_initialize_clear_sweep(TRUE);
   game_state = GAME_STATE_UPDATING_PLAYFIELD;
 }
 
@@ -1438,56 +1499,81 @@ void set_playfield_tile(unsigned int tile_index,
                                playfield_index_pixel_coord_y(tile_index)));
 }
 
+// Use these to skip scanning the first and last blocks of continuous wall playfield tiles.
+#define FIRST_NON_WALL_PLAYFIELD_TILE_INDEX 34
+#define LAST_NON_WALL_PLAYFIELD_TILE_INDEX 670
+
 // Update uncleared, unmarked playfield tiles to be cleared. Returns TRUE when
 // all uncleared tiles have been updated. Note: This function can potentially
 // queue more vram updates than are allowed during the next v-blank.
 //       For that reason, it is restartable.
-//       The current playfield_index needs to be reset to zero once at the
-//       beginning of the operation. Otherwise, calling this function will
-//       continue from where it left off last time. It returns TRUE when all
-//       vram updates are queued and FALSE if there are additonal vram updates
-//       pending.
-//
-// scratch:
-// temp_byte_3
+//       If get_should_initialize_clear_sweep() is TRUE, we will reset the
+//       pointers used to walk over the playfield. Otherwise, calling this
+//       function will continue from where it left off last time. It returns
+//       TRUE when all vram updates are queued and FALSE if there are additonal
+//       vram updates pending.
 unsigned char update_cleared_playfield_tiles(void) {
+  // If this is the first sweep over the playfield, we need to init the
+  // counters.
+  if (get_should_initialize_clear_sweep() == TRUE) {
+    // Keep pointer to the playfield in-memory structure.
+    set_temp_ptr(playfield + FIRST_NON_WALL_PLAYFIELD_TILE_INDEX);
+    // First ppu address of the playfield tiles.
+    set_temp_ppu_address(get_ppu_addr(0, playfield_pixel_coord_x[0],
+                                      playfield_pixel_coord_y[0]));
+    // Turn off the initialization flag for subsequent sweeps.
+    set_should_initialize_clear_sweep(FALSE);
+  }
+
+  // Reset per-sweep cleared counter.
   temp_byte_3 = 0;
+
   // Look over all tiles in the playfield and for each uncleared, unmarked tile
   // change it to cleared.
-  for (; get_playfield_index() < PLAYFIELD_WIDTH * PLAYFIELD_HEIGHT;
-       inc_playfield_index()) {
-    temp_byte_4 = playfield[get_playfield_index()];
+  for (; get_temp_ptr(unsigned char) !=
+         (unsigned char*)(playfield + LAST_NON_WALL_PLAYFIELD_TILE_INDEX);
+       ++temp_ptr_1) {
+    set_playfield_tile_value(*get_temp_ptr(unsigned char));
+
     // Skip tiles which are not uncleared. These are walls or cleared tiles and
     // we don't care if they're marked.
     // TODO(boingoing): What about PLAYFIELD_LINE tiles from the other player?
-    if (get_playfield_tile_type_from_byte(temp_byte_4) != PLAYFIELD_UNCLEARED) {
+    if (get_playfield_tile_type_from_byte(get_playfield_tile_value()) !=
+        PLAYFIELD_UNCLEARED) {
       continue;
     }
 
     // If the tile was marked, we aren't supposed to clear it. Mark implies
     // there is a ball inside the same region.
-    if (get_playfield_is_marked_flag_from_byte(temp_byte_4)) {
+    if (get_playfield_is_marked_flag_from_byte(get_playfield_tile_value())) {
       // While we're here... let's remove all the mark bits from uncleared
       // tiles. We won't revisit this tile index during this sweep of the
       // playfield.
-      unset_playfield_is_marked_flag(get_playfield_index());
+      *get_temp_ptr(unsigned char) &= ~(PLAYFIELD_BITMASK_MARK);
       continue;
     }
 
     // Unmarked, uncleared playfield tile. Let's reset it to cleared and track
     // the count for this sweep as well as all-time for the level.
     ++temp_byte_3;
-    ++cleared_tile_count;
-    set_playfield_tile(get_playfield_index(), PLAYFIELD_WALL,
-                       TILE_INDEX_PLAYFIELD_CLEARED);
+
+    // Update the playfield in-memory structure.
+    *get_temp_ptr(unsigned char) = PLAYFIELD_WALL;
+
+    // Calculate the ppu addr for the current tile and set the bg tile graphic.
+    one_vram_buffer(TILE_INDEX_PLAYFIELD_CLEARED,
+                    get_temp_ppu_address() + temp_ptr_1 - playfield);
 
     // We can only queue about 40 tile updates per v-blank.
-    if (temp_byte_3 >= MAX_TILE_UPDATES_PER_FRAME) {
+    if (temp_byte_3 == MAX_TILE_UPDATES_PER_FRAME) {
       add_score_for_cleared_tiles(temp_byte_3);
+      cleared_tile_count += temp_byte_3;
+      ++temp_ptr_1;
       return FALSE;
     }
   }
 
   add_score_for_cleared_tiles(temp_byte_3);
+  cleared_tile_count += temp_byte_3;
   return TRUE;
 }

@@ -122,6 +122,7 @@
   #gtitle .gm { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 13px; color: #cfc8b8; } #gtitle .gg { background: #ffd23f22; color: #ffd23f; border: 1px solid #ffd23f66; border-radius: 99px; padding: 1px 10px; font-weight: 700; }
   @media (max-width: 640px) { #gtitle h2 { font-size: 23px; } }
   .logo { color: #fff; font: 900 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; margin: 0; }
+  body.nogame:not(.t-make) #player > .bar, body.nogame:not(.t-make) #cv, body.nogame:not(.t-make) #pad, body.nogame:not(.t-make) #tapgo, body.nogame:not(.t-make) #pausemsg, body.nogame:not(.t-make) #st { display: none !important; }
   .logo a.home { color: inherit; text-decoration: none; display: block; }
   .logo b { color: #ffd23f; } .logo small { display: block; font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: .08em; color: #cfc8b8; margin: 4px 0 0; }
   .mast nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
@@ -714,18 +715,20 @@ function audio() { if (ac) { ac.resume(); return; } try { ac = new (window.Audio
   node.onaudioprocess = e => { const o = e.outputBuffer.getChannelData(0); if (window.RE8CHIP && RE8CHIP.muted) { o.fill(0); rr = rw; return; } for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; node.connect(ac.destination); } catch (_) { ac = null; } }
 let nes = null, run = 0, frames = 0;
 function start(code) {
+  document.body.classList.remove('nogame');
   $('err').textContent = ''; let r;
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; showErr(e.message); if (window.edSub) edSub('ed'); return; }
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '856412';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '856648';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
   return new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) out[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } }); };
 const romStr = rom => { let s = ''; for (let i = 0; i < rom.length; i++) s += String.fromCharCode(rom[i]); return s; };
 function runRom(rom, label, isProg) {
+  document.body.classList.remove('nogame');
   if (window.miniClose) miniClose();   // 入門の 小さな 画面が 動いて いれば 先に 止める (音と RE8CHIP は 1 つ)
   tapHide(); pauseSet(false);
   lastRom = rom; lastLabel = label;
@@ -842,6 +845,10 @@ async function tvNoise(cv) {
 }
 // カセットを 選ぶと、一覧から 浮いて 画面の 上まで 飛び、上の 口に ささる (ささった ところで ゲームが 始まる)
 async function insertCart(b) {
+  // トップで まだ 本体が 出て いない とき: 先に 本体 (画面と コントローラー) を 出してから、そこへ カセットを さす
+  if (document.body.classList.contains('nogame')) { const y0 = b.getBoundingClientRect().top; document.body.classList.remove('nogame');
+    px.fill(0xFF000000); g.putImageData(img, 0, 0); scrollBy(0, b.getBoundingClientRect().top - y0);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [document.querySelector('#player > .bar'), $('cv'), $('pad')].forEach((el, i) => el && el.animate([{ opacity: 0, transform: 'translateY(30px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'backwards' })); }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   flying = true; let c, slot;
   audio();
@@ -873,7 +880,7 @@ const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
 // えらんだ ゲームは すぐ 始めず、サムネを 画面に 出して「▶ タップで スタート」を 待つ
 let ready = null;
 const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assign(t.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); };
-function tapShow(fn, thumb, label) {
+function tapShow(fn, thumb, label) { document.body.classList.remove('nogame');
   if (LAB.started) reset(); ready = fn;
   px.fill(0xFF000000); g.putImageData(img, 0, 0);
   // サムネ: 一覧の 絵は 遅れて 読む (lazy) ので、まだ なら 読みおわってから 描く。iPhone でも 出る ように
@@ -955,7 +962,8 @@ let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
 loadGames().then(async () => { if (!(await openLink())) route(); });
-if (!location.hash && !/^\/run\//.test(location.pathname)) { tapShow(() => start(), 'start.png?v=' + RV); $('tapgo').firstChild.textContent = '▶ 起動'; }
+// トップ (ゲームを えらぶ 前) は デモの 画面を 出さず、ゲームの 一覧を 先に 見せる。えらぶと 画面が 出る
+if (!location.hash && !/^\/run\//.test(location.pathname)) document.body.classList.add('nogame');
 $('rom').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) openFile(f); };
 // ZIP: 中の いちばん はじめの .nes を 取り出す (しまい方は「そのまま」と「deflate」)。中央の 目次 (central directory) を 読む
 async function fromZip(u) {

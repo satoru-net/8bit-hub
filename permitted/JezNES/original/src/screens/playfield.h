@@ -38,17 +38,28 @@
 
 // Calculate the playfield tile index from (x,y) pixel coords.
 #define playfield_tile_from_pixel_coords(x, y) \
-  (((x) >> 3) + (((y) >> 3) << 5) - PLAYFIELD_FIRST_TILE_INDEX)
+  (((x) >> 3) + ((((y) >> 3) - 1) << 5))
+
+// Map of playfield x-coordinate index [0,31] to x-coordinate in pixel-space
+const unsigned char playfield_pixel_coord_x[] = {
+    0,   8,   16,  24,  32,  40,  48,  56,  64,  72,  80,
+    88,  96,  104, 112, 120, 128, 136, 144, 152, 160, 168,
+    176, 184, 192, 200, 208, 216, 224, 232, 240, 248,
+};
+
+// Map of playfield y-coordinate index [0,21] to y-coordinate in pixel-space
+const unsigned char playfield_pixel_coord_y[] = {
+    8,  16,  24,  32,  40,  48,  56,  64,  72,  80,  88,
+    96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176,
+};
 
 // Calculate the playfield tile position in (x,y) of the playfield tile |i|.
 #define playfield_index_x(i) ((i) % 32)
 #define playfield_index_y(i) ((i) >> 5)
 
 // Calculate the bg tile position in pixel coords of the playfield tile |i|.
-#define playfield_index_pixel_coord_x(i) \
-  (playfield_index_x((i) + PLAYFIELD_FIRST_TILE_INDEX) << 3)
-#define playfield_index_pixel_coord_y(i) \
-  (playfield_index_y((i) + PLAYFIELD_FIRST_TILE_INDEX) << 3)
+#define playfield_index_pixel_coord_x(i) (playfield_index_x((i)) << 3)
+#define playfield_index_pixel_coord_y(i) ((playfield_index_y((i)) << 3) + 8)
 
 // Get the bg tile graphic index for lines.
 // Indicate horizontal or vertical via |orientation| which should be
@@ -56,8 +67,8 @@
 // Indicate line direction via |direction| which must be LINE_DIRECTION_POSITIVE
 // or LINE_DIRECTION_NEGATIVE.
 #define get_playfield_bg_tile_line(orientation, direction)  \
-  (TILE_INDEX_PLAYFIELD_LINE_HORIZ_NEGATIVE + (direction) + \
-   ((orientation) == ORIENTATION_HORIZ ? 0 : 2))
+  (TILE_INDEX_PLAYFIELD_LINE_HORIZ_NEGATIVE | (direction) | \
+   ((orientation) << 1))
 
 // Get the bg tile graphic index for the line origin tile.
 // Indicate horizontal or vertical via |orientation| which should be
@@ -65,8 +76,13 @@
 // Indicate line direction via |direction| which must be LINE_DIRECTION_POSITIVE
 // or LINE_DIRECTION_NEGATIVE.
 #define get_playfield_bg_tile_line_origin(orientation, direction)  \
-  (TILE_INDEX_PLAYFIELD_LINE_HORIZ_NEGATIVE_ORIGIN + (direction) + \
-   ((orientation) == ORIENTATION_HORIZ ? 0 : 2))
+  (TILE_INDEX_PLAYFIELD_LINE_HORIZ_NEGATIVE_ORIGIN | (direction) | \
+   ((orientation) << 1))
+
+// Set the bg tile graphic for the playfield tile located at (x,y) in
+// pixel-coords.
+#define set_playfield_bg_tile(x, y, bg_tile) \
+  one_vram_buffer((bg_tile), get_ppu_addr(0, (x), (y)))
 
 const char playfield_bg_palette[] = {0x0f, 0x30, 0x16, 0x28, 0x0f, 0x00,
                                      0x15, 0x21, 0x0f, 0x06, 0x16, 0x26,

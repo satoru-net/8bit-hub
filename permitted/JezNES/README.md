@@ -14,8 +14,8 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (タグ `v0.3.0-alpha`、コミット `b11c89a`)。ライセンスは `original/License.txt` |
-| `original/jeznes.nes` | 元の ROM (v0.3.0-alpha の リリース。8BIT-HUB で 使って いる もの と 同じ) |
+| `original/` | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
+| `original/jeznes.nes` | 元の ROM (作者の v0.4.0-alpha の リリースの jeznes.nes、そのまま) |
 | `ja/jeznes_ja.nes` | 日本語版の ROM |
 | `ja/jeznes_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -27,8 +27,9 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
 python3 ja/jeznes_ja.py ja/jeznes_ja.nes
 ```
 
-元の ROM (`original/jeznes.nes`、md5 `205f6dad5ade6f57ea85cba457a0fb0a`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
-できる ROM の md5 は `5a5354cf7401199677744efbe8fb1668` です。
+元の ROM (`original/jeznes.nes`、md5 `5d6baca880b0b8067bbf2973c5af909b`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+できる ROM の md5 は `7f35786cad4b1fa1affe12090d79923a` です。
+(2026-12-10 に 元を v0.3.0-alpha から v0.4.0-alpha に かえて 作りなおしました。画面の 文字は 同じ です)
 
 - 4 つの 画面 (題・あそぶ 画面・レベル クリア・ゲーム オーバー) は neslib の RLE で ちぢめた 名前表です。
   ほどいて 文字を 書きかえ、ちぢめなおして PRG の 空き ($E000〜) に 置き、読む 場所 (lda #< / ldx #>) を 向けなおします
@@ -74,12 +75,12 @@ A Japanese (kana) version of the NES puzzle game **JezNES** by **Taylor Woll**
 This is an unofficial translation, made with the author's permission (by email, reply of 2026-12-09; recorded 2026-12-10); it is not affiliated with the author.
 Taylor said he would accept a pull request that adds Japanese as a build option; a draft is in `ja/upstream-pr/` (not opened yet).
 
-- `original/` holds the author's source at tag `v0.3.0-alpha` (`b11c89a`) and the original ROM `jeznes.nes`
-  (the v0.3.0-alpha release, the one used on 8BIT-HUB).
+- `original/` holds the author's source at the latest release `v0.4.0-alpha` (`6554ee4`, same as main) and the official release ROM `jeznes.nes`.
+  (Rebased from v0.3.0-alpha on 2026-12-10; the screen text is the same.)
 - `ja/jeznes_ja.py` patches the original ROM into the Japanese one: `python3 ja/jeznes_ja.py ja/jeznes_ja.nes`.
   The four RLE nametables (title, playfield HUD, level up, game over) are unpacked, given kana text, repacked into free PRG space ($E000–)
   and re-pointed; kana glyphs (Misaki font, `ja/kana8.json`) go into unused background tiles $C0–$DF. No code or RAM changes.
   Simple English (1 PLAYER, 2 PLAYERS, LEVEL, SCORE, GAME OVER, PAUSE!), the logo and the copyright line stay as they are.
-- `ja/upstream-pr/` holds a patch for upstream `master` (`6554ee4`) adding a `JEZNES_JAPANESE` CMake option / `compile.bat ja`,
+- `ja/upstream-pr/` holds a patch for upstream `main` (`6554ee4`) adding a `JEZNES_JAPANESE` CMake option / `compile.bat ja`,
   and a PR description draft. With the option off the ROM is unchanged.
 - Play it at https://emu.satoru.net/run/jeznes_ja .
