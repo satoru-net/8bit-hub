@@ -5,7 +5,7 @@
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>じっけん: RE-8 (かりの 名前) | BASIC-HUB</title>
+<title>RE-8 (じっけん) | BASIC-HUB</title>
 <style>
   .wrap, .wrap * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   .wrap textarea, .wrap input { -webkit-user-select: text; user-select: text; }
@@ -93,12 +93,16 @@
   #savewin .swc2 input[type=color] { width: 34px; height: 28px; padding: 0; border: 0; background: none; }
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
+  html[lang=en] .u { display: none; }
+  html[lang=en] #games button[data-priv] span::after { content: " (private)"; }
+  html[lang=en] #games button[data-own] span::before { content: "Sample"; }
+  html[lang=en] #games button[data-ja] span::before { content: "Japanese"; }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
-  <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
+  <h1>RE-8 <small>じっけん</small></h1>
+  <p data-en="An 8-bit game console emulator. Games written in JavaScript are turned into 6502 machine code and run inside the console.">8 ビットの ゲーム機の エミュレータです。JavaScript で 書いた ゲームが、6502 の 機械語に なって ゲーム機の 中で 動きます。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
@@ -111,25 +115,27 @@
   <details class="snd prog"><summary>音だけ 試す (MML)</summary>
     <p>ここに 書いた 曲は この 画面の 中だけで 鳴ります。サーバーには 送りません。</p>
     <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value=""><input id="m3" placeholder="パート 4 (N163)" value=""><input id="m4" placeholder="パート 5 (N163)" value=""><input id="m5" placeholder="パート 6 (N163)" value="">
-    <p>パート 4 から 先は、カセットの 中の 音の 部品 (拡張音源) で 鳴ります: <select id="mchip"><option value="n163">N163 (ナムコ)</option><option value="vrc6">VRC6 (コナミ)</option><option value="vrc7">VRC7 (コナミ FM)</option><option value="fds">ディスクシステム</option></select> プログラムでは <code>sound.chip("vrc7")</code>。@ の 番号は、N163・VRC6・ディスクは 波の 形 (@0〜@3)、VRC7 は 音色 (@1〜@15、@0 は 自前)。</p>
+    <p data-en="Parts 4 and up play on the sound chip inside the cartridge (expansion audio): &lt;select id=&quot;mchip&quot;&gt;&lt;option value=&quot;n163&quot;&gt;N163 (Namco)&lt;/option&gt;&lt;option value=&quot;vrc6&quot;&gt;VRC6 (Konami)&lt;/option&gt;&lt;option value=&quot;vrc7&quot;&gt;VRC7 (Konami FM)&lt;/option&gt;&lt;option value=&quot;fds&quot;&gt;Famicom Disk System&lt;/option&gt;&lt;/select&gt; In a program: &lt;code&gt;sound.chip(&quot;vrc7&quot;)&lt;/code&gt;. The @ number is the wave shape for N163, VRC6 and Disk (@0–@3), and the instrument for VRC7 (@1–@15, @0 = custom).">パート 4 から 先は、カセットの 中の 音の 部品 (拡張音源) で 鳴ります: <select id="mchip"><option value="n163">N163 (ナムコ)</option><option value="vrc6">VRC6 (コナミ)</option><option value="vrc7">VRC7 (コナミ FM)</option><option value="fds">ディスクシステム</option></select> プログラムでは <code>sound.chip("vrc7")</code>。@ の 番号は、N163・VRC6・ディスクは 波の 形 (@0〜@3)、VRC7 は 音色 (@1〜@15、@0 は 自前)。</p>
     <div class="bar"><button id="mgo">♪ 鳴らす</button></div>
   </details>
   <button type="button" id="srctg" class="prog src-tg" aria-expanded="false" aria-controls="srcbox"><span>プログラムを 見る</span> <small id="srcn"></small></button>
   <div id="srcbox" class="prog" hidden>
   <textarea id="src" spellcheck="false" aria-label="プログラム"></textarea>
-  <p>使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
+  <p data-en="Available: integers (-32768–32767), &lt;code&gt;let&lt;/code&gt; &lt;code&gt;if&lt;/code&gt; &lt;code&gt;while&lt;/code&gt; &lt;code&gt;for&lt;/code&gt; &lt;code&gt;function&lt;/code&gt;, arrays (up to 127).&lt;br&gt;&lt;code&gt;tile.set(no, pattern)&lt;/code&gt; &lt;code&gt;tile.put(x, y, no)&lt;/code&gt; &lt;code&gt;sprite.set(no, pattern)&lt;/code&gt; &lt;code&gt;sprite.put(slot, no, x, y, color)&lt;/code&gt; &lt;code&gt;sprite.hide(slot)&lt;/code&gt; &lt;code&gt;scroll(x)&lt;/code&gt; &lt;code&gt;stick(0)&lt;/code&gt; &lt;code&gt;strig(0)&lt;/code&gt; &lt;code&gt;pad()&lt;/code&gt; &lt;code&gt;print(x, y, text or number)&lt;/code&gt; &lt;code&gt;bgm(&quot;MML&quot;, &quot;MML&quot;, &quot;MML&quot;, …)&lt;/code&gt; &lt;code&gt;sound.chip(&quot;n163&quot;)&lt;/code&gt; &lt;code&gt;bgm.stop()&lt;/code&gt; &lt;code&gt;beep(pitch)&lt;/code&gt; &lt;code&gt;rnd(n)&lt;/code&gt; &lt;code&gt;sing.load(&quot;MML with lyrics&quot;)&lt;/code&gt; &lt;code&gt;sing.state()&lt;/code&gt; &lt;code&gt;sing.go()&lt;/code&gt; &lt;code&gt;sing.stop()&lt;/code&gt; &lt;code&gt;talk(&quot;words&quot;)&lt;/code&gt; &lt;code&gt;talk.wait()&lt;/code&gt; &lt;code&gt;talk.state()&lt;/code&gt; &lt;code&gt;talk.stop()&lt;/code&gt; &lt;code&gt;touch.x()&lt;/code&gt; &lt;code&gt;touch.y()&lt;/code&gt; &lt;code&gt;touch.down()&lt;/code&gt; &lt;code&gt;touch.count()&lt;/code&gt; &lt;code&gt;keep.save(no, value)&lt;/code&gt; &lt;code&gt;keep.load(no)&lt;/code&gt; &lt;code&gt;rumble(frames)&lt;/code&gt; &lt;code&gt;menu(x, y, &quot;A,B,C&quot;)&lt;/code&gt; &lt;code&gt;listen(&quot;yes,no&quot;)&lt;/code&gt; &lt;code&gt;zunda(0–2)&lt;/code&gt; &lt;code&gt;tilt.x()&lt;/code&gt; &lt;code&gt;tilt.y()&lt;/code&gt; &lt;code&gt;touch.right()&lt;/code&gt; &lt;code&gt;stick(1)&lt;/code&gt; &lt;code&gt;strig(1)&lt;/code&gt; &lt;code&gt;pad(1)&lt;/code&gt; &lt;code&gt;talk(&quot;…&quot;, speed, pitch, volume)&lt;/code&gt; &lt;code&gt;talk(&quot;[いいね]…&quot;)&lt;/code&gt; &lt;code&gt;talk(&quot;[ざんねん]…&quot;)&lt;/code&gt; &lt;code&gt;listen(&quot;…&quot;, seconds)&lt;/code&gt; &lt;code&gt;keep.save(&quot;name&quot;, value)&lt;/code&gt; &lt;code&gt;frame()&lt;/code&gt; &lt;code&gt;vsync()&lt;/code&gt;&lt;br&gt;Characters are the same as RE-BASIC (letters, digits, kana, symbols). Music has 3 parts (square, triangle, square); &lt;code&gt;[ ]0&lt;/code&gt; repeats.&lt;br&gt;Screen is 256×240, background is 8×8 tiles (64 wide × 30 high), 64 sprites, 60 frames per second.">使える もの: 整数 (-32768〜32767)、<code>let</code> <code>if</code> <code>while</code> <code>for</code> <code>function</code>、配列 (127 個まで)。<br>
   <code>tile.set(番号, 絵)</code> <code>tile.put(よこ, たて, 番号)</code> <code>sprite.set(番号, 絵)</code> <code>sprite.put(わく, 番号, x, y, 色)</code> <code>sprite.hide(わく)</code> <code>scroll(x)</code> <code>stick(0)</code> <code>strig(0)</code> <code>pad()</code> <code>print(よこ, たて, 文字か 数)</code> <code>bgm("MML", "MML", "MML", …)</code> <code>sound.chip("n163")</code> <code>bgm.stop()</code> <code>beep(高さ)</code> <code>rnd(n)</code> <code>sing.load("歌詞つきの MML")</code> <code>sing.state()</code> <code>sing.go()</code> <code>sing.stop()</code> <code>talk("ことば")</code> <code>talk.wait()</code> <code>talk.state()</code> <code>talk.stop()</code> <code>touch.x()</code> <code>touch.y()</code> <code>touch.down()</code> <code>touch.count()</code> <code>keep.save(番号, 数)</code> <code>keep.load(番号)</code> <code>rumble(コマ数)</code> <code>menu(よこ, たて, "A,B,C")</code> <code>listen("はい,いいえ")</code> <code>zunda(0〜2)</code> <code>tilt.x()</code> <code>tilt.y()</code> <code>touch.right()</code> <code>stick(1)</code> <code>strig(1)</code> <code>pad(1)</code> <code>talk("…", 速さ, 高さ, 音量)</code> <code>talk("[いいね]…")</code> <code>talk("[ざんねん]…")</code> <code>listen("…", 秒)</code> <code>keep.save("なまえ", 数)</code> <code>frame()</code> <code>vsync()</code><br>
   字は RE-BASIC と 同じ 字 (英数字・かな・記号) です。音楽は 矩形波・三角波・矩形波の 3 パートで、<code>[ ]0</code> で くり返します。<br>
   画面は 256×240、背景は 8×8 の タイル (よこ 64 × たて 30)、スプライトは 64 個、1 秒 60 コマ。</p>
   </div>
-  <h2 class="gh">公開ゲーム (<span id="gcount">0</span> 本)</h2>
+  <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
   <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="own" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG・育てる <small>0</small></button><button role="tab" data-g="1" aria-selected="false">シューティング <small>0</small></button><button role="tab" data-g="5" aria-selected="false">ヘビ・ブロックくずし <small>0</small></button><button role="tab" data-g="ja" aria-selected="false" hidden>日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
-  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
+  <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES (Apache License 2.0). Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB). Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;, speech voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;. Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.). The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included. Images opened with “Open cartridge image” in the ≡ menu stay on this page and are not sent to the server.&lt;br&gt;“Samples” were made on this site (source included). All other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and the ROMs are provided unchanged. “Japanese ver.” games are unofficial translations made on this site. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Authors and licenses&lt;/a&gt;&lt;/small&gt;"><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
+<script src="en.js?v=9c82f791"></script>
+<script src="lang.js?v=06c62285"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -257,12 +263,12 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '790440';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '794736';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
-  curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; if (!ROMIO) $('menub').hidden = !!isProg;
+  curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
   const SR = ac ? ac.sampleRate : 44100;
   nes = new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) px[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } });
@@ -283,7 +289,7 @@ LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: ()
 setInterval(() => { frames = 0; }, 1000);
 const reset = () => { run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 $('go').onclick = () => LAB.started ? reset() : curRom ? runRom(curRom[0], curRom[1]) : start();
-if (!ROMIO) { document.querySelectorAll('#menu .mh, #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = $('toprog').hidden; }
+if (!ROMIO) { document.querySelectorAll('#menu .mh, #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = false; }
 const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
@@ -292,7 +298,8 @@ addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) m
 const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/run/' + v.slice(2) : '/' + (v ? '#' + v : '')); } catch (_) {} };
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
-const showHowto = b => { const box = $('howto'), d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+const showHowto = b => { const box = $('howto'); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+  if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \(.*$/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
     (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + (d.mod ? '<br>' + esc(d.mod) : '') + (d.modsrc ? '<br>改造した ソース: <a href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer">' + esc(d.modsrc) + '</a>' : '') + '<br>元の ソース: <a href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></p>' : ''); box.hidden = false; };
@@ -374,7 +381,8 @@ async function pickGame(b, fly) { const k = b.dataset.rom; markGame(b); $('err')
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
-  const k = b.dataset.rom; if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~cart') return cartSave(); pickGame(b); };
+  const k = b.dataset.rom; if (k === undefined) return;   // 言葉の 切りかえ など、ROM で ない 項目
+  if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~cart') return cartSave(); pickGame(b); };
 addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended') ac.resume(); }, true);
 // 公開ゲームの 一覧は list.json (同意 管理 /admin/ で 作る。同意を 得た もの、または「全部 公開」の ときは 全部)。
 // 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
