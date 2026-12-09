@@ -99,7 +99,7 @@
 <div class="wrap">
   <h1>RE-8 <small>じっけん (かりの 名前)</small></h1>
   <p>8 ビットの ゲーム機の ハードを エミュレータで 動かし、その 上で 自前の OS が 動きます。下の JavaScript は ページでは 実行されず、ゲーム機の 機械語 (6502) に 変換されて、ゲーム機の 中で 動きます。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -127,9 +127,9 @@
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
-  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。7z・RAR を ひらく 部品は <a href="lib/libarchive/LICENSE.txt">libarchive.js (MIT)</a> と libarchive (BSD)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「ROM を 開く」で 選んだ ファイルは この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
+  <p><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">作者と ライセンスの 一覧</a></small></p>
 </div>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">ROM を 開く… (ZIP・7z・写真も)</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -255,7 +255,7 @@ function start(code) {
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; srcOpen(true); return; }
   runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '779881';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '788934';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
@@ -405,11 +405,14 @@ async function fromArchive(f) {
   const a = await Archive.open(f), all = await a.getFilesArray(), it = all.find(x => /\.nes$/i.test(x.file.name) && !/__MACOSX/.test(x.path));
   if (!it) return null; const g = await it.file.extract(); return { rom: new Uint8Array(await g.arrayBuffer()), name: g.name || it.file.name };
 }
+// 生の .nes (と それを 入れた ZIP・7z・RAR) を 開く 機能は いったん やめた (2026-12-09、持ち主の 指示)。もどす ときは RAW = true
+const RAW = false;
 async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer()), name = f.name;
+  if (!RAW && (u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A || u[0] === 0x50 && u[1] === 0x4B || u[0] === 0x37 && u[1] === 0x7A && u[2] === 0xBC || u[0] === 0x52 && u[1] === 0x61 && u[2] === 0x72 && u[3] === 0x21)) { $('err').textContent = 'いまは .nes ファイル (ZIP・7z も) は 開けません。カセットの 絵を えらんで ください'; return; }
   const is7z = u[0] === 0x37 && u[1] === 0x7A && u[2] === 0xBC && u[3] === 0xAF, isRar = u[0] === 0x52 && u[1] === 0x61 && u[2] === 0x72 && u[3] === 0x21;
   if (is7z || isRar) { $('err').textContent = (is7z ? '7z' : 'RAR') + ' を ひらいて います…'; const z = await fromArchive(f).catch(() => null); if (!z) { $('err').textContent = (is7z ? '7z' : 'RAR') + ' の 中に .nes ファイルが ありません (または ひらけません)'; return; } $('err').textContent = ''; u = z.rom; name = z.name; }
   if (u[0] === 0x50 && u[1] === 0x4B) { const z = await fromZip(u).catch(() => null); if (!z) { $('err').textContent = 'ZIP の 中に .nes ファイルが ありません'; return; } u = z.rom; name = z.name; }
-  if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません'; return; } u = r;
+  if (!(u[0] === 0x4E && u[1] === 0x45 && u[2] === 0x53 && u[3] === 0x1A)) { const r = await PHOTO.take(f).catch(() => null); if (!r) { $('err').textContent = RAW ? 'ROM ファイル (.nes) でも、ROM の 入った 写真 でも ありません' : 'ROM の 入った カセットの 絵 では ありません'; return; } u = r;
     name = f.name.replace(/\.(jpe?g|png)$/i, '').replace(/-(cart|re8)$/, '').replace(/_/g, ' ').trim() || 'しゃしんの ROM';
     // 写真の カセットを 画面の 下から とばして さす (一覧の カセットと 同じ 動き)
     const b = document.createElement('button'); b.className = 'tmpcart'; b.style.setProperty('--c', r.col); b.innerHTML = '<img alt=""><span></span>'; b.querySelector('img').src = r.label; b.querySelector('span').textContent = name;
@@ -600,7 +603,7 @@ async function saveBlob(r, name, what, col) {
   await build(r);
   const close = () => { w.remove(); free(); };
   const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.onclick = f; w.querySelector('.swb').appendChild(x); return x; };
-  const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「ROM を 開く」で この 絵を えらびます。'; if (sw) { sw.hidden = kinds.length < 2; sw.textContent = (cur === kinds[0] ? kinds[1] || kinds[0] : kinds[0]).t + ' に する'; } };
+  const show = () => { w.querySelector('img').src = cur.url; w.querySelector('p').textContent = what + 'に ROM が 入りました。' + cur.t + '、' + Math.round(cur.b.size / 1024) + ' KB。' + cur.d + ('ontouchend' in document ? '絵を 長押し して「写真に 保存」でも 入れられます。' : '') + '開く ときは ≡ の「カセットの 絵を 開く」で この 絵を えらびます。'; if (sw) { sw.hidden = kinds.length < 2; sw.textContent = (cur === kinds[0] ? kinds[1] || kinds[0] : kinds[0]).t + ' に する'; } };
   if (navigator.canShare && navigator.canShare({ files: [cur.f] })) btn('📷 写真に 保存', () => navigator.share({ files: [cur.f] }).catch(() => {}));
   btn('ダウンロード', () => { const a = document.createElement('a'); a.href = cur.url; a.download = cur.f.name; document.body.appendChild(a); a.click(); a.remove(); });
   const sw = null;   // もよう つき JPEG への 切りかえは 出さない (PNG に 入りきらない ときだけ JPEG に なる)
