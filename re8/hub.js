@@ -56,7 +56,7 @@
   up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなの ゲーム</span> <small class="ucount"></small></h2>' +
     '<p class="usub"><span>RE-8 で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
     '<div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
-  const pl = document.getElementById('playlist'); pl.insertBefore(up, pl.firstChild);
+  const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
   up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
   const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
   const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = p.genre; b.style.setProperty('--c', colorOf(p.id));
