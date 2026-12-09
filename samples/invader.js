@@ -37,7 +37,7 @@ const ea = [0, 0, 0, 0];
 const march = [860, 964, 1075, 1141];   // あしおとの 4 つの 音
 let s = 0, m = 3, lv = 1, hb = 0, sv = 0, n = 0, dr = 1, dn = 0, ef = 0, df = 0, r = 3, nt = 0, stp = 2;
 let x = 124, lx = 0, bx = 0, by = 0, ba = 0, ux = -1, iv = 0, qc = 0, h9 = 0, hf = 1, sh = 0, nb = 0, c8 = 1;
-let fp = 18, es = 4, i = 0, j = 0, k = 0, q = 0, d = 0, now = 0, was = 0, tw = 0;
+let wt = 3, wc = 0, ph = 0, shl = 0, fp = 18, es = 4, i = 0, j = 0, k = 0, q = 0, d = 0, now = 0, was = 0, tw = 0;
 hb = keep.load("HI");
 sv = keep.load("ST");
 // こうかおん。v は つよさ (へって いく あいだは あしおとを ならさない)
@@ -162,12 +162,16 @@ while (true) {
   if (c8 === 0) lv = sv;
   stage();
   while (true) {
+    // もとの BASIC の WAIT 1 は 1/18.2 びょう。3・3・4 コマに 1 かい すすめて おなじ はやさに する
+    if ((pad() & 192) || touch.down()) shl = 1;
+    wc++;
+    if (wc < wt) { vsync(); continue; }
+    wc = 0; ph++; if (ph > 2) ph = 0; wt = ph === 2 ? 4 : 3;
     if (qc > 0) { qc -= 2; if (qc < 0) qc = 0; }
     if (h9 > 0) { h9--; if (h9 === 0) print(6, 24, "                     "); }
-    lx = x; sh = 0;
+    lx = x; sh = shl; shl = 0;
     d = pad();
     if (d & 1) x += 4; else if (d & 2) x -= 4;
-    if (d & 192) sh = 1;
     // ゆびで ひっぱると その ほうへ うごいて じどうで うつ
     if (touch.down()) { sh = 1; k = touch.x() - 4 - lx; if (k > 6) k = 6; if (k < -6) k = -6; x = lx + k; }
     if (x < 0) x = 0; if (x > 248) x = 248;
@@ -199,6 +203,7 @@ while (true) {
       hideall(); print(8, 13, "ステージ クリア!");
       bgm("T160V15L8O5CEG>C4");
       for (q = 0; q < 90; q++) vsync();
+      wc = 0; shl = 0;
       lv++; stage();
     }
     vsync();

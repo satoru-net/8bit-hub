@@ -432,7 +432,7 @@ while (true) {
   <p data-en="Every sample game on the Play tab has its program. Choose a game and open the source link under How to play.">遊ぶ タブの サンプルの ゲームは、どれも プログラムが 見られます。ゲームを えらんで、遊び方の 下の ソースの リンクから 開きます。</p>
   <a class="go" href="/#make" data-en="＋ Start making">＋ 作って みる</a>
 </div>
-  <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES (Apache License 2.0). Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB). Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt;, speech voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt;. Live2D: Zundamon (illustration: Ahiru Sakamoto / modeling: Live2D Inc.). The OS, compiler and samples were written for this site. No programs, graphics or sound from console makers are included. Images opened with “Open cartridge image” in the ≡ menu stay on this page and are not sent to the server.&lt;br&gt;“Samples” were made on this site (source included). All other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.), and the ROMs are provided unchanged. “Japanese ver.” games are unofficial translations made on this site. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt; (each game’s author and license are shown under its “How to play”)&lt;/small&gt;"><small class="c">エミュレータは JSNES (Apache License 2.0)。うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>、読み上げの 声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>。Live2D: ずんだもん (イラスト 坂本アヒル / モデリング Live2D Inc.)。OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。≡ の「カセットの 絵を 開く」で 選んだ 絵は この 画面の 中だけで 動き、サーバーには 送りません。<br>「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは どれも 作者が 再配布を 認めた ライセンス (MIT・GPL など) で 配って いる もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。<a href="roms/CREDITS.txt">クレジット</a> (ゲームごとの 作者と ライセンスは、各ゲームの 遊び方の 下)</small></p>
+  <p data-en="&lt;small class=&quot;c&quot;&gt;Emulator: JSNES · Singing voice: &lt;a href=&quot;https://tyc.rei-yumesaki.net/&quot;&gt;Tsukuyomi-chan UTAU (CV. Rei Yumesaki)&lt;/a&gt; · Voice: &lt;a href=&quot;https://voicevox.hiroshiba.jp/&quot;&gt;VOICEVOX: Zundamon&lt;/a&gt; · Live2D: Zundamon. No programs, graphics or sound from console makers are included. &lt;a href=&quot;roms/CREDITS.txt&quot;&gt;Credits&lt;/a&gt;&lt;/small&gt;"><small class="c">エミュレータ: JSNES・歌声: <a href="https://tyc.rei-yumesaki.net/">つくよみちゃんUTAU音源 (CV.夢前黎)</a>・声: <a href="https://voicevox.hiroshiba.jp/">VOICEVOX:ずんだもん</a>・Live2D: ずんだもん。ゲーム機メーカーの プログラム・絵・音は 入って いません。<a href="roms/CREDITS.txt">クレジット</a></small></p>
 </div>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
 <script src="en.js?v=ca5e3f95"></script>
@@ -580,7 +580,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '798112';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '798140';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide();

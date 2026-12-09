@@ -34,7 +34,7 @@ const ev = new Array(3).fill(0);
 const e1 = new Array(3).fill(0);
 const e2 = new Array(3).fill(0);
 let x = 0, y = 0, vx = 0, vy = 0, gr = 0, jp = 0, de = 0, s = 0, m = 3, st = 1, sv = 1, hb = 0, cn = 0, nb = 0, h9 = 0;
-let i = 0, j = 0, k = 0, a = 0, b = 0, r = 0, p = 0, d = 0, ld = 0, now = 0, was = 0, aw = 0, an = 0, c8 = 0, tx = 0;
+let q = 0, w = 0, n = 0, jl = 0, i = 0, j = 0, k = 0, a = 0, b = 0, r = 0, p = 0, d = 0, ld = 0, now = 0, was = 0, aw = 0, an = 0, c8 = 0, tx = 0;
 hb = keep.load("HI"); sv = keep.load("ST"); if (sv < 1) sv = 1;
 function get(c, row) { if (c < 16) return (m0[row] & (1 << c)) !== 0; return (m1[row] & (1 << (c - 16))) !== 0; }
 function put(c, row) { if (c < 16) m0[row] = m0[row] | (1 << c); else m1[row] = m1[row] | (1 << (c - 16)); }
@@ -50,6 +50,11 @@ function music() {
   bgm("T160V11L8[O5GBDGB4R4O5>CR<GRE4G4O5F+A>D<AF+4D4O5GRB4>D4<R4O5EGBG>E<BGEO5CEG>C<G4E4O5DF+ARD4>C4O5BAGRG4R4]0",
       "T160L8[O2GR>GR<GR>GG<O2CR>CR<CR>CC<O2DR>DR<DR>DD<O2GR>GR<GR>GG<O2ER>ER<ER>EE<O2CR>CR<CR>CC<O2DR>DR<DR>DD<O2GR>GR<GR>GG<]0",
       "T160V8O4L16[[GB>D<B]4[CEGE]4[DF+AF+]4[GB>D<B]4[EGBG]4[CEGE]4[DF+AF+]4[GB>D<B]4]0");
+}
+// 元の WAIT 1 (1/18.2 びょう) と 同じ はやさに する: 3,3,4 コマで 1 歩 (1 びょうに 約 18 歩)。まつ 間も A を 見て おく
+function wait() {
+  q++; if (q > 2) q = 0; n = q === 2 ? 4 : 3;
+  for (w = 0; w < n; w++) { vsync(); an = (pad() & 192) ? 1 : 0; if (an === 1 && aw === 0) jl = 1; aw = an; }
 }
 function drawp() { if (y > -40) { sprite.put(0, 1, x * 2 / 5, y + 24, 0); sprite.put(1, 2, x * 2 / 5, y + 32, 0); } }
 // はじまりの 画面
@@ -84,7 +89,7 @@ function cont() {
     if (an === 1 && aw === 0) break;
     aw = an;
     now = touch.down() ? 1 : 0;
-    if (now === 1 && was === 0 && touch.y() >= 88 && touch.y() < 136) { c8 = touch.x() >= 128 ? 1 : 0; cdraw(); beep(200); for (j = 0; j < 8; j++) vsync(); break; }
+    if (now === 1 && was === 0 && touch.y() >= 88 && touch.y() < 136) { c8 = touch.x() >= 128 ? 1 : 0; cdraw(); beep(200); for (j = 0; j < 13; j++) vsync(); break; }
     was = now;
     vsync();
   }
@@ -112,18 +117,16 @@ function setup() {
 function stage() {
   setup();
   while (true) {
-    x = 20; y = 176; vx = 0; vy = 0; gr = 1; de = 0; h9 = 55; hint(1); drawp(); ld = 0; aw = 1;
+    x = 20; y = 176; vx = 0; vy = 0; gr = 1; de = 0; h9 = 55; hint(1); drawp(); ld = 0; aw = 1; jl = 0;
     while (true) {
-      vsync();
+      wait();
       jp = 0;
       if (h9) { h9--; if (h9 === 0) hint(0); }
       // キー: ←→ で はしる、はなすか ↓ で とまる、A か B で ジャンプ
       d = stick(0);
       if (d >= 2 && d <= 4) vx = 6; else if (d >= 6) vx = -6; else if (d === 5) vx = 0; else if (d === 0 && ld !== 0) vx = 0;
       ld = d;
-      an = (pad() & 192) ? 1 : 0;
-      if (an === 1 && aw === 0) jp = 1;
-      aw = an;
+      jp = jl; jl = 0;
       // タップ: じぶんより うえで ジャンプ、みぎ か ひだりで はしる、じぶんの 所で とまる
       if (touch.down()) {
         if (touch.y() < y + 20) jp = 1;
@@ -149,7 +152,7 @@ function stage() {
       }
       if (cn === 0) {
         print(8, 14, "ステージ クリア!");
-        for (j = 1; j <= 30; j++) { beep(27965 / (100 + j * 15)); vsync(); }
+        for (j = 1; j <= 30; j++) { beep(27965 / (100 + j * 15)); wait(); }
         st++; s += 50; return 1;
       }
       // てき
@@ -163,7 +166,7 @@ function stage() {
     }
     // やられた
     m--; beep(798); rumble(15); hud(); if (h9) hint(0);
-    for (j = 1; j <= 15; j++) { vsync(); if (j % 2) { sprite.hide(0); sprite.hide(1); } else drawp(); }
+    for (j = 1; j <= 15; j++) { wait(); if (j % 2) { sprite.hide(0); sprite.hide(1); } else drawp(); }
     sprite.hide(0); sprite.hide(1);
     if (m === 0) return 0;
   }

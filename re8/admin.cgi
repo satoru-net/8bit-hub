@@ -38,6 +38,14 @@ The OS, compiler and samples were written for this site.
 No programs, graphics or sound from console makers are included.
 OS・コンパイラ・サンプルは この サイトで 書いた もの。ゲーム機メーカーの プログラム・絵・音は 入って いません。
 
+Singing, speech, Zundamon, touch and saving are virtual parts of this site, attached to unused addresses of the console (same idea as BASIC-HUB).
+うた・読み上げ・ずんだもん・タッチ・保存は、ゲーム機の あいて いる 番地に つないだ この サイトの 仮想の 部品です (BASIC-HUB と 同じ 考え方)。
+Images opened with "Open cartridge image" in the ≡ menu stay on the page and are not sent to the server.
+≡ の「カセットの 絵を 開く」で 選んだ 絵は 画面の 中だけで 動き、サーバーには 送りません。
+
+"Samples" were made on this site (source included). Other games are distributed by their authors under licenses that allow redistribution (MIT, GPL, etc.); the ROMs are unchanged. "Japanese ver." games are unofficial translations made on this site.
+「サンプル」は この サイトで 作った もの (ソースも 置いて います)。ほかの 公開ゲームは 作者が 再配布を 認めた ライセンス (MIT・GPL など) の もので、ROM は そのまま 置いて います。「日本語版」は この サイトで 訳した 非公式の 版です。
+
 Each game's author, license and source are shown under the game's "How to play" on the site.
 ゲームごとの 作者・ライセンス・ソースは、サイトの 各ゲームの 遊び方の 下に 出して います。
 
