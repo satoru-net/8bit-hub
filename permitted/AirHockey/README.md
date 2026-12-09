@@ -5,7 +5,8 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 - 元の ゲーム: **Air Hockey** — 作者 **Brandon Thacker** さん (おんがく・こうかおん: Grayson Solis さん)
   - ソース: https://github.com/BThacker/nes_air_hockey_public
   - ライセンス: MIT ライセンス (`LICENSE`)
-- この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
+- この 日本語版は、作者から 2026-12-09 に メールで 翻訳と 改造の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
+- CPU が 止まって ゲームが すすまなく なる バグも 直して あります (下の 「CPU が 止まる バグの 直し」)。
 - 遊ぶ: https://emu.satoru.net/run/airhockey_ja (8BIT-HUB)
 
 ## 中身
@@ -16,6 +17,8 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 | `original/airhockey.nes` | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
 | `ja/airhockey_ja.nes` | 日本語版の ROM |
 | `ja/airhockey_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
+| `fix/airhockey_fix.py` | CPU が 止まる バグを 直す スクリプト (日本語版も これを 使う) |
+| `fix/airhockey.nes` | バグを 直した 英語の ROM |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
@@ -24,7 +27,7 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 python3 ja/airhockey_ja.py ja/airhockey_ja.nes
 ```
 
-元の ROM (`original/airhockey.nes`、md5 `a54d650449a987f389cad8ac4da3c90e`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
+元の ROM (`original/airhockey.nes`、md5 `a54d650449a987f389cad8ac4da3c90e`) の 文字の 部分を 書きかえ、CPU が 止まる バグを 直します。ほかの ゲームの 動きは 変えて いません。
 
 - メニューの 文は 8×8 の タイルの 表なので、同じ 場所に かなの タイル番号を 書く
 - スプライトの 文 (はんそく・やめる・もういちど・ゴール!!・リプレイ) は、スプライトの 数を かえずに、タイルと 位置だけ 書きかえる
@@ -32,7 +35,7 @@ python3 ja/airhockey_ja.py ja/airhockey_ja.nes
 - かなの 字形は、背景と スプライトの 空いて いて 使わない タイルに 置く。英字・数字は 元の ゲームの 字を 使う
 
 ロゴ (AIR HOCKEY)、「© 2025 BLT GAMES」、REV1A は そのままです。
-かんたんな 英語 (1 PLAYER・2 PLAYER・SCORE・3/5/7 GOALS・EASY/NORMAL/HARD・COLOR と 色の 名前・PAUSED・GAME OVER・DEMO) は、そのまま 読めるので 英語の ままです。
+かんたんな 英語 (1 PLAYER・2 PLAYER・SCORE・3/5/7 GOALS・COLOR と 色の 名前・PAUSED・GAME OVER・DEMO) は、そのまま 読めるので 英語の ままです。
 
 ## 訳した 文
 
@@ -41,12 +44,28 @@ python3 ja/airhockey_ja.py ja/airhockey_ja.nes
 | THEME | コート |
 | ARCADE / SPACE / RETRO | アーケード / うちゅう / レトロ |
 | SKILL | つよさ |
+| EASY / NORMAL / HARD | かんたん / ふつう / むずかしい |
 | EXIT GAME | ゲームを やめる |
 | REMATCH | もういちど |
 | TRAP!! (円ばんを 止めすぎた とき) | はんそく! |
 | GOAL!! | ゴール!! |
 | REPLAY | リプレイ |
 | (足した 文) | にほんごばん (ひこうしき) |
+
+## CPU が 止まる バグの 直し
+
+```
+python3 fix/airhockey_fix.py fix/airhockey.nes
+```
+
+- バグ: 1 人で 遊ぶ とき (とくに ふつう・むずかしい)、円ばんが CPU 側の 右 半分で 止まると、CPU が 左の かべの 前で 止まった ままに なり、
+  ゲームが すすまなく なる。元の ROM でも 同じ ように おきる、作者の ゲームの バグです。
+- わけ: CPU が ねらう 場所を 計算する `predict_puck_position()` (`original/src/air_hockey_drone.fab`) で、
+  円ばんの x を 符号つきの 8.8 の 数 (SF、-128〜127.99) に して `clamp_sf(x, 79, 177)` に わたして いる。
+  x が 128 以上 だと 負の 数に なり (177 も 負に なる)、いつも 79 (左の かべ) が かえって くる。
+- 直しかた: その x の clamp を よぶ 2 か所 ($D4C5・$D510 の `jsr $FC53`) を、同じ 引数で 符号なしで くらべる 38 バイトの 小さな 手続き
+  ($FF20〜、PRG の 空き) に 向ける。y の 計算や ほかの ところは そのまま。
+- 日本語版 (`ja/airhockey_ja.py`) も 同じ 直しを あてます。
 
 ## ライセンス
 
@@ -59,7 +78,8 @@ python3 ja/airhockey_ja.py ja/airhockey_ja.nes
 
 A Japanese (kana) translation of the NES game **Air Hockey** by **Brandon Thacker**
 (https://github.com/BThacker/nes_air_hockey_public, MIT license; music and sound effects by Grayson Solis).
-This is an unofficial translation, made with the author's permission (by email, 2026-12-09); it is not affiliated with the author.
+This is an unofficial translation, made with the author's permission to translate and modify (by email, 2026-12-09); it is not affiliated with the author.
+It also fixes a bug where the CPU opponent stops and the game cannot continue (see below).
 
 Copyright (c) 2025 Brandon Thacker. See `LICENSE`.
 
@@ -68,6 +88,14 @@ Copyright (c) 2025 Brandon Thacker. See `LICENSE`.
 - `ja/airhockey_ja.py` patches the original ROM into the Japanese one: `python3 ja/airhockey_ja.py ja/airhockey_ja.nes`.
   Menu text tables are rewritten in place with kana tiles (Misaki font, `ja/kana8.json`, in unused tiles);
   sprite messages (EXIT GAME → ゲームを やめる, REMATCH → もういちど, TRAP!! → はんそく!, GOAL!! → ゴール!!, REPLAY → リプレイ) keep the same sprite count; the RLZ title nametable gets
-  「にほんごばん (ひこうしき)」 and is moved to free PRG space at $FE00. Gameplay is unchanged.
-  The logo, "© 2025 BLT GAMES", REV1A and simple English words (PLAYER, SCORE, GOALS, EASY/NORMAL/HARD, colors, PAUSED, GAME OVER, DEMO) are kept.
+  「にほんごばん (ひこうしき)」 and is moved to free PRG space at $FE00. Apart from the CPU fix, gameplay is unchanged.
+  EASY / NORMAL / HARD become かんたん / ふつう / むずかしい; the other menu changes are THEME → コート (ARCADE / SPACE / RETRO → アーケード / うちゅう / レトロ) and SKILL → つよさ.
+  The logo, "© 2025 BLT GAMES", REV1A and simple English words (PLAYER, SCORE, GOALS, colors, PAUSED, GAME OVER, DEMO) are kept.
+  The script also applies the CPU fix from `fix/`.
 - Play it at https://emu.satoru.net/run/airhockey_ja .
+- CPU fix (`fix/airhockey_fix.py`, output `fix/airhockey.nes`, an English ROM with only the fix):
+  in one-player games (mostly NORMAL and HARD) the CPU could park at the left wall while the puck rested in the right half of its side, so the game never continued.
+  This happens in the original ROM too. `predict_puck_position()` converts the puck x to SF (signed 8.8, −128 to 127.99) and calls `clamp_sf(x, 79, 177)`;
+  for x ≥ 128 the value (and the bound 177) wraps negative, so the clamp always returns 79.
+  The fix redirects the two `jsr $FC53` calls for that x clamp ($D4C5, $D510) to a 38-byte unsigned clamp with the same arguments at $FF20 (free PRG space).
+  Nothing else is changed.

@@ -12,10 +12,14 @@
 #    ほどいて 「にほんごばん (ひこうしき)」を 足し、もどす。元の 場所には 入らないので PRG の さいごの 空き ($FE00〜) に 置き、
 #    ldx #< / ldy #> の ポインタを 直す
 #  - かなの 字形 (美咲フォント 8x8) は、背景 ($1000〜) と スプライト ($0000〜) の 空いて いて 使わない タイルに 置く
-#  - かんたんな 英語 (1 PLAYER・2 PLAYER・SCORE・GOALS・EASY/NORMAL/HARD・COLOR と 色の 名前・PAUSED・
+#  - CPU が 止まる バグの 直し (../fix/airhockey_fix.py) も 同じ ように あてる
+#  - かんたんな 英語 (1 PLAYER・2 PLAYER・SCORE・GOALS・COLOR と 色の 名前・PAUSED・
 #    GAME OVER・DEMO) は そのまま。ロゴ (AIR HOCKEY)・「© 2025 BLT GAMES」・REV1A も そのまま
 import sys, os, json, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.join(HERE, '..', 'fix'))
+import airhockey_fix                           # CPU が 止まる バグの 直し (../fix/airhockey_fix.py)
 ROM = os.path.join(HERE, '..', 'original', 'airhockey.nes')
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'airhockey_ja.nes'
 d = bytearray(open(ROM, 'rb').read())
@@ -88,7 +92,7 @@ def menu(rows_old, rows_new):
 menu([' THEME', '--------', '', ' ARCADE', '', ' SPACE', '', ' RETRO'],
      [' コート', '--------', '', ' アーケード', '', ' うちゅう', '', ' レトロ'])
 menu([' SKILL', '--------', '', ' EASY', '', ' NORMAL', '', ' HARD'],
-     [' つよさ', '--------', '', ' EASY', '', ' NORMAL', '', ' HARD'])
+     [' つよさ', '--------', '', ' かんたん', '', ' ふつう', '', ' むずかしい'])
 
 # ---------- 2. スプライトの 文 (メタスプライト) ----------
 def ms(old, new, count=1):                     # old / new: [(x, y, 字)]。同じ 枚数。count: 同じ データの 数
@@ -115,5 +119,6 @@ d[off(FREE0):off(FREE0) + len(nb)] = nb
 d[TREF + 1] = FREE0 & 255; d[TREF + 5] = FREE0 >> 8
 assert unrlz(FREE0)[0] == n
 
+airhockey_fix.apply(d)                         # CPU が 止まる バグを 直す ($FF20〜)
 open(OUT, 'wb').write(d)
 print('かな 背景 %d 字 (のこり %d) / スプライト %d 字 (のこり %d) / 題の 名前表 %d → %d バイト ($%04X〜)' % (len(BT), len(BFREE), len(ST), len(SFREE), ol, len(nb), FREE0))
