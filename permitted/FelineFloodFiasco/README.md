@@ -6,7 +6,7 @@
   - ソース: https://github.com/potatolain/feline-flood-fiasco
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/felineflood_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/felineflood_ja (8BIT-HUB)
 
 ## 中身
 
@@ -82,4 +82,4 @@ This is an unofficial translation, made with the author's permission (by email, 
   $EB–$EF (checked by running all 20 levels and the menus of the original ROM). Gameplay is unchanged.
 - The title "Feline Flood Fiasco!", "Ludum Dare #50 (04/22)", "Copyright 2022", the "Created With NES Puzzle Maker" splash and
   the HUD "Level:" stay in English.
-- Play it at https://emu.satoru.net/run/felineflood_ja .
+- Play it at https://8bit-hub.satoru.net/run/felineflood_ja .

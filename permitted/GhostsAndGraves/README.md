@@ -7,7 +7,7 @@ NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に �
   - 作者の サイト: https://bongers.ca/
   - ライセンス: The Unlicense (パブリックドメイン)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳・改変の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/ghostsgraves_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/ghostsgraves_ja (8BIT-HUB)
 
 ## 中身
 
@@ -46,4 +46,4 @@ A Japanese (kana) translation of the NES puzzle game **Ghosts And Graves** by **
 (https://github.com/AnthonyBongers/GhostsAndGraves, https://bongers.ca/, The Unlicense).
 Made with the author's permission (by email, 2026-12-09); not affiliated with the author.
 `original/` holds the author's source at tag `release_1.0.3`; `ja/gg_ja.py` patches the original ROM into the Japanese one.
-Play it at https://emu.satoru.net/run/ghostsgraves_ja .
+Play it at https://8bit-hub.satoru.net/run/ghostsgraves_ja .

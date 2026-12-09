@@ -7,7 +7,7 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
   - ライセンス: GNU GPL v3 (`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者の 希望で GPL に したがいます。元の ソース ぜんぶと、日本語版を 作る ための もの ぜんぶを ここに 置いて います。
-- 遊ぶ: https://emu.satoru.net/run/codemaster_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/codemaster_ja (8BIT-HUB)
 
 ## 中身
 
@@ -72,4 +72,4 @@ As the author asked, it follows the GPL: this folder holds the complete upstream
 - Rebuilding the upstream ROM needs ASM6 (`ASM6 CodeMaster_Main.asm ROM/CodeMaster.nes` in `Game/`). It was not available here,
   so a full rebuild was not tested; the CHR file and all five nametables were checked to match the shipped ROM byte for byte.
 - "1PLAYER / 2PLAYER", "GAME OVER", "PRESS START" and the button labels stay in English (easy words), as do the logo, the credit and "©2013".
-- Play it at https://emu.satoru.net/run/codemaster_ja .
+- Play it at https://8bit-hub.satoru.net/run/codemaster_ja .

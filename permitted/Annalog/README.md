@@ -7,7 +7,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
   - ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
-- 遊ぶ: https://emu.satoru.net/run/annalog_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)
 
 ## 中身
 
@@ -101,4 +101,4 @@ This Japanese version is also licensed under the **GPL v3 or later**, and the co
   with Japanese below), pause screen labels and area names, console instruction names and the erase/debug menus are translated.
   Modified places are marked `(Japanese version)`. Game logic is unchanged.
 - Kept in English: the logo, credits and names, ending stats, boss names, "SEVEN YEARS LATER...", the deliberately corrupted console text, register names.
-- Play it at https://emu.satoru.net/run/annalog_ja .
+- Play it at https://8bit-hub.satoru.net/run/annalog_ja .

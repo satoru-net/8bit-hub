@@ -7,7 +7,7 @@ NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語�
   - ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - ヨーロッパ向け (PAL) の ROM です。
-- 遊ぶ: https://emu.satoru.net/run/rainfall_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/rainfall_ja (8BIT-HUB)
 
 ## 中身
 
@@ -66,4 +66,4 @@ This is an unofficial translation, made with the author's permission (by email, 
   「にほんごばん (ひこうしき)」 on row 24 (while rendering is off). "MAX" on the score line and the credit labels are rewritten in place.
   Kana glyphs and ( ) (Misaki font, `ja/kana8.json`) go into unused background tiles $80–.
   The title "R A I N  F A L L", SCORE, STAGE, PAUSE, GAME OVER, the CREDIT heading and the names stay as they are. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/rainfall_ja .
+- Play it at https://8bit-hub.satoru.net/run/rainfall_ja .

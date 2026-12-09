@@ -6,7 +6,7 @@ NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した �
   - ソース: https://github.com/soiaf/Dushlan
   - ライセンス: BSD 3 条項 ライセンス (`LICENSE`)。音の エンジン ggsound (Derek Andrews さん) は The Unlicense (`original/ggsound_UNLICENSE.txt`)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/dushlan_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/dushlan_ja (8BIT-HUB)
 
 ## 中身
 
@@ -97,4 +97,4 @@ The name of the author is not used to endorse or promote this translation.
   the YOU WIN block logo becomes block-drawn katakana (the GAME OVER logo stays in English) (drawn while the screen is off, then the same 10 frames are waited,
   so timing is unchanged); and a small routine in the free PRG space ($FE37–) writes 「にほんごばん (ひこうしき)」 on the title screen.
   Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/dushlan_ja .
+- Play it at https://8bit-hub.satoru.net/run/dushlan_ja .

@@ -3,8 +3,8 @@
 This document helps an AI write games that run correctly on RE-8.
 RE-8 is an 8-bit game console emulator. A program written in a small part of JavaScript is compiled to 6502 machine code (a ROM) and runs inside the console.
 The JavaScript itself is never executed. Browser and Node.js features are not available. Only what is written here can be used.
-Where to run: https://emu.satoru.net/#make (paste into the editor and press "▶ Run")
-Japanese version: https://emu.satoru.net/ai.txt
+Where to run: https://8bit-hub.satoru.net/#make (paste into the editor and press "▶ Run")
+Japanese version: https://8bit-hub.satoru.net/ai.txt
 
 ## 1. Rules you must follow
 
@@ -137,25 +137,25 @@ while (true) {
 
 After showing the program, always give this link too. It opens the "Make" screen with the program; the user presses "▶ Run".
 
-  https://emu.satoru.net/#c=(the whole program, URL-encoded)
+  https://8bit-hub.satoru.net/#c=(the whole program, URL-encoded)
 
 - Letters, digits, hiragana and katakana stay as they are; everything else becomes %XX. Newline is %0A, space is %20.
   " %22, # %23, % %25, & %26, ' %27, ( %28, ) %29, + %2B, , %2C, / %2F,
   : %3A, ; %3B, < %3C, = %3D, > %3E, ? %3F, [ %5B, ] %5D, { %7B, } %7D, | %7C
-- Example: the single line print(1, 1, "HI"); → https://emu.satoru.net/#c=print%281%2C%201%2C%20%22HI%22%29%3B
+- Example: the single line print(1, 1, "HI"); → https://8bit-hub.satoru.net/#c=print%281%2C%201%2C%20%22HI%22%29%3B
 - Check that no raw spaces or newlines remain and that the last line is included.
 
 ### Another way: the API (only for agents that can send HTTP from a shell or code, such as Claude Code)
 
 Check (any errors? Same compiler as "▶ Run" in the browser):
-  curl -X POST "https://emu.satoru.net/api?a=check" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  curl -X POST "https://8bit-hub.satoru.net/api?a=check" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
   Reply: {"ok": true, "bytes": machine code size}  or  {"ok": false, "error": "3 行目: …", "line": 3}
   Error messages are in Japanese; "N 行目" means line N.
 
 Store (24 hours, not listed, up to 40 per hour, no login):
-  curl -X POST "https://emu.satoru.net/api?a=tmp" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  curl -X POST "https://8bit-hub.satoru.net/api?a=tmp" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
   The body may also be JSON {"code": "..."}.
-  Reply: {"ok": true, "id": "...", "url": "https://emu.satoru.net/#t=...", "bytes": ..., "expires_in": 86400}
+  Reply: {"ok": true, "id": "...", "url": "https://8bit-hub.satoru.net/#t=...", "bytes": ..., "expires_in": 86400}
   If there is an error, nothing is stored and {"ok": false, "error": "...", "line": ...} comes back. Fix it and send again.
 
 - Give the user the url from the reply as is. Do not build the url yourself.

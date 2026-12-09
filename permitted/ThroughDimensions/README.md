@@ -7,7 +7,7 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者が 2026-12-10 に、ゲームの 中の 作者名を なおした ROM を 送って くれました。この 日本語版は その 新しい ROM から 作ります。
-- 遊ぶ: https://emu.satoru.net/run/throughdim_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/throughdim_ja (8BIT-HUB)
 
 ## 中身
 
@@ -87,4 +87,4 @@ It is built from the corrected ROM the author sent on 2026-12-10 (with the fixed
   "- Paused -" is rewritten in place with the same length. Gameplay is unchanged.
 - Kept in English: the title "Through Dimensions", the credits "@IGW Games" / "2021 @IGWGames", the Ludum Dare lines,
   and the small HUD labels "Gems" / "Layer" (shared graphic tiles).
-- Play it at https://emu.satoru.net/run/throughdim_ja .
+- Play it at https://8bit-hub.satoru.net/run/throughdim_ja .

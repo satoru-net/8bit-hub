@@ -569,7 +569,7 @@ while (true) {
 </div>
 </div>
 <footer class="sitefoot"><div class="ft">
-  <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>emu.satoru.net</small></span></a>
+  <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>8bit-hub.satoru.net</small></span></a>
     <p data-en="A place to play and make games on RE-8, an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="roms/CREDITS.txt" data-en="Credits">クレジット</a><a href="https://basic.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
@@ -721,7 +721,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '856648';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '856856';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;

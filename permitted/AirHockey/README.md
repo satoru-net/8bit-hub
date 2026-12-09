@@ -7,7 +7,7 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳と 改造の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - CPU が 止まって ゲームが すすまなく なる バグも 直して あります (下の 「CPU が 止まる バグの 直し」)。
-- 遊ぶ: https://emu.satoru.net/run/airhockey_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/airhockey_ja (8BIT-HUB)
 
 ## 中身
 
@@ -92,7 +92,7 @@ Copyright (c) 2025 Brandon Thacker. See `LICENSE`.
   EASY / NORMAL / HARD become かんたん / ふつう / むずかしい; the other menu changes are THEME → コート (ARCADE / SPACE / RETRO → アーケード / うちゅう / レトロ) and SKILL → つよさ.
   The logo, "© 2025 BLT GAMES", REV1A and simple English words (PLAYER, SCORE, GOALS, colors, PAUSED, GAME OVER, DEMO) are kept.
   The script also applies the CPU fix from `fix/`.
-- Play it at https://emu.satoru.net/run/airhockey_ja .
+- Play it at https://8bit-hub.satoru.net/run/airhockey_ja .
 - CPU fix (`fix/airhockey_fix.py`, output `fix/airhockey.nes`, an English ROM with only the fix):
   in one-player games (mostly NORMAL and HARD) the CPU could park at the left wall while the puck rested in the right half of its side, so the game never continued.
   This happens in the original ROM too. `predict_puck_position()` converts the puck x to SF (signed 8.8, −128 to 127.99) and calls `clamp_sf(x, 79, 177)`;

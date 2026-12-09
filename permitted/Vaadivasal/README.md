@@ -8,7 +8,7 @@
   - 作者の サイト: https://simulatedsphere.com
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、**非公式の 日本語訳** です。
-- 遊ぶ: https://emu.satoru.net/run/vaadivasal_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/vaadivasal_ja (8BIT-HUB)
 
 ## 中身
 
@@ -64,4 +64,4 @@ it was made with the author's permission (by email, 2026-12-09).
   (Misaki font, `ja/kana8.json`) into the tiles that held the Tamil text plus unused tiles. The author's logo is kept,
   with a katakana reading below it, and the title screen shows 「にほんごばん (ひこうしき)」 ("Japanese version, unofficial").
   Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/vaadivasal_ja .
+- Play it at https://8bit-hub.satoru.net/run/vaadivasal_ja .

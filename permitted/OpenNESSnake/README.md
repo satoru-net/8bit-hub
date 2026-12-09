@@ -7,7 +7,7 @@ NES の ヘビの ゲーム **openNES Snake** を、かなの 日本語に し�
   - ライセンス: zlib ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 日本語版の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - ゲーム制作の ご依頼: retrogaming@sebastiandine.com / For game development commissions: retrogaming@sebastiandine.com
-- 遊ぶ: https://emu.satoru.net/run/opensnake_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/opensnake_ja (8BIT-HUB)
 
 ## 中身
 
@@ -68,4 +68,4 @@ For game development commissions: retrogaming@sebastiandine.com
   It unpacks the RLE nametables (title, five stages, game over), replaces the English text with kana (Misaki font, `ja/kana8.json`)
   in unused tiles, repacks them (moved to free PRG space at $F000 when larger, via the `levelList` pointer table),
   and changes the tile numbers of the five PAUSE sprites to 「ポーズ」. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/opensnake_ja .
+- Play it at https://8bit-hub.satoru.net/run/opensnake_ja .

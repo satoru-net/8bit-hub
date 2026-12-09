@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 # RE-8 の AI 用 API (2026-12-09)。ログインは いらない。
 #   POST /api?a=check  本文 = プログラム → {"ok": true, "bytes": 機械語の バイト数} か {"ok": false, "error": "…", "line": 行}
-#   POST /api?a=tmp    本文 = プログラム (text/plain か JSON {"code": "..."}) → 変換できたら 24 時間 あずかって {"url": "https://emu.satoru.net/#t=ID", ...}
+#   POST /api?a=tmp    本文 = プログラム (text/plain か JSON {"code": "..."}) → 変換できたら 24 時間 あずかって {"url": "https://8bit-hub.satoru.net/#t=ID", ...}
 #   GET  /api?a=tmp&id=ID → {"code": "..."} (ページが #t= を 開く ときに 使う)
 # 変換は tools/check.js (ブラウザの ▶ 実行と 同じ fcjs.js)。あずかった ものは data/tmp/ (一覧には 出ない)。1 つの IP から 1 時間に 40 本まで
 import json, os, re, sys, time, secrets, subprocess, urllib.parse, fcntl
@@ -50,5 +50,5 @@ if a == 'tmp' and m == 'POST':
     if not c.get('ok'): out(c, '422 Unprocessable Entity')
     i = secrets.token_urlsafe(9)
     with open(T + '/' + i + '.js', 'w', encoding='utf-8') as f: f.write(code)
-    out({'ok': True, 'id': i, 'url': 'https://emu.satoru.net/#t=' + i, 'lines': code.count('\n') + 1, 'bytes': c.get('bytes'), 'expires_in': 86400})
+    out({'ok': True, 'id': i, 'url': 'https://8bit-hub.satoru.net/#t=' + i, 'lines': code.count('\n') + 1, 'bytes': c.get('bytes'), 'expires_in': 86400})
 out({'error': 'a=check か a=tmp を つかいます (/ai.txt を 見て ください)'}, '400 Bad Request')

@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# RE-8 (emu.satoru.net) の 同意 管理 (2026-12-09)。/admin/api で 呼ばれる (nginx が id/pw を 確かめて から 来る)
+# RE-8 (8bit-hub.satoru.net) の 同意 管理 (2026-12-09)。/admin/api で 呼ばれる (nginx が id/pw を 確かめて から 来る)
 #   GET  … 台帳 (data/catalog.json) と 同意の 記録 (data/consent.json) を 返す
 #   POST … 1 本の 同意の 記録を 書きかえ、公開する ファイルを pub/ に 作り直す
 # 公開するのは 同意が「ok」の ゲームだけ。nginx は /roms/・/thumb/・/card/ を まず pub/ から 探し、なければ id/pw を 求める
@@ -26,7 +26,7 @@ def jwrite(p, v):
     os.replace(t, p)
 
 
-CREDITS = """8BIT-HUB (emu.satoru.net) - Credits / クレジット
+CREDITS = """8BIT-HUB (8bit-hub.satoru.net) - Credits / クレジット
 
 Emulator: JSNES (Apache License 2.0) https://github.com/bfirsh/jsnes
 Singing voice / 歌声: つくよみちゃんUTAU音源 (CV.夢前黎) https://tyc.rei-yumesaki.net/

@@ -27,7 +27,7 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 
 ## タッチ (スマホ・タブレット、8BIT-HUB だけ)
 
-8BIT-HUB (emu.satoru.net) の 仮想の 部品を 使って、指でも あそべます。
+8BIT-HUB (8bit-hub.satoru.net) の 仮想の 部品を 使って、指でも あそべます。
 
 - 題の 画面で タップすると はじまる。指を 上下に なぞると 相手を えらぶ (24 ドット ごとに 1 つ)
 - 試合が はじまると 画面を 固定する (CPU の ときは 1 人用、2 PLAYERS は 左右 2 人用)。右上の ✕ で もとの ページに もどる。題に もどると 固定を やめる
@@ -110,7 +110,7 @@ It is not made by or affiliated with the author, and is published with the kind 
   both aim with a random ±16 px error and follow the (delayed) ball. HARD moves at 3 px/frame (same as a human) and predicts:
   3 frames after the ball starts heading toward it, it computes where the ball will reach the right edge (including wall bounces)
   and snaps there. Its aim error is picked from a 32-entry table: mostly within ±16 px, but 2 of 32 entries (+26, −30) are big enough to miss.
-- Touch (phones and tablets, 8BIT-HUB only): uses the virtual parts of 8BIT-HUB (emu.satoru.net).
+- Touch (phones and tablets, 8BIT-HUB only): uses the virtual parts of 8BIT-HUB (8bit-hub.satoru.net).
   On the title, a tap starts the game and sliding a finger up or down changes the choice (one step per 24 px).
   When a game starts the ROM asks the page to lock the screen (`touch.lock(1)` in the CPU modes, `touch.lock(2)` in 2 PLAYERS)
   and unlocks it on the title (`touch.lock(0)`); the ✕ at the top right also unlocks.

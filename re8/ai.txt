@@ -3,8 +3,8 @@
 これは、AI に RE-8 で動くゲームを正しく書いてもらうための資料です。
 RE-8 は 8 ビットのゲーム機のエミュレータです。JavaScript の小さな部分で書いたプログラムが、6502 の機械語（ROM）に変換されて、ゲーム機の中で動きます。
 JavaScript そのものは実行されません。ブラウザや Node.js の機能は使えません。使えるのは、この資料にある書き方だけです。
-動かす場所: https://emu.satoru.net/#make （エディタに貼って「▶ 実行」）
-英語版: https://emu.satoru.net/ai-en.txt
+動かす場所: https://8bit-hub.satoru.net/#make （エディタに貼って「▶ 実行」）
+英語版: https://8bit-hub.satoru.net/ai-en.txt
 
 ## 1. 必ず守ること
 
@@ -137,24 +137,24 @@ while (true) {
 
 プログラムを出したら、必ず次のリンクも出す。開くと「＋ 作る」の画面にプログラムが入り、利用者が「▶ 実行」をおすと動く。
 
-  https://emu.satoru.net/#c=（プログラム全体を URL エンコードしたもの）
+  https://8bit-hub.satoru.net/#c=（プログラム全体を URL エンコードしたもの）
 
 - 英数字、ひらがな、カタカナはそのまま。それ以外は全部 %XX にする。改行は %0A、スペースは %20。
   " は %22、# は %23、% は %25、& は %26、' は %27、( は %28、) は %29、+ は %2B、, は %2C、/ は %2F、
   : は %3A、; は %3B、< は %3C、= は %3D、> は %3E、? は %3F、[ は %5B、] は %5D、{ は %7B、} は %7D、| は %7C
-- 例: print(1, 1, "HI"); の 1 行 → https://emu.satoru.net/#c=print%281%2C%201%2C%20%22HI%22%29%3B
+- 例: print(1, 1, "HI"); の 1 行 → https://8bit-hub.satoru.net/#c=print%281%2C%201%2C%20%22HI%22%29%3B
 - リンクの中にスペースや改行がそのまま残っていないか、最後の行まで入っているかを確かめる。
 
 ### 別のやり方: API（シェルやコードで HTTP を送れるエージェントだけ。Claude Code など）
 
 確かめる（エラーがないか。ブラウザの「▶ 実行」と同じ変換）:
-  curl -X POST "https://emu.satoru.net/api?a=check" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  curl -X POST "https://8bit-hub.satoru.net/api?a=check" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
   返事: {"ok": true, "bytes": 機械語のバイト数}  か  {"ok": false, "error": "3 行目: …", "line": 3}
 
 あずける（24 時間。一覧には出ない。1 時間に 40 本まで。ログインはいらない）:
-  curl -X POST "https://emu.satoru.net/api?a=tmp" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
+  curl -X POST "https://8bit-hub.satoru.net/api?a=tmp" -H "Content-Type: text/plain; charset=utf-8" --data-binary @game.js
   本文は JSON の {"code": "..."} でもよい。
-  返事: {"ok": true, "id": "...", "url": "https://emu.satoru.net/#t=...", "bytes": …, "expires_in": 86400}
+  返事: {"ok": true, "id": "...", "url": "https://8bit-hub.satoru.net/#t=...", "bytes": …, "expires_in": 86400}
   エラーがあるとあずからず、{"ok": false, "error": "…", "line": …} が返る。直してもう一度送る。
 
 - 返事の url をそのまま利用者に出す。url を自分で作らない。

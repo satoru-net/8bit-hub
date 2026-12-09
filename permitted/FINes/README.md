@@ -7,7 +7,7 @@ NES の 水そう ゲーム **FINes** を、かなの 日本語に した 版で
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者に よると、この ゲームは まだ とちゅう (完成して いない) です。
-- 遊ぶ: https://emu.satoru.net/run/fines_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/fines_ja (8BIT-HUB)
 
 ## 中身
 
@@ -95,4 +95,4 @@ Copyright (c) 2021 Adam Gastineau. See `LICENSE`.
   「にほんごばん (ひこうしき)」, padded with a delay to the exact original cycle count (code in free PRG space at $F700).
   The FINes logo, "NESDev Comp 2021 Edition", "Music by Erithe", the big "fin" game-over logo
   and simple English words (Page, Day, Back, H:, CO2:) stay in English. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/fines_ja .
+- Play it at https://8bit-hub.satoru.net/run/fines_ja .

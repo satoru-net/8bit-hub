@@ -7,7 +7,7 @@ NES の 犬を なでる パーティーゲーム **Petris** に、かなの 日
   - ライセンス: MIT ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者の Mark さんは、GitHub の プルリクエストで 訳を 元の リポジトリに 置く ことも できると 言って くれました。出すか どうかは あとで 決めます (まだ 出して いません)。
-- 遊ぶ: https://emu.satoru.net/run/petris_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/petris_ja (8BIT-HUB)
 
 ## 中身
 
@@ -61,4 +61,4 @@ Mark also offered to host a translation in the original repository through a Git
   chained after load_copyright / clear_copyright writes and clears 「にほんごばん (ひこうしき)」 on the title screen
   (cleared in the same vblank as the original, so frame timing is unchanged; no RAM used).
   "Press A!" and "Player ? wins!" stay in English (easy words), as do the logo and the copyright line. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/petris_ja .
+- Play it at https://8bit-hub.satoru.net/run/petris_ja .

@@ -8,7 +8,7 @@ NES の 落ち物 アクション **Gruniożerca** の ポーランド語の 文
   - おんがく: **Ozzed** さん。ライセンスは CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)。
     この 日本語版でも おんがくの データは 1 バイトも 変えて いません
 - この 日本語版は、リポジトリ (arhneu/gruniozerca) の 持ち主 **Arkadiusz Kamiński** さんから 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/gruniozerca_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/gruniozerca_ja (8BIT-HUB)
 
 ## 中身
 
@@ -78,4 +78,4 @@ This is an unofficial translation, made with permission from Arkadiusz Kamiński
   The title nametable gets 「にほんごばん (ひこうしき)」; the big "NOWY GRUNIOREKORD" banner becomes big outlined kana 「しんきろく!」;
   the "MLEM!" speech bubble sprite is redrawn as 「ペロッ!」. Kana (Misaki font, `ja/kana8.json`) go into unused tiles from $B1.
   The logo, names, "CC BY-SA 3.0" and simple English (PRESS START, HI-SCORE, GAME OVER) are kept. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/gruniozerca_ja .
+- Play it at https://8bit-hub.satoru.net/run/gruniozerca_ja .

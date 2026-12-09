@@ -7,7 +7,7 @@ NES の ピンポン ゲーム **openNES Pong** を、かなの 日本語に し
   - ライセンス: zlib ライセンス (`LICENSE`)
 - この 日本語版は、作者から 2026-12-09 に メールで 日本語版の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - ゲーム制作の ご依頼: retrogaming@sebastiandine.com / For game development commissions: retrogaming@sebastiandine.com
-- 遊ぶ: https://emu.satoru.net/run/openpong_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/openpong_ja (8BIT-HUB)
 
 ## 中身
 
@@ -65,4 +65,4 @@ For game development commissions: retrogaming@sebastiandine.com
 - `ja/openpong_ja.py` patches the original ROM into the Japanese one: `python3 ja/openpong_ja.py ja/openpong_ja.nes`.
   It unpacks the RLE nametables (title, game, win screen), replaces the English text with kana (Misaki font, `ja/kana8.json`)
   in unused background tiles, and repacks them (moved to free PRG space at $F000 when larger). Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/openpong_ja .
+- Play it at https://8bit-hub.satoru.net/run/openpong_ja .

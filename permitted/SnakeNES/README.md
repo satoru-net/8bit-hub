@@ -7,7 +7,7 @@ NES の ヘビの ゲーム **Snake NES** に、かなの 日本語を 足した
   - ライセンス: BSD 3 条項 ライセンス (`LICENSE`、元の `COPYING` と 同じ もの)
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました (BSD の 決まりを 守れば 自由に して よい、との こと)。
   元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/mibisnake_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/mibisnake_ja (8BIT-HUB)
 
 ## 中身
 
@@ -65,4 +65,4 @@ Copyright (c) 2024 Mibi88. Redistributions must keep the copyright notice, the l
   The "v.1.1" string is moved to free PRG space ($8500) and extended with spaces and 「にほんごばん (ひこうしき)」, so the title note is written
   in the same buffer flush as before (same frame count). Kana glyphs (Misaki font, `ja/kana8.json`) go into unused tiles $83–.
   "SNAKE", "Score:", "GAME OVER", "(c) Mibi88" and "v.1.1" stay as they are. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/mibisnake_ja .
+- Play it at https://8bit-hub.satoru.net/run/mibisnake_ja .

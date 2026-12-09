@@ -7,7 +7,7 @@ NES の めいろの アクション **Linear Collision** (Photon in a Gauntlet 
   - ライセンス: GNU GPL v3 (`LICENSE`)
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - GPL v3 なので、日本語版の ソース (`ja/source/`) も いっしょに 置いて います。日本語版も GPL v3 です。
-- 遊ぶ: https://emu.satoru.net/run/linearcollision_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/linearcollision_ja (8BIT-HUB)
 
 ## 中身
 
@@ -76,4 +76,4 @@ The Japanese version is also licensed under the GNU GPL v3.
 - `ja/linearcollision_ja.py` makes the same ROM by patching the original: `python3 ja/linearcollision_ja.py ja/linearcollision_ja.nes`.
 - Translated: the subtitle, "PRESS START..." and an added 「にほんごばん (ひこうしき)」 line. The logo, the copyright line, the Comprosoft intro,
   LEVEL, TIME and READY stay as they are. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/linearcollision_ja .
+- Play it at https://8bit-hub.satoru.net/run/linearcollision_ja .

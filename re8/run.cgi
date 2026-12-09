@@ -1,11 +1,11 @@
 #!/usr/bin/python3
-# RE-8 (実験): emu.satoru.net/run/ID の ページ。index.html に、その ゲームの 名前・説明・カードの 絵 (card/ID.png) を 入れて 返す
+# RE-8 (実験): 8bit-hub.satoru.net/run/ID の ページ。index.html に、その ゲームの 名前・説明・カードの 絵 (card/ID.png) を 入れて 返す
 # (X や LINE などの カードは JavaScript を 動かさないので、サーバーで 入れる。ゲームの 一覧は pub/list.json = 同意を 得た ものだけ)
 import html, json, os, re, sys
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-U = 'https://emu.satoru.net/'
+U = 'https://8bit-hub.satoru.net/'
 
 
 def send(body, status='200 OK'):

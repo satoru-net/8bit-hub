@@ -6,7 +6,7 @@ NES の アクション ゲーム **Twin Dragons** (しさくばん / prototype)
   - ソース: https://github.com/Garydos/twin-dragons-nes
   - ライセンス: プログラムは zlib ライセンス (`LICENSE`)。絵・音楽などの ライセンスは 下を 見て ください
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
-- 遊ぶ: https://emu.satoru.net/run/twindragons_ja (8BIT-HUB)
+- 遊ぶ: https://8bit-hub.satoru.net/run/twindragons_ja (8BIT-HUB)
 
 ## 中身
 
@@ -67,4 +67,4 @@ This is an unofficial translation, made with the author's permission (by email, 
 - `ja/twindragons_ja.py` patches the original ROM into the Japanese one: `python3 ja/twindragons_ja.py ja/twindragons_ja.nes`.
   It rewrites the title screen (the per-character write code is replaced by a small table-driven loop), changes "LEVEL" to "ステージ",
   and puts the kana glyphs (Misaki font, `ja/kana8.json`) into unused background tiles. Gameplay is unchanged.
-- Play it at https://emu.satoru.net/run/twindragons_ja .
+- Play it at https://8bit-hub.satoru.net/run/twindragons_ja .
