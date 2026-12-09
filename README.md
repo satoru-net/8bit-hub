@@ -93,3 +93,5 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `permitted/TwinDragons/` | Twin Dragons (試作版)。作者は Antonio Montes さん ([Garydos](https://github.com/Garydos/twin-dragons-nes)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
 | `permitted/Vaadivasal/` | Vaadivasal。作者は Dinesh Richard さん ([simulatedsphere.com](https://simulatedsphere.com)、[GitHub](https://github.com/DineshRichard/Vaadivasal-NES)、MIT)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
 | `permitted/TableTennis/` | 8-Bit Table Tennis。作者は Michael Billington さん ([GitHub](https://github.com/mike42/8bit-table-tennis)、MIT)。`original/` に 作者の 元の ソースと ROM、`cpu/` に 1 人で 遊べる CPU 対戦の 改造版 (非公式、作者に 確認中) |
+| `permitted/Dushlan/` | Dúshlán。作者は Peter McQuillan さん ([GitHub](https://github.com/soiaf/Dushlan)、BSD 3 条項)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
+| `permitted/OpenNESPong/`・`OpenNESSnake/`・`OpenNESBreakout/` | openNES の 3 本。作者は Sebastian Dine さん ([GitHub](https://github.com/sebastiandine)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり)。ゲーム制作の ご依頼: retrogaming@sebastiandine.com |
