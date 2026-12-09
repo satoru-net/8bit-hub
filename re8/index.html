@@ -38,6 +38,7 @@
   #games button::after, button.flycart::after { content: ""; position: absolute; left: 7%; right: 7%; top: 0; margin-top: 74%; height: 0; padding-top: 6%; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0)), var(--c); filter: brightness(.7); border: 1px solid rgba(0,0,0,.6); border-top: 0; border-radius: 0 0 3px 3px; box-sizing: border-box; }
   #games button img, button.flycart img { position: relative; z-index: 1; width: 78%; margin: 10% 11% 0; height: auto; aspect-ratio: 4 / 3; object-fit: cover; box-sizing: border-box; border: 2px solid #f4efe2; border-radius: 2px; image-rendering: pixelated; background: #000; box-shadow: 0 0 0 1px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.2); }
   #games button span { display: block; margin-top: 17%; padding: 0 2px; font-weight: 700; }
+  #games button span .jav { font-size: .78em; font-weight: 400; opacity: .85; }
   #games button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
   #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
   button.tmpcart { position: fixed; z-index: 59; opacity: 0; pointer-events: none; margin: 0; padding: 0; border: 0; }
@@ -603,7 +604,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '804011';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '804325';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide(); pauseSet(false);
@@ -767,6 +768,7 @@ const addGames = (html, how, priv) => { const t = document.createElement('div');
   [...t.children].forEach(b => { if (have.has(b.dataset.rom)) return; if (priv) b.dataset.priv = '1'; colorCart(b); $('games').appendChild(b); }); Object.assign(HOWTO, how); };
 async function loadGames() { try { const r = await fetch('list.json', { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); addGames(d.html, d.howto, false); } } catch (_) {}
   if (/(^\?|&)all(=|&|$)/.test(location.search) || localStorage.getItem('re8-admin') === '1') { try { const r = await fetch('admin/api', { cache: 'no-store' }); if (!r.ok) localStorage.removeItem('re8-admin'); else { const d = await r.json(); for (const g of d.catalog.games) addGames(g.html, { [g.id]: g.howto }, true); localStorage.setItem('re8-admin', '1'); } } catch (_) {} }
+  document.querySelectorAll('#games button[data-ja] span').forEach(x => { if (!x.querySelector('.jav')) x.innerHTML = x.innerHTML.replace(/ (日本語版|Japanese ver\.)/, ' <small class="jav">$1</small>'); });   // 「日本語版」は 少し 小さく
   document.querySelector('#gsort button[aria-pressed=true]').click(); countTabs(); showGenre(curGenre); const any = !!document.querySelector('#games button'); $('gnone').hidden = !!document.querySelector('#games button:not([data-own])'); $('gtabs').hidden = $('gsort').hidden = !any; }
 // AI などが 作った リンク: #c=プログラム (URL エンコード) か #t=ID (/api に 24 時間 あずけた もの)。作る に 入れて、▶ 実行で 動く
 async function openLink() { const h = location.hash; let code = null;
