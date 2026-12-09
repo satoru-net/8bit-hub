@@ -90,3 +90,5 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | フォルダ | 中身 |
 |---|---|
 | `permitted/GhostsAndGraves/` | Ghosts And Graves。作者は [Anthony Bongers さん](https://bongers.ca/) ([GitHub](https://github.com/AnthonyBongers/GhostsAndGraves)、The Unlicense)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) の ROM と 作る スクリプト |
+| `permitted/TwinDragons/` | Twin Dragons (試作版)。作者は Antonio Montes さん ([Garydos](https://github.com/Garydos/twin-dragons-nes)、zlib)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |
+| `permitted/Vaadivasal/` | Vaadivasal。作者は Dinesh Richard さん ([simulatedsphere.com](https://simulatedsphere.com)、[GitHub](https://github.com/DineshRichard/Vaadivasal-NES)、MIT)。`original/` に 作者の 元の ソースと ROM、`ja/` に 日本語版 (非公式、作者の 許可 あり) |

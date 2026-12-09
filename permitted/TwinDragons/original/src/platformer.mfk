@@ -1,0 +1,435 @@
+const byte right_screen_limit = $EF
+const byte left_screen_limit = $08
+const byte up_screen_limit = $18
+const byte down_screen_limit = $D0
+volatile byte scroll_speed
+volatile bool reset_level
+volatile byte current_level
+volatile byte next_level
+
+//flag that indicates if the new frame is ready
+volatile bool new_frame
+//flag that indicates if game is paused
+volatile bool paused
+volatile byte pause_timer
+
+volatile word previous_column
+
+const byte player_width = 15 //width in pixels
+const byte player_height = 16 //height in pixels
+
+Player player1
+
+void init_player1(byte x, byte y) {
+    player1.pos.x = x
+    player1.pos.y = y
+    player1.pos.width = player_width
+    player1.pos.height = player_height
+    player1.xfrac = 0
+    player1.yfrac = 0
+    player1.xvel = 0
+    player1.yvel = 0
+    player1.xaccel = 0
+    player1.yaccel = 0
+    player1.xspeed = 6
+    player1.on_ground = false
+    player1.jumping = false
+    player1.can_jump = true
+    player1.anim.anim_frame = 0
+    player1.anim.anim_num = 0
+    player1.anim.frame_timer = 0
+    player1.mirroring = true
+    player1.controllable = true
+    player1.health = 3
+    player1.invincible = false
+    player1.invincibility_timer = 0
+    player1.attack_timer = 0
+}
+
+void init_spawner_flags() {
+    byte i
+    
+    for i,0,until,32 {
+        spawner_flags[i] = 0
+    }
+}
+
+void game_logic() {
+    //game logic goes here
+    read_joy1()
+    if input_start != 0 && pause_timer >= $20{
+        FamiToneMusicPause(1)
+        FamiToneSfxPlay(3,FT_SFX_CH0)
+        pause_timer = 0
+        paused = true
+        return
+    }
+    spawn_enemies()
+    if player1.health == 0 {
+        player1.invincible = false_macro()
+        player1.controllable = false_macro()
+        player1.invincibility_timer += 1
+        if player1.invincibility_timer == 1 {
+            FamiToneMusicStop()
+            FamiToneSfxPlay(12,FT_SFX_CH0)
+        }
+        if player1.invincibility_timer >= $A0 {
+            reset_level = true
+            return
+        }
+    }
+    handle_player_input()
+    cap_player_vel()
+    check_player_collis_and_update_loc(pointer.Player(player1.addr))
+    apply_player_frict()
+    update_player_timers()
+    update_enemies()
+    prepare_scrolling()
+    //get the old sprites off the screen
+    clear_stacks()
+    handle_player_anim(pointer.Player(player1.addr))
+    handle_enemy_anims()
+    //handle some scrolling stuff here so that NMI doesn't get clogged
+    if scrolling_right{
+        update_scroll_right()
+    }
+    if scrolling_left {
+        update_scroll_left()
+    }
+}
+
+inline void update_player_timers() {
+    if player1.invincible && player1.health > 0 {
+        player1.invincibility_timer += 1
+        if player1.invincibility_timer >= $40 {
+            player1.invincibility_timer = 0
+            player1.invincible = false
+        }
+    }
+    if pause_timer < $20 {
+        pause_timer += 1
+    }
+}
+
+inline void spawn_enemies() {
+    byte index
+    byte xloc
+    
+    set_next_column()
+    if scrolling_right {
+        next_column += 30 //align it to the right of the screen
+        xloc = spawn_x_loc_right
+    }
+    else if scrolling_left {
+        next_column += 3 //align it to just off the left side of the screen
+        //we have to add by 4 because of the clipping on the left side of the screen,
+        //we don't want to spawn enemies to the left of it
+        xloc = spawn_x_loc_left
+    }
+    if next_column != previous_column && current_enemy_count < max_enemies && (scrolling_left || scrolling_right){
+        index = binary_search_word(pointer.word(spawn_column_locations), num_spawn_locations, next_column)
+        if binary_search_success && spawner_flags[index] == 0 {
+            spawn_enemy(spawn_info[index].hi,xloc,spawn_info[index].lo, index)
+            spawner_flags[index] = 1
+        }
+        binary_search_success = false
+    }
+
+    previous_column = next_column
+}
+
+inline void handle_scrolling() {
+    //either scrolling right or have a column to finish drawing
+    if scrolling_right || (previous_scroll == 0 && draw_counter > 0) {
+        right_metatile_scroll()
+        
+        previous_scroll = 0
+    }
+    //either scrolling left or have a column to finish drawing
+    else if scrolling_left || (previous_scroll == 1 && draw_counter > 0) {
+        left_metatile_scroll()
+    
+        previous_scroll = 1
+    }
+}
+
+macro void playerx_apply_accel() {
+    if (player1.xaccel >> 2) < player1.xspeed {
+        //if we're less than the maximum acceleration,
+        //then continually add acceleration
+        player1.xaccel += 1
+    }
+    else {
+        //if we're equal to or grater than the maximum
+        //acceleration, then clamp it to the max
+        player1.xaccel = player1.xspeed << 2
+    }
+}
+
+macro void playery_apply_gravity() {
+    player1.yaccel = player_gravity_accel
+    player1.yvel += player1.yaccel
+    player1.jumping = false
+}
+
+inline void handle_player_dash_and_attack() {
+    if input_b != 0 {
+        // player1.xspeed = 7
+        if player1.attack_timer < $18 {
+            if player1.attack_timer == 0 {
+                FamiToneSfxPlay(6,FT_SFX_CH0)
+            }
+            player_attack()
+            switch_anim(pointer.Anim(player1.anim.addr), 2, true)
+        }
+        player1.attack_timer += 1
+        if player1.attack_timer > $18 {
+            player1.attack_timer = $18
+        }
+    }
+    else {
+        if player1.attack_timer > 0 {
+            player1.attack_timer = 0
+        }
+        // player1.xspeed = 5
+    }
+}
+
+inline void handle_player_x_input() {
+    if input_dx > 0 {
+        player1.mirroring = true
+        switch_anim(pointer.Anim(player1.anim.addr),1, false)
+        if player1.pos.x < right_screen_limit {
+            playerx_apply_accel()
+            player1.xvel += (player1.xaccel >> 2)
+        }
+    }
+    else if input_dx < 0 {
+        player1.mirroring = false
+        switch_anim(pointer.Anim(player1.anim.addr),1, false)
+        if player1.pos.x > left_screen_limit {
+            playerx_apply_accel()
+            player1.xvel -= (player1.xaccel >> 2)
+        }
+    }
+    else {
+        scrolling_left = false
+        scrolling_right = false
+        player1.xaccel = 0
+        switch_anim(pointer.Anim(player1.anim.addr),0, true)
+    }
+}
+
+inline void handle_player_y_input() {
+    if input_a != 0 {
+        if player1.can_jump {
+            player1.yvel = 0
+            player1.yaccel = 8
+            player1.jumping = true
+            player1.can_jump = false
+            FamiToneSfxPlay(10,FT_SFX_CH0)
+        }
+        if player1.yaccel < 24 && player1.jumping {
+            player1.yaccel += 2
+            player1.yvel -= (player1.yaccel >> 2)
+        }
+        else {
+            playery_apply_gravity()
+        }
+    }
+    else {
+        playery_apply_gravity()
+        if player1.on_ground {
+            player1.can_jump = true
+            player1.jumping = false
+        }
+    }
+}
+
+void handle_player_input() {
+    read_joy1()
+
+    if player1.controllable {
+        handle_player_x_input()
+        handle_player_y_input()
+        handle_player_dash_and_attack()
+    }
+    else {
+        if player1.on_ground && player1.yvel == 0{
+            player1.xvel = 0
+            player1.xaccel = 0
+            player1.controllable = true
+        }
+        else {
+            if player1.xaccel < 0 {
+                if player1.xvel > player_max_xvel_neg {
+                    player1.xvel += player1.xaccel
+                }
+                else {
+                    player1.xvel = player_max_xvel_neg
+                }
+            }
+            else {
+                if player1.xvel < player_max_xvel {
+                    player1.xvel += player1.xaccel
+                }
+                else {
+                    player1.xvel = player_max_xvel
+                }
+            }
+            playery_apply_gravity()
+        }
+    }
+}
+
+inline void cap_player_vel() {
+    //cap velocity
+    if player1.xvel >= player_max_xvel {
+        player1.xvel = player_max_xvel
+        player1.xfrac = 0
+    }
+    if player1.xvel <= player_max_xvel_neg {
+        player1.xvel = player_max_xvel_neg
+        player1.xfrac = 0
+    }    
+    
+    if player1.yvel >= player_max_yvel {
+        player1.yvel = player_max_yvel
+        player1.yfrac = 0
+    }
+    if player1.yvel <= player_max_yvel_neg {
+        player1.yvel = player_max_yvel_neg
+        player1.yfrac = 0
+    }
+}
+
+inline void apply_player_frict() {
+    //apply friction
+    if player1.xvel < 0 {
+        player1.xvel += player_x_friction
+        if player1.xvel > 0 {
+            player1.xvel = 0
+        }
+    }
+    else if player1.xvel > 0 {
+        player1.xvel -= player_x_friction
+        if player1.xvel < 0 {
+            player1.xvel = 0
+        }
+    }
+}
+
+void player_attack() {
+    byte i
+    byte x
+    byte y
+    byte width
+    byte height
+    pointer.Enemy enemy_ptr
+    
+    width = 8
+    height = 8
+    y = player1.pos.y
+    if player1.mirroring {
+        x = player1.pos.x + player1.pos.width
+    }
+    else {
+        x = player1.pos.x - width
+    }
+    
+    for i,0,until,current_enemy_count {
+        enemy_ptr = pointer.Enemy(enemy_heap[current_enemies[i]].addr)
+        
+        if box_collis_check(x,y,width,height,enemy_ptr->pos.x,enemy_ptr->pos.y,enemy_ptr->pos.width,enemy_ptr->pos.height) {
+            hit_enemy(enemy_ptr)
+        }
+    }
+    clear_enemy_remove_queue() //clear any enemies that immediately died
+}
+
+inline void prepare_scrolling() {
+    //prepare the scrolling info for the next frame
+    //based on the player's movements
+    if player1.pos.x > scroll_right_boundary && not(current_screen == max_screen && xscroll == 0) {
+        //update the position of the screen sprites
+        scroll_speed = player1.pos.x - scroll_right_boundary
+        //fix scroll_speed so that we never overshoot the right scroll limit
+        if current_screen == (max_screen-1) && (scroll_speed + xscroll) < xscroll {
+            scroll_speed = ($FF - xscroll) + 1
+        }
+        player1.pos.x -= scroll_speed
+        scroll_speed = flip_sign(scroll_speed)
+        prepare_other_scrolling(scroll_speed)
+        scroll_speed = flip_sign(scroll_speed)
+        //scroll the screen as well
+        scrolling_right = true
+        scrolling_left = false
+        }
+    else if player1.pos.x < scroll_left_boundary && not(current_screen == 0 && xscroll == 0) {
+        //update the position of the screen sprites
+        scroll_speed = scroll_left_boundary - player1.pos.x
+        //fix scroll_speed so that we never overshoot the left scroll limit
+        if current_screen == 0 && (xscroll - scroll_speed) > xscroll {
+            scroll_speed = xscroll
+        }
+        //set screen scroll left limit
+        player1.pos.x += scroll_speed
+        prepare_other_scrolling(scroll_speed)
+        //scroll the screen as well
+        scrolling_right = false
+        scrolling_left = true
+    }
+    else {
+        scrolling_left = false
+        scrolling_right = false
+    }
+    snap_player_pos_limits()
+    snap_other_pos_limits()
+}
+
+inline void prepare_other_scrolling(sbyte scroll_speed_signed) {
+    prepare_enemy_scroll(scroll_speed_signed)
+}
+
+inline void snap_other_pos_limits() {
+    snap_enemy_limits()
+}
+
+inline void snap_player_pos_limits() {
+    //snap the player back to the playable area of the screen
+    if player1.pos.x > right_screen_limit {
+        player1.pos.x = right_screen_limit
+    }
+    if player1.pos.x < left_screen_limit {
+        player1.pos.x = left_screen_limit
+    }
+    if player1.pos.y > $ef {
+        player1.pos.y = $ef
+    }
+    if player1.pos.y < up_screen_limit {
+        player1.pos.y = up_screen_limit
+    }
+}
+
+void player_hit(byte amount, byte xcoord) {
+    if not(player1.invincible) {
+        if player1.health != 0 {
+            player1.invincible = true
+            player1.invincibility_timer = 0
+            player1.controllable = false
+            if xcoord < player1.pos.x {
+                player1.xaccel = 8
+            }
+            else {
+                player1.xaccel = -8
+            }
+            player1.yvel = -20
+            FamiToneSfxPlay(24,FT_SFX_CH0)
+        }
+        player1.health -= amount
+        if player1.health < 0 {
+            player1.health = 0
+        }
+        switch_anim(pointer.Anim(player1.anim.addr), 3, true)
+    }
+}
