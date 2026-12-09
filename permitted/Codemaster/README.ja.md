@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります (`LICENSE`)。8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります ([`LICENSE`](LICENSE))。8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。
 
 NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語を 足した 版です。
 
@@ -19,7 +19,7 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
 
 - [https://github.com/DanielVukelich/Codemaster-NES-homebrew/tree/db5405b2860af7f6238dca13f398c505f4a4529d](https://github.com/DanielVukelich/Codemaster-NES-homebrew/tree/db5405b2860af7f6238dca13f398c505f4a4529d) (使った 版。2016-12-28)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/DanielVukelich/Codemaster-NES-homebrew original
@@ -27,15 +27,15 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
 
 ## 中身
 
-ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM は 作者の ソースの `Game/ROM/` に 入って います。上の とおり `original/` を 用意すると、下の「作り方」で 日本語版を 作れます。
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM は 作者の ソースの `Game/ROM/` に 入って います。上の とおり [`original/`](original/) を 用意すると、下の「作り方」で 日本語版を 作れます。
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `db5405b2860af7f6238dca13f398c505f4a4529d`、2016-12-28) |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `db5405b2860af7f6238dca13f398c505f4a4529d`、2016-12-28) |
 | `original/Game/ROM/CodeMaster_Main.nes` | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ、md5 `d13ce58d2b18b1fe2040658a80a9d436`) |
 | `ja/codemaster_ja.nes` | 日本語版の ROM (md5 `478266e3d662b31e35f25683ee7ca80d`) |
-| `ja/codemaster_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/codemaster_ja.py`](ja/codemaster_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -69,5 +69,5 @@ python3 ja/codemaster_ja.py ja/codemaster_ja.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **GNU GPL v3** です (`LICENSE`)。この 日本語版の スクリプトと ROM も GPL v3 です。
+元の ゲームと 同じ **GNU GPL v3** です ([`LICENSE`](LICENSE))。この 日本語版の スクリプトと ROM も GPL v3 です。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
