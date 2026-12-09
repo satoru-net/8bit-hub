@@ -2,6 +2,9 @@
 
 [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
+> **本体は gitcode** ( https://git.satoru.net/emu-bit8-game/source/ ) です。GitHub ( https://github.com/satoru-net/8bit-hub ) は 自動で 同じ 中身に なる コピー です。
+> The main repository is on gitcode; the GitHub repository is an automatic mirror.
+
 RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
 プログラムは JavaScript (使える ものを しぼった もの) で 書き、RE-8 の コンパイラが 6502 の 機械語の ROM に します。
 書いた プログラムは かならず ゲーム機の 中で 動きます。ページで そのまま JavaScript を 動かす ことは ありません。
