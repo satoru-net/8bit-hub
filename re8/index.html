@@ -439,8 +439,10 @@ const PHOTO = (() => {
     const img = await bmp(photo), sc = Math.min(1, 1600 / Math.max(img.width, img.height));
     const w = Math.max(320, Math.round(img.width * sc / 8) * 8), h = Math.round(img.height * w / img.width), c = document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
-    return jpeg(c, rom);
+    return both(c, g, rom);
   }
+  // JPEG は もよう つき。PNG は もよう なしで 色の いちばん 下の けたに かくす (入りきらない ときは 作らない)
+  async function both(c, g, rom) { const jpg = await jpeg(c, rom), fits = (12 + rom.length) * 8 <= c.width * c.height * 3; return { jpg, png: fits ? () => hide(c, g, rom) : null }; }
   function hide(c, g, rom) {
     const head = new Uint8Array(12), all = new Uint8Array(12 + rom.length), w = c.width, h = c.height;
     head.set([0x52, 0x45, 0x38, 0x50]); new DataView(head.buffer).setUint32(4, rom.length); new DataView(head.buffer).setUint32(8, crc(rom)); all.set(head); all.set(rom, 12);
@@ -540,13 +542,13 @@ const PHOTO = (() => {
     g.fillStyle = '#fff'; g.font = 'bold 30px "Zen Maru Gothic", "Hiragino Maru Gothic ProN", sans-serif'; g.textBaseline = 'middle';
     let t = title; while (g.measureText(t).width > lw - 110 && t.length > 1) t = t.slice(0, -1); if (t !== title) t += '…'; g.fillText(t, lx + 18, ly + lh - 29);
     g.fillStyle = '#ffd23f'; g.font = 'bold 22px sans-serif'; g.textAlign = 'right'; g.fillText('RE-8', lx + lw - 16, ly + lh - 29); g.textAlign = 'left';
-    return jpeg(c, rom);
+    return both(c, g, rom);
   }
   return { make, take, cart };
 })();
 // 保存: 画面の 上に 窓を 出して 絵を 見せる。「写真に 保存」(共有メニューの「画像を 保存」) か、絵の 長押し、ダウンロード で 保存
-function saveBlob(b, name, what) {
-  const file = new File([b], name + '.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(b);
+function saveBlob(r, name, what) {
+  const b = r.jpg, file = new File([b], name + '.jpg', { type: 'image/jpeg' }), url = URL.createObjectURL(b);
   const dl = () => { const a = document.createElement('a'); a.href = url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); };
   const can = navigator.canShare && navigator.canShare({ files: [file] });
   const w = document.createElement('div'); w.id = 'savewin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-label', what + 'を 保存');
@@ -556,7 +558,13 @@ function saveBlob(b, name, what) {
   const close = () => { w.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
   const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.onclick = f; w.querySelector('.swb').appendChild(x); return x; };
   if (can) btn('📷 写真に 保存', () => navigator.share({ files: [file] }).catch(() => {}));
-  btn('ダウンロード', dl); btn('とじる', close).className = 'swc';
+  btn('ダウンロード', dl);
+  // PNG (もよう なし): 見た目は 絵 だけ。JPEG に 作り直されると 読めない
+  if (r.png) btn('PNG (もよう なし)', async () => { const pb = await r.png(), pf = new File([pb], name + '.png', { type: 'image/png' });
+    w.querySelector('img').src = URL.createObjectURL(pb); w.querySelector('p').textContent = 'PNG (もよう なし) に しました (' + Math.round(pb.size / 1024) + ' KB)。色の いちばん 下の けたに ROM が かくれて います。JPEG に 作り直されると 読めなく なります。';
+    if (navigator.canShare && navigator.canShare({ files: [pf] })) navigator.share({ files: [pf] }).catch(() => {});
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(pb); a.download = pf.name; document.body.appendChild(a); a.click(); a.remove(); } });
+  btn('とじる', close).className = 'swc';
   w.onclick = e => { if (e.target === w) close(); };
   document.body.appendChild(w); $('err').textContent = '';
 }
