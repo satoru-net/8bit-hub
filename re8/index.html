@@ -40,7 +40,7 @@
   #games button span { display: block; margin-top: 17%; padding: 0 2px; font-weight: 700; }
   #games button span .jav { font-size: .78em; font-weight: 400; opacity: .85; }
   #games button.cur { outline: 2px solid #ffd23f; outline-offset: 3px; }
-  #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 1px 5px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg); }
+  #games button[data-ja] span::before { content: "日本語版"; position: absolute; z-index: 2; top: 2px; left: -4px; padding: 0 4px; border-radius: 3px; background: #ffd23f; color: #000; font-size: 9px; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px rgba(0,0,0,.6); transform: rotate(-6deg) scale(.7); transform-origin: left top; }
   button.tmpcart { position: fixed; z-index: 59; opacity: 0; pointer-events: none; margin: 0; padding: 0; border: 0; }
   button.flycart { position: fixed; z-index: 60; margin: 0; pointer-events: none; transform-origin: 0 0; will-change: transform; }
   .tvfx { position: absolute; z-index: 59; overflow: hidden; border-radius: 6px; background: #000; pointer-events: none; } .tvfx canvas { display: block; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; image-rendering: pixelated; } .tvfx div { position: absolute; box-shadow: 0 0 0 9999px #000, 0 0 14px 4px rgba(255,255,255,.7); }
@@ -604,7 +604,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '804325';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '805022';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 function runRom(rom, label, isProg) {
   tapHide(); pauseSet(false);
