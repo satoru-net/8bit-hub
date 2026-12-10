@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=b3082bd5">
+<link rel="stylesheet" href="/theme-fc.css?v=74af551c">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '876095';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '876205';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -912,7 +912,7 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
 { const gt = $('gtabs'), w = document.createElement('div'), cat = document.createElement('button'); w.id = 'gcatw'; cat.type = 'button'; cat.id = 'gcat'; cat.setAttribute('aria-haspopup', 'true'); cat.setAttribute('aria-expanded', 'false');
   gt.before(w); w.append(cat, gt); gt.classList.add('dd');
   const set = o => { gt.classList.toggle('open', o); cat.setAttribute('aria-expanded', String(o)); };
-  const draw = () => { const s = gt.querySelector('button[aria-selected=true]') || gt.querySelector('button'); w.hidden = gt.hidden; if (s) { const h = s.innerHTML + '<b class="cv" aria-hidden="true">▼</b>'; if (cat.innerHTML !== h) cat.innerHTML = h; } };
+  const draw = () => { const s = gt.querySelector('button[aria-selected=true]') || gt.querySelector('button'); w.hidden = gt.hidden; if (s) { cat.dataset.g = s.dataset.g; const h = s.innerHTML + '<b class="cv" aria-hidden="true">▼</b>'; if (cat.innerHTML !== h) cat.innerHTML = h; } };
   new MutationObserver(draw).observe(gt, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-selected', 'hidden'] }); draw();
   cat.onclick = e => { e.stopPropagation(); set(!gt.classList.contains('open')); };
   gt.addEventListener('click', () => set(false));
