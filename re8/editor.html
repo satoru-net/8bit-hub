@@ -40,7 +40,7 @@
   .tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; } .tabs button { font-size: 12px; padding: 2px 8px; }
   #code { width: 100%; min-height: 360px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; resize: vertical; }
   #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
-  #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; }
+  #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; } .mvwarn { font-size: 12px; margin-top: 4px; color: #b3261e; }
   #nbrow select { font: inherit; max-width: 7.5em; }
   #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
   #help code { background: #fffdf6; padding: 0 3px; border-radius: 3px; }
@@ -112,6 +112,7 @@
           <label id="mvspl"><span data-t>速さ</span> <select id="mvsp"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
           <label id="mvjl"><span data-t>ジャンプ</span> <select id="mvj"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
         <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。</div>
+        <div class="mvwarn" id="mvwarn" hidden data-t>⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。</div>
       </div>
       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       <div id="codeerr"></div>
@@ -210,7 +211,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', 'なし': 'none' };
+  'となりの シーン:': 'Next scenes:', '⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。': '⚠ The script also moves this sprite (this.x = / this.y = / Key.isDown lines). If it does not move right, delete those lines.', 'なし': 'none' };
 const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth']
   : ['なし (スクリプトで 動かす)', '十字キーで 歩く (上から 見た 形)', 'アクション (左右と A で ジャンプ)', '落ちる だけ (重力)', '行ったり 来たり (敵 など)'];
 const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
@@ -226,7 +227,13 @@ const NESRGB = ['626262','001fb2','2404c8','5200b2','730076','800024','730b00','
 
 let P, cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' };
 const KEY = 're8-editor';
-const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch (_) {} return NGE.sample(); };
+const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return migrate(j); } catch (_) {} return NGE.sample(); };
+// 前の 見本 (ネコが スクリプトで 動く 版) の ままなら、新しい 見本の 書き方 (動き方・かべ) に する
+const OLDCAT = 'on(load) {\n  this.speed = 2;\n}\non(enterFrame) {\n  if (Key.isDown(Key.LEFT)) { this.x -= this.speed; this.flip = 1; }\n  if (Key.isDown(Key.RIGHT)) { this.x += this.speed; this.flip = 0; }\n  if (Key.isDown(Key.UP)) this.y -= this.speed;\n  if (Key.isDown(Key.DOWN)) this.y += this.speed;\n  this.x = Math.max(8, Math.min(232, this.x));\n  this.y = Math.max(32, Math.min(200, this.y));\n';
+function migrate(j) { const nw = NGE.sample();
+  for (const sy of j.syms || []) if ((sy.script || '').replace(/^onClipEvent\(/gm, 'on(').startsWith(OLDCAT)) { sy.script = nw.syms[0].script; if (!sy.move) { sy.move = 1; sy.speed = 2; } }
+  for (const t of j.tiles || []) { const n = nw.tiles.find(x => x.px === t.px); if (n && !('wall' in t)) t.wall = true; }
+  return j; }
 // 保存と もどす (Ctrl+Z)・やり直す (Ctrl+Y / Ctrl+Shift+Z)。続けて した 変更は 1 回分に まとめる
 let saveT = 0, hNow = '', hist = [], fut = [];
 function commit() { clearTimeout(saveT); saveT = 0; const now = JSON.stringify(P); if (now === hNow) return; hist.push(hNow); if (hist.length > 100) hist.shift(); fut = []; hNow = now; try { localStorage.setItem(KEY, now); } catch (_) {} }
@@ -343,10 +350,13 @@ function renderCode() {
   $('codewho').textContent = who; if (code.value !== v) code.value = v || '';
   const sy = cur.tab === 'sym' && P.syms[cur.sym]; $('moverow').hidden = !sy;
   if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
+  mvWarn();
 }
+function mvWarn() { const sy = cur.tab === 'sym' && P.syms[cur.sym];
+  $('mvwarn').hidden = !(sy && (sy.move | 0) && /\bthis\s*\.\s*_?[xy]\s*(=[^=]|[-+]=|\+\+|--)|Key\s*\.\s*isDown\s*\(\s*Key\s*\.\s*(LEFT|RIGHT|UP|DOWN)/.test(sy.script || '')); }
 MOVES.forEach((t, k) => { const o = document.createElement('option'); o.value = k; o.textContent = t; $('mvsel').appendChild(o); });
 for (const [id, k] of [['mvsel', 'move'], ['mvsp', 'speed'], ['mvj', 'jump']]) $(id).onchange = () => { const sy = P.syms[cur.sym]; if (!sy) return; sy[k] = $(id).value | 0; save(); renderCode(); };
-code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); });
+code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); mvWarn(); });
 code.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { cur.tab = b.dataset.tab; renderCode(); });
 
