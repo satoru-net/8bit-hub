@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '882387';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '882440';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1127,6 +1127,7 @@ $('menub').addEventListener('click', () => { $('manb').hidden = $('howto').hidde
   const b = document.querySelector('#games > button.cur'), d = b && !('own' in b.dataset) && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')], u = d && (d.site || d.src);
   $('siteb').hidden = !u || !/^https?:/.test(u); if (u) $('siteb').href = u;
   const v = d && d.src; $('srcb').hidden = !v || !/^https?:/.test(v); if (v) $('srcb').href = v; }, true);
+$('menub').addEventListener('click', () => { const m = $('menu'), l = $('ldb'); if (l && l.parentNode === m && l.nextElementSibling !== $('siteb')) { l.after($('siteb')); $('siteb').after($('srcb')); } }, true);   // 作者の サイト・元の ソースは セーブ・ロードの 下
 ['siteb', 'srcb'].forEach(k => $(k).addEventListener('click', () => { $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');  }));
 function sndAvail() { const own = !curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur');
   $('sndb').hidden = !own; const h = document.querySelector('#menu .mh2'); if (h) h.hidden = !own;
