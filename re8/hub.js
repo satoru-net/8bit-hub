@@ -239,7 +239,7 @@
     if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'fav') showGenre('fav'); } drawStar(); if (window.h8favSec) h8favSec(); };
   const star = document.createElement('button'); star.type = 'button'; star.id = 'favb'; star.hidden = true; star.textContent = '☆'; star.setAttribute('aria-pressed', 'x');
   function drawStar() { const g = document.getElementById('gtitle'), k = curFavKey(); if (!g) return;
-    const mb = document.getElementById('menub'); if (mb && star.nextElementSibling !== mb) mb.before(star);   // ☆ は UI セット (≡ の となり)。題の 右から もどした (2026-12-10)
+    const fb = document.getElementById('full') || document.getElementById('menub'); if (fb && star.nextElementSibling !== fb) fb.before(star);   // ☆ は UI セットの 拡大 (⛶) の 左 (2026-12-10)
     const on = !!k && FAV.has(k), txt = on ? '★' : '☆';   // 変わる ときだけ さわる (MutationObserver が また よばれない ように)
     if (star.hidden !== !k) star.hidden = !k; if (star.textContent !== txt) star.textContent = txt;
     if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
