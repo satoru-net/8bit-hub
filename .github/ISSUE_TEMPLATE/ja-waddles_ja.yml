@@ -1,0 +1,30 @@
+name: "日本語版: アヒルのワドルズ / Waddles the Duck"
+description: "「アヒルのワドルズ」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Waddles the Duck"
+title: "[waddles_ja] "
+labels: ["日本語版"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **アヒルのワドルズ 日本語版** (Waddles the Duck) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/waddles_ja
+        8BIT-HUB の 非公式の 日本語版に ついての 報告を 受けつけます。元の ゲーム そのものの ことは、元の 作者へ お願いします。
+        Reports about the unofficial Japanese version on 8BIT-HUB. For the original game, please contact its author.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "種類 / Type"
+      options: ["訳の まちがい・不自然な 日本語 / Translation", "字が くずれる・表示の 不具合 / Display", "動きの 不具合 / Bug", "その他 / Other"]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: "内容 / Details"
+      description: "どの 画面で、何が どう なったか。直した ほうが よい 文が あれば 書いて ください / Where and what happened"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: "使った 機械・ブラウザ / Device and browser"
+      placeholder: "iPhone / Safari"

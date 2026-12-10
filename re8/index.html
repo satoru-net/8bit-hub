@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '883551';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '883599';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -898,7 +898,7 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
 // 日本語版の 不具合・訳の まちがいを GitHub の issue で 受けつける (ゲームごとに 題の 頭に [id] を つけて 分ける)
 const GH = 'https://github.com/satoru-net/8bit-hub';
 function issueLinks(id, d) { const sp = document.querySelector('#games > button[data-rom$="/' + id + '.nes"] span'), nm = (d.orig ? d.orig.replace(/ \([^()]*\)$/, '') + ' / ' : '') + (sp ? sp.textContent.trim() : id);
-  const nw = GH + '/issues/new?template=ja-game.yml&title=' + encodeURIComponent('[' + id + '] ') + '&game=' + encodeURIComponent(id + ' (' + nm + ')');
+  const nw = GH + '/issues/new?template=ja-' + id + '.yml';
   const ls = GH + '/issues?q=' + encodeURIComponent('is:issue "[' + id + ']" in:title');
   return '<a href="' + nw + '" target="_blank" rel="noopener noreferrer">' + esc(T2('報告する')) + '</a> · <a href="' + ls + '" target="_blank" rel="noopener noreferrer">' + esc(T2('これまでの 報告')) + '</a>'; }
 // 説明書の 開け閉めの 音: 紙を めくる 「サッ」 (ノイズを 帯域フィルタで しぼり、すべらせる)。閉じる ときは 最後に 紙を 置く 「トン」
@@ -1129,7 +1129,7 @@ $('menub').addEventListener('click', () => { $('manb').hidden = $('howto').hidde
   // 不具合報告: 日本語版だけ (GitHub の issue。ゲームごとに 題の 頭に [id])
   const isJa = !!(b && 'ja' in b.dataset), gid = b && b.dataset.rom.split('/').pop().replace(/\.nes$/, '');
   $('bugb').hidden = !isJa; if (isJa) { const sp = b.querySelector('span'), nm = ((d && d.orig) ? d.orig.replace(/ \([^()]*\)$/, '') + ' / ' : '') + (sp ? sp.textContent.trim() : gid);
-    $('bugb').href = GH + '/issues/new?template=ja-game.yml&title=' + encodeURIComponent('[' + gid + '] ') + '&game=' + encodeURIComponent(gid + ' (' + nm + ')'); }
+    $('bugb').href = GH + '/issues/new?template=ja-' + gid + '.yml'; }
   const by = d && d.by; $('byinfo').hidden = !by; if (by) $('byinfo').textContent = (window.T ? T('作者') : '作者') + ': ' + by;   // 作者の 名前だけ (リンク なし)
   const v = d && d.src; $('srcb').hidden = !v || !/^https?:/.test(v); if (v) $('srcb').href = v; }, true);
 $('menub').addEventListener('click', () => { const m = $('menu'), l = $('ldb'); if (l && l.parentNode === m && l.nextElementSibling !== $('siteb')) { l.after($('siteb')); $('siteb').after($('srcb')); } }, true);   // 作者の サイト・元の ソースは セーブ・ロードの 下
