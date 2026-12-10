@@ -227,3 +227,8 @@ html .dp.stick > button:nth-child(8) { border-radius: 0 0 8px 8px; }
 html .dp.stick > span:nth-child(5) { background: radial-gradient(circle, #232120 0 32%, #2f2c28 34%) !important; }
 html .dp.stick > button.on { background: linear-gradient(#ffe680, #d9a900) !important; color: #2b2520 !important; }
 html .dp.stick { filter: drop-shadow(0 3px 0 #1a1815); }
+/* ボタンの あいだに すきまを あけて、まちがって となりを 押さない ように する */
+html .dp.stick { gap: 3px; }
+html .dp.stick > span:nth-child(5) { border-radius: 4px; }
+html #pad .ab { gap: 30px; }
+html #pad .ss { gap: 22px; }
