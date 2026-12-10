@@ -40,6 +40,8 @@
   .tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; } .tabs button { font-size: 12px; padding: 2px 8px; }
   #code { width: 100%; min-height: 360px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; resize: vertical; }
   #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
+  #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; }
+  #nbrow select { font: inherit; max-width: 7.5em; }
   #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
   #help code { background: #fffdf6; padding: 0 3px; border-radius: 3px; }
   .muted { color: #776c5c; font-size: 12px; }
@@ -88,6 +90,7 @@
     <div class="box" id="stagebox">
       <h2><span data-t>シーン (タイムライン)</span><span class="sp"></span><button id="scup" title="前へ">◀</button><button id="scdn" title="後ろへ">▶</button><button id="scdel" data-t>けす</button></h2>
       <div id="scenes"></div>
+      <div id="nbrow" class="row muted" style="margin-bottom:6px"></div>
       <div class="row tools" style="margin-bottom:6px">
         <button data-tool="sel" data-t>選ぶ・動かす</button>
         <button data-tool="put" data-t>キャラを 置く</button>
@@ -104,6 +107,12 @@
     <div class="box">
       <div class="tabs"><button data-tab="sym" data-t>キャラの スクリプト</button><button data-tab="scene" data-t>シーンの スクリプト</button><button data-tab="global" data-t>ゲーム全体</button></div>
       <div class="muted" id="codewho"></div>
+      <div id="moverow">
+        <div class="row"><label><span data-t>動き方</span> <select id="mvsel"></select></label>
+          <label id="mvspl"><span data-t>速さ</span> <select id="mvsp"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label id="mvjl"><span data-t>ジャンプ</span> <select id="mvj"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
+        <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。</div>
+      </div>
       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
       <div id="codeerr"></div>
     </div>
@@ -129,6 +138,10 @@ on(enterFrame) {
         <li><code>this.gotoAndStop(2)</code> <code>this.gotoAndPlay(1)</code> <code>this.stop()</code> <code>this.play()</code>: 絵の コマ</li>
         <li>Flash と 同じ <code>onClipEvent(enterFrame)</code> と 書いても 動きます</li>
         <li>シーンの スクリプトでも <code>on(load)</code> と <code>on(enterFrame)</code> が 使えます (this は なし)</li>
+        <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
+        <li><b>となりの シーン</b> (シーンの 列の 下): キーで 動く キャラが 画面の はしに 行くと、その シーンに 切りかわります。キャラの 変数は そのまま です</li>
+        <li><code>this.ground</code>: 地面に 立って いれば 1。<code>this.vy</code>: 上下の 速さ (16 で 1 ドット、マイナスが 上)。たとえば 敵を ふんで はねる: <code>this.vy = -64;</code></li>
+        <li><code>isWall(x, y)</code>: その 場所 (ドット) が かべなら 1</li>
         <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
         <li>そのほか <code>print</code> <code>beep</code> <code>bgm</code> <code>rnd</code> など、<a href="/#make" target="_blank">作る</a> の 命令が ぜんぶ 使えます。数は 整数だけ です</li>
       </ul>
@@ -153,7 +166,7 @@ on(enterFrame) {
         <div class="row" style="margin-top:8px"><canvas id="pxprev" width="16" height="16" style="width:48px;height:48px;image-rendering:pixelated;background:#222;border-radius:3px"></canvas></div>
         <div class="row" style="margin-top:8px"><button id="symdel" data-t>この キャラを けす</button></div>
       </div>
-      <div id="tileopt"><div class="row" style="margin-top:8px"><button id="tiledel" data-t>この タイルを けす</button></div></div>
+      <div id="tileopt"><div class="row" style="margin-top:8px"><label><input type="checkbox" id="pxwall"> <span data-t>かべ (キャラが 通れない)</span></label></div><div class="row" style="margin-top:8px"><button id="tiledel" data-t>この タイルを けす</button></div></div>
       <div id="nesp" hidden style="margin-top:8px"></div>
     </div>
   </div>
@@ -181,7 +194,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=46eb098c"></script>
-<script src="nge.js?v=8e9023b7"></script>
+<script src="nge.js?v=013ac044"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -194,7 +207,12 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   'OK': 'OK', '色 (もう 一度 おすと 色を かえる)': 'Colors (tap again to change)', 'ぬりつぶし': 'Fill', 'ぜんぶ けす': 'Clear', '大きさ': 'Size', '色の くみ': 'Palette',
   'コマ': 'Frames', '＋ コピー': '+ Copy', 'アニメ (何コマごと、0 で 止める)': 'Animation (every N frames, 0 = stop)', 'この キャラを けす': 'Delete this sprite', 'この タイルを けす': 'Delete this tile',
   'テスト': 'Test', '✕ とじる': '✕ Close', 'キー: 矢印 = 十字、X か スペース = A、Z = B、Enter = START、Shift = SELECT': 'Keys: arrows, X or Space = A, Z = B, Enter = START, Shift = SELECT',
-  '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make' };
+  '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
+  '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
+  '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
+  'となりの シーン:': 'Next scenes:', 'なし': 'none' };
+const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth']
+  : ['なし (スクリプトで 動かす)', '十字キーで 歩く (上から 見た 形)', 'アクション (左右と A で ジャンプ)', '落ちる だけ (重力)', '行ったり 来たり (敵 など)'];
 const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
 // 画面に さわれない パソコンでは、テストの 画面の ボタンを 出さない
 if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
@@ -248,21 +266,34 @@ function renderLib() {
 function renderScenes() {
   const box = $('scenes'); box.textContent = '';
   P.scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ': ' + s.name; if (i === cur.scene) b.className = 'on';
-    b.onclick = () => { if (cur.scene === i) { const n = prompt(LANG === 'en' ? 'Scene name' : 'シーンの なまえ', s.name); if (n && n.trim()) { s.name = n.trim(); save(); } } cur.scene = i; cur.obj = -1; renderAll(); }; box.appendChild(b); });
+    b.onclick = () => { if (cur.scene === i) { const n = prompt(LANG === 'en' ? 'Scene name' : 'シーンの なまえ', s.name); if (n && n.trim() && !P.scenes.some(x => x !== s && x.name === n.trim())) { renameScene(s, n.trim()); save(); } } cur.scene = i; cur.obj = -1; renderAll(); }; box.appendChild(b); });
   const a = document.createElement('button'); a.textContent = '＋'; a.title = LANG === 'en' ? 'Add scene' : 'シーンを 足す';
   a.onclick = () => { let n = P.scenes.length + 1; while (P.scenes.some(s => s.name === (LANG === 'en' ? 'scene' : 'シーン') + n)) n++; P.scenes.push({ name: (LANG === 'en' ? 'scene' : 'シーン') + n, map: new Array(960).fill(0), objs: [], script: '' }); cur.scene = P.scenes.length - 1; cur.obj = -1; save(); renderAll(); };
   box.appendChild(a);
+  // となりの シーン (画面の はしから 行ける 先)。A の 右が B なら、B の 左は A に する
+  const nb = $('nbrow'); nb.textContent = ''; nb.append(T('となりの シーン:')); const me = P.scenes[cur.scene], OPP = { l: 'r', r: 'l', u: 'd', d: 'u' };
+  for (const [d, ar] of [['l', '←'], ['r', '→'], ['u', '↑'], ['d', '↓']]) { const l = document.createElement('label'), sl = document.createElement('select'); l.append(ar + ' ');
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = T('なし'); sl.appendChild(o0);
+    P.scenes.forEach(sc => { if (sc === me) return; const o = document.createElement('option'); o.value = o.textContent = sc.name; sl.appendChild(o); });
+    sl.value = me.next && me.next[d] && P.scenes.some(sc => sc.name === me.next[d]) ? me.next[d] : '';
+    sl.onchange = () => { me.next = me.next || {}; const old = P.scenes.find(sc => sc.name === me.next[d]); if (old && old.next && old.next[OPP[d]] === me.name) delete old.next[OPP[d]];
+      if (sl.value) { me.next[d] = sl.value; const t = P.scenes.find(sc => sc.name === sl.value); if (t) { t.next = t.next || {}; t.next[OPP[d]] = me.name; } } else delete me.next[d];
+      save(); renderScenes(); };
+    l.appendChild(sl); nb.appendChild(l); }
 }
+// シーンの 名前を かえたら、となりの 指定も かえる
+function renameScene(s, n) { for (const sc of P.scenes) if (sc.next) for (const d in sc.next) if (sc.next[d] === s.name) sc.next[d] = n; s.name = n; }
 $('scup').onclick = () => { const i = cur.scene; if (i < 1) return; [P.scenes[i - 1], P.scenes[i]] = [P.scenes[i], P.scenes[i - 1]]; cur.scene--; save(); renderAll(); };
 $('scdn').onclick = () => { const i = cur.scene; if (i >= P.scenes.length - 1) return; [P.scenes[i + 1], P.scenes[i]] = [P.scenes[i], P.scenes[i + 1]]; cur.scene++; save(); renderAll(); };
-$('scdel').onclick = () => { if (P.scenes.length < 2) return; if (!confirm((LANG === 'en' ? 'Delete scene ' : 'シーンを けしますか: ') + P.scenes[cur.scene].name)) return; P.scenes.splice(cur.scene, 1); cur.scene = Math.max(0, cur.scene - 1); cur.obj = -1; save(); renderAll(); };
+$('scdel').onclick = () => { if (P.scenes.length < 2) return; if (!confirm((LANG === 'en' ? 'Delete scene ' : 'シーンを けしますか: ') + P.scenes[cur.scene].name)) return; const gone = P.scenes[cur.scene].name; for (const sc of P.scenes) if (sc.next) for (const d in sc.next) if (sc.next[d] === gone) delete sc.next[d]; P.scenes.splice(cur.scene, 1); cur.scene = Math.max(0, cur.scene - 1); cur.obj = -1; save(); renderAll(); };
 
 // ステージ
 const SC = 3, stg = $('stage'), sg = stg.getContext('2d');
 function renderStage() {
   const sc = P.scenes[cur.scene], bc = bgCols();
   sg.fillStyle = bc[0]; sg.fillRect(0, 0, 768, 720);
-  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = sc.map[y * 32 + x] | 0; if (t && P.tiles[t - 1]) drawPx(sg, P.tiles[t - 1].px, 8, bc, x * 8 * SC, y * 8 * SC, SC); }
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = sc.map[y * 32 + x] | 0; if (t && P.tiles[t - 1]) { drawPx(sg, P.tiles[t - 1].px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
+    if (P.tiles[t - 1].wall) { sg.fillStyle = 'rgba(255,60,60,.8)'; sg.beginPath(); sg.moveTo(x * 24, y * 24); sg.lineTo(x * 24 + 7, y * 24); sg.lineTo(x * 24, y * 24 + 7); sg.fill(); } } }
   // マス目 と 上下の 見えない 所
   sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= 32; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(768, y * 24 + .5); } sg.stroke();
   sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, 768, 24); sg.fillRect(0, 696, 768, 24);
@@ -310,7 +341,11 @@ function renderCode() {
   else if (cur.tab === 'scene') { const s = P.scenes[cur.scene]; who = (LANG === 'en' ? 'Scene: ' : 'シーン: ') + s.name; v = s.script; }
   else { who = LANG === 'en' ? 'Global variables and functions' : 'ゲーム全体の 変数と 関数'; v = P.global; }
   $('codewho').textContent = who; if (code.value !== v) code.value = v || '';
+  const sy = cur.tab === 'sym' && P.syms[cur.sym]; $('moverow').hidden = !sy;
+  if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
 }
+MOVES.forEach((t, k) => { const o = document.createElement('option'); o.value = k; o.textContent = t; $('mvsel').appendChild(o); });
+for (const [id, k] of [['mvsel', 'move'], ['mvsp', 'speed'], ['mvj', 'jump']]) $(id).onchange = () => { const sy = P.syms[cur.sym]; if (!sy) return; sy[k] = $(id).value | 0; save(); renderCode(); };
 code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); });
 code.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { cur.tab = b.dataset.tab; renderCode(); });
@@ -338,8 +373,9 @@ function pxRender() {
   $('symopt').hidden = PX.kind !== 'sym'; $('tileopt').hidden = PX.kind === 'sym';
   if (PX.kind === 'sym') { $('sz8').classList.toggle('on', o.size === 8); $('sz16').classList.toggle('on', o.size === 16); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0;
     const fr = $('frames'); fr.textContent = ''; o.frames.forEach((f, k) => { const c = thumb(f, o.size, cols); if (k === PX.f) c.className = 'cur'; c.onclick = () => { PX.f = k; pxRender(); }; fr.appendChild(c); }); }
-  else $('frames').textContent = '';
+  else { $('frames').textContent = ''; $('pxwall').checked = !!o.wall; }
 }
+$('pxwall').onchange = () => { const o = pxObj(); if (!o) return; if ($('pxwall').checked) o.wall = true; else delete o.wall; save(); renderStage(); renderLib(); };
 function nesPick(k) { const g = $('nesp'); g.hidden = false; g.textContent = ''; NESRGB.forEach((c, n) => { if (n % 16 >= 14) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
   b.onclick = () => { if (PX.kind === 'sym') P.pal.spr[pxObj().pal & 3][k] = n; else P.pal.bg[k] = n; save(); g.hidden = true; pxRender(); }; g.appendChild(b); });
   g.style.gridTemplateColumns = 'repeat(14, 22px)'; }

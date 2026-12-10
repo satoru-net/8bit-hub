@@ -5,7 +5,9 @@
 (function (root) {
   'use strict';
   const KEYS = { RIGHT: 1, LEFT: 2, DOWN: 4, UP: 8, START: 16, SELECT: 32, B: 64, A: 128, SPACE: 128, ENTER: 16 };
-  const BUILT = { x: 'IX', _x: 'IX', y: 'IY', _y: 'IY', flip: 'IFL' };
+  const BUILT = { x: 'IX', _x: 'IX', y: 'IY', _y: 'IY', flip: 'IFL', vy: 'IVY', ground: 'IG' };
+  // 動き方 (キャラごとに えらぶ): 0 なし (スクリプトだけ)・1 十字キー (上から 見た 形)・2 アクション (左右と A で ジャンプ)・3 落ちる だけ・4 行ったり 来たり
+  const MOVES = 5, DIRS = ['l', 'r', 'u', 'd'];
   const METHODS = ['hitTest', 'remove', 'removeMovieClip', 'gotoAndStop', 'gotoAndPlay', 'stop', 'play'];
 
   // on(名前) { ... } (onClipEvent でも よい) を 取り出す。なければ ぜんぶ enterFrame
@@ -52,7 +54,7 @@
           bad(at, who + '.' + k + '() は ありません');
         }
         if (k === '_currentframe') return '(IF[' + ix + '] + 1)';
-        if (BUILT[k]) return BUILT[k] + '[' + ix + ']';
+        if (BUILT[k] && (PG || (k !== 'vy' && k !== 'ground'))) return BUILT[k] + '[' + ix + ']';
         if (METHODS.includes(k)) bad(at, who + '.' + k + ' は ( ) を つけて 呼びます');
         props.add(k); return 'P_' + k + '[' + ix + ']';
       });
@@ -79,15 +81,28 @@
     const arr = (n, a) => add('const ' + n + ' = [' + (a.length ? a : [0]).join(', ') + '];');
     arr('SB', base); arr('SQ', per); arr('SW', syms.map(s => s.size === 16 ? 16 : 8)); arr('SP', syms.map(s => s.pal & 3));
     arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
-    for (const a of ['IX', 'IY', 'IS', 'IF', 'IT', 'IL', 'IPL', 'IFL']) add('const ' + a + ' = new Array(' + N + ').fill(0);');
+    // 動き方・かべ・となりの シーンを 使う ときだけ、その ための 配列を 作る (メモリが 1024 バイトしか ない)
+    const mv = s => { const m = s.move | 0; return m > 0 && m < MOVES ? m : 0; };
+    const PH = syms.some(mv), PG = syms.some(s => mv(s) >= 2); // PG: 重力を 使う キャラが いる
+    const IA = ['IX', 'IY', 'IS', 'IF', 'IT', 'IL', 'IPL', 'IFL'].concat(PG ? ['IVY', 'IYS', 'IG'] : []);
+    for (const a of IA) add('const ' + a + ' = new Array(' + N + ').fill(0);');
+    if (PH) {
+      arr('SM', syms.map(mv)); arr('SS', syms.map(s => Math.max(1, Math.min(4, s.speed || 2)))); if (PG) arr('SJ', syms.map(s => Math.max(1, Math.min(5, s.jump || 3)) + 3));
+      add('const SOL = new Array(60).fill(0);');
+      add('const BIT = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768];');
+      const nb = []; scenes.forEach(sc => DIRS.forEach(d => { const n = sc.next && sc.next[d]; nb.push(n && n in sceneId ? sceneId[n] : -1); }));
+      if (nb.length > 127) throw new Error('となりの シーンを 使う ときは、シーンは 31 こ まで です');
+      arr('NB', nb);
+    }
     const propAt = L.length; // キャラの 変数は あとで ここに 入れる
+    if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0;');
     add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
     if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
     add(`function Q_kd(k) { return (Q_pad & k) !== 0 ? 1 : 0; }
 function Q_kp(k) { return (Q_pad & k) !== 0 && (Q_padw & k) === 0 ? 1 : 0; }
 function Q_spawn(s, x, y) {
-  for (let j = 0; j < ${N}; j++) if (!IS[j]) { IS[j] = s; IX[j] = x; IY[j] = y; IF[j] = 0; IT[j] = 0; IL[j] = 1; IPL[j] = 1; IFL[j] = 0;@PROPCLR@ if (j >= Q_top) Q_top = j + 1; return j; }
+  for (let j = 0; j < ${N}; j++) if (!IS[j]) { IS[j] = s; IX[j] = x; IY[j] = y; IF[j] = 0; IT[j] = 0; IL[j] = 1; IPL[j] = 1; IFL[j] = 0;@PHCLR@@PROPCLR@ if (j >= Q_top) Q_top = j + 1; return j; }
   return -1;
 }
 function Q_rm(i) { IS[i] = 0; return 0; }
@@ -97,6 +112,69 @@ function Q_hit(i, s) {
   let w = SW[IS[i] - 1], v = SW[s - 1], x0 = IX[i] - v, y0 = IY[i] - v, x1 = IX[i] + w, y1 = IY[i] + w, a = 0;
   for (let j = 0; j < Q_top; j++) if (IS[j] === s) { a = IX[j];
     if (a > x0) if (a < x1) { a = IY[j]; if (a > y0) if (a < y1) if (j !== i) { Q_o = j; return 1; } } }
+  return 0;
+}`);
+    if (PH) add(`// かべ: 0 なし、1 かべの タイル、2 画面の はし
+function isWall(x, y) {
+  if (x < 0) return 0; if (x > 255) return 0; if (y < 0) return 0; if (y > 239) return 0;
+  Q_a = x >> 3; return (SOL[((y >> 3) << 1) + (Q_a >> 4)] & BIT[Q_a & 15]) !== 0 ? 1 : 0;
+}
+function Q_solid(x0, x1, y0, y1) {
+  if (x0 < 0) return 2; if (x1 > 255) return 2; if (y0 < 8) return 2; if (y1 > 231) return 2;
+  x0 = x0 >> 3; x1 = x1 >> 3; y0 = y0 >> 3; y1 = y1 >> 3;
+  for (let ty = y0; ty <= y1; ty++) { Q_b = ty << 1; for (let tx = x0; tx <= x1; tx++) if (SOL[Q_b + (tx >> 4)] & BIT[tx & 15]) return 1; }
+  return 0;
+}
+// 動かして、かべに ぶつかったら かべの 手前で 止める (1 コマで 8 ドットより 少ない 動き)
+function Q_mx(i) {
+  Q_hx = 0; if (Q_dx === 0) return 0;
+  if (Q_dx > 0) { Q_a = IX[i] + Q_wd - 1 + Q_dx; Q_r = Q_solid(Q_a, Q_a, IY[i], IY[i] + Q_wd - 1);
+    if (Q_r === 0) { IX[i] += Q_dx; return 0; } Q_hx = 1; if (Q_r === 2) { Q_e = 2; IX[i] = 256 - Q_wd; } else IX[i] = ((Q_a >> 3) << 3) - Q_wd; return 0; }
+  Q_a = IX[i] + Q_dx; Q_r = Q_solid(Q_a, Q_a, IY[i], IY[i] + Q_wd - 1);
+  if (Q_r === 0) { IX[i] = Q_a; return 0; } Q_hx = 1; if (Q_r === 2) { Q_e = 1; IX[i] = 0; } else IX[i] = ((Q_a >> 3) + 1) << 3; return 0;
+}
+function Q_my(i) {
+  Q_hy = 0; if (Q_dy === 0) return 0;
+  if (Q_dy > 0) { Q_a = IY[i] + Q_wd - 1 + Q_dy; Q_r = Q_solid(IX[i], IX[i] + Q_wd - 1, Q_a, Q_a);
+    if (Q_r === 0) { IY[i] += Q_dy; return 0; } Q_hy = 1; if (Q_r === 2) { Q_e = 4; IY[i] = 232 - Q_wd; } else IY[i] = ((Q_a >> 3) << 3) - Q_wd; return 0; }
+  Q_a = IY[i] + Q_dy; Q_r = Q_solid(IX[i], IX[i] + Q_wd - 1, Q_a, Q_a);
+  if (Q_r === 0) { IY[i] = Q_a; return 0; } Q_hy = 1; if (Q_r === 2) { Q_e = 3; IY[i] = 8; } else IY[i] = ((Q_a >> 3) + 1) << 3; return 0;
+}
+function Q_phys(i) {
+  Q_m = SM[Q_w - 1]; Q_wd = SW[Q_w - 1]; Q_sp = SS[Q_w - 1]; Q_e = 0; Q_dx = 0; Q_dy = 0;
+  if (Q_m <= 2) { if (Q_pad & 2) { Q_dx = -Q_sp; IFL[i] = 1; } else if (Q_pad & 1) { Q_dx = Q_sp; IFL[i] = 0; } }
+  if (Q_m === 1) {
+    if (Q_pad & 8) Q_dy = -Q_sp; else if (Q_pad & 4) Q_dy = Q_sp;
+    Q_mx(i); Q_my(i);
+  }@G1@ else {
+    if (Q_m === 4) { if (IFL[i]) Q_dx = -Q_sp; else Q_dx = Q_sp; }
+    if (Q_m === 2) {
+      if (IG[i]) if (Q_kp(128)) { IVY[i] = 0 - (SJ[Q_w - 1] << 4); IYS[i] = 0; }
+      if ((Q_pad & 128) === 0) if (IVY[i] < -24) IVY[i] = -24;
+    }
+    Q_mx(i); if (Q_m === 4) if (Q_hx) IFL[i] = 1 - IFL[i];
+    IVY[i] += 6; if (IVY[i] > 96) IVY[i] = 96;
+    Q_a = IYS[i] + IVY[i];
+    while (Q_a >= 16) { Q_a -= 16; Q_dy++; }
+    while (Q_a < 0) { Q_a += 16; Q_dy--; }
+    IYS[i] = Q_a;
+    Q_my(i);
+    if (Q_hy) { IVY[i] = 0; IYS[i] = 0; }
+    IG[i] = Q_solid(IX[i], IX[i] + Q_wd - 1, IY[i] + Q_wd, IY[i] + Q_wd) !== 0 ? 1 : 0;
+    if (IG[i]) if (IVY[i] > 0) { IVY[i] = 0; IYS[i] = 0; }
+  }@G2@
+  // キーで 動く キャラが 画面の はしに 来たら、となりの シーンへ
+  if (Q_e) if (Q_m <= 2) if (Q_tn < 0) { Q_a = NB[(Q_scene << 2) + Q_e - 1]; if (Q_a >= 0) {
+    Q_tn = Q_a; Q_ts = Q_w; Q_tx = IX[i]; Q_ty = IY[i]; Q_tf = IFL[i];@G3@
+    if (Q_e === 1) Q_tx = 256 - Q_wd; if (Q_e === 2) Q_tx = 0; if (Q_e === 3) Q_ty = 232 - Q_wd; if (Q_e === 4) Q_ty = 8;@PROPSAVE@
+  } }
+  return 0;
+}
+function Q_enter() {
+  Q_goto(Q_tn); Q_tn = -1; Q_a = -1;
+  for (let j = 0; j < Q_top; j++) if (Q_a < 0) if (IS[j] === Q_ts) Q_a = j;
+  if (Q_a < 0) Q_a = Q_spawn(Q_ts, 0, 0);
+  if (Q_a >= 0) { IX[Q_a] = Q_tx; IY[Q_a] = Q_ty; IFL[Q_a] = Q_tf;@G4@ IL[Q_a] = 0;@PROPLOAD@ }
   return 0;
 }`);
     // キャラの load と enterFrame
@@ -114,6 +192,9 @@ function Q_hit(i, s) {
     scenes.forEach((sc, k) => {
       add('function Q_scene' + k + '() {');
       const m = sc.map || [];
+      if (PH) { const sol = new Array(60).fill(0);
+        for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = m[y * 32 + x] | 0; if (t && p.tiles[t - 1] && p.tiles[t - 1].wall) sol[y * 2 + (x >> 4)] |= 1 << (x & 15); }
+        sol.forEach((v, j) => { if (v) add('  SOL[' + j + '] = ' + v + ';'); }); }
       for (let y = 0; y < 30; y++) { let x = 0;
         while (x < 32) { const t = m[y * 32 + x] | 0; if (!t) { x++; continue; } let e = x; while (e < 32 && (m[y * 32 + e] | 0) === t) e++;
           if (e - x > 2) add('  for (let x = ' + x + '; x < ' + e + '; x++) tile.put(x, ' + y + ', ' + t + ');'); else for (let q = x; q < e; q++) add('  tile.put(' + q + ', ' + y + ', ' + t + ');');
@@ -130,7 +211,7 @@ function Q_hit(i, s) {
     add(`function Q_goto(k) {
   for (let j = 0; j < ${N}; j++) IS[j] = 0;
   Q_top = 0;
-  for (let j = 0; j < 64; j++) sprite.hide(j);
+  for (let j = 0; j < 64; j++) sprite.hide(j);@SOLCLR@
   for (let y = 0; y < 30; y++) print(0, y, "                                ");
   Q_scene = k; Q_next = -1;
 ${scenes.map((s, k) => '  if (k === ' + k + ') Q_scene' + k + '();').join('\n')}
@@ -156,16 +237,25 @@ function Q_draw() {
 Q_goto(0);
 while (true) {
   Q_padw = Q_pad; Q_pad = pad();
-  for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } if (IS[Q_k]) Q_enterFrame(Q_k); }
+  for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ Q_enterFrame(Q_k); } }
   Q_frameScene();
   Q_draw();
-  if (Q_next >= 0) Q_goto(Q_next);
+  if (Q_next >= 0) Q_goto(Q_next);@PHENTER@
   vsync();
 }`);
     // キャラごとの 変数 (this.なまえ): 配列を 1 本ずつ
     const pl = [...props];
     L.splice(propAt, 0, ...pl.map(k => 'const P_' + k + ' = new Array(' + N + ').fill(0);')); map.splice(propAt, 0, ...pl.map(() => null));
-    let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''));
+    let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''))
+      .replace('@PHCLR@', PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '')
+      .replace('@SOLCLR@', PH ? '\n  for (let j = 0; j < 60; j++) SOL[j] = 0;' : '')
+      .replace('@PHCALL@', PH ? ' if (SM[Q_w - 1]) Q_phys(Q_k);' : '')
+      .replace('@PHENTER@', PH ? '\n  else if (Q_tn >= 0) Q_enter();' : '')
+      .replace('@PROPSAVE@', pl.map(k => ' Q_tp_' + k + ' = P_' + k + '[i];').join(''))
+      .replace('@PROPLOAD@', pl.map(k => ' P_' + k + '[Q_a] = Q_tp_' + k + ';').join(''));
+    if (PH) { code = code.replace('@G3@', PG ? ' Q_tv = IVY[i];' : '').replace('@G4@', PG ? ' IVY[Q_a] = Q_tv;' : '');
+      if (!PG) code = code.slice(0, code.indexOf('@G1@')) + code.slice(code.indexOf('@G2@') + 4); else code = code.replace('@G1@', '').replace('@G2@', ''); }
+    if (PH && pl.length) code = code.replace('let Q_tn = -1,', 'let ' + pl.map(k => 'Q_tp_' + k + ' = 0').join(', ') + ';\nlet Q_tn = -1,');
     return { code, map };
   }
   // fcjs の エラー (「12 行目: …」) を、もとの スクリプトの 場所に 直す
@@ -198,19 +288,11 @@ while (true) {
     return {
       v: 1, name: 'ネコと コイン', max: 20,
       pal: { bg: [0x21, 0x2A, 0x17, 0x30], spr: [[0x21, 0x27, 0x16, 0x30], [0x21, 0x28, 0x18, 0x30], [0x21, 0x30, 0x0F, 0x10], [0x21, 0x14, 0x24, 0x30]] },
-      tiles: [{ name: 'ブロック', px: block }, { name: 'じめん', px: grass }],
+      tiles: [{ name: 'ブロック', px: block, wall: true }, { name: 'じめん', px: grass, wall: true }],
       syms: [
-        { name: 'ネコ', size: 16, pal: 0, anim: 8, frames: [cat0, cat1], script:
-`on(load) {
-  this.speed = 2;
-}
+        { name: 'ネコ', size: 16, pal: 0, anim: 8, frames: [cat0, cat1], move: 1, speed: 2, script:
+`// 動き方は 上の「動き方」で えらぶ。ここには ぶつかった ときの ことを 書く
 on(enterFrame) {
-  if (Key.isDown(Key.LEFT)) { this.x -= this.speed; this.flip = 1; }
-  if (Key.isDown(Key.RIGHT)) { this.x += this.speed; this.flip = 0; }
-  if (Key.isDown(Key.UP)) this.y -= this.speed;
-  if (Key.isDown(Key.DOWN)) this.y += this.speed;
-  this.x = Math.max(8, Math.min(232, this.x));
-  this.y = Math.max(32, Math.min(200, this.y));
   if (this.hitTest("コイン")) {
     other.remove();
     score += 1;
