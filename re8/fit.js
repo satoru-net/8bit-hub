@@ -110,15 +110,27 @@
     'html.lab-full #cv, html.lab-full #scr { flex: none; max-width: none; }' +
     'html.lab-full #pad { flex: 1; width: 100%; max-width: 560px; margin: 0; padding: 8px 6px; box-sizing: border-box; min-height: 0; }' +
     'html.lab-full.lab-wide #pad { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); max-width: none; padding: 0 18px; opacity: .7; pointer-events: none; flex: none; }' +
+    // スマホを 横に した とき: 画面は 高さ いっぱい、十字キーは 左、A・B は 右、セレクト・スタートは 右上、上の ボタンは 左上 (画面に かさならない)
+    'html.lab-full.lab-wide .wrap { justify-content: center; padding: 6px; }' +
+    'html.lab-full.lab-wide .wrap > .bar, html.lab-full.lab-wide #player > .bar { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: auto; margin: 0; gap: 6px; z-index: 3; transform: scale(.82); transform-origin: 0 0; }' +
+    'html.lab-full.lab-wide .bar #st { display: none; }' +
+    'html.lab-full.lab-wide #pad { inset: 0; bottom: 0; padding: 0; opacity: 1; display: block; }' +
+    'html.lab-full.lab-wide #pad .ss button { height: auto; }' +
+    '@media (max-height: 400px) { html.lab-full.lab-wide #pad .dp { transform: scale(.82); transform-origin: 0 100%; } html.lab-full.lab-wide #pad .ab { transform: scale(.82); transform-origin: 100% 100%; } }' +
+    'html.lab-full.lab-wide #pad .dp { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); margin: 0; }' +
+    'html.lab-full.lab-wide #pad .ab { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(34px, env(safe-area-inset-bottom)); margin: 0; }' +
+    'html.lab-full.lab-wide #pad .ss { position: absolute; right: max(14px, env(safe-area-inset-right)); top: max(10px, env(safe-area-inset-top)); bottom: auto; left: auto; height: auto; width: auto; display: flex; align-items: center; margin: 0; transform: scale(.85); transform-origin: 100% 0; }' +
     'html.lab-full.lab-wide #pad > * { pointer-events: auto; }' +
     '@media (hover: hover) and (pointer: fine) { html.lab-full.lab-wide #pad { display: none; } }';
   document.head.appendChild(css2);
   bar.insertBefore(full, st);
   const scrEl = () => document.getElementById('cv') || document.getElementById('scr');
   const wrap = document.querySelector('.wrap'); let isFull = false, wasFree = true;
+  // 横向きの ときに 左右に とって おく 幅 (十字キーと A・B が 画面に かさならない ように、実際の 大きさから)
+  const sideW = () => { let w = 150; ['#pad .dp', '#pad .ab'].forEach(q => { const e = document.querySelector(q); if (e) w = Math.max(w, e.getBoundingClientRect().width + 26); }); return Math.min(w, 260); };
   const size = () => { const el = scrEl(); if (!el) return;
     if (!isFull) { el.style.width = el.style.height = ''; return; }
-    const W = wrap.clientWidth - 12, H = wrap.clientHeight - bar.offsetHeight - 18, wide = W > H * 1.15, cs = getComputedStyle(el).aspectRatio.split('/'), cv = el.tagName === 'CANVAS';
+    const W0 = wrap.clientWidth - 12, wide = W0 > (wrap.clientHeight - bar.offsetHeight - 18) * 1.15, H = wide ? wrap.clientHeight - 12 : wrap.clientHeight - bar.offsetHeight - 18, W = wide ? W0 - 2 * sideW() : W0, cs = getComputedStyle(el).aspectRatio.split('/'), cv = el.tagName === 'CANVAS';
     const ratio = cv ? el.width / el.height : (parseFloat(cs[0]) / parseFloat(cs[1] || 1) || 1.6);
     document.documentElement.classList.toggle('lab-wide', wide);
     const h = wide ? H : Math.max(120, H - 200), w = Math.floor(Math.min(W, h * ratio));

@@ -598,7 +598,7 @@ while (true) {
 <script src="chip.js?v=dbe6591d"></script>
 <script src="tour.js?v=ba33830e"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=a991c58d"></script>
+<script src="fit.js?v=8c698586"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -733,9 +733,13 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '897822';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '897998';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (昔の テレビでは 見えなかった ところ)。上下に 黒い 帯や 乱れが 出る ゲームだけ (説明書の ovs)
+// スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
+const LAND = matchMedia('(orientation: landscape) and (pointer: coarse) and (max-height: 520px)'); let autoFull = false;
+const landFit = () => { if (!window.LAB || !LAB.setFull) return; if (LAND.matches && nes && !LAB.isFull()) { autoFull = true; LAB.setFull(true); } else if (!LAND.matches && autoFull) { autoFull = false; if (LAB.isFull()) LAB.setFull(false); } };
+(LAND.addEventListener ? LAND.addEventListener('change', landFit) : LAND.addListener(landFit));
 let OY = 0; const setOvs = on => { const c = $('cv'), h = on ? 224 : 240; OY = on ? -8 : 0; if (c.height !== h) c.height = h; c.style.aspectRatio = on ? '256 / 224' : ''; };
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -750,7 +754,7 @@ function runRom(rom, label, isProg) {
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
   { const cb = isProg ? null : document.querySelector('#games > button.cur'), hw = cb && cb.dataset.rom ? HOWTO[gameId(cb.dataset.rom)] : null; setOvs(!!(hw && hw.ovs)); }
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
-  nes = nesNew(px);
+  nes = nesNew(px); setTimeout(landFit, 0);
   const s = romStr(rom);
   try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
   RE8CHIP.attach(nes, LAB.stateKey(s), () => ac); gpWas[0] = {}; gpWas[1] = {};
