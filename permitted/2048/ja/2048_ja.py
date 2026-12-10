@@ -12,7 +12,7 @@
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
-#    1 列に「2・空き・4・8」(= 2048) の 3 つが そろうと 盤の 外に「リーチ」と 出て、その 列の 枠が 黄・白に 点めつ、4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
+#    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 列の 枠が 黄・白に 点めつ。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -284,7 +284,7 @@ found:
 }
 
 // "2048" in a line: 2, empty, 4, 8 (rows from the left, columns from the top).
-// 3 of the 4 right = reach: a label outside the board. All 4 = the line shines and a short tune plays
+// The 3 cards 2, 4, 8 in their places but a card in the empty place = reach: a label outside the board. All 4 = the line shines and a short tune plays
 static unsigned char lfull_prev, g_mus = 1;
 static const unsigned char PAT[4] = {1, 0, 2, 3};
 static const unsigned char TUNE[4] = {106, 84, 70, 52};   // C6 E6 G6 C7 (pulse 1 timer)
@@ -310,13 +310,14 @@ void __fastcall__ check_lines(unsigned char cheer) {
     static unsigned char li, k, m, v, full, r, t, n, f, rm;
     full = 0; rm = 0; az = 0;
     for(li=0; li<8; li++) {
-        m = 0;
+        m = 0; r = 0;
         for(k=0; k<4; k++) {
             v = (li < 4) ? MAP_VAL(map[li][k]) : MAP_VAL(map[k][li-4]);
-            if(v == PAT[k]) m++;
+            if(k == 1) r = (v != 0);          // the "0" place: a card is still there
+            else if(v == PAT[k]) m++;         // the 3 cards 2, 4, 8
         }
-        if(m == 4) full |= 1<<li;
-        r = (m == 3);
+        if(m == 3 && !r) full |= 1<<li;
+        r = (m == 3 && r);                    // reach = the 3 cards are there, only the empty place is missing
         if(r) rm |= 1<<li;
         if(li < 4) { addr = NTADR_C(1, 4+li*6); abuf[az++] = MSB(addr)|NT_UPD_VERT; }
         else { addr = NTADR_C(4+(li-4)*6, 28); abuf[az++] = MSB(addr)|NT_UPD_HORZ; }
