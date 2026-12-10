@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '904126';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '904303';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1100,7 +1100,7 @@ async function insertCart(b) {
 const gameId = k => k.split('/').pop().replace(/\.nes$/, '');
 // えらんだ ゲームは すぐ 始めず、サムネを 画面に 出して「▶ タップで スタート」を 待つ
 let ready = null;
-const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assign(t.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); };
+const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assign(t.style, { borderRadius: getComputedStyle(cv).borderRadius, boxShadow: 'none',  left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); };
 function tapShow(fn, thumb, label) { document.body.classList.remove('nogame');
   if (LAB.started) reset(); ready = fn;
   px.fill(0xFF000000); g.putImageData(img, 0, OY);
