@@ -267,3 +267,18 @@ html.fc #howto.man p.s { border-top: 1px dashed #b8ab90; margin-top: 18px; paddi
 #howto.man .mleg li > b { flex: 0 0 22px; height: 22px; border-radius: 50%; background: #8c1d1d; color: #f4eedd; font-size: 12px; display: grid; place-items: center; margin-top: 1px; }
 #howto.man .mleg em { font-style: normal; font-weight: 700; color: #8c1d1d; margin-right: .5em; }
 @media (max-width: 560px) { #howto.man .mcover { grid-template-columns: minmax(0, 40%) 1fr; } html.fc #howto.man .mcover h3 { font-size: 19px; } }
+/* 表紙は 低く (絵は 小さく 横に) */
+#howto.man .mcover { grid-template-columns: auto 1fr; gap: 14px; padding: 12px 14px; align-items: center; }
+#howto.man .mcover img { width: auto; height: 96px; aspect-ratio: 256 / 240; }
+html.fc #howto.man .mcover h3 { font-size: clamp(18px, 3.6vw, 24px); margin: 2px 0 4px; }
+html.fc #howto.man .mcover .sub { margin: 0 0 6px; }
+@media (max-width: 560px) { #howto.man .mcover { grid-template-columns: auto 1fr; } #howto.man .mcover img { height: 80px; } html.fc #howto.man .mcover h3 { font-size: 18px; } }
+/* スタッフの 表 */
+#howto.man .mstaff { width: 100%; border-collapse: collapse; margin: 18px 0 0; font-size: 12.5px; border: 1.5px solid #b8ab90; background: rgba(255,255,255,.35); }
+#howto.man .mstaff caption { caption-side: top; text-align: left; font-size: 10px; letter-spacing: .2em; color: #9a8f7c; padding: 0 0 4px; }
+#howto.man .mstaff th, #howto.man .mstaff td { padding: 5px 10px; border-bottom: 1px solid #ddd2bb; text-align: left; vertical-align: top; color: #2b2520; }
+#howto.man .mstaff tr:last-child th, #howto.man .mstaff tr:last-child td { border-bottom: 0; }
+#howto.man .mstaff th { width: 1%; white-space: nowrap; font-weight: 700; color: #8c1d1d; background: rgba(140,29,29,.06); border-right: 1px solid #ddd2bb; }
+#howto.man .mstaff td { overflow-wrap: anywhere; }
+#howto.man .mstaff a.url { color: #1f5fa8; }
+html.fc #howto.man .mstaff + p.s { border-top: 0; margin-top: 8px; padding-top: 0; }

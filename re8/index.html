@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=1e1cd7fa">
+<link rel="stylesheet" href="/theme-fc.css?v=f9d0f2c0">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -587,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=13cfa587"></script>
+<script src="en.js?v=fe00fb9f"></script>
 <script src="lang.js?v=3cfc7df2"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '872564';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '872638';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -872,11 +872,11 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
     (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
     (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.keys ? ch('そうさ方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') +
     (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
-    (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + (d.site ? '<span class="ln"><span>' + T2('作者の サイト:') + '</span> <a class="url" href="' + esc(d.site) + '" target="_blank" rel="noopener noreferrer">' + esc(d.site) + '</a></span>' : '') +
-      '<span class="ln"><span>元の ソース:</span> <a class="url" href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></span>' +
-      (d.commission ? '<span class="ln"><span>' + T2('ゲーム制作の ご依頼:') + '</span> <a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a></span>' : '') +
-      (d.modsrc ? '<span class="ln"><span>' + T2(isJa ? '翻訳版 ソース:' : '改造した ソース:') + '</span> <a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T2('見る') + '</a></span>' : '') + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') +
-      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); box.hidden = false; };
+    (d.src ? (() => { const L = (t, v) => '<tr><th>' + esc(T2(t)) + '</th><td>' + v + '</td></tr>', U = u => '<a class="url" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>';
+      return '<table class="mstaff"><caption>STAFF</caption>' + L('作者', esc(d.by)) + L('ライセンス', esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
+        (d.commission ? L('ゲーム制作の ご依頼', '<a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a>') : '') +
+        (d.modsrc ? L(isJa ? '翻訳版 ソース' : '改造した ソース', '<a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + esc(T2('見る')) + '</a>') : '') +
+        '</table>' + (d.cr || d.mod ? '<p class="s">' + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') + (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '</p>' : ''); })() : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); box.hidden = false; };
 // ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
 // カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
@@ -909,7 +909,7 @@ window.secHeads = () => {
   const g = $('games'), mk = (id, ja, en, sja, sen) => $(id) || Object.assign(document.createElement('div'), { id, className: 'gsec', innerHTML: `<b data-en="${en}">${ja}</b><small data-en="${sen}">${sja}</small>` });
   const hO = mk('sec-open', 'オープンソース ゲーム', 'Open-source games', '公開されて いる ゲームで、許可された ものを プレイ できます', 'Play published games whose authors gave permission');
   // 自家製 (この サイトの サンプル) と 投稿された ゲームは 「みんなの ゲーム」 に まとめる (2026-12-10 持ち主の 指示)。投稿の 札 (#ugames) は この すぐ 下に 続く
-  const hS = mk('sec-own', 'みんなの ゲーム', 'Community games', '8BIT-HUB ユーザーに よる 8BIT 作品', '8-bit works by 8BIT-HUB users');
+  const hS = mk('sec-own', 'みんなの ゲーム', 'Community games', '8BIT-HUB ユーザーに よる 作品', 'Works by 8BIT-HUB users');
   if (!hS.querySelector('.upost2')) { const a = Object.assign(document.createElement('a'), { href: '/#make', className: 'upost2', textContent: window.LANG === 'en' ? '+ Make and post' : '＋ 作って 投稿する' }); a.onclick = e => { e.preventDefault(); tab('make', true); }; hS.appendChild(a); }
   if (window.LANG === 'en') [hO, hS].forEach(h => h.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; }));
   const bs = [...g.querySelectorAll(':scope > button')], o = bs.find(x => !('own' in x.dataset)), w = bs.find(x => 'own' in x.dataset);
