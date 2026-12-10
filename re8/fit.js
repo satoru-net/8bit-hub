@@ -112,7 +112,7 @@
     'html.lab-full #lock { display: none; }' +
     'html.lab-full #cv, html.lab-full #scr { flex: none; max-width: none; }' +
     'html.lab-full #pad { flex: 1; width: 100%; max-width: 560px; margin: 0; padding: 8px 6px; box-sizing: border-box; min-height: 0; }' +
-    'html.lab-full.lab-wide #pad { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); max-width: none; padding: 0 18px; opacity: .7; pointer-events: none; flex: none; }' +
+    'html.lab-full:not(.lab-wide) #pad .ss { top: calc(50% + 70px); bottom: auto; }' + 'html.lab-full.lab-wide #pad { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); max-width: none; padding: 0 18px; opacity: .7; pointer-events: none; flex: none; }' +
     // スマホを 横に した とき: 画面は 高さ いっぱい、十字キーは 左、A・B は 右、セレクト・スタートは 右上、上の ボタンは 左上 (画面に かさならない)
     'html.lab-full.lab-wide .wrap { justify-content: center; padding: 0; }' + 'html.lab-full:not(.scr-old) .wrap { padding-left: 0; padding-right: 0; padding-top: 0; }' + 'html.lab-full:not(.scr-old) #cv { border-radius: 0 !important; box-shadow: none !important; }' + 'html.lab-full.lab-wide:not(.scr-old) #cv { border-radius: 0; box-shadow: none; }' +
     'html.lab-full.lab-wide .wrap > .bar, html.lab-full.lab-wide #player > .bar { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: auto; margin: 0; gap: 6px; z-index: 3; transform: scale(.82); transform-origin: 0 0; }' +
