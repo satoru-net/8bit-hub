@@ -425,3 +425,6 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 #menu #siteb, #menu #srcb { display: none !important; }   /* 作者の サイト・元の ソースは ≡ に 出さない (説明書に ある) 2026-12-10 */
 #menu #byinfo { padding: 8px 10px 6px; font-size: 12.5px; color: #6a6052; border-bottom: 1px dashed #d8ccae; margin-bottom: 4px; overflow-wrap: anywhere; }
 #menu #byinfo { display: none !important; }   /* 作者も ≡ には 出さない (2026-12-10) */
+#menu a#bugb { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
+#menu a#bugb:hover { background: rgba(0,0,0,.06); }
+#menu a#bugb[hidden] { display: none; }
