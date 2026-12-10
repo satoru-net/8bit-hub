@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=44ed686b">
+<link rel="stylesheet" href="/theme-fc.css?v=44109ebc">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '903807';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '903917';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -796,7 +796,7 @@ const ask = (msg, yes) => new Promise(ok => { const tt = x => (window.T ? T(x) :
 $('go').onclick = async () => { if (LAB.started) { if (await ask('ゲームを リセット しますか?\nいまの とちゅうの ようすは 消えます。', '↺ リセット')) { reset(); audio(); curRom ? runRom(curRom[0], curRom[1]) : start(); } return; }   /* リセットしたら 止めずに すぐ 最初から (2026-12-10) */ curRom ? runRom(curRom[0], curRom[1]) : start(); };
 if (!ROMIO) { document.querySelectorAll('#menu .mh:not(.mh2), #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = false; }
 const menu = $('menu'), menub = $('menub');
-const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
+const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 10) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
 addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) menuShow(false); });
 // ボタンの ふきだし・メニューは 1 つだけ: 別の ボタンを 押したら、前の ふきだし (と 出る 前の ふきだし) と 開いて いる メニューを 消す (2026-12-10)
@@ -804,9 +804,13 @@ document.addEventListener('click', e => { const b = e.target.closest('#player > 
   const t = $('h8toast'); if (t) { t.classList.remove('on'); clearTimeout(t._t); } if (b.id !== 'lock' && window.LAB) clearTimeout(LAB.tipT);
   if (b.id !== 'shareb' && $('sharem')) { $('sharem').hidden = true; $('shareb').setAttribute('aria-expanded', 'false'); }
   if (b.id !== 'menub' && !$('menu').hidden) menuShow(false); }, true);
+// メニューに ふきだしの しっぽを 付ける: 開いた ボタンの まん中を 指す。メニューが 閉じたら 消す
+[['menu', 'menub'], ['sharem', 'shareb']].forEach(([m, b]) => { const el = $(m), bt = $(b), ar = document.createElement('i'); ar.className = 'parrow'; ar.hidden = true; document.body.appendChild(ar);
+  const put = () => { if (el.hidden) { ar.hidden = true; return; } const r = bt.getBoundingClientRect(), mt = parseFloat(el.style.top) || 0; ar.style.left = (r.left + r.width / 2 + scrollX - 8) + 'px'; ar.style.top = (mt - 7) + 'px'; ar.hidden = false; };
+  new MutationObserver(put).observe(el, { attributes: true, attributeFilter: ['hidden', 'style'] }); });
 // 共有 (BASIC-HUB と 同じ): URL の コピー・X・LINE・スクショ。≡ とは 別の ボタン (2026-12-10)
 { const sm = $('sharem'), sb = $('shareb'), Ts = x => (window.T ? T(x) : x), say = m => window.h8toast ? h8toast(m, sb) : null;
-  const show = on => { sm.hidden = !on; sb.setAttribute('aria-expanded', on); if (on) { menuShow(false); const r = sb.getBoundingClientRect(); sm.style.top = (r.bottom + scrollY + 4) + 'px'; sm.style.left = Math.max(8, Math.min(r.right + scrollX - sm.offsetWidth, scrollX + innerWidth - sm.offsetWidth - 8)) + 'px'; } };
+  const show = on => { sm.hidden = !on; sb.setAttribute('aria-expanded', on); if (on) { menuShow(false); const r = sb.getBoundingClientRect(); sm.style.top = (r.bottom + scrollY + 10) + 'px'; sm.style.left = Math.max(8, Math.min(r.right + scrollX - sm.offsetWidth, scrollX + innerWidth - sm.offsetWidth - 8)) + 'px'; } };
   sb.onclick = e => { e.stopPropagation(); show(sm.hidden); };
   addEventListener('click', e => { if (!sm.hidden && !sm.contains(e.target) && e.target !== sb) show(false); });
   sm.onclick = e => { const b = e.target.closest('button'); if (!b) return; show(false);
@@ -1545,6 +1549,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=6f9cc7f3"></script>
+<script src="hub.js?v=e99c6817"></script>
 </body>
 </html>

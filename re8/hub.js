@@ -248,7 +248,10 @@
     t.classList.toggle('anch', !!anchor); t.style.top = t.style.left = ''; t.style.removeProperty('--ax');
     t.innerHTML = msg;
     if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
-      t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
+      t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200);
+    // ページを スクロール したら 消す (ロック中は ページが 動かないので そのまま)。出た 直後の 自動の 動きは 待つ
+    clearTimeout(t._s); removeEventListener('scroll', t._off || (() => {})); t._off = () => { t.classList.remove('on'); removeEventListener('scroll', t._off); };
+    t._s = setTimeout(() => { if (t.classList.contains('on') && !(window.LAB && LAB.free === false)) addEventListener('scroll', t._off, { passive: true }); }, 450); };
   window.h8toast = toast;
   // ☆ を 押した ときの 音: 8 ビットらしい 矩形波の「キラリーン」(入れた とき)。外した ときは 短く「ポッ」
   // ☆ の 動き: 入れた ときは「ピヨーン」と 跳ねて くるっと 回り、着地で つぶれて もどる。外した ときは しょんぼり 小さく
