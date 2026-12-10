@@ -13,7 +13,7 @@
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
-#    列の「2048」が そろった ときも クリア。クリアした ところは スタートを 押すまで 光る。
+#    列の「2048」が そろった ときも クリア。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
@@ -409,9 +409,25 @@ void __fastcall__ check_lines(unsigned char cheer) {
 
 // after a clear: the cleared cards (the 2048 tile, or the "2048" line) blink until START
 void __fastcall__ win_glow(void) {
-    static unsigned char i, j, n, f, pal;
+    static unsigned char i, j, n, f, pal, k;
+    // the frame (board lines) around the cleared cards: palette 2, blinks yellow / white below
+    memcpy(at, BKG1+960, 64);
+    for(i=0; i<MAP_H; i++)
+        for(j=0; j<MAP_W; j++)
+            if(MAP_VAL(map[i][j]) == 11 || (lfull_prev & (1<<i)) || (lfull_prev & (1<<(4+j))))
+                frame_cell(j, i);
+    for(k=0; k<2; k++) {
+        az = 0;
+        addr = 0x2BC0 + k*32;
+        abuf[az++] = MSB(addr)|NT_UPD_HORZ;
+        abuf[az++] = LSB(addr);
+        abuf[az++] = 32;
+        for(n=0; n<32; n++) abuf[az++] = at[k*32+n];
+        flush_cells();
+    }
     f = 0;
     while(!(pad_poll(0) & PAD_START)) {
+        pal_col(9, (f & 16) ? 0x28 : 0x30);
         if(!(f & 15)) {
             pal = (f & 16) ? 0 : 3;
             az = 0; n = 0;
