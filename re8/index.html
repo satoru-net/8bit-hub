@@ -733,8 +733,10 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '897303';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '897822';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
+// 画面の 上下 8 ドットを かくす (昔の テレビでは 見えなかった ところ)。上下に 黒い 帯や 乱れが 出る ゲームだけ (説明書の ovs)
+let OY = 0; const setOvs = on => { const c = $('cv'), h = on ? 224 : 240; OY = on ? -8 : 0; if (c.height !== h) c.height = h; c.style.aspectRatio = on ? '256 / 224' : ''; };
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
   return new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) out[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } }); };
@@ -746,6 +748,7 @@ function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
+  { const cb = isProg ? null : document.querySelector('#games > button.cur'), hw = cb && cb.dataset.rom ? HOWTO[gameId(cb.dataset.rom)] : null; setOvs(!!(hw && hw.ovs)); }
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
   nes = nesNew(px);
   const s = romStr(rom);
@@ -755,7 +758,7 @@ function runRom(rom, label, isProg) {
   nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
   $('st').textContent = label;
   const id = ++run; let last = performance.now(), acc = 0;
-  const loop = t => { if (id !== run) return; padPoll(); if (paused) { last = t; requestAnimationFrame(loop); return; } acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, 0); requestAnimationFrame(loop); };
+  const loop = t => { if (id !== run) return; padPoll(); if (paused) { last = t; requestAnimationFrame(loop); return; } acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, OY); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 // 状態の セーブ・ロード (ボタンと 保存は fit.js の 共通の しくみ)。クイックセーブ (自動の 保存と「前に 遊んだ つづきが あります」) は ≡ で オンに した ゲームだけ (持ち主の 指示 2026-12-09)
@@ -763,7 +766,7 @@ let curRomStr = '';
 LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: () => { const j = nes.toJSON(); delete j.romData; return j; }, load: j => { j.romData = curRomStr; nes.fromJSON(j); nes.ppu.clipToTvSize = false; } });
 // 「1 秒に 何コマ」の 表示は やめた (2026-12-09、持ち主の 指示)
 setInterval(() => { frames = 0; }, 1000);
-const reset = () => { RE8CHIP.unlock(); run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
+const reset = () => { RE8CHIP.unlock(); run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 // 独自の 確認ウィンドウ (ブラウザの confirm は 使わない)。ask(文, はいの 字) → Promise<true/false>
 const ask = (msg, yes) => new Promise(ok => { const tt = x => (window.T ? T(x) : x), prev = document.activeElement;
   const w = document.createElement('div'); w.className = 'askw'; w.innerHTML = '<div class="ask" role="alertdialog" aria-modal="true"><p></p><div class="askb"><button type="button" class="no"></button><button type="button" class="yes"></button></div></div>';
@@ -1028,7 +1031,7 @@ async function insertCart(b) {
         while (performance.now() - t0 < 1200) { await frame(); if (Math.abs(scrollY - want) < 2) break; if (scrollY === last) { if (++same > 4) break; } else { same = 0; last = scrollY; } } }
       if (Math.abs(scrollY - want) > 4) scrollTo({ top: want, behavior: 'auto' }); }   // なめらかに 動かなかった (iPhone など) ときは すぐ 合わせる
     document.body.classList.remove('nogame');
-    px.fill(0xFF000000); g.putImageData(img, 0, 0);
+    px.fill(0xFF000000); g.putImageData(img, 0, OY);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [document.querySelector('#player > .bar'), $('cv'), $('pad')].forEach((el, i) => el && el.animate([{ opacity: 0, transform: 'translateY(30px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'backwards' })); }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   flying = true; let c, slot;
@@ -1063,7 +1066,7 @@ let ready = null;
 const tapPlace = () => { const t = $('tapgo'); if (t.hidden) return; Object.assign(t.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); };
 function tapShow(fn, thumb, label) { document.body.classList.remove('nogame');
   if (LAB.started) reset(); ready = fn;
-  px.fill(0xFF000000); g.putImageData(img, 0, 0);
+  px.fill(0xFF000000); g.putImageData(img, 0, OY);
   // サムネ: 一覧の 絵は 遅れて 読む (lazy) ので、まだ なら 読みおわってから 描く。iPhone でも 出る ように
   const src = typeof thumb === 'string' ? thumb : thumb && (thumb.currentSrc || thumb.src);
   if (src) { const im = new Image(), my = ready; im.onload = () => { if (ready !== my || $('tapgo').hidden) return; g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 256, 240); }; im.src = src; }
@@ -1107,7 +1110,7 @@ function tab(t, push) {
   if (t !== 'learn' && window.miniClose) miniClose();   // 入門を はなれたら 小さな 画面を 止める
   ['play', 'make', 'learn'].forEach(k => document.body.classList.toggle('t-' + k, k === t));
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, 0); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
+  if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
   if (push) { try { history.pushState(null, '', t === 'play' ? '/' : '/#' + t); } catch (_) {} }
   if (push) scrollTo(0, 0);
 }
