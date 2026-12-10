@@ -25,10 +25,28 @@
     return out;
   }
 
+  // 曲 (作曲 エディタ): { name, tempo, bars, parts: [[{ s: 何ステップめ, p: 高さ (O4C = 48), l: 長さ }], …] }。1 ステップは 16 分音符
+  const LENS = [[16, '1'], [12, '2.'], [8, '2'], [6, '4.'], [4, '4'], [3, '8.'], [2, '8'], [1, '16']];
+  const NOTE = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const lenParts = n => { const o = []; for (const [k, t] of LENS) while (n >= k) { o.push(t); n -= k; } return o; };
+  function songMML(sg) {
+    const tempo = Math.max(40, Math.min(300, sg.tempo | 0 || 120)), total = Math.max(1, Math.min(32, sg.bars | 0 || 4)) * 16;
+    const parts = (sg.parts || []).slice(0, 3).map(pt => {
+      const ns = (pt || []).filter(n => n.s >= 0 && n.s < total && n.l > 0).sort((a, b) => a.s - b.s); let out = 'T' + tempo, c = 0;
+      const rest = n => { for (const t of lenParts(n)) out += 'R' + t; };
+      ns.forEach((n, k) => { if (n.s < c) return; if (n.s > c) rest(n.s - c);
+        const end = Math.min(n.s + n.l, k + 1 < ns.length ? ns[k + 1].s : total, total), p = Math.max(0, Math.min(95, n.p | 0));
+        out += 'O' + Math.floor(p / 12) + lenParts(end - n.s).map(t => NOTE[p % 12] + t).join('&'); c = end; });
+      if (c < total) rest(total - c);
+      return out; });
+    while (parts.length > 1 && !(sg.parts[parts.length - 1] || []).length) parts.pop();
+    return parts;
+  }
   function gen(p) {
     const N = Math.max(4, Math.min(40, p.max || 20));
     const syms = p.syms, scenes = p.scenes, symId = {}, sceneId = {};
-    syms.forEach((s, i) => { symId[s.name] = i + 1; }); scenes.forEach((s, i) => { sceneId[s.name] = i; });
+    syms.forEach((s, i) => { symId[s.name] = i + 1; });
+    const songs = (p.songs || []).filter(sg => sg && sg.name), songId = {}; songs.forEach((sg, i) => { songId[sg.name] = i + 1; }); scenes.forEach((s, i) => { sceneId[s.name] = i; });
     const L = [], map = [];
     const add = (s, where, line) => { for (const x of String(s).split('\n')) { L.push(x); map.push(where ? [where, line] : null); if (where) line++; } };
     const props = new Set();
@@ -40,6 +58,8 @@
       s = s.replace(/\bKey\.(isDown|isPressed)\s*\(/g, (_, f) => f === 'isDown' ? 'Q_kd(' : 'Q_kp(');
       s = s.replace(/\bKey\.([A-Z]+)\b/g, (m0, k, at) => { if (!(k in KEYS)) bad(at, 'Key.' + k + ' は ありません (LEFT・RIGHT・UP・DOWN・A・B・START・SELECT)'); return String(KEYS[k]); });
       s = s.replace(/\bspawn\s*\(\s*(["'])([^"']*)\1/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_spawn(' + symId[n]; });
+      s = s.replace(/\bplaySong\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in songId)) bad(at, '「' + n + '」と いう 曲は ありません'); return 'Q_song(' + songId[n] + ')'; });
+      s = s.replace(/\bstopSong\s*\(\s*\)/g, 'Q_song(0)');
       s = s.replace(/\bgotoScene\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_next = ' + sceneId[n] + ')'; });
       s = s.replace(/\b(this|other)\s*\.\s*([A-Za-z_]\w*)(\s*\()?/g, (m0, who, k, call, at) => {
         if (who === 'this' && !self) bad(at, 'ここでは this は 使えません (キャラの スクリプトの 中だけ)');
@@ -177,6 +197,10 @@ function Q_enter() {
   if (Q_a >= 0) { IX[Q_a] = Q_tx; IY[Q_a] = Q_ty; IFL[Q_a] = Q_tf;@G4@ IL[Q_a] = 0;@PROPLOAD@ }
   return 0;
 }`);
+    // 曲: 同じ 曲が 鳴って いれば そのまま。0 は 止める
+    add('let Q_sg = 0;\nfunction Q_song(k) {\n  if (k === Q_sg) return 0;\n  Q_sg = k;\n  if (k === 0) bgm.stop();');
+    songs.forEach((sg, i) => add('  if (k === ' + (i + 1) + ') bgm(' + songMML(sg).map(m => JSON.stringify(m)).join(', ') + ', true);'));
+    add('  return 0;\n}');
     // キャラの load と enterFrame
     const H = syms.map((s, i) => { try { return handlers(s.script || '', 'キャラ「' + s.name + '」'); } catch (e) { e.where = 'キャラ「' + s.name + '」'; throw e; } });
     for (const ev of ['load', 'enterFrame']) {
@@ -201,6 +225,7 @@ function Q_enter() {
           x = e; } }
       (sc.objs || []).forEach(o => { if (syms[o.s]) add('  Q_spawn(' + (o.s + 1) + ', ' + (o.x | 0) + ', ' + (o.y | 0) + ');'); });
       const w = 'シーン「' + sc.name + '」';
+      if (sc.bgm === '-') add('  Q_song(0);'); else if (sc.bgm && songId[sc.bgm]) add('  Q_song(' + songId[sc.bgm] + ');');
       (SH[k].load || []).forEach(h => add(tr(h.body, w, h.line, false), w, h.line));
       add('  return 0;\n}');
     });
@@ -266,6 +291,13 @@ while (true) {
     return o ? { msg: o[0] + ' ' + o[1] + ' 行目: ' + text, where: o[0], line: o[1] } : { msg: '(作った JS の ' + n + ' 行目) ' + text };
   }
   // はじめての 人の ための 見本: 十字キーで 動く ネコ、コインを ひろう、おばけに あたると タイトルへ
+  // 見本の 曲: ド ミ ソ ミ … (8 分音符) と ベース
+  function theme() {
+    const mel = [], bass = [], P = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    'CEGE CEGE DFAF DFAF EGBG EGBG CEGc CEGc'.replace(/ /g, '').split('').forEach((c, k) => mel.push({ s: k * 2, p: c === 'c' ? 72 : 60 + P[c], l: 2 }));
+    'C C D D E E C C'.split(' ').forEach((c, k) => bass.push({ s: k * 8, p: 36 + P[c], l: 8 }));
+    return { name: 'テーマ', tempo: 150, bars: 4, parts: [mel, bass, []] };
+  }
   function sample() {
     const g = rows => rows.join('');
     const cat0 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
@@ -317,26 +349,25 @@ on(enterFrame) {
   if (this.y < 32 || this.y > 200) this.vy = -this.vy;
 }` }],
       scenes: [
-        { name: 'タイトル', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
+        { name: 'タイトル', bgm: '-', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
 `on(load) {
   print(10, 10, "ネコと コイン");
   print(8, 16, "A ボタンで スタート");
-  bgm.stop();
 }
 on(enterFrame) {
   if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("ステージ1");
 }` },
-        { name: 'ステージ1', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 2, x: 150, y: 80 }], script:
+        { name: 'ステージ1', bgm: 'テーマ', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 2, x: 150, y: 80 }], script:
 `on(load) {
   score = 0;
   print(2, 1, "コイン");
   print(8, 1, score);
-  bgm("T150L8O5 CEGE CEGE DFAF DFAF", "T150L2O3 C C D D", true);
 }` }],
+      songs: [theme()],
       global: `// ゲーム全体の 変数と 関数
 let score = 0;
 ` };
   }
-  const NGE = { gen, where, handlers, sample };
+  const NGE = { gen, where, handlers, sample, songMML };
   if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
 })(typeof self !== 'undefined' ? self : this);
