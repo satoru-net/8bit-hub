@@ -186,6 +186,6 @@ body.g-hist #games .gsec { display: none !important; }
 #h8toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 #h8toast a { color: #ffd23f; margin-left: 8px; } #h8toast small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }
 #sec-fav .fsw { display: inline-flex; border: 1.5px solid #b8901a; border-radius: 999px; overflow: hidden; vertical-align: middle; }
-#sec-fav .fsw button { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #fffdf6 !important; color: #8a6a00 !important; font: 700 13px system-ui, sans-serif; padding: 5px 12px; cursor: pointer; }
-#sec-fav .fsw button[aria-selected=true] { background: #b8901a !important; color: #fff !important; }
+#sec-fav .fsw a { display: inline-block; text-decoration: none; user-select: none; background: #fffdf6; color: #8a6a00; font: 700 13px system-ui, sans-serif; padding: 5px 12px; cursor: pointer; }
+#sec-fav .fsw a[aria-selected=true] { background: #b8901a; color: #fff; } #sec-fav .fsw a:focus-visible { outline: 3px solid #e0b11c; outline-offset: -3px; }
 #sec-fav .scount { color: #8a6a00; } #gfavw .fnone { font-size: 13px; color: #6a6052; margin: 8px 0; }
