@@ -288,3 +288,4 @@ html.fc #howto.man .mcover .orig { font-size: 11px; margin: -2px 0 6px; color: #
 #games button > span .ot { display: block; font-size: .78em; font-weight: 400; opacity: .7; margin-top: 1px; }
 #gtitle h2 .ot { display: block; font-size: 13px; font-weight: 600; color: #6a6052; margin-top: 2px; letter-spacing: .01em; }
 html.fc #howto.man .mcover .orig { font-size: 13px; font-weight: 600; margin: -2px 0 6px; opacity: .85; }
+#gtitle h2 small.ot { display: inline; font-size: 14px; font-weight: 600; color: #6a6052; margin-left: .35em; letter-spacing: .01em; }

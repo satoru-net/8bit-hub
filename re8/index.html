@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=cbc4746a">
+<link rel="stylesheet" href="/theme-fc.css?v=368d27b7">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '874686';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '875120';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -780,7 +780,7 @@ function gtitle(b) { const g = document.getElementById('gtitle'), p = document.q
   if (!b) { g.hidden = true; if (p) p.hidden = false; return; }
   const t = (b.querySelector('span') || b).textContent.trim(), m = t.match(/^(.+?)(?: \(([^()]*)\))?(?: (日本語版|Japanese ver\.|Japanese version))?$/) || [t, t];   // 題名の 空白で 切らない (Twin Dragons など)
   const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
-  g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] && !(d.orig && window.LANG !== 'en') ? ' <small>' + esc(m[3]) + '</small>' : '');   // 日本語の 題が ある ときは「日本語版」を 出さない
+  const jo = d.orig && window.LANG !== 'en'; g.querySelector('h2').innerHTML = esc(m[1]) + (jo ? ' <small class="ot">' + esc(d.orig.replace(/ \([^()]*\)$/, '')) + '</small>' : m[3] ? ' <small>' + esc(m[3]) + '</small>' : '');   // 日本語の 題が ある ときは「日本語版」を 出さない
   const sub = d.sub ? tt(d.sub) : m[2];   // 題の 下の ひとこと (どんな ゲームか)。一覧の 名前には 出さない
   g.querySelector('.gm').innerHTML = (sub ? '<span class="gg">' + esc(sub) + '</span>' : '');   // 作者・音楽などは 説明書の STAFF に (2026-12-10)
   g.hidden = false; if (p) p.hidden = true; }
