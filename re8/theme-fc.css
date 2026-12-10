@@ -498,3 +498,7 @@ html.lab-full body #player > .bar #full { box-sizing: border-box; height: 36px !
 html.lab-full body #player > .bar #full::after { content: "縮小"; }
 html.lab-full[lang=en] body #player > .bar #full::after { content: "Exit"; }
 @keyframes fullhint { 50% { box-shadow: 0 2px 0 #b8901a, 0 0 0 5px #ffd23f66; } }
+/* 🔒: ロックして いない ときは ふつうの ボタンと 同じ 色。ロック中だけ 黄色 (2026-12-10) */
+html body #player > .bar #lock { box-sizing: border-box; height: 36px; min-width: 40px; border-radius: 6px; }
+html body #player > .bar #lock[aria-pressed=true] { background: #f6f1e4 !important; color: #2b2520 !important; border: 2px solid #b8ab90 !important; }
+html body #player > .bar #lock[aria-pressed=false] { background: #ffd23f !important; color: #2b2520 !important; border: 2px solid #b8901a !important; }
