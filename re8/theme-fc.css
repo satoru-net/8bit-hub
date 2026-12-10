@@ -412,4 +412,4 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 #gtitle { margin-bottom: 6px; }
 #gtitle .gm { margin-top: 2px; justify-content: space-between; gap: 4px 10px; }
 #gtitle .gm .ot { font-size: 14px; font-weight: 600; color: #6a6052; letter-spacing: .01em; }
-#gtitle .gm .gg { margin-left: auto; padding: 2px 10px; font-size: 12.5px; }
+#gtitle .gm .gg { padding: 2px 10px; font-size: 12.5px; } #gtitle .gm .ot + .gg { margin-left: auto; }   /* 原題が ない ときは 左に */
