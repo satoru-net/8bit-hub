@@ -141,3 +141,7 @@ html #langb.sideb, .mast #acct #langb.sideb { display: inline-flex; flex-directi
 #sidenav .sd a { display: block; padding: 10px 4px; border-bottom: 1px solid #d8ccae; color: #2b2520; text-decoration: none; font-weight: 700; }
 #sidenav .sd a:hover { color: #8c1d1d; }
 html.sd-open, html.sd-open body { overflow: hidden; }
+/* 「みんなの ゲーム」 は 一覧の 中の 見出し (sec-own) に まとめた。ユーザーの ページ (/u/) で ない ときは 投稿の 見出しを 出さない */
+#uplay:has(#uhead[hidden]) > h2.gh, #uplay:has(#uhead[hidden]) > .usub, #uplay:has(#uhead[hidden]) #unone { display: none; }
+#uplay:has(#uhead[hidden]) #ugames { margin-top: 0; }
+.gsec .upost2 { margin-left: 10px; font-size: 12.5px; font-weight: 700; color: #8c1d1d; white-space: nowrap; }

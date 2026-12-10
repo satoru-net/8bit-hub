@@ -75,6 +75,7 @@
     up.querySelector('.ucount').textContent = '(' + H.list.length + (H.more ? '+' : '') + ')';
     document.getElementById('unone').hidden = H.list.length > 0; up.querySelector('.umore').hidden = !H.more;
     if (H.cur) mark(H.cur.id);
+    if (!listUser && typeof showGenre === 'function') { countTabs(); showGenre(curGenre); }   // 一覧の ジャンル・検索に 入れる
   }
   document.getElementById('umore').onclick = () => loadList(true);
   const mark = id => document.querySelectorAll('#ugames button').forEach(x => x.classList.toggle('cur', x.dataset.slug === id));
