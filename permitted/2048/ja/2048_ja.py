@@ -13,7 +13,7 @@
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
-#    列の「2048」が そろった ときも クリア。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
+#    列の「2048」は おまけ (光って 音が 鳴るだけ)。クリアした 2048 の タイルは まわりの 枠ごと スタートを 押すまで 光る。
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
@@ -135,7 +135,6 @@ void __fastcall__ arrows_hide(unsigned char spr) {
 
 // moves of this game and the best (fewest) moves of a clear, at the top left (sprites 192-)
 static unsigned int nmoves;
-static unsigned char line_clear;
 static const unsigned char TX_MOVES[3] = {K_TE, K_SU, K_U};
 // moves of this game above the board, all sprites (digits of the 1st half of CHR; the 2nd half has kana there)
 void __fastcall__ draw_score(void) {
@@ -404,17 +403,16 @@ void __fastcall__ check_lines(unsigned char cheer) {
     *(unsigned char*)0x4000 = 0x30;
     glow_lines(t, 0);
     if(g_mus) music_pause(0);
-    line_clear = 1;   // "2048" in a line = clear (check_state says GAME_WON)
 }
 
-// after a clear: the cleared cards (the 2048 tile, or the "2048" line) blink until START
+// after a clear: the 2048 tile blinks until START
 void __fastcall__ win_glow(void) {
     static unsigned char i, j, n, f, pal, k;
     // the frame (board lines) around the cleared cards: palette 2, blinks yellow / white below
     memcpy(at, BKG1+960, 64);
     for(i=0; i<MAP_H; i++)
         for(j=0; j<MAP_W; j++)
-            if(MAP_VAL(map[i][j]) == 11 || (lfull_prev & (1<<i)) || (lfull_prev & (1<<(4+j))))
+            if(MAP_VAL(map[i][j]) == 11)
                 frame_cell(j, i);
     for(k=0; k<2; k++) {
         az = 0;
@@ -433,7 +431,7 @@ void __fastcall__ win_glow(void) {
             az = 0; n = 0;
             for(i=0; i<MAP_H; i++)
                 for(j=0; j<MAP_W; j++)
-                    if(MAP_VAL(map[i][j]) == 11 || (lfull_prev & (1<<i)) || (lfull_prev & (1<<(4+j)))) {
+                    if(MAP_VAL(map[i][j]) == 11) {
                         buf_glow(4+j*6, 4+i*6, pal);
                         if(++n == 4) { flush_cells(); n = 0; }
                     }
@@ -563,11 +561,8 @@ try:
     o = 'oam_buff = oam_spr(0, 0, 0, 0, oam_buff);'
     assert src.count(o) == 2
     src = src.replace(o, 'oam_buff = oam_spr(0, 240, 0, 0, oam_buff);')
-    # クリア: 列の「2048」も。手数の 記録
-    o = 'unsigned char __fastcall__ check_state(void) {\n    static unsigned char i, j;\n'
-    assert src.count(o) == 1
-    src = src.replace(o, o + '    if(line_clear) return GAME_WON; // 8BIT-HUB: "2048" in a line\n')
-    # クリアした ところ (2048 の タイル・列の 2048) を スタートまで 光らせる
+    # 手数
+    # クリアした 2048 の タイルを スタートまで 光らせる
     w = 'while(!(pad_poll(0) & PAD_START));'
     k = src.index(w, src.index('case GAME_WON:'))
     src = src[:k] + 'win_glow();' + src[k + len(w):]
@@ -576,7 +571,7 @@ try:
     src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); if(nmoves < 9999) nmoves++; draw_score(); check_lines(1); }')
     o = 'show_msg("                     ");'
     assert src.count(o) == 1
-    src = src.replace(o, o + ' lfull_prev = 0; check_lines(0); nmoves = 0; line_clear = 0; draw_score();')
+    src = src.replace(o, o + ' lfull_prev = 0; check_lines(0); nmoves = 0; draw_score();')
     o = 'music_on = music_on ? 0 : 1;'
     assert src.count(o) == 1
     src = src.replace(o, o + ' g_mus = music_on;')
