@@ -21,6 +21,9 @@
   body.rom-mode .prog { display: none; }
   /* プログラムは BASIC-HUB の ソースと 同じ: ふだんは たたんで おき、見たい 人だけ ひらく (ひらいたかは おぼえない) */
   .src-tg { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 6px; padding: 10px 14px; text-align: left; } .src-tg small { opacity: .7; } .src-tg::after { content: '▾'; margin-left: auto; } .src-tg[aria-expanded=true]::after { content: '▴'; }
+  #qsrc { margin: 10px 0; } .qs-tg { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; text-align: left; } .qs-tg small { opacity: .7; margin-left: auto; } .qs-tg[aria-expanded=true] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .qs-in { border: 1px solid #5a554b; border-top: 0; border-radius: 0 0 8px 8px; padding: 8px; background: #2b2924; } .qs-ta { display: block; width: 100%; box-sizing: border-box; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; tab-size: 2; padding: 8px; border-radius: 6px; border: 1px solid #5a554b; background: #14130f; color: #e9e4d6; resize: vertical; white-space: pre; overflow: auto; }
+  .qs-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .qs-bar button { font-size: 13px; padding: 7px 12px; } .qs-msg { margin: 6px 0 0; font-size: 13px; min-height: 1em; } .qs-msg.bad { color: #ff8a80; } .qs-hint { font-size: 12px; opacity: .75; margin: 2px 0 0; }
   #howto { background: #2b2924; border: 1px solid #5a554b; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 13px; }
   #howto h3 { margin: 0 0 4px; font-size: 14px; color: #ffd23f; } #howto p { margin: 4px 0; color: #f1ecdf; } #howto ul { margin: 4px 0; padding-left: 1.2em; } #howto .k { color: #9fe870; } #howto .n { color: #cfc8b8; font-size: 12px; } #howto .s { color: #a9a290; font-size: 12px; border-top: 1px solid #5a554b; padding-top: 6px; margin-top: 8px; word-break: break-all; } #howto .s a { color: #8fc7ff; }
   .gh { font-size: 14px; color: #ffd23f; margin: 18px 0 6px; }
@@ -268,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=239debf1">
+<link rel="stylesheet" href="/theme-fc.css?v=8aaef6ba">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -291,6 +294,7 @@
   </div>
   <div id="err"></div>
   <div id="howto" hidden></div>
+<div id="qsrc" hidden></div>
   <section id="editor" class="mk">
   <div class="ed-tool">
     <button type="button" id="samplebtn" aria-expanded="false">📚 サンプル</button><button type="button" id="refbtn" aria-pressed="false">📖 命令一覧</button><button type="button" id="tourbtn" aria-expanded="false">🔰 ツアー</button>
@@ -583,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=1ff1015f"></script>
+<script src="en.js?v=fce61ed8"></script>
 <script src="lang.js?v=ced44858"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -729,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '861276';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '861442';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -787,7 +791,33 @@ const pairOf = b => { if (!b) return null; const id = gameId(b.dataset.rom), oth
 // 遊び方の 箱の 見出しの 下に 置く。遊んで いる ときは pickGame が すぐ 始める
 const showSwap = (b, box) => { const o = pairOf(b); if (!o) return; const v = document.createElement('button'); v.type = 'button'; v.className = 'vswap';
   v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('h3'); h.after(v); };
-const showHowto = b => { const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+// その 場で ソースを 見る・いじる (みんなの ゲーム 用、2026-12-10)。qsrc(code, {open}) で 出す。qsrc(null) で しまう
+window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box.hidden = true; box.innerHTML = ''; return; }
+  const n = code.split('\n').length, Tq = x => (window.T ? T(x) : x);
+  box.innerHTML = `<button type="button" class="qs-tg" aria-expanded="false"><b>{ }</b> <span>${esc(Tq('ソースを 見る・いじる'))}</span> <small>${n} ${esc(Tq('行'))}</small></button>` +
+    `<div class="qs-in" hidden><textarea class="qs-ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>` +
+    `<div class="qs-bar"><button type="button" class="qs-run">▶ <span>${esc(Tq('この コードで 動かす'))}</span></button><button type="button" class="qs-reset">↺ <span>${esc(Tq('元に もどす'))}</span></button>` +
+    `<button type="button" class="qs-copy">⧉ <span>${esc(Tq('コピー'))}</span></button>` + (o.open ? `<button type="button" class="qs-open">✎ <span>${esc(Tq(o.openLabel || '作る で 開く'))}</span></button>` : '') + `</div>` +
+    `<p class="qs-msg" role="status"></p><p class="qs-hint">${esc(Tq('書きかえて「この コードで 動かす」を 押すと、すぐ 上の ゲーム機で 動きます。元の ゲームは 変わりません。'))}</p></div>`;
+  const ta = box.querySelector('.qs-ta'), tg = box.querySelector('.qs-tg'), inn = box.querySelector('.qs-in'), msg = box.querySelector('.qs-msg');
+  ta.value = code; ta.rows = Math.min(22, Math.max(8, n));
+  tg.onclick = () => { inn.hidden = !inn.hidden; tg.setAttribute('aria-expanded', String(!inn.hidden)); };
+  ta.onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); }
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); box.querySelector('.qs-run').click(); } };
+  box.querySelector('.qs-run').onclick = () => { const hw = $('howto'), keep = !hw.hidden, cur = document.querySelector('#games button.cur, #ugames button.cur');
+    start(ta.value); hw.hidden = !keep; box.hidden = false; if (cur) cur.classList.add('cur');
+    const er = $('err').textContent; msg.textContent = er ? '⚠ ' + er : Tq('動かしました。'); msg.classList.toggle('bad', !!er);
+    if (!er) { const pl = $('player'); if (pl && pl.getBoundingClientRect().top < 0) pl.scrollIntoView({ behavior: 'smooth' }); } };
+  box.querySelector('.qs-reset').onclick = () => { ta.value = code; msg.textContent = Tq('元に もどしました。'); msg.classList.remove('bad'); };
+  box.querySelector('.qs-copy').onclick = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = Tq('コピーしました。'); } catch (_) { ta.select(); } msg.classList.remove('bad'); };
+  if (o.open) box.querySelector('.qs-open').onclick = () => o.open(ta.value);
+  box.hidden = false; };
+// この サイトの サンプル: roms/own/○○.js を 読んで 出す。「作る で 開く」は エディタに 入れる
+const ownSrc = async b => { const f = b.dataset.rom.replace(/\.nes$/, '.js'); let code = null;
+  try { const r = await fetch('roms/' + f + '?v=' + RV); if (r.ok) code = await r.text(); } catch (_) {}
+  if (!code || !b.classList.contains('cur')) return;
+  qsrc(code, { open: c => { tab('make', true); $('src').value = c; showErr(''); srcN(); } }); };
+const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if (!b || !b.dataset.slug) qsrc(null); const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \([^)]*\)/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
@@ -1308,6 +1338,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=1d52f9ab"></script>
+<script src="hub.js?v=b3368a12"></script>
 </body>
 </html>

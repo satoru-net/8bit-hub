@@ -110,12 +110,13 @@
     if (p.kids) box.querySelectorAll('.ukids a').forEach((a, i) => { a.textContent = p.kids[i].title; });
     const act = box.querySelector('.uact'), btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
     if (p.code !== undefined && (p.source_public || p.mine)) {
-      const v = btn('ソースを 見る', () => { const pre = box.querySelector('.usrc'); pre.hidden = !pre.hidden; if (!pre.textContent) pre.textContent = p.code; v.setAttribute('aria-expanded', !pre.hidden); });
+      if (window.qsrc) qsrc(p.code, p.mine ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'edit'), openLabel: '作る で 開いて 編集' } : p.source_public ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'remix'), openLabel: '作る で 開いて 改造' } : {});
       const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/hub?a=src&id=' + p.id; a.setAttribute('download', 're8-' + p.id + '.js'); a.innerHTML = '<span>ダウンロード (.js)</span>'; act.appendChild(a);
       if (p.mine) btn('作る で 開いて 編集', () => openEditor(p, 'edit'), 'red');
       if (p.source_public && !p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'), 'red');
       if (p.source_public && p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'));
     }
+    if (!(p.code !== undefined && (p.source_public || p.mine)) && window.qsrc) qsrc(null);
     if (p.mine) btn('削除', async () => { if (!confirm(tt('この ゲームを 消します。よろしいですか?'))) return; const d = await api({ a: 'delete' }, { id: p.id }); if (d.error) return alert(tt(d.error)); location.href = '/'; }, 'del');
     box.hidden = false;
   };

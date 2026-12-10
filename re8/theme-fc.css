@@ -146,3 +146,10 @@ html.sd-open, html.sd-open body { overflow: hidden; }
 #uplay:has(#uhead[hidden]) #ugames { margin-top: 0; }
 .gsec .upost2 { margin-left: 10px; font-size: 12.5px; font-weight: 700; color: #8c1d1d; white-space: nowrap; }
 .gsec .scount { font-weight: 700; color: #8c1d1d; margin-right: 8px; }
+/* その 場の ソース (qsrc) */
+html.fc .qs-tg { background: #f6f1e4; color: #2b2520; border: 2px solid #b8ab90; border-radius: 8px; font-weight: 700; }
+html.fc .qs-tg b { color: #8c1d1d; font-family: ui-monospace, monospace; }
+html.fc .qs-in { background: #f6f1e4; border: 2px solid #b8ab90; border-top: 0; }
+html.fc .qs-ta { background: #1d1b17; color: #f1ecdf; border-color: #5a554b; }
+html.fc .qs-bar .qs-run { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
+html.fc .qs-msg.bad { color: #b3261e; }
