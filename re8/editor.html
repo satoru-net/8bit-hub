@@ -93,6 +93,7 @@
         <button data-tool="put" data-t>キャラを 置く</button>
         <button data-tool="tile" data-t>タイルを ぬる</button>
         <button data-tool="erase" data-t>タイルを けす</button>
+        <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
         <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドットに そろえる</span></label>
       </div>
       <canvas id="stage" width="768" height="720"></canvas>
@@ -188,7 +189,7 @@ const $ = id => document.getElementById(id);
 const LANG = (() => { let l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en'; try { l = localStorage.getItem('re8-lang') || l; } catch (_) {} return l; })();
 const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
   'キャラ': 'Sprites', '背景の タイル': 'Background tiles', '✎ 絵': '✎ Draw', 'シーン (タイムライン)': 'Scenes (timeline)', 'けす': 'Delete',
-  '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '8 ドットに そろえる': 'Snap to 8 px',
+  '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '↶ もどす': '↶ Undo', '8 ドットに そろえる': 'Snap to 8 px',
   'キャラの スクリプト': 'Sprite script', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
   'OK': 'OK', '色 (もう 一度 おすと 色を かえる)': 'Colors (tap again to change)', 'ぬりつぶし': 'Fill', 'ぜんぶ けす': 'Clear', '大きさ': 'Size', '色の くみ': 'Palette',
   'コマ': 'Frames', '＋ コピー': '+ Copy', 'アニメ (何コマごと、0 で 止める)': 'Animation (every N frames, 0 = stop)', 'この キャラを けす': 'Delete this sprite', 'この タイルを けす': 'Delete this tile',
@@ -208,8 +209,18 @@ const NESRGB = ['626262','001fb2','2404c8','5200b2','730076','800024','730b00','
 let P, cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' };
 const KEY = 're8-editor';
 const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch (_) {} return NGE.sample(); };
-let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (_) {} }, 300); };
-P = load();
+// 保存と もどす (Ctrl+Z)・やり直す (Ctrl+Y / Ctrl+Shift+Z)。続けて した 変更は 1 回分に まとめる
+let saveT = 0, hNow = '', hist = [], fut = [];
+function commit() { clearTimeout(saveT); saveT = 0; const now = JSON.stringify(P); if (now === hNow) return; hist.push(hNow); if (hist.length > 100) hist.shift(); fut = []; hNow = now; try { localStorage.setItem(KEY, now); } catch (_) {} }
+const save = () => { clearTimeout(saveT); saveT = setTimeout(commit, 300); };
+function undo(back) { commit(); const from = back ? hist : fut, to = back ? fut : hist; if (!from.length) return; to.push(hNow); hNow = from.pop(); P = JSON.parse(hNow);
+  try { localStorage.setItem(KEY, hNow); } catch (_) {}
+  const cl = (v, n) => Math.max(0, Math.min(v, n - 1)); cur.scene = cl(cur.scene, P.scenes.length); cur.sym = cl(cur.sym, P.syms.length); cur.tile = cl(cur.tile, P.tiles.length);
+  if (cur.obj >= P.scenes[cur.scene].objs.length) cur.obj = -1; renderAll(); }
+addEventListener('keydown', e => { if (!(e.ctrlKey || e.metaKey) || e.altKey) return; const k = e.key.toLowerCase(); if (k !== 'z' && k !== 'y') return;
+  const t = document.activeElement; if (t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox')) ) return; // 文字の 中は ブラウザの もどす
+  if (document.querySelector('dialog[open]')) return; e.preventDefault(); undo(k === 'z' && !e.shiftKey); });
+P = load(); hNow = JSON.stringify(P);
 
 // 絵を canvas に かく。px は '0'〜'3' の 文字列 (w×w)、cols は 4 色
 const drawPx = (ctx, px, w, cols, ox, oy, s, flip) => { for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const c = px[y * w + (flip ? w - 1 - x : x)] | 0; if (!c) continue; ctx.fillStyle = cols[c]; ctx.fillRect(ox + x * s, oy + y * s, s, s); } };
@@ -416,6 +427,7 @@ $('openb').onclick = () => $('openf').click();
 $('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
 $('newb').onclick = () => { if (!confirm(LANG === 'en' ? 'Start over with the sample game? (Save to a file first if you want to keep this one.)' : '見本の ゲームから やり直しますか？ (今の ゲームを 残すなら、先に ファイルに 保存して ください)')) return; P = NGE.sample(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); };
 
+$('undob').onclick = () => undo(true);
 setTool('sel'); renderAll();
 </script>
 </body>
