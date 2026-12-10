@@ -244,11 +244,12 @@
     if (star.hidden !== !k) star.hidden = !k; if (star.textContent !== txt) star.textContent = txt;
     if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
   // anchor を わたすと、その ボタンの 真下に 出す (ふきだし)。ないときは 画面の 下
-  const toast = (msg, anchor) => { let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  const toast = (msg, anchor, o) => { o = o || {}; let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
     t.classList.toggle('anch', !!anchor); t.style.top = t.style.left = ''; t.style.removeProperty('--ax');
-    t.innerHTML = msg;
+    t.innerHTML = msg + (o.x ? '<button type="button" class="tx" aria-label="' + tt('閉じる') + '">×</button>' : ''); t.classList.toggle('hasx', !!o.x);
+    if (o.x) t.querySelector('.tx').onclick = e => { e.stopPropagation(); t.classList.remove('on'); clearTimeout(t._t); };
     if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
-      t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200);
+      t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), o.ms || 3200);
     // ページを スクロール したら 消す (ロック中は ページが 動かないので そのまま)。出た 直後の 自動の 動きは 待つ
     clearTimeout(t._s); removeEventListener('scroll', t._off || (() => {})); t._off = () => { t.classList.remove('on'); removeEventListener('scroll', t._off); };
     t._s = setTimeout(() => { if (t.classList.contains('on') && !(window.LAB && LAB.free === false)) addEventListener('scroll', t._off, { passive: true }); }, 450); };
