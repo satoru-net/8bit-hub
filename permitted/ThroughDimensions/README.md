@@ -85,6 +85,7 @@ It is built from the corrected ROM the author sent on 2026-12-10 (with the fixed
   "where will this end" screen are placed in free space of the fixed bank ($F870–) and their two pointer bytes are updated.
   The original bytes of the latter are kept because the original sound driver reads them as data when the game moves to the ending.
   "- Paused -" is rewritten in place with the same length. Gameplay is unchanged.
-- Kept in English: the title "Through Dimensions", the credits "@IGW Games" / "2021 @IGWGames", the Ludum Dare lines,
-  and the small HUD labels "Gems" / "Layer" (shared graphic tiles).
+- Kept in English: the title "Through Dimensions", the credits "@IGW Games" / "2021 @IGWGames", and the Ludum Dare lines.
+- The HUD labels "Gems" / "Layer" are now 「ほうせき」 / 「かいそう」. The two words share the "e" tile, so words that share 「う」 at the same place
+  were chosen, and only the glyphs are replaced in the 29 gameplay CHR banks (no code changes).
 - Play it at https://8bit-hub.satoru.net/run/throughdim_ja .
