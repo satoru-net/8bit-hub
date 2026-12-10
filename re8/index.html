@@ -735,7 +735,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '929134';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '929553';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1149,7 +1149,11 @@ menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menu
   if (b.dataset.s) return pickSample(b.dataset.s);
   const k = b.dataset.rom; if (k === undefined) return;   // 言葉の 切りかえ など、ROM で ない 項目
   if (k === '*') { setHash(''); return start(); } if (!k) return $('rom').click(); if (k === '~cart') return cartSave(); pickGame(b); };
-addEventListener('pointerdown', () => { if (ac && ac.state === 'suspended' && !paused) ac.resume(); }, true);
+// 音が 止まって いたら 再開する。スマホは「interrupted」(通知・電話・ほかの アプリの 音の あと) にも なり、
+// 指を はなした とき (pointerup・touchend) で ないと 再開を ゆるさない ことが ある。画面に もどった ときも ためす
+const acWake = () => { if (ac && !paused && ac.state !== 'running' && ac.state !== 'closed') { try { ac.resume(); } catch (_) {} } };
+for (const ev of ['pointerdown', 'pointerup', 'touchend', 'keydown']) addEventListener(ev, acWake, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) acWake(); });
 // 公開ゲームの 一覧は list.json (同意 管理 /admin/ で 作る。同意を 得た もの、または「全部 公開」の ときは 全部)。
 // 管理する 人は /admin/ で ログインした 端末 (localStorage re8-admin) か ?all の とき、非公開の ものも 出す (ほかの 人には ログイン画面を 出さない)
 const addGames = (html, how, priv) => { const t = document.createElement('div'); t.innerHTML = html; const have = new Set([...document.querySelectorAll('#games > button')].map(x => x.dataset.rom));
