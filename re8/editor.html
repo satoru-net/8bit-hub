@@ -339,7 +339,8 @@ function renderStage() {
     if (i === cur.obj) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 3; sg.strokeRect(o.x * SC - 2, o.y * SC - 2, s.size * SC + 4, s.size * SC + 4); } });
   // 選んだ キャラ・タイルの 右上に けす ボタン (×)
   const o = sc.objs[cur.obj], s = o && P.syms[o.s], ts = cur.tsel;
-  if (ts && !s) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 3; sg.setLineDash([8, 5]); sg.strokeRect(ts.x * 24 - 2, ts.y * 24 - 2, ts.w * 24 + 4, ts.h * 24 + 4); sg.setLineDash([]);
+  if (ts && !s) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 2; ts.cells.forEach(k => sg.strokeRect((k & 31) * 24 + 1, (k >> 5) * 24 + 1, 22, 22));
+    const [bx0, by0, bx1, by1] = tsBox(ts); sg.lineWidth = 2; sg.setLineDash([8, 5]); sg.strokeRect(bx0 * SC - 3, by0 * SC - 3, (bx1 - bx0) * SC + 6, (by1 - by0) * SC + 6); sg.setLineDash([]);
     sg.lineWidth = 2; ts.objs.forEach(i => { const q = sc.objs[i], y = q && P.syms[q.s]; if (y) sg.strokeRect(q.x * SC - 1, q.y * SC - 1, y.size * SC + 2, y.size * SC + 2); }); }
   if (drag && drag.band) { const b = drag; sg.strokeStyle = '#fff'; sg.lineWidth = 2; sg.setLineDash([6, 4]); sg.strokeRect(Math.min(b.x0, b.x1) * SC, Math.min(b.y0, b.y1) * SC, Math.abs(b.x1 - b.x0) * SC, Math.abs(b.y1 - b.y0) * SC); sg.setLineDash([]); }
   const xp = s ? xPos(o, s) : ts ? tsX(ts) : null;
@@ -350,13 +351,15 @@ function renderStage() {
 const XR = 5; // × の 半径 (ゲームの ドット)
 const xPos = (o, s) => [Math.max(XR, Math.min(256 - XR, o.x + s.size + 1)), Math.max(XR, Math.min(240 - XR, o.y - 1))];
 function delObj() { const sc = P.scenes[cur.scene];
-  if (cur.obj < 0 && cur.tsel) { tileCells(cur.tsel, k => { sc.map[k] = 0; }); cur.tsel.objs.slice().sort((a, b) => b - a).forEach(i => sc.objs.splice(i, 1)); cur.tsel = null; } else sc.objs.splice(cur.obj, 1);
+  if (cur.obj < 0 && cur.tsel) { cur.tsel.cells.forEach(k => { sc.map[k] = 0; }); cur.tsel.objs.slice().sort((a, b) => b - a).forEach(i => sc.objs.splice(i, 1)); cur.tsel = null; } else sc.objs.splice(cur.obj, 1);
   cur.obj = -1; save(); renderStage(); renderProps(); }
-// 範囲 (マス): { x, y, w, h, objs: [キャラの 番号] }。タイル 1 つを タップ しても 範囲に なる (16×16 は 2×2)
-const tsX = ts => [Math.max(XR, Math.min(256 - XR, ts.x * 8 + ts.w * 8 + 1)), Math.max(XR, Math.min(240 - XR, ts.y * 8 - 1))];
-const tileCells = (ts, f) => { for (let j = 0; j < ts.h; j++) for (let i = 0; i < ts.w; i++) f((ts.y + j) * 32 + ts.x + i); };
-function tilePick(tx, ty) { const v = P.scenes[cur.scene].map[ty * 32 + tx] | 0, t = v & 255, q = v >> 8; if (!v) return null; const o = P.tiles[t - 1];
-  return o && o.size === 16 ? { x: tx - (q & 1), y: ty - (q >> 1), w: 2, h: 2, objs: [] } : { x: tx, y: ty, w: 1, h: 1, objs: [] }; }
+// 選んだ もの: { cells: [タイルの ある マスの 番号 (y × 32 + x)], objs: [キャラの 番号] }。空の マスは 選ばない
+function tsBox(ts) { const sc = P.scenes[cur.scene]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
+  ts.cells.forEach(k => add((k & 31) * 8, (k >> 5) * 8, (k & 31) * 8 + 8, (k >> 5) * 8 + 8)); ts.objs.forEach(i => { const o = sc.objs[i], s = o && P.syms[o.s]; if (s) add(o.x, o.y, o.x + s.size, o.y + s.size); }); return [x0, y0, x1, y1]; }
+const tsX = ts => { const [, y0, x1] = tsBox(ts); return [Math.max(XR, Math.min(256 - XR, x1 + 1)), Math.max(XR, Math.min(240 - XR, y0 - 1))]; };
+function tilePick(tx, ty) { const m = P.scenes[cur.scene].map, v = m[ty * 32 + tx] | 0, t = v & 255, q = v >> 8; if (!v) return null; const o = P.tiles[t - 1];
+  if (!o || o.size !== 16) return { cells: [ty * 32 + tx], objs: [] };
+  const bx = tx - (q & 1), by = ty - (q >> 1), cells = []; for (let j = 0; j < 4; j++) { const x = bx + (j & 1), y = by + (j >> 1); if (x >= 0 && y >= 0 && x < 32 && y < 30 && m[y * 32 + x] === t + 256 * j) cells.push(y * 32 + x); } return { cells, objs: [] }; }
 const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 256), Math.floor((e.clientY - r.top) / r.height * 240)]; };
 const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
 let drag = null;
@@ -364,9 +367,9 @@ stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCap
   { const o = sc.objs[cur.obj], s = o && P.syms[o.s], ts = cur.tsel, xp = s ? xPos(o, s) : ts ? tsX(ts) : null;
     if (xp && (x - xp[0]) ** 2 + (y - xp[1]) ** 2 <= (XR + 4) ** 2) return delObj(); }
   if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
-    const tx = x >> 3, ty = y >> 3, ts = cur.tsel, grab = t => { cur.tsel = t; cur.obj = -1; drag = { grp: 1, sx: tx, sy: ty, ox: t.x, oy: t.y }; renderStage(); renderProps(); };
+    const tx = x >> 3, ty = y >> 3, ts = cur.tsel, grab = t => { cur.tsel = t; cur.obj = -1; drag = { grp: 1, sx: tx, sy: ty, mx: 0, my: 0 }; renderStage(); renderProps(); };
     // 範囲の 中を さわったら、範囲ごと 動かす
-    if (ts && ((tx >= ts.x && tx < ts.x + ts.w && ty >= ts.y && ty < ts.y + ts.h) || ts.objs.includes(hit))) return grab(ts);
+    if (ts && (ts.cells.includes(ty * 32 + tx) || ts.objs.includes(hit))) return grab(ts);
     cur.tsel = null;
     if (hit < 0 && x >= 0 && y >= 0 && x < 256 && y < 240) { const t = tilePick(tx, ty); if (t) return grab(t);
       // 何も ない 所から ドラッグで 範囲を 選ぶ
@@ -377,14 +380,17 @@ stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCap
 stg.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
   if (drag.paint) return paint(x, y);
   if (drag.band) { drag.x1 = Math.max(0, Math.min(255, x)); drag.y1 = Math.max(0, Math.min(239, y)); renderStage(); return; }
-  if (drag.grp) { const ts = cur.tsel; if (!ts) return; const nx = Math.max(0, Math.min(32 - ts.w, drag.ox + (x >> 3) - drag.sx)), ny = Math.max(0, Math.min(30 - ts.h, drag.oy + (y >> 3) - drag.sy)); if (nx === ts.x && ny === ts.y) return;
-    const dx = nx - ts.x, dy = ny - ts.y, vs = []; tileCells(ts, k => { vs.push(sc.map[k]); sc.map[k] = 0; }); ts.x = nx; ts.y = ny; let n = 0; tileCells(ts, k => { sc.map[k] = vs[n++]; });
-    ts.objs.forEach(i => { const q = sc.objs[i]; if (q) { q.x += dx * 8; q.y += dy * 8; } }); renderStage(); return; }
+  if (drag.grp) { const ts = cur.tsel; if (!ts) return; let dx = (x >> 3) - drag.sx, dy = (y >> 3) - drag.sy;
+    // タイルが 画面から 出ない ように
+    ts.cells.forEach(k => { const cx = (k & 31) - drag.mx, cy = (k >> 5) - drag.my; dx = Math.max(-cx, Math.min(31 - cx, dx)); dy = Math.max(-cy, Math.min(29 - cy, dy)); });
+    const sx = dx - drag.mx, sy = dy - drag.my; if (!sx && !sy) return;
+    const vs = ts.cells.map(k => { const v = sc.map[k]; sc.map[k] = 0; return v; }); ts.cells = ts.cells.map(k => k + sy * 32 + sx); ts.cells.forEach((k, n) => { sc.map[k] = vs[n]; });
+    ts.objs.forEach(i => { const q = sc.objs[i]; if (q) { q.x += sx * 8; q.y += sy * 8; } }); drag.mx = dx; drag.my = dy; renderStage(); return; }
   const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(255, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
 const up = () => { if (drag && drag.band) { const b = drag, sc = P.scenes[cur.scene], x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-    const ts = { x: x0 >> 3, y: y0 >> 3, w: (x1 >> 3) - (x0 >> 3) + 1, h: (y1 >> 3) - (y0 >> 3) + 1, objs: [] };
+    const ts = { cells: [], objs: [] }; for (let ty = y0 >> 3; ty <= y1 >> 3; ty++) for (let tx = x0 >> 3; tx <= x1 >> 3; tx++) if (sc.map[ty * 32 + tx]) ts.cells.push(ty * 32 + tx);
     sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && o.x + s.size / 2 >= x0 && o.x + s.size / 2 <= x1 && o.y + s.size / 2 >= y0 && o.y + s.size / 2 <= y1) ts.objs.push(i); });
-    let any = ts.objs.length > 0; tileCells(ts, k => { if (sc.map[k]) any = true; }); cur.tsel = any && (x1 - x0 > 2 || y1 - y0 > 2) ? ts : null; drag = null; renderStage(); renderProps(); return; }
+    const any = ts.objs.length + ts.cells.length > 0; cur.tsel = any && (x1 - x0 > 2 || y1 - y0 > 2) ? ts : null; drag = null; renderStage(); renderProps(); return; }
   if (drag) save(); drag = null; }; stg.addEventListener('pointerup', up); stg.addEventListener('pointercancel', up);
 // 16×16 の タイルは 2×2 マス (偶数の 場所に そろえる)。けす ときも 2×2 を まとめて
 function paint(x, y) { const sc = P.scenes[cur.scene], tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return; const m = sc.map, o = cur.tool === 'tile' && P.tiles[cur.tile];
