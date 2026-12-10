@@ -29,7 +29,8 @@
     document.documentElement.classList.toggle('lab-lock', !LAB.free);
   };
   // ゲームの 題 (#gtitle) が 出て いれば、題が 見える 所まで で 止める (題まで 画面の 外に 出さない)
-  const anchor = () => { const g = document.getElementById('gtitle'); return g && !g.hidden && g.offsetParent ? g : bar; };
+  // スマホで 画面が 帯より 上に ある 並び (2026-12-10 から) では、ゲーム画面の 上を 画面の いちばん 上に 合わせる
+  const anchor = () => { const c = document.getElementById('cv'); if (c && c.offsetParent && c.getBoundingClientRect().top < bar.getBoundingClientRect().top) return c; const g = document.getElementById('gtitle'); return g && !g.hidden && g.offsetParent ? g : bar; };
   const scroll = () => { if (matchMedia('(max-width: 640px) and (orientation: portrait)').matches) { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollBy({ top, behavior: 'smooth' }); } };
   // プレイ画面まで かならず 動かす (画面の 大きさに よらない)。表示が 変わった あとに 位置を はかり、なめらかに 動かなかった ときは すぐ 合わせる
   LAB.toTop = () => { const go = smooth => { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
