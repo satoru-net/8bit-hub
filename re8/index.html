@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '881037';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '881097';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -751,7 +751,7 @@ function runRom(rom, label, isProg) {
   const s = romStr(rom);
   try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
   RE8CHIP.attach(nes, LAB.stateKey(s), () => ac); gpWas[0] = {}; gpWas[1] = {};
-  curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s));
+  curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s)); setTimeout(sndAvail, 0);
   nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
   $('st').textContent = label;
   const id = ++run; let last = performance.now(), acc = 0;
@@ -1111,6 +1111,11 @@ addEventListener('popstate', () => tab(tabOf()));
 tab(tabOf());
 // ♪ 音: レトロ (ゲーム機の 音) と MIDI (楽器の 録音) を 切りかえる。保存は しない (BASIC-HUB と 同じ)。プログラムの sound.midi() でも かわる
 RE8MIDI.onChange = on => { $('sndb').textContent = on ? '♪ 音: MIDI (楽器の 録音)' : '♪ 音: レトロ'; $('sndb').setAttribute('aria-pressed', on); };
+// 「♪ 音: レトロ / MIDI」は 自作の ゲーム (サンプル・みんなのゲーム・作るの プログラム) だけの オプション。ほかの ゲームでは 出さず、いつも レトロで 鳴らす
+function sndAvail() { const own = !curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur');
+  $('sndb').hidden = !own; const h = document.querySelector('#menu .mh2'); if (h) h.hidden = !own;
+  if (!own) { if (RE8MIDI.on) RE8MIDI.set(false); } else if (RE8MIDI.on !== RE8MIDI.pref) RE8MIDI.set(RE8MIDI.pref); }
+$('menub').addEventListener('click', sndAvail, true);
 $('sndb').onclick = e => { e.stopPropagation(); audio(); RE8MIDI.pref = !RE8MIDI.on; RE8MIDI.set(RE8MIDI.pref); };
 // 作る の 道具: スマホは「編集 / 画面」を 切りかえ、▶ 実行は いつも はじめから うごかす
 window.edSub = m => { document.body.classList.toggle('ed-run', m === 'run'); document.querySelectorAll('#mktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m)); };
