@@ -250,7 +250,19 @@
     if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
       t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
   window.h8toast = toast;
-  star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs();
+  // ☆ を 押した ときの 音: 8 ビットらしい 矩形波の「キラリーン」(入れた とき)。外した ときは 短く「ポッ」
+  let kac = null;
+  const kira = on => { try { kac = kac || new (window.AudioContext || window.webkitAudioContext)(); if (kac.state === 'suspended') kac.resume();
+    const t0 = kac.currentTime + .01, out = kac.createGain(); out.gain.value = .11; out.connect(kac.destination);
+    const tone = (f, t, d, v, type) => { const o = kac.createOscillator(), g = kac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .02); };
+    if (!on) { tone(660, t0, .07, .6); tone(440, t0 + .06, .09, .5); return; }
+    const N = [1568, 2093, 2637, 3136, 4186];   // ソ ド ミ ソ ド (高い 音で 速く かけ上がる)
+    N.forEach((f, i) => tone(f, t0 + i * .045, .09, .7));
+    // 最後に「リーン」と のびて こだまする (だんだん 小さく)
+    [0, .12, .24, .36].forEach((d, j) => { tone(4186, t0 + .23 + d, .32, .55 * Math.pow(.45, j)); tone(3136, t0 + .23 + d + .03, .28, .35 * Math.pow(.45, j)); });
+  } catch (_) {} };
+  star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs(); kira(on);
     toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star);
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };

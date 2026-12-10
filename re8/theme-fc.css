@@ -461,7 +461,8 @@ html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }
 }
 html.lab-full #player > .bar #st { display: none !important; }   /* 全画面では ゲームの 名前を 出さない (2026-12-10) */
 /* ☆ は ゲームの 題の 右 (2026-12-10)。枠なしの 星だけ */
-html #gtitle > #favb { box-sizing: border-box; width: auto; height: auto; min-width: 0; margin-left: 6px; vertical-align: 2px; padding: 0 4px; border: 0 !important; border-radius: 4px; background: none !important; color: #c9a227 !important; box-shadow: none !important; font-size: 26px; line-height: 1; cursor: pointer; transition: transform .12s; }
+html #gtitle > #favb { box-sizing: content-box; width: 1em; height: 1em; min-width: 0; margin-left: .2em; vertical-align: baseline; padding: 0; overflow: visible; border: 0 !important; border-radius: 4px; background: none !important; color: #c9a227 !important; box-shadow: none !important; font-size: 30px; line-height: 1; cursor: pointer; transition: transform .12s; }
+@media (max-width: 640px) { html #gtitle > #favb { font-size: 23px; } }   /* 題の 字と 同じ 大きさ */
 html #gtitle > #favb[aria-pressed=true] { background: none !important; color: #e0a800 !important; text-shadow: 0 1px 0 #a87d00; }
 html #gtitle > #favb:active { transform: scale(1.25); }
 html #gtitle > #favb[hidden] { display: none; }
