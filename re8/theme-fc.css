@@ -216,3 +216,14 @@ body.g-hist #games .gsec { display: none !important; }
 #howto .series b { margin-right: 2px; }
 #howto .series button { min-width: 2.4em; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #8c1d1d; background: #fffdf6; color: #8c1d1d; font-weight: 700; font-size: 13px; cursor: pointer; }
 #howto .series button[aria-current] { background: #8c1d1d; color: #f4eedd; cursor: default; opacity: 1; }
+/* 十字キーは 見た目を はっきり 十字に する (さわり方は スティックと 同じ: どこを 押しても、すべらせても きく) */
+html .dp.stick { background: none; border: 0; border-radius: 0; gap: 0; }
+html .dp.stick .knob { display: none; }
+html .dp.stick > button, html .dp.stick > span:nth-child(5) { background: linear-gradient(#3d3a34, #2b2924) !important; color: #9a9384; font-size: 16px; }
+html .dp.stick > button:nth-child(2) { border-radius: 8px 8px 0 0; }
+html .dp.stick > button:nth-child(4) { border-radius: 8px 0 0 8px; }
+html .dp.stick > button:nth-child(6) { border-radius: 0 8px 8px 0; }
+html .dp.stick > button:nth-child(8) { border-radius: 0 0 8px 8px; }
+html .dp.stick > span:nth-child(5) { background: radial-gradient(circle, #232120 0 32%, #2f2c28 34%) !important; }
+html .dp.stick > button.on { background: linear-gradient(#ffe680, #d9a900) !important; color: #2b2520 !important; }
+html .dp.stick { filter: drop-shadow(0 3px 0 #1a1815); }
