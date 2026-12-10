@@ -11,6 +11,7 @@
 #  - 足した 動き: 方向キーを 押すと、タイルが 1 マスずつ すべって から 合わさる (途中が 見える)。
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
+#    1 列に「2・空き・4・8」(= 2048) の 3 つが そろうと 盤の 外に「リーチ」、4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -253,6 +254,64 @@ found:
     prev_map[y][x] = map[y][x];
 }
 
+// "2048" in a line: 2, empty, 4, 8 (rows from the left, columns from the top).
+// 3 of the 4 right = reach: a label outside the board. All 4 = the line shines and a short tune plays
+static unsigned char lfull_prev, g_mus = 1;
+static const unsigned char PAT[4] = {1, 0, 2, 3};
+static const unsigned char TUNE[4] = {106, 84, 70, 52};   // C6 E6 G6 C7 (pulse 1 timer)
+void __fastcall__ glow_lines(unsigned char lines, unsigned char pal) {
+    static unsigned char li, k;
+    for(li=0; li<8; li++)
+        if(lines & (1<<li)) {
+            az = 0;
+            for(k=0; k<4; k++) {
+                if(li < 4) buf_glow(4+k*6, 4+li*6, pal);
+                else buf_glow(4+(li-4)*6, 4+k*6, pal);
+            }
+            flush_cells();
+        }
+}
+void __fastcall__ check_lines(unsigned char cheer) {
+    static unsigned char li, k, m, v, full, r, t, n, f;
+    full = 0; az = 0;
+    for(li=0; li<8; li++) {
+        m = 0;
+        for(k=0; k<4; k++) {
+            v = (li < 4) ? MAP_VAL(map[li][k]) : MAP_VAL(map[k][li-4]);
+            if(v == PAT[k]) m++;
+        }
+        if(m == 4) full |= 1<<li;
+        r = (m == 3);
+        if(li < 4) { addr = NTADR_C(1, 4+li*6); abuf[az++] = MSB(addr)|NT_UPD_VERT; }
+        else { addr = NTADR_C(4+(li-4)*6, 28); abuf[az++] = MSB(addr)|NT_UPD_HORZ; }
+        abuf[az++] = LSB(addr);
+        abuf[az++] = 3;
+        abuf[az++] = r ? T_RI : 0;
+        abuf[az++] = r ? ((li < 4) ? T_BAR : T_LONG) : 0;
+        abuf[az++] = r ? T_CHI : 0;
+        if((li & 3) == 3) flush_cells();
+    }
+    t = full & (unsigned char)~lfull_prev;
+    lfull_prev = full;
+    if(!cheer || !t) return;
+    memcpy(at, BKG1+960, 64);
+    music_pause(1);
+    for(n=0; n<4; n++) {
+        glow_lines(t, (n == 1) ? 0 : 3);
+        *(unsigned char*)0x4003 = 0x08;
+        for(f=0; f<8; f++) {
+            *(unsigned char*)0x4000 = 0xBF;
+            *(unsigned char*)0x4001 = 0x08;
+            *(unsigned char*)0x4002 = TUNE[n];
+            ppu_wait_nmi();
+        }
+    }
+    waitn(6);
+    *(unsigned char*)0x4000 = 0x30;
+    glow_lines(t, 0);
+    if(g_mus) music_pause(0);
+}
+
 // slide, then the real move. The screen now shows disp, so the main loop redraws from there
 unsigned char __fastcall__ move_anim(unsigned char dir) {
     static unsigned char shown, ret;
@@ -295,7 +354,7 @@ try:
         for r in range(4):
             for c in range(4): used.add((sp + r * 16 + c) & 255)
     free = [t for t in range(1, 0xE0) if t not in used]      # show_msg は 字 - 0x20 なので $DF まで
-    chars = sorted(set(''.join(t for _, t in TITLE) + ''.join(MSG.values())) - {' ', '1'})
+    chars = sorted(set(''.join(t for _, t in TITLE) + ''.join(MSG.values()) + 'リーチ｜') - {' ', '1'})   # リーチ: 列の ラベル
     assert len(chars) <= len(free), f'かなが {len(chars)} 字、空きは {len(free)}'
     tile = {' ': 0, '1': 0x11}
     chr_[0x1000:0x2000] = chr_[0:0x1000]                     # 後ろ半分 = 前半の 写し (背景用)
@@ -322,17 +381,25 @@ try:
     assert src.count(o) == 1
     src = src.replace(o, o + '\n    bank_bg(1); // 8BIT-HUB: background uses the 2nd half (with kana)')
 
+    # リーチの ラベルの 字の タイル番号
+    defs = '#define T_RI 0x%02x\n#define T_LONG 0x%02x\n#define T_BAR 0x%02x\n#define T_CHI 0x%02x\n' % (tile['リ'], tile['ー'], tile['｜'], tile['チ'])
     # 途中の 動き
     mark = '// shows single frame of notification'
     assert src.count(mark) == 1
-    src = src.replace(mark, ANIM + '\n' + mark)
+    src = src.replace(mark, defs + ANIM + '\n' + mark)
     for d in ('LEFT', 'RIGHT', 'UP', 'DOWN'):
         o = 'has_changed = move(PAD_%s);' % d
         assert src.count(o) == 1
         src = src.replace(o, 'has_changed = move_anim(PAD_%s);' % d)
     o = 'if(has_changed) add_cell();'
     assert src.count(o) == 1
-    src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); }')
+    src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); check_lines(1); }')
+    o = 'show_msg("                     ");'
+    assert src.count(o) == 1
+    src = src.replace(o, o + ' lfull_prev = 0; check_lines(0);')
+    o = 'music_on = music_on ? 0 : 1;'
+    assert src.count(o) == 1
+    src = src.replace(o, o + ' g_mus = music_on;')
 
     open(os.path.join(work, '2048.c'), 'w', encoding='latin-1').write(src)
     open(os.path.join(work, '2048.chr'), 'wb').write(chr_)
