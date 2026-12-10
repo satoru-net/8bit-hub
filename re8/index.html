@@ -268,7 +268,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=d991b732">
+<link rel="stylesheet" href="/theme-fc.css?v=239debf1">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -729,7 +729,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '861229';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '861276';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -833,6 +833,8 @@ window.secHeads = () => {
   if (window.LANG === 'en') [hO, hS].forEach(h => h.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; }));
   const bs = [...g.querySelectorAll('button')], o = bs.find(x => !('own' in x.dataset)), w = bs.find(x => 'own' in x.dataset);
   g.insertBefore(hO, o || null); g.insertBefore(hS, w || null);
+  const nO = bs.filter(x => !('own' in x.dataset) && !x.hidden).length, nS = bs.filter(x => 'own' in x.dataset && !x.hidden).length + document.querySelectorAll('#ugames button:not([hidden])').length;
+  [[hO, nO], [hS, nS]].forEach(([h, n]) => { let c = h.querySelector('.scount'); if (!c) { c = document.createElement('span'); c.className = 'scount'; h.querySelector('b').after(c); } c.textContent = ' (' + n + ')'; });
   hO.hidden = !bs.some(x => !('own' in x.dataset) && !x.hidden); hS.hidden = !bs.some(x => 'own' in x.dataset && !x.hidden) && !document.querySelector('#ugames button:not([hidden])'); if (hS.hidden && document.querySelector('#ugames button:not([hidden])')) g.appendChild(hS); };
 const markGame = b => { document.querySelectorAll('#games button').forEach(x => x.classList.toggle('cur', x === b)); if (b && !inGenre(b)) showGenre(b.dataset.g); showHowto(b); };
 let flying = false;
