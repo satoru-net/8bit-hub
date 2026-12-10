@@ -110,6 +110,21 @@ box('credits', BM, {10: "48 じかんで つくった ひと", 16: "あそんで
 i = d.find(b'- Paused -', P, C); assert i >= 0 and d.find(b'- Paused -', i + 1, C) < 0
 t = bytes(x + 0x20 for x in BM.enc("- ポーズちゅう -")); assert len(t) == 10 and 0 not in t; d[i:i + 10] = t
 
+# 画面の 下の 「Gems」「Layer」 (2026-12-10)。字の タイルは 2 つの ことばで 「e」を 共有して いるので、
+# 共有する 場所が 同じに なる 「ほうせき」「かいそう」に して、字形だけを 入れかえる (プログラムは そのまま)。
+# 同じ 字の タイルが ある バンク (遊ぶ 画面の バンク すべて) を 書きかえる。字は 色 1、地は 色 3
+HUD = {0xe2: 'ほ', 0xee: 'う', 0xe3: 'せ', 0xf1: 'き', 0xf3: 'か', 0xec: 'い', 0xed: 'そ', 0xef: ' '}
+ref = {t: bytes(d[C + 4 * 4096 + t * 16:C + 4 * 4096 + t * 16 + 16]) for t in HUD}
+nb = 0
+for bank in range(32):
+    b = C + bank * 4096
+    if not all(d[b + t * 16:b + t * 16 + 16] == r for t, r in ref.items()): continue
+    nb += 1
+    for t, c in HUD.items():
+        g = FONT[c] if c != ' ' else [0] * 8
+        for y in range(8): d[b + t * 16 + y] = 0xff; d[b + t * 16 + 8 + y] = 0xff ^ g[y]
+assert nb >= 20, nb
+
 open(OUT, 'wb').write(d)
 print('メニューの バンク: かな %d 字 / 題の バンク: かな %d 字' % (len(BM.map), len(BT.map)))
 
