@@ -488,3 +488,4 @@ html .dp.stick > button.on { background: linear-gradient(#ffe680, #d9a900) !impo
 /* 枠なしの ときは 画面の 下の 黒い 帯も なくす (ボタンは ページの 上に そのまま 並べる)。パソコンの 細い 黒い ふちも なし (2026-12-10) */
 @media (max-width: 600px) { html.fc:not(.scr-old) body.t-play:not(.nogame) #player > .bar { background: none; box-shadow: none; margin: 8px 0 10px; padding: 0; } }
 html.fc:not(.scr-old):not(.lab-full) #cv { box-shadow: 0 6px 16px #0004; }
+html.fc.lab-full .wrap { background: #ece5d3; }   /* 全画面でも 操作の 所は ページと 同じ 明るい 色 (2026-12-10) */
