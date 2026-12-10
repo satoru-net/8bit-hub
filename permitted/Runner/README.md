@@ -57,6 +57,43 @@ python3 ja/runner_ja.py
 | Player, garbage can, / and truck sprites by | プレイヤー、ゴミばこ、/ トラックの え |
 | Music by | おんがく |
 
+## ゲームが 止まる 件の 直し (`fix/`)
+
+「ジャンプして いると とちゅうで バグる」 と いう 報告の 直しです。
+
+- 何が 起きて いたか: 題の 画面から ゲームを はじめると、ゲーム開始から 504 フレーム (約 8.4 秒) で
+  画面が 止まる (音楽だけ 鳴りつづける。スコアの 行が 消え、地面が ずれる)。入力に 関係 なく 毎回 同じ フレーム。
+  ずっと ジャンプして いる ので 「ジャンプの とちゅうで」 に 見える。ほかにも、空の まちの 右半分が 黒く、
+  さいしょの 地面に 4 タイル分の 黒い 穴が 見えて いた (どちらも 本当の 絵では ない)。
+  リトライ (セレクト) で はじめた ときは 起きない。
+- 原因: ゲームだけの バグでは なく、サイトの エミュレーター (JSNES) との 組み合わせ。
+  題から ゲームへの 移りかわり (`title_trans.asm`) は、横ミラーの まま `$2800` に ネームテーブル B
+  (空の まち・地面の 最初の 2 列・属性) を 書き、たてミラーに かえた あと `$2400` として 使う。
+  実機では 同じ メモリ (CIRAM B) だが、JSNES は ミラーを かえても 中身を 移さない (横では vramMem の `$2800`、
+  たてでは `$2400` に べつべつに 持つ)。だから ゲーム中の B が からっぽ。空の まちが 168 ドット ながれると
+  スプライト 0 の 下に 絵が なくなり、`WaitSpriteZero` が スプライト0ヒットを ずっと 待って 止まる。
+- 作者の 直し (GitHub の `38187b9` 火の スクロール、`e6b5fe2` ポーズ中の 空の スクロール) は この 件とは 別。
+  `e6b5fe2` を ビルドしても JSNES では 同じ フレームで 止まる。だから 自分で 直した。
+- 直し方 (`fix/runner_fix.py`、ROM パッチ): 移りかわりの 最後の 段 (画面が スクロール して いる だけの 約 34 フレーム) の
+  NMI で、毎回 32 バイトずつ、横ミラーで `$2800` から 読み、たてミラーに して `$2400` に 同じ 値を 書き、
+  横ミラーに もどす。32 回で 1 KB ぜんぶ。実機では 同じ メモリに 同じ 値を 書き直す だけ。
+  - `NMISubHandlers[8]` (`$C7AA`) を 新しい NMI ルーチンに、`Title_GameTrans` の `jsr LoadFrameSubPointer` (`$C535`) を
+    カウンタを 0 に する 小さな ルーチン 経由に かえる。新しい コード 154 バイトは 固定バンクの 空き `$FE00〜`
+    (日本語版の `$F700〜$FA7B` とは かさならない)。作業用 RAM は 使われて いない `$0700〜$0720`。
+- 作り方: `python3 fix/runner_fix.py` → `fix/runner_fix.nes` (英語、md5 `5b135b60b38b65ed446a0569dc035421`) と
+  `fix/runner_ja_fix.nes` (日本語。`ja/runner_ja.nes` に 同じ パッチ。md5 `59d6cb65d1a03e370b45e6a86e2612e4`)。
+- たしかめた こと (JSNES): 止まらない。空の まち・地面が 正しい。直した ROM を JSNES で 動かした 画面は、
+  元の ROM を 「ミラーを かえても B の 中身を たもつ」 (実機と 同じ) ように した JSNES で 動かした 画面と
+  毎フレーム 同じ (3000 フレームの プレイ と 15000 フレームの ランダム入力、英語・日本語とも)。ゲームの RAM も 同じ
+  (ちがうのは 新しい カウンタ・スタックの のこり・NMI の ポインタ だけ)。ほかの ランダム入力 2 本では、
+  ゲームが はじまる ところで どちらかが 1 フレーム おそく はじまり、そこから 先は ずれて いく (下の 「気を つける 点」)。
+  `fix/before_after.png` は 前 (上の 行) と 後の 画面。
+- 気を つける 点: 移りかわりの 32 フレームは NMI が 約 1200 サイクル 長く なり、音の ドライバが 鳴らす 時刻が
+  その間 少し おそく なる。音の 高さ・長さは 同じだが、波形の 位相が かわるので、音の ハッシュは 元と 一致しない
+  (耳では わからない)。ゲームの さいしょの フレームは 重く、ときどき 2 フレーム かかる (元から そう。
+  サイクルの ずれ かた しだい。まだ スコアの 行も 出て いない ので 絵は くずれない)。直した ROM では
+  それが 起きる 回 が かわる ことが ある。
+
 ## ライセンス
 
 元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。この 日本語版の スクリプトも 同じ MIT ライセンスです。
@@ -112,10 +149,13 @@ Fix for the report "while jumping, partway through, it glitches".
 - Build: `python3 fix/runner_fix.py` writes `fix/runner_fix.nes` (English, md5 `5b135b60b38b65ed446a0569dc035421`) and
   `fix/runner_ja_fix.nes` (the same patch on `ja/runner_ja.nes`, md5 `59d6cb65d1a03e370b45e6a86e2612e4`).
 - Verified with JSNES: no freeze; skyline and street correct. The fixed ROM on JSNES renders every frame identically to
-  the original ROM on a JSNES patched to keep nametable B across mirroring changes (i.e. hardware behaviour), over four
-  input runs of 3000–15000 frames, English and Japanese; game RAM matches too (only the new counter, stack leftovers
-  and the NMI pointer differ). `fix/before_after.png`: before (top row) and after.
+  the original ROM on a JSNES patched to keep nametable B across mirroring changes (i.e. hardware behaviour), English and
+  Japanese, in a 3000-frame play run and a 15000-frame random-input run; game RAM matches too (only the new counter,
+  stack leftovers and the NMI pointer differ). In two more 15000-frame random runs the two sides match until a game
+  starts and then one of them starts one frame later (see caveat), after which they drift apart as expected.
+  `fix/before_after.png`: before (top row) and after.
 - Caveat: during those 32 transition frames the NMI runs ~1200 cycles longer, so the sound driver writes the APU a bit
   later in each of them. Notes and timing are the same but waveform phases shift, so audio hashes no longer match the
-  original (inaudible). Whether a pre-existing one-frame lag right at game start (a heavy first frame) happens can also
-  change with the cycle shift.
+  original (inaudible). The very first game frame is heavy and sometimes takes two frames (already so in the original,
+  depending on the exact cycle phase; nothing is drawn wrong, the status bar is not shown yet); the cycle shift can
+  change whether that happens in a given run.

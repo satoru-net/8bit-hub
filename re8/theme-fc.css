@@ -460,7 +460,8 @@ html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }
   body.t-play:not(.nogame) #player > .bar #full, body.t-play:not(.nogame) #player > .bar #favb, body.t-play:not(.nogame) #player > .bar #menub, body.t-play:not(.nogame) #player > .bar #lock { box-shadow: none !important; }
 }
 html.lab-full #player > .bar #st { display: none !important; }   /* 全画面では ゲームの 名前を 出さない (2026-12-10) */
-/* ☆ は ゲームの 題の 右 (2026-12-10) */
-html #gtitle > #favb { box-sizing: border-box; width: 36px; height: 34px; margin-left: 8px; vertical-align: 4px; padding: 0; border-radius: 50%; border: 2px solid #d8c9a3 !important; background: #fffaf0 !important; color: #c9a227 !important; box-shadow: none !important; font-size: 21px; line-height: 1; cursor: pointer; }
-html #gtitle > #favb[aria-pressed=true] { background: #e0b11c !important; color: #fff !important; border-color: #b8901a !important; }
+/* ☆ は ゲームの 題の 右 (2026-12-10)。枠なしの 星だけ */
+html #gtitle > #favb { box-sizing: border-box; width: auto; height: auto; min-width: 0; margin-left: 6px; vertical-align: 2px; padding: 0 4px; border: 0 !important; border-radius: 4px; background: none !important; color: #c9a227 !important; box-shadow: none !important; font-size: 26px; line-height: 1; cursor: pointer; transition: transform .12s; }
+html #gtitle > #favb[aria-pressed=true] { background: none !important; color: #e0a800 !important; text-shadow: 0 1px 0 #a87d00; }
+html #gtitle > #favb:active { transform: scale(1.25); }
 html #gtitle > #favb[hidden] { display: none; }
