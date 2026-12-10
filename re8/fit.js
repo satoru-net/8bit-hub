@@ -66,9 +66,8 @@
     const at = e => { const r = dp.getBoundingClientRect(), rad = r.width / 2, lim = rad * 0.5; let x = e.clientX - (r.left + rad), y = e.clientY - (r.top + r.height / 2); const w = new Set(), d = Math.hypot(x, y);
       if (d > lim) { x *= lim / d; y *= lim / d; } move(x, y);
       if (d < rad * 0.28) return w;   // まん中は あそび (少し ずれても 入らない)
-      // ななめは せまく (30°)、上下左右を 広く して、となりの 向きが まちがって 入りにくく する
-      const a = Math.atan2(y, x) * 180 / Math.PI;
-      if (a > -60 && a < 60) w.add(R); if (a > 30 && a < 150) w.add(D); if (a > 120 || a < -120) w.add(Lf); if (a > -150 && a < -30) w.add(U); return w; };
+      // ななめは 入れない。上下左右の どれか 1 つだけ (いちばん 近い 向き)
+      w.add(Math.abs(x) > Math.abs(y) ? (x > 0 ? R : Lf) : (y > 0 ? D : U)); return w; };
     // キーボードなどで ボタンが 光った ときは、その 向きへ つまみを たおす
     const byClass = () => { if (pid !== null) return; const on = b => b.classList.contains('on'), lim = dp.getBoundingClientRect().width * 0.25; let x = (on(R) ? 1 : 0) - (on(Lf) ? 1 : 0), y = (on(D) ? 1 : 0) - (on(U) ? 1 : 0); const n = Math.hypot(x, y) || 1;
       dp.classList.toggle('act', !!(x || y)); move(x / n * lim, y / n * lim); };
