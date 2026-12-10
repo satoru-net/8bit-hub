@@ -11,6 +11,7 @@
 #  - 足した 動き: 方向キーを 押すと、タイルが 1 マスずつ すべって から 合わさる (途中が 見える)。
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
+#    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
 #    1 列に「2・空き・4・8」(= 2048) の 3 つが そろうと 盤の 外に「リーチ」、4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
@@ -116,6 +117,22 @@ void __fastcall__ draw_disp(void) {
     if(n) flush_cells();
 }
 
+// arrow (sprite) in the gap in front of a moving card at tile (tx, ty), pointing where it goes.
+// Sprites 0-31 are the NEW marks, so the arrows use 32 and up. Returns the next sprite id
+#define ARROW_R 0xF8
+#define ARROW_U 0xF9
+#define SPR_ARROW 128
+unsigned char __fastcall__ arrow_at(signed char tx, signed char ty, unsigned char d, unsigned char spr) {
+    static int x, y;
+    x = tx*8; y = ty*8;
+    if(d == PAD_LEFT) { x -= 9; y += 12; }
+    else if(d == PAD_RIGHT) { x += 33; y += 12; }
+    else if(d == PAD_UP) { x += 12; y -= 9; }
+    else { x += 12; y += 33; }
+    if(x < 0 || x > 248 || y < 1 || y > 230) return spr;
+    return oam_spr(x, y-1, (d == PAD_LEFT || d == PAD_RIGHT) ? ARROW_R : ARROW_U, (d == PAD_LEFT) ? 0x40 : (d == PAD_DOWN) ? 0x80 : 0, spr);
+}
+
 // shows the tiles sliding before move() changes the map. Returns 1 if something was drawn
 // (adir is copied to a static first: cc65 read the stack argument from a wrong place in the merge part)
 static unsigned char adir;
@@ -124,6 +141,7 @@ unsigned char __fastcall__ animate(unsigned char dir0) {
     static unsigned char asrc[16], adst[16], aval[16], aline[16];
     static unsigned char mline[4], mdst[4], mval[4], mn, mx[4], my[4];
     static signed char ox, oy;
+    static unsigned char sp;
     adir = dir0;
     an = 0; maxd = 0; mn = 0;
     for(l=0; l<4; l++) {
@@ -149,9 +167,18 @@ unsigned char __fastcall__ animate(unsigned char dir0) {
             pos = (asrc[a] >= adst[a] + s) ? asrc[a] - s : adst[a];
             disp[CY(adir,aline[a],pos)][CX(adir,aline[a],pos)] = aval[a];
         }
+        sp = SPR_ARROW;
+        for(a=0; a<an; a++)
+            if(asrc[a] != adst[a]) {
+                pos = (asrc[a] >= adst[a] + s) ? asrc[a] - s : adst[a];
+                if(pos != adst[a] || s == 1 || asrc[a] - adst[a] >= s)
+                    sp = arrow_at(4+CX(adir,aline[a],pos)*6, 4+CY(adir,aline[a],pos)*6, adir, sp);
+            }
+        oam_hide_rest(sp);
         draw_disp();
         waitn(3);   // keep each step on the screen a little
     }
+    oam_hide_rest(SPR_ARROW);
     if(mn == 0) return 1;
     // merge: 1) the card that came is put half on the card that was there (2 cards, one on the other)
     //        2) they become one card that shines  3) the number goes up while it shines  4) normal colour
@@ -245,11 +272,13 @@ found:
             if(p == 3) buf_clip(px, py, 0, 1);       // put the outside back
             else buf_card(px, py, 0);                // empty cell
         }
+        oam_hide_rest(arrow_at(tx, ty, adir, SPR_ARROW));
         flush_cells();
         waitn(2);
         px = tx; py = ty;
         if(p == k) break;
     }
+    oam_hide_rest(SPR_ARROW);
     disp[y][x] = scr[y][x] = v;
     prev_map[y][x] = map[y][x];
 }
@@ -358,6 +387,12 @@ try:
     assert len(chars) <= len(free), f'かなが {len(chars)} 字、空きは {len(free)}'
     tile = {' ': 0, '1': 0x11}
     chr_[0x1000:0x2000] = chr_[0:0x1000]                     # 後ろ半分 = 前半の 写し (背景用)
+    # 動く カードの 矢印 (スプライト、前半の CHR の $F8・$F9)。背景は 上で 写した 後ろ半分を 使うので、前半を 見るのは スプライトだけ (NEW の $1A・$1B と 空の $00)。色 2 = 白
+    RIGHT = [0x08, 0x0C, 0xFE, 0xFF, 0xFE, 0x0C, 0x08, 0x00]
+    UP = [0x18, 0x3C, 0x7E, 0xFF, 0x3C, 0x3C, 0x3C, 0x00]
+    for t, g in ((0xF8, RIGHT), (0xF9, UP)):
+        assert t not in (0, 0x1A, 0x1B)               # 背景は 後ろ半分の 写しを 使うので、前半は スプライト だけ
+        chr_[t * 16:t * 16 + 16] = bytes(8) + bytes(g)
     for ch, t in zip(chars, free):
         g = FONT[ch]; tile[ch] = t
         chr_[0x1000 + t * 16:0x1000 + t * 16 + 16] = bytes(8) + bytes(g)   # 色 2 (元の 英字と 同じ 赤)
