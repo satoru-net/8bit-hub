@@ -1,12 +1,32 @@
 # 2048 日本語版 (非公式)
 
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
+>
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
+
 NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる 途中の 動きを 足した 版です。
 
 - 元の ゲーム: **2048** — 作者 **mmuszkow** (Maciek) さん
   - ソース: https://github.com/mmuszkow/2048-nes (コミット `d0b2841`、2019-02-21)
-  - ライセンス: Unlicense (パブリックドメイン、`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: Unlicense (パブリックドメイン、`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 版です。
 - この 版も Unlicense (パブリックドメイン) と して 置きます。かなの 字形は 美咲フォント (門真なむ氏) です。
+
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- [https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd](https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd) (日本語版などを 作る ときに 使った 版、2019-02-21)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ / it only holds a README
+    git clone https://github.com/mmuszkow/2048-nes original
+    git -C original checkout d0b2841384b7881619e53863d5bb7a27263ccccd
+
+元の ROM は この 中の `2048.nes` です (md5 `641551f079494b522c1310d7947133d9`)。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `d0b2841`). Where this README says `original/`, it means a local copy made with the commands above; the original ROM is `2048.nes` in it.
 
 ## 元と ちがう ところ
 
@@ -26,7 +46,7 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の コミット `d0b2841` を そのまま)。`original/2048.nes` は 元の ROM |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `d0b2841` を そのまま)。`original/2048.nes` は 元の ROM |
 | `ja/2048_ja.nes` | 日本語版の ROM |
 | `ja/2048_ja.py` | 元の ソースから 日本語版を 作る スクリプト (訳した 文と 足した C の コードも この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8) |
@@ -54,3 +74,7 @@ CC65=/path/to/cc65 MOD_LANG=en python3 ja/2048_ja.py ja/2048_mod.nes   # 英語�
 - Sound effects through FamiTone2's own SFX code (`FT_SFX_ENABLE`, 2 streams): a sound per direction and a chime on merges.
 - The cleared tile (and in EASY the line) blinks with its frame until START.
 - The ROM is 32K (NROM-256) because of the added code. The game rules in `move()` are unchanged.
+
+## ライセンス
+
+元の ゲームは **Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
