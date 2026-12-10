@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=cda7dd28">
+<link rel="stylesheet" href="/theme-fc.css?v=1e1cd7fa">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -587,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=ae09533e"></script>
+<script src="en.js?v=13cfa587"></script>
 <script src="lang.js?v=3cfc7df2"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '871365';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '872436';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -791,7 +791,7 @@ const pairOf = b => { if (!b) return null; const id = gameId(b.dataset.rom), oth
   return [...document.querySelectorAll('#games > button')].find(x => gameId(x.dataset.rom) === other) || null; };
 // 遊び方の 箱の 見出しの 下に 置く。遊んで いる ときは pickGame が すぐ 始める
 const showSwap = (b, box) => { const o = pairOf(b); if (!o) return; const v = document.createElement('button'); v.type = 'button'; v.className = 'vswap';
-  v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('h3'); h.after(v); };
+  v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('.mcover') || box.querySelector('h3'); h.after(v); };
 // シリーズものは、遊び方の 箱から 同じ シリーズの ほかの 作品へ 移れる ように する (日本語版で 遊んで いれば 日本語版へ)
 const SERIES = [{ ja: 'Gruniożerca シリーズ', en: 'Gruniożerca series', ids: ['gruniozerca', 'grunio2', 'grunio3'], label: ['1', '2', '3'] }];
 const showSeries = (b, box) => { if (!b || !b.dataset.rom) return; const id = gameId(b.dataset.rom), base = id.replace(/_ja$/, ''), ja = id !== base;
@@ -802,7 +802,7 @@ const showSeries = (b, box) => { if (!b || !b.dataset.rom) return; const id = ga
     const t = document.createElement('button'); t.type = 'button'; t.textContent = sr.label[i];
     if (k === base) { t.setAttribute('aria-current', 'true'); t.disabled = true; } else t.onclick = () => pickGame(o).then(() => LAB.toTop && LAB.toTop());
     w.appendChild(t); });
-  const h = box.querySelector('h3'); (box.querySelector('.vswap') || h).after(w); };
+  const h = box.querySelector('.mcover') || box.querySelector('h3'); (box.querySelector('.vswap') || h).after(w); };
 // その 場で ソースを 見る・いじる (みんなの ゲーム 用、2026-12-10)。qsrc(code, {open}) で 出す。qsrc(null) で しまう
 window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box.hidden = true; box.innerHTML = ''; return; }
   const n = code.split('\n').length, Tq = x => (window.T ? T(x) : x);
@@ -829,15 +829,54 @@ const ownSrc = async b => { const f = b.dataset.rom.replace(/\.nes$/, '.js'); le
   try { const r = await fetch('roms/' + f + '?v=' + RV); if (r.ok) code = await r.text(); } catch (_) {}
   if (!code || !b.classList.contains('cur')) return;
   qsrc(code, { open: c => { tab('make', true); $('src').value = c; showErr(''); srcN(); } }); };
+// 説明書の「そうさ方法」の 図: キーの 文 (「A: ジャンプ / スタート: 一時停止」) を ボタンごとに 分けて、パッドの 絵から 線を 引いて 書く。分けられない 文は 図の 下に ならべる
+const PADSVG = k => { const off = a => a.length ? '' : ' class="off"'; return ''+
+    '<rect x="60" y="130" width="440" height="140" rx="40" fill="#3a3733" stroke="#1b1a18" stroke-width="3"/><rect x="70" y="140" width="420" height="120" rx="32" fill="none" stroke="#56514a" stroke-width="2"/>' +
+    '<g' + off(k.dp) + '><path d="M126 160h28v28h28v28h-28v28h-28v-28h-28v-28h28z" fill="#1b1a18"/></g><g' + off(k.SE) + '><rect x="232" y="196" width="36" height="12" rx="6" fill="#1b1a18"/></g><g' + off(k.ST) + '><rect x="282" y="196" width="36" height="12" rx="6" fill="#1b1a18"/></g>' +
+    '<text x="250" y="226" text-anchor="middle" font-size="9" fill="#cfc8b6">SELECT</text><text x="300" y="226" text-anchor="middle" font-size="9" fill="#cfc8b6">START</text>' +
+    '<g' + off(k.B) + '><circle cx="392" cy="208" r="22" fill="#a8231f" stroke="#5e1212" stroke-width="2"/><text x="392" y="214" text-anchor="middle" font-size="16" font-weight="800" fill="#f4eedd">B</text></g>' +
+    '<g' + off(k.A) + '><circle cx="452" cy="208" r="22" fill="#a8231f" stroke="#5e1212" stroke-width="2"/><text x="452" y="214" text-anchor="middle" font-size="16" font-weight="800" fill="#f4eedd">A</text></g>' ; };
+const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST: [] }, ex = [];
+  const cls = t => { t = t.trim(); if (/^(十字キー|D-pad|←|→|↑|↓|上|下|左|右|Up|Down|Left|Right|up|down|left|right)/.test(t)) return 'dp'; if (/^A( ?ボタン| button)?$/i.test(t)) return 'A'; if (/^B( ?ボタン| button)?$/i.test(t)) return 'B';
+    if (/^(セレクト|SELECT|Select)$/.test(t)) return 'SE'; if (/^(スタート|START|Start)$/.test(t)) return 'ST'; return null; };
+  const parts = []; { let dep = 0, cur = ''; for (let i = 0; i < keys.length; i++) { const c = keys[i]; if ('(（'.includes(c)) dep++; else if (')）'.includes(c)) dep = Math.max(0, dep - 1);
+    if (!dep && keys.startsWith(' / ', i)) { parts.push(cur); cur = ''; i += 2; continue; } cur += c; } parts.push(cur); }
+  parts.forEach(p => { const i = p.indexOf(':'); if (i < 0) { ex.push(p); return; } const k = p.slice(0, i).trim(), v = p.slice(i + 1).trim();
+    const ts = k.split(/・|, | か | or /), cs = ts.map(cls); if (cs.some(c => !c)) { ex.push(p); return; }
+    ts.forEach((t, j) => { const dir = cs[j] === 'dp' ? t.replace(/^(十字キー(の)?|D-pad)\s*/, '') : ''; m[cs[j]].push((dir && ts.length === 1 ? dir + ': ' : '') + v); }); });
+  const any = Object.values(m).some(a => a.length), xl = ex.length ? '<ul class="kx">' + ex.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+  if (!any) return xl;
+  // スマホ: 図の 文字が 小さく なるので、ボタンに 番号を つけて、説明は 図の 下に ならべる
+  if (narrow) { const P = [['dp', '十字キー', 196, 160], ['SE', 'セレクト', 250, 178], ['ST', 'スタート', 300, 178], ['B', 'B ボタン', 392, 168], ['A', 'A ボタン', 452, 168]].filter(q => m[q[0]].length); let no = 0;
+    const mk = P.map(q => { ++no; return '<g><circle cx="' + q[2] + '" cy="' + q[3] + '" r="13" fill="#8c1d1d" stroke="#f4eedd" stroke-width="2"/><text x="' + q[2] + '" y="' + (q[3] + 6) + '" text-anchor="middle" font-size="16" font-weight="800" fill="#f4eedd">' + no + '</text></g>'; }).join('');
+    no = 0; const lg = '<ol class="mleg">' + P.map(q => '<li><b>' + (++no) + '</b><span><em>' + esc(T2(q[1])) + '</em>' + m[q[0]].map(esc).join('<br>') + '</span></li>').join('') + '</ol>';
+    return '<div class="mctl"><svg viewBox="50 120 460 160" role="img" aria-label="' + esc(T2('そうさ方法')) + '">' + PADSVG(m) + mk + '</svg></div>' + lg + xl; }
+  const F = 15, LH = F + 4, W = 1;
+  const wrap = (t, n) => { n = Math.max(4, Math.round(n * W * (window.T ? 1.9 : 1))); const out = []; let cur = ''; for (const w of t.split(/(?<=[ 、・,])/)) { if ((cur + w).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += w; } if (cur.trim()) out.push(cur.trim()); return out; };
+  const lab = (x, y, title, arr, anc, n, up) => { if (!arr.length) return ''; const L = []; arr.forEach(a => wrap(a, n).forEach(l => L.push(l))); if (up) y -= LH * L.length;
+    return '<text x="' + x + '" y="' + y + '" text-anchor="' + anc + '" class="lb" font-size="' + (F - 2) + '">' + esc(T2(title)) + '</text>' + L.map((l, i) => '<text x="' + x + '" y="' + (y + LH + 1 + LH * i) + '" text-anchor="' + anc + '" font-size="' + F + '">' + esc(l) + '</text>').join(''); };
+  const off = a => a.length ? '' : ' class="off"', dot = (on, x, y) => on ? '<circle cx="' + x + '" cy="' + y + '" r="4"/>' : '', ln = (on, pts) => on ? '<polyline points="' + pts + '"/>' : '';
+  const k = m, up = Math.max(...['dp', 'A', 'B'].map(q => k[q].reduce((s, a) => s + wrap(a, q === 'A' ? 8 : q === 'B' ? 12 : 14).length, 0))), dn = Math.max(...['SE', 'ST'].map(q => k[q].reduce((s, a) => s + wrap(a, 12).length, 0)));
+  const top = up ? 78 - LH * (up + 1) - 6 : 110, bot = dn ? 292 + LH * (dn + 1) : 280, X0 = 0, XW = 560;
+  return '<div class="mctl"><svg viewBox="' + X0 + ' ' + top + ' ' + XW + ' ' + (bot - top) + '" role="img" aria-label="' + esc(T2('そうさ方法')) + '">' +
+    PADSVG(k) +
+    '<g stroke="#8c1d1d" stroke-width="2" fill="none" stroke-linejoin="round">' + ln(k.dp.length, '140,150 140,100 115,88') + ln(k.SE.length, '250,206 250,262 150,272') + ln(k.ST.length, '300,206 300,262 350,280') + ln(k.B.length, '392,190 392,100 362,88') + ln(k.A.length, '452,190 452,100 470,88') + '</g>' +
+    '<g fill="#f4eedd" stroke="#8c1d1d" stroke-width="2">' + dot(k.dp.length, 140, 150) + dot(k.SE.length, 250, 206) + dot(k.ST.length, 300, 206) + dot(k.B.length, 392, 190) + dot(k.A.length, 452, 190) + '</g>' +
+    lab(110, 78, '十字キー', k.dp, 'end', 14, 1) + lab(357, 78, 'B ボタン', k.B, 'end', 12, 1) + lab(475, 78, 'A ボタン', k.A, 'start', 8, 1) + lab(70, 286, 'セレクト', k.SE, 'start', 12) + lab(355, 286, 'スタート', k.ST, 'start', 12) +
+    '</svg></div>' + xl; };
 const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b || !b.dataset.slug) && !window._qsRun) qsrc(null); const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
-  box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \([^)]*\)/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
-    (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
+  box.classList.add('man'); const nm = b.querySelector('span') ? b.querySelector('span').textContent : b.textContent, gt = document.querySelector('#gtabs [data-g="' + b.dataset.g + '"]'), im = b.querySelector('img');
+  let n = 0; const ch = (t, en, body) => '<section class="mch"><h4><b>' + (++n) + '</b>' + esc(T2(t)) + (window.T ? '' : '<small>' + en + '</small>') + '</h4>' + body + '</section>';
+  box.innerHTML = '<div class="mcover">' + (im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="" width="256" height="240">' : '') + '<div><div class="kind">8BIT-HUB GAME MANUAL</div><h3>' + esc(nm.replace(/ \([^)]*\)/, '')) + '</h3>' +
+    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
+    (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.keys ? ch('そうさ方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') +
+    (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
     (d.src ? '<p class="s">作者: ' + esc(d.by) + '<br>ライセンス: ' + esc(d.lic) + (d.site ? '<span class="ln"><span>' + T2('作者の サイト:') + '</span> <a class="url" href="' + esc(d.site) + '" target="_blank" rel="noopener noreferrer">' + esc(d.site) + '</a></span>' : '') +
       '<span class="ln"><span>元の ソース:</span> <a class="url" href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></span>' +
       (d.commission ? '<span class="ln"><span>' + T2('ゲーム制作の ご依頼:') + '</span> <a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a></span>' : '') +
       (d.modsrc ? '<span class="ln"><span>' + T2(isJa ? '翻訳版 ソース:' : '改造した ソース:') + '</span> <a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T2('見る') + '</a></span>' : '') + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') +
-      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : ''); showSwap(b, box); showSeries(b, box); box.hidden = false; };
+      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); box.hidden = false; };
 // ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
 // カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
