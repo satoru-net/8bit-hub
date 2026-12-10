@@ -407,3 +407,4 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 /* プレイした ゲーム: 4 本 までは 下の 一覧と 同じ 4 列に そろえる */
 #gfav.gl.fscroll.ffit { padding-left: 0; margin-left: 0; overflow-x: visible; }
 #gfav.fscroll.ffit > * { flex: 0 0 calc((100% - 24px) / 4); }
+#gfav.gl.fscroll { scroll-padding-left: 4px; }   /* スナップで 4px 左に ずれない ように */
