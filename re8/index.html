@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=db8885c7">
+<link rel="stylesheet" href="/theme-fc.css?v=a6f6c3ee">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -587,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=6b2cb2ff"></script>
+<script src="en.js?v=94dfbd01"></script>
 <script src="lang.js?v=0be46631"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '889302';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '892931';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1209,16 +1209,35 @@ async function openFile(f) { let u = new Uint8Array(await f.arrayBuffer()), name
 $('mgo').onclick = () => { const p = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'].map(i => $(i).value.trim()); while (p.length > 1 && !p[p.length - 1]) p.pop(); start('print(2, 2, "♪");\nsound.chip("' + $('mchip').value + '");\nbgm(' + p.map(x => JSON.stringify(x || 'R1')).join(', ') + ');\nwhile (true) vsync();'); };
 // ゲームパッド (ブラウザに つないだ 本物の パッド)。1 つめ = 1 人目、2 つめ = 2 人目 (stick(1)・strig(1)・pad(1))。ボタンを 一度 押すと ブラウザに 見える
 const GPK = { 0: 'A', 1: 'B', 2: 'B', 3: 'A', 8: 'SELECT', 9: 'START', 12: 'UP', 13: 'DOWN', 14: 'LEFT', 15: 'RIGHT' }, gpWas = [{}, {}];
+// 標準で ない パッド (安い USB パッドなど): ボタンの 番号が ちがう。よく ある ならび (右が A・左が B、8・9 か 6・7 が セレクト・スタート)
+const GPX = { 0: 'B', 1: 'A', 2: 'A', 3: 'B', 6: 'SELECT', 7: 'START', 8: 'SELECT', 9: 'START' };
+// 十字キーが「ハット」(1 本の 軸に 8 方向) で 来る パッド: -1 = 上 から 時計回りに 2/7 ずつ、なにも 押さない ときは 1 より 大きい
+const hat = v => { if (v == null || v < -1.05 || v > 1.05) return 0; const d = Math.round((v + 1) * 3.5) % 8; return [1, 3, 2, 6, 4, 12, 8, 9][d]; };   // 上・右上・右・右下・下・左下・左・左上 (1 上 2 右 4 下 8 左)
+// つないだ 順に 1P・2P (ぬいても 番号が ずれない)
+let gpSlot = []; const gpRest = {}, gpHat = {};
+function gpList() { const all = [...navigator.getGamepads()].filter(Boolean), ids = all.map(g => g.index);
+  gpSlot = gpSlot.map(i => ids.includes(i) ? i : null); for (const g of all) if (!gpSlot.includes(g.index)) { const k = gpSlot.indexOf(null); if (k >= 0) gpSlot[k] = g.index; else if (gpSlot.length < 2) gpSlot.push(g.index); }
+  return [0, 1].map(pl => all.find(g => g.index === gpSlot[pl]) || null); }
+function gpNote(msg) { let t = document.getElementById('gpnote'); if (!t) { t = document.createElement('div'); t.id = 'gpnote'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
+addEventListener('gamepadconnected', e => { delete gpRest[e.gamepad.index]; delete gpHat[e.gamepad.index]; const l = gpList();
+  gpNote('🎮 ' + l.map((g, pl) => g ? (pl + 1) + 'P' : '').filter(Boolean).join(' ・ ') + ' ' + T2('つながりました')); });
+addEventListener('gamepaddisconnected', e => { const pl = gpSlot.indexOf(e.gamepad.index); if (pl >= 0 && nes) { for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (gpWas[pl][k] && k !== 'START') nes.buttonUp(pl + 1, jsnes.Controller['BUTTON_' + k]); gpWas[pl] = {}; }
+  gpList(); if (pl >= 0) gpNote('🎮 ' + (pl + 1) + 'P ' + T2('はずれました')); });
 function padPoll() {
   if (!nes || !navigator.getGamepads) return;
-  let gs; try { gs = [...navigator.getGamepads()].filter(Boolean).slice(0, 2); } catch (_) { return; }
-  gs.forEach((g, pl) => {
-    const now = {};
-    for (const i in GPK) if (g.buttons[i] && g.buttons[i].pressed) now[GPK[i]] = 1;
+  let gs; try { gs = gpList(); } catch (_) { return; }
+  gs.forEach((g, pl) => { if (!g) return;
+    const now = {}, std = g.mapping === 'standard', M = std ? GPK : GPX;
+    for (const i in M) if (g.buttons[i] && g.buttons[i].pressed) now[M[i]] = 1;
+    if (!std) for (const i of [12, 13, 14, 15]) if (g.buttons[i] && g.buttons[i].pressed) now[GPK[i]] = 1;   // 十字キーを ボタン 12〜15 で 送る パッドも ある
+    const r = gpRest[g.index] || (gpRest[g.index] = g.axes.map(v => v)), z = i => Math.abs(r[i] || 0) < .3;   // つないだ ときの 軸の 位置 (ふだん 0 の 軸だけ 十字キーと みなす)
     const x = g.axes[0] || 0, y = g.axes[1] || 0;
     if (x < -.5) now.LEFT = 1; if (x > .5) now.RIGHT = 1; if (y < -.5) now.UP = 1; if (y > .5) now.DOWN = 1;
+    if (!std) { if (g.axes.length > 9 && (r[9] > 1.05 || gpHat[g.index])) { gpHat[g.index] = 1; const h = hat(g.axes[9]); if (h & 1) now.UP = 1; if (h & 2) now.RIGHT = 1; if (h & 4) now.DOWN = 1; if (h & 8) now.LEFT = 1; }
+      if (g.axes.length >= 8 && z(6) && z(7)) { if (g.axes[6] < -.5) now.LEFT = 1; if (g.axes[6] > .5) now.RIGHT = 1; if (g.axes[7] < -.5) now.UP = 1; if (g.axes[7] > .5) now.DOWN = 1; } }
     const was = gpWas[pl];
-    for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (!!now[k] !== !!was[k]) { const b = jsnes.Controller['BUTTON_' + k]; if (k === 'START' && startKey(now[k])) continue; now[k] ? nes.buttonDown(pl + 1, b) : nes.buttonUp(pl + 1, b); }
+    for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (!!now[k] !== !!was[k]) { const b = jsnes.Controller['BUTTON_' + k]; if (k === 'START' && pl === 0 && startKey(now[k])) continue; now[k] ? nes.buttonDown(pl + 1, b) : nes.buttonUp(pl + 1, b); }
     gpWas[pl] = now;
   });
 }
