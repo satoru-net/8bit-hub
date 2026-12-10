@@ -13,7 +13,7 @@
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
-#    モード: タイトルで 上下で えらぶ。EASY は 列の「2048」が そろっても クリア、HARD は 2048 の タイルだけ
+#    モード: タイトルで 上下で えらぶ (下に「2048 そろえば」「2048 できるまで」)。EASY は 列の「2048」が そろっても クリア、HARD は 2048 の タイルだけ
 #    (HARD では 列の「2048」は おまけ: 光って 音が 鳴るだけ)。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
@@ -29,7 +29,7 @@ FONT = json.load(open(os.path.join(HERE, 'kana8.json'), encoding='utf-8'))
 FONT['｜'] = [0, 16, 16, 16, 16, 16, 16, 0]          # たて書きの「ー」
 
 # はじめの 画面: (行, 文)。行 2・12・17・19 の 英語は 消す
-TITLE = [(2, 'この タイルを'), (12, 'つくろう!'), (17, 'スタートで はじめる'), (19, 'セレクトで おとを とめる'), (23, 'ひこうしき にほんごばん')]
+TITLE = [(2, 'この タイルを'), (12, 'つくろう!'), (20, 'スタートで はじめる'), (21, 'セレクトで おとを とめる'), (23, 'ひこうしき にほんごばん')]
 CLEAR_ROWS = (2, 12, 17, 19)
 # 右の はしに たてに 出る 文 (21 字まで)
 MSG = {'YOU LOST  PRESS START': 'おしまい! スタ｜トで もう1かい', 'YOU WON^  PRESS START': 'クリア! スタ｜トで もう1かい'}
@@ -145,16 +145,21 @@ unsigned char __fastcall__ put_mode(unsigned char x, unsigned char y, unsigned c
     for(i=0; i<4; i++) spr = oam_spr(x+i*8, y, h ? TX_HARD[i] : TX_EASY[i], pal, spr);
     return spr;
 }
-// title: up / down (or left / right) chooses the mode. One frame
+// title: up / down (or left / right) chooses the mode. One frame.
+// Under each mode its rule: "20" is background (rows 15, 18), the rest sprites (at most 8 in a line)
+static const unsigned char TX_R_EASY[6] = {0x14, 0x18, K_SO, K_RO, K_E, K_BA};          // (20)48 so-ro-e-ba
+static const unsigned char TX_R_HARD[7] = {0x14, 0x18, K_DE, K_KI, K_RU, K_MA, K_DE};   // (20)48 de-ki-ru-ma-de
 static unsigned char tprev;
 void __fastcall__ title_mode(void) {
-    static unsigned char k, spr;
+    static unsigned char k, spr, i;
     k = pad_poll(0) & (PAD_UP|PAD_DOWN|PAD_LEFT|PAD_RIGHT);
     if(k && !tprev) { hard ^= 1; sfx_play(hard ? 1 : 0, 0); }
     tprev = k;
-    spr = oam_spr(100, hard ? 123 : 109, 0xF8, 0, 0);
-    spr = put_mode(116, 109, 0, hard ? 1 : 0, spr);
-    spr = put_mode(116, 123, 1, hard ? 0 : 1, spr);
+    spr = oam_spr(96, hard ? 135 : 111, 0xF8, 0, 0);
+    spr = put_mode(112, 111, 0, hard ? 1 : 0, spr);
+    spr = put_mode(112, 135, 1, hard ? 0 : 1, spr);
+    for(i=0; i<6; i++) spr = oam_spr(128+i*8, 119, TX_R_EASY[i], 1, spr);
+    for(i=0; i<7; i++) spr = oam_spr(128+i*8, 143, TX_R_HARD[i], 1, spr);
     oam_hide_rest(spr);
     ppu_wait_nmi();
 }
@@ -495,6 +500,7 @@ try:
     m1 = re.search(r'BKG1\[1024\] = \{(.*?)\};', src, re.S)
     bkg1 = [int(x, 16) for x in re.findall(r'0x[0-9a-fA-F]+', m1.group(1))]
     for r in CLEAR_ROWS: bkg0[r * 32:r * 32 + 32] = [0] * 32
+    for r in (15, 18): bkg0[r * 32 + 14:r * 32 + 16] = [0x12, 0x10]   # モードの 説明の「20」(背景の 数字。残りは スプライト)
     # 盤の 外 (16x16 の ブロックの 列 0・14・15、行 0・14) は パレット 0 に する: 外から 入る 新しい カードに 色が つく。
     # そこは 何も 描いて いない ので 見た目は 変わらない
     for by in range(15):
@@ -521,7 +527,7 @@ try:
     RIGHT = [0x08, 0x0C, 0xFE, 0xFF, 0xFE, 0x0C, 0x08, 0x00]
     UP = [0x18, 0x3C, 0x7E, 0xFF, 0x3C, 0x3C, 0x3C, 0x00]
     # 手数の 字 (スプライト): かなは 前半の $E0〜 (前半を 見るのは スプライトだけ)。数字は 元の 字 ($10〜$19) を そのまま
-    SPRK = {'て': 'K_TE', 'す': 'K_SU', 'う': 'K_U'}
+    SPRK = {'て': 'K_TE', 'す': 'K_SU', 'う': 'K_U', 'そ': 'K_SO', 'ろ': 'K_RO', 'え': 'K_E', 'ば': 'K_BA', 'で': 'K_DE', 'き': 'K_KI', 'る': 'K_RU', 'ま': 'K_MA'}
     kdefs = ''
     for i, (ch, name) in enumerate(SPRK.items()):
         t = 0xE0 + i
