@@ -31,7 +31,11 @@
   #games button[data-priv] img { opacity: .55; } #games button[data-priv] span::after { content: " (非公開)"; color: #ff8a80; }
   #gtabs[hidden], #gsort[hidden] { display: none; } #gsort { font-size: 12px; color: #cfc8b8; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; } #gsort button { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gsort button[aria-pressed=true] { background: #5a554b; color: #fff; font-weight: 700; }
   #gtabs button.tag { border-style: dashed; }
-  #gq { display: block; width: 100%; box-sizing: border-box; margin: 6px 0 4px; padding: 10px 14px 10px 38px; border-radius: 999px; border: 2px solid #5a554b; background: #2b2924 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 13px 50% no-repeat; color: inherit; font: 15px system-ui, sans-serif; }
+  #gqw { display: flex; align-items: center; gap: 6px; margin: 6px 0 4px; padding: 4px 12px 4px 38px; border-radius: 999px; border: 2px solid #5a554b; background: #2b2924 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 13px 50% no-repeat; }
+  #gqw:focus-within { outline: 3px solid #e0b11c; outline-offset: 1px; }
+  #gq { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 6px 0; color: inherit; font: 15px system-ui, sans-serif; }
+  #gqchip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #8c1d1d; color: #f4eedd; border: 0; cursor: pointer; white-space: nowrap; }
+  #gqchip[hidden] { display: none; } #gqchip.tag { background: #f4eedd; color: #8c1d1d; border: 1.5px dashed #8c1d1d; } #gqchip::after { content: "×"; font-size: 15px; line-height: 1; opacity: .8; }
   #gtabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 10px; }
   #gtabs button { font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gtabs button small { color: #8f8878; margin-left: 2px; }
   #gtabs button[aria-selected=true] { background: #ffd23f; color: #000; border-color: #ffd23f; font-weight: 700; } #gtabs button[aria-selected=true] small { color: #5a4a00; }
@@ -264,7 +268,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=d00346d1">
+<link rel="stylesheet" href="/theme-fc.css?v=dabfac45">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -334,7 +338,7 @@
 </div>
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
-  <input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off">
+  <div id="gqw"><button type="button" id="gqchip" hidden></button><input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off"></div>
   <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル・ボード <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="6" aria-selected="false">音楽・歌 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">#サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">#日本語版 <small>0</small></button><button role="tab" data-g="mod" class="tag" aria-selected="false">#改造版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
@@ -579,7 +583,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=776bd2b1"></script>
+<script src="en.js?v=e4da065a"></script>
 <script src="lang.js?v=4a197662"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -725,7 +729,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '860743';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '860858';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -810,7 +814,9 @@ const fold = v => (v || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u3
 const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 'undefined' ? HOWTO : {})[gameId(x.dataset.rom || '')] || {}; return x._q = fold([x.textContent, h.by, h.goal, h.lic, window.T ? T(h.goal || '') : ''].join(' ')); };
 const qok = x => { const q = fold($('gq').value); return !q || q.split(/[,、]/).every(w => !w || gtext(x).includes(w)); };
 const inGenre = x => !('unlisted' in x.dataset) && !dupHidden(x) && qok(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : curGenre === 'mod' ? 'mod' in x.dataset : x.dataset.g === curGenre));
-const showGenre = g => { curGenre = String(g); document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games button').forEach(x => { x.hidden = !inGenre(x); }); if (window.secHeads) secHeads(); };
+const showGenre = g => { curGenre = String(g); { const c = $('gqchip'), t = document.querySelector('#gtabs button[data-g="' + curGenre + '"]'); c.hidden = curGenre === 'all' || !t; if (t && !c.hidden) { c.textContent = t.firstChild.textContent.trim(); c.className = t.classList.contains('tag') ? 'tag' : ''; c.title = window.T ? T('外す') : '外す'; } } document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games button').forEach(x => { x.hidden = !inGenre(x); }); if (window.secHeads) secHeads(); };
+$('gqchip').onclick = () => { showGenre('all'); $('gq').oninput(); $('gq').focus(); };
+$('gq').onkeydown = e => { if (e.key === 'Backspace' && !e.target.value && curGenre !== 'all') $('gqchip').click(); };
 $('gq').oninput = () => { showGenre(curGenre); $('gqnone').hidden = !$('gq').value.trim() || !![...document.querySelectorAll('#games button')].some(x => !x.hidden); };
 $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGenre(b.dataset.g); };
 // ならび順: ジャンル順 (元の 順) と 新着順 (あとから 足した ものが 先)

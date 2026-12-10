@@ -123,5 +123,5 @@ html.fc #postbtn { background: #c9a227; color: #2b2520; border-color: #8a6d12; b
 #pdlg .pbtns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
 #pdlg .pbtns button, #pdlg .pbtns .ubtn { font-size: 15px; padding: 8px 16px; font-weight: 700; }
 #ugames button .by .bn { display: inline; margin: 0; padding: 0; font-weight: 400; }
-html.fc #gq { background-color: #fffdf6; border-color: #2b2520; color: #2b2520; }
-html.fc #gq:focus { outline: 3px solid #e0b11c; outline-offset: 1px; }
+html.fc #gqw { background-color: #fffdf6; border-color: #2b2520; color: #2b2520; }
+html.fc #gq { color: #2b2520; }
