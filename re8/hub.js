@@ -63,7 +63,7 @@
   const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
     b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
       (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
-      `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span>`;
+      `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>`;
     b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.display || p.name; return b; };
   let listUser = null;
   async function loadList(more) {
