@@ -251,6 +251,19 @@
       t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
   window.h8toast = toast;
   // ☆ を 押した ときの 音: 8 ビットらしい 矩形波の「キラリーン」(入れた とき)。外した ときは 短く「ポッ」
+  // ☆ の 動き: 入れた ときは「ピヨーン」と 跳ねて くるっと 回り、着地で つぶれて もどる。外した ときは しょんぼり 小さく
+  const hop = on => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; star.style.display = 'inline-block';
+    star.animate(on ? [
+      { transform: 'translateY(0) scale(1,1) rotate(0)', easing: 'ease-out' },
+      { transform: 'translateY(2px) scale(1.25,.7) rotate(0)', offset: .1, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: 'translateY(-26px) scale(.85,1.2) rotate(200deg)', offset: .42, easing: 'ease-in' },
+      { transform: 'translateY(-30px) scale(1.1,1.1) rotate(300deg)', offset: .52, easing: 'cubic-bezier(.5,0,.8,.4)' },
+      { transform: 'translateY(0) scale(1,1) rotate(360deg)', offset: .78 },
+      { transform: 'translateY(1px) scale(1.3,.7) rotate(360deg)', offset: .86 },
+      { transform: 'translateY(-3px) scale(.92,1.08) rotate(360deg)', offset: .94 },
+      { transform: 'translateY(0) scale(1,1) rotate(360deg)' } ] : [
+      { transform: 'scale(1)' }, { transform: 'scale(.6) rotate(-15deg)', offset: .35 }, { transform: 'scale(1.08) rotate(8deg)', offset: .7 }, { transform: 'scale(1) rotate(0)' } ],
+      { duration: on ? 820 : 380 }); };
   let kac = null;
   const kira = on => { try { kac = kac || new (window.AudioContext || window.webkitAudioContext)(); if (kac.state === 'suspended') kac.resume();
     const t0 = kac.currentTime + .01, out = kac.createGain(); out.gain.value = .11; out.connect(kac.destination);
@@ -262,7 +275,7 @@
     // 最後に「リーン」と のびて こだまする (だんだん 小さく)
     [0, .12, .24, .36].forEach((d, j) => { tone(4186, t0 + .23 + d, .32, .55 * Math.pow(.45, j)); tone(3136, t0 + .23 + d + .03, .28, .35 * Math.pow(.45, j)); });
   } catch (_) {} };
-  star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs(); kira(on);
+  star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs(); kira(on); hop(on);
     toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star);
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
