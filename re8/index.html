@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=ffd11477">
+<link rel="stylesheet" href="/theme-fc.css?v=f946c64b">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -343,7 +343,7 @@
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
   <div id="gqw"><button type="button" id="gqchip" hidden></button><input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off"></div>
-  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">日本語版 <small>0</small></button></div>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="1" aria-selected="false"><i class="gi" aria-hidden="true"></i>シューティング <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gqnone" hidden>見つかりません。</p>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '885173';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '885237';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -791,7 +791,7 @@ function gtitle(b) { const g = document.getElementById('gtitle'), p = document.q
   const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
   const jo = d.orig && window.LANG !== 'en'; g.querySelector('h2').innerHTML = esc(m[1]) + (!jo && m[3] ? ' <small>' + esc(m[3]) + '</small>' : '');   // 日本語の 題が ある ときは「日本語版」を 出さない
   const sub = d.sub ? tt(d.sub) : m[2];   // 題の 下の ひとこと (どんな ゲームか)。一覧の 名前には 出さない
-  g.querySelector('.gm').innerHTML = (jo ? '<span class="ot">' + esc(d.orig.replace(/ \([^()]*\)$/, '')) + '</span>' : '') + (sub ? '<span class="gg">' + (/^[02346]$/.test(b.dataset.g || '') ? '<i class="gi" data-g="' + b.dataset.g + '" aria-hidden="true"></i>' : '') + esc(sub) + '</span>' : '');   // 原題は 左、ひとことは 右 (入らなければ 下の 行)   // 作者・音楽などは 説明書の STAFF に (2026-12-10)
+  g.querySelector('.gm').innerHTML = (jo ? '<span class="ot">' + esc(d.orig.replace(/ \([^()]*\)$/, '')) + '</span>' : '') + (sub ? '<span class="gg">' + (/^[012346]$/.test(b.dataset.g || '') ? '<i class="gi" data-g="' + b.dataset.g + '" aria-hidden="true"></i>' : '') + esc(sub) + '</span>' : '');   // 原題は 左、ひとことは 右 (入らなければ 下の 行)   // 作者・音楽などは 説明書の STAFF に (2026-12-10)
   g.hidden = false; if (p) p.hidden = true; }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
@@ -938,7 +938,7 @@ const countTabs = () => { const all = [...document.querySelectorAll('#games > bu
 const dupHidden = x => { if (!x.dataset.rom) return false; const id = gameId(x.dataset.rom), ja = /_ja$/.test(id), other = ja ? id.replace(/_ja$/, '') : id + '_ja';
   if (!document.querySelector('#games > button[data-rom$="/' + other + '.nes"]')) return false; return window.LANG === 'en' ? ja : !ja; };
 // ジャンルは 5 つに まとめる (2026-12-10): シューティング・ヘビ/ブロックくずし → アクション、ボードゲーム → パズル・ボード。日本語版・サンプル・改造版は タグ
-const G5 = { 1: '0', 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja)\.nes$/;
+const G5 = { 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja)\.nes$/;
 const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; if (!x.querySelector(':scope > .gi')) x.insertAdjacentHTML('beforeend', '<i class="gi" aria-hidden="true"></i>'); if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1'; });
 // さがす: 題名・作者・説明 (遊び方の goal) に ふくまれて いれば 出す。かな/カナ・大文字/小文字は 同じ あつかい
 const fold = v => (v || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
@@ -1490,6 +1490,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=4bf51c41"></script>
+<script src="hub.js?v=21b38421"></script>
 </body>
 </html>

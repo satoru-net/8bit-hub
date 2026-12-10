@@ -7,8 +7,8 @@
   window.HUB8 = H;
   const tt = s => (window.T ? T(s) : s);
   const ea = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GEN = ['アクション', 'アクション', 'パズル', 'RPG', 'スポーツ', 'アクション', '音楽', 'パズル'];   // 1・5・7 は 前の ジャンル (いまは まとめた 先の 名前)
-  const GSEL = [0, 2, 3, 4, 6], G5 = { 1: 0, 5: 0, 7: 2 };
+  const GEN = ['アクション', 'シューティング', 'パズル', 'RPG', 'スポーツ', 'アクション', '音楽', 'パズル'];   // 1・5・7 は 前の ジャンル (いまは まとめた 先の 名前)
+  const GSEL = [0, 1, 2, 3, 4, 6], G5 = { 5: 0, 7: 2 };
   const LIC = { 'MIT': 'MIT', 'CC0-1.0': 'CC0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0' };
   const LICURL = { 'MIT': 'https://opensource.org/license/mit', 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
   const COLS = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'];
