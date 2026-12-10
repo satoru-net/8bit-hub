@@ -289,3 +289,5 @@ html.fc #howto.man .mcover .orig { font-size: 11px; margin: -2px 0 6px; color: #
 #gtitle h2 .ot { display: block; font-size: 13px; font-weight: 600; color: #6a6052; margin-top: 2px; letter-spacing: .01em; }
 html.fc #howto.man .mcover .orig { font-size: 13px; font-weight: 600; margin: -2px 0 6px; opacity: .85; }
 #gtitle h2 small.ot { display: inline; font-size: 14px; font-weight: 600; color: #6a6052; margin-left: .35em; letter-spacing: .01em; }
+/* ☆ は 上の ボタンの 列 (≡ の となり) に */
+#player > .bar #favb { margin-left: 0; vertical-align: baseline; width: auto; height: auto; min-width: 40px; padding: 5px 10px; font-size: 18px; line-height: 1; }
