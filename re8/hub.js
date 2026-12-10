@@ -7,7 +7,7 @@
   window.HUB8 = H;
   const tt = s => (window.T ? T(s) : s);
   const ea = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GEN = ['アクション', 'アクション', 'パズル・ボード', '探検・RPG', 'スポーツ・対戦', 'アクション', '音楽・歌', 'パズル・ボード'];   // 1・5・7 は 前の ジャンル (いまは まとめた 先の 名前)
+  const GEN = ['アクション', 'アクション', 'パズル', 'RPG', 'スポーツ', 'アクション', '音楽', 'パズル'];   // 1・5・7 は 前の ジャンル (いまは まとめた 先の 名前)
   const GSEL = [0, 2, 3, 4, 6], G5 = { 1: 0, 5: 0, 7: 2 };
   const LIC = { 'MIT': 'MIT', 'CC0-1.0': 'CC0', 'CC-BY-4.0': 'CC BY 4.0', 'CC-BY-SA-4.0': 'CC BY-SA 4.0' };
   const LICURL = { 'MIT': 'https://opensource.org/license/mit', 'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/', 'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
