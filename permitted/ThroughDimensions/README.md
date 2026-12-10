@@ -26,7 +26,7 @@ python3 ja/throughdim_ja.py ja/throughdim_ja.nes
 ```
 
 元の ROM (`original/throughdim.nes`、md5 `9f4f86de1ed667da37a108f791f29a5f`) の 文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。
-できる ROM の md5 は `3e30719d16060c5df2e99373004545f2` です。
+できる ROM の md5 は `0c25e57521205fc8dc06368c89ac97f3` です。
 
 - 画面 (題・おはなし・まくあいの 文・おわり・クレジット) は、元の ソースの `graphics/*.nam` の 文字を かえて、同じ 形 (neslib の RLE) で 圧縮しなおし、元の 場所に 入れます
 - かなの 字形は、その 画面が 使う CHR バンク (0 と $A) の 空いた タイル ($60〜) に 置きます
@@ -35,7 +35,7 @@ python3 ja/throughdim_ja.py ja/throughdim_ja.nes
 - 「さけめの おく」の 画面も 空きに 置き、まくあいの 表の 2 バイトを 書きかえます。元の ゲームの 音の ドライバが、クリアの 画面に うつる ときに この 画面の データを 音の データとして 読むので、元の バイトを のこして 音も 元と 同じに します
 
 題名 「Through Dimensions」、作者名 「@IGW Games」「2021 @IGWGames」、「Made for Ludum Dare 48」「For Ludum Dare 48」は そのままです。
-画面の 上の 「Gems」「Layer」は 「ほうせき」「かいそう」に しました。2 つの ことばは 「e」の タイルを 共有して いるので、共有する 場所が 同じ 「う」に なる ことばを えらび、遊ぶ 画面の CHR バンク (29 個) の 字形だけを 入れかえて います (プログラムは そのまま)。
+画面の 上の 「Gems」「Layer」は 「ほうせき」「レイヤー」に しました。2 つの ことばは 「e」の タイル ($EE) を 共有して いるので、「Gems」の 2 字目だけ 使われて いない タイル $EA に かえ (lda #$EE → lda #$EA の 1 バイト)、遊ぶ 画面の CHR バンク (29 個) の 字形を 入れかえて います。
 
 ## 訳した 文
 
@@ -79,13 +79,13 @@ It is built from the corrected ROM the author sent on 2026-12-10 (with the fixed
 - `original/` holds the author's source at the latest commit (`791489f`, "Fixing attribution") and the original ROM `throughdim.nes`
   (md5 `9f4f86de1ed667da37a108f791f29a5f`).
 - `ja/throughdim_ja.py` patches the original ROM into the Japanese one: `python3 ja/throughdim_ja.py ja/throughdim_ja.nes`
-  (output md5 `3e30719d16060c5df2e99373004545f2`).
+  (output md5 `0c25e57521205fc8dc06368c89ac97f3`).
   The text screens are rebuilt from the source `.nam` files with kana (Misaki font, `ja/kana8.json`) drawn into free tiles of CHR banks 0 and $A,
   then RLE-compressed back in place. The title screen (which grows by 16 bytes with the added 「にほんごばん (ひこうしき)」 line) and the
   "where will this end" screen are placed in free space of the fixed bank ($F870–) and their two pointer bytes are updated.
   The original bytes of the latter are kept because the original sound driver reads them as data when the game moves to the ending.
   "- Paused -" is rewritten in place with the same length. Gameplay is unchanged.
 - Kept in English: the title "Through Dimensions", the credits "@IGW Games" / "2021 @IGWGames", and the Ludum Dare lines.
-- The HUD labels "Gems" / "Layer" are now 「ほうせき」 / 「かいそう」. The two words share the "e" tile, so words that share 「う」 at the same place
-  were chosen, and only the glyphs are replaced in the 29 gameplay CHR banks (no code changes).
+- The HUD labels "Gems" / "Layer" are now 「ほうせき」 / 「レイヤー」. The two words shared the "e" tile ($EE), so the second letter of "Gems"
+  now uses the unused tile $EA (one byte: lda #$EE → lda #$EA), and the glyphs are replaced in the 29 gameplay CHR banks.
 - Play it at https://8bit-hub.satoru.net/run/throughdim_ja .

@@ -113,7 +113,13 @@ t = bytes(x + 0x20 for x in BM.enc("- ポーズちゅう -")); assert len(t) == 
 # 画面の 下の 「Gems」「Layer」 (2026-12-10)。字の タイルは 2 つの ことばで 「e」を 共有して いるので、
 # 共有する 場所が 同じに なる 「ほうせき」「かいそう」に して、字形だけを 入れかえる (プログラムは そのまま)。
 # 同じ 字の タイルが ある バンク (遊ぶ 画面の バンク すべて) を 書きかえる。字は 色 1、地は 色 3
-HUD = {0xe2: 'ほ', 0xee: 'う', 0xe3: 'せ', 0xf1: 'き', 0xf3: 'か', 0xec: 'い', 0xed: 'そ', 0xef: ' '}
+# 2026-12-10 ユーザーの 希望で 「かいそう」→「レイヤー」。「Layer」の 4 字目 (e の タイル $EE) は 「ー」に なるので、
+# 「Gems」の 2 字目だけ 使って いない タイル $EA (もとは 消された 「Player」の P) に かえる (lda #$EE → lda #$EA の 1 バイト)
+i = d.find(bytes([0xa9, 0xe2, 0x20]), P, C)
+m = [k for k in range(P, C - 11) if d[k] == 0xa9 and d[k + 1] == 0xe2 and d[k + 2] == 0x20 and d[k + 5] == 0xa9 and d[k + 6] == 0xee and d[k + 7] == 0x20 and d[k + 10] == 0xa9 and d[k + 11] == 0xe3]
+assert len(m) == 1, m
+d[m[0] + 6] = 0xea
+HUD = {0xe2: 'ほ', 0xea: 'う', 0xe3: 'せ', 0xf1: 'き', 0xf3: 'レ', 0xec: 'イ', 0xed: 'ヤ', 0xee: 'ー', 0xef: ' '}
 ref = {t: bytes(d[C + 4 * 4096 + t * 16:C + 4 * 4096 + t * 16 + 16]) for t in HUD}
 nb = 0
 for bank in range(32):
