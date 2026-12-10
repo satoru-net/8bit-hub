@@ -489,3 +489,7 @@ html .dp.stick > button.on { background: linear-gradient(#ffe680, #d9a900) !impo
 @media (max-width: 600px) { html.fc:not(.scr-old) body.t-play:not(.nogame) #player > .bar { background: none; box-shadow: none; margin: 8px 0 10px; padding: 0; } }
 html.fc:not(.scr-old):not(.lab-full) #cv { box-shadow: 0 6px 16px #0004; }
 html.fc.lab-full .wrap { background: #ece5d3; }   /* 全画面でも 操作の 所は ページと 同じ 明るい 色 (2026-12-10) */
+/* 全画面: リセットや メニューの 列を はしから 少し はなす (2026-12-10) */
+html.lab-full:not(.lab-wide) body #player > .bar { box-sizing: border-box; padding: 10px max(14px, env(safe-area-inset-left)) 10px max(14px, env(safe-area-inset-right)) !important; margin-bottom: 4px !important; }
+html.lab-full.lab-wide body #player > .bar { top: max(14px, env(safe-area-inset-top)) !important; left: max(18px, env(safe-area-inset-left)) !important; }
+html.lab-full.lab-wide body #pad .ss { top: max(16px, env(safe-area-inset-top)) !important; right: max(18px, env(safe-area-inset-right)) !important; }
