@@ -12,7 +12,7 @@
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
-#    1 列に「2・空き・4・8」(= 2048) の 3 つが そろうと 盤の 外に「リーチ」、4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
+#    1 列に「2・空き・4・8」(= 2048) の 3 つが そろうと 盤の 外に「リーチ」と 出て、その 列の 枠が 黄・白に 点めつ、4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -300,9 +300,15 @@ void __fastcall__ glow_lines(unsigned char lines, unsigned char pal) {
             flush_cells();
         }
 }
+void __fastcall__ set_blk(unsigned char bx, unsigned char by, unsigned char pal) {
+    static unsigned char idx, sh;
+    idx = ((by>>1)<<3)+(bx>>1);
+    sh = ((by&1)<<2)|((bx&1)<<1);
+    at[idx] = (at[idx] & (unsigned char)~(3<<sh)) | (pal<<sh);
+}
 void __fastcall__ check_lines(unsigned char cheer) {
-    static unsigned char li, k, m, v, full, r, t, n, f;
-    full = 0; az = 0;
+    static unsigned char li, k, m, v, full, r, t, n, f, rm;
+    full = 0; rm = 0; az = 0;
     for(li=0; li<8; li++) {
         m = 0;
         for(k=0; k<4; k++) {
@@ -311,6 +317,7 @@ void __fastcall__ check_lines(unsigned char cheer) {
         }
         if(m == 4) full |= 1<<li;
         r = (m == 3);
+        if(r) rm |= 1<<li;
         if(li < 4) { addr = NTADR_C(1, 4+li*6); abuf[az++] = MSB(addr)|NT_UPD_VERT; }
         else { addr = NTADR_C(4+(li-4)*6, 28); abuf[az++] = MSB(addr)|NT_UPD_HORZ; }
         abuf[az++] = LSB(addr);
@@ -320,10 +327,31 @@ void __fastcall__ check_lines(unsigned char cheer) {
         abuf[az++] = r ? T_CHI : 0;
         if((li & 3) == 3) flush_cells();
     }
+    // frame (board lines) around the reach lines: palette 2 (blinks yellow / white in the main loop)
+    memcpy(at, BKG1+960, 64);
+    for(li=0; li<8; li++)
+        if(rm & (1<<li)) {
+            for(k=1; k<14; k++) {
+                if(li < 4) { set_blk(k, 1+3*li, 2); set_blk(k, 4+3*li, 2); }
+                else { set_blk(1+3*(li-4), k, 2); set_blk(4+3*(li-4), k, 2); }
+            }
+            for(k=1; k<14; k+=3) {   // the lines between the cards of the line
+                if(li < 4) { set_blk(k, 2+3*li, 2); set_blk(k, 3+3*li, 2); }
+                else { set_blk(2+3*(li-4), k, 2); set_blk(3+3*(li-4), k, 2); }
+            }
+        }
+    for(k=0; k<2; k++) {
+        az = 0;
+        addr = 0x2BC0 + k*32;
+        abuf[az++] = MSB(addr)|NT_UPD_HORZ;
+        abuf[az++] = LSB(addr);
+        abuf[az++] = 32;
+        for(m=0; m<32; m++) abuf[az++] = at[k*32+m];
+        flush_cells();
+    }
     t = full & (unsigned char)~lfull_prev;
     lfull_prev = full;
     if(!cheer || !t) return;
-    memcpy(at, BKG1+960, 64);
     music_pause(1);
     for(n=0; n<4; n++) {
         glow_lines(t, (n == 1) ? 0 : 3);
@@ -410,7 +438,7 @@ try:
     # 背景の パレット 3 (元は 使って いない) を 白に: 合わさる ときに カードが 光る 色
     o = '0x0E,0x1D,0x2D,0x3D,0x0E,COL_1,COL_2,COL_3,0x0E,COL_1,COL_2,COL_3,'
     assert src.count(o) == 1
-    src = src.replace(o, '0x0E,0x1D,0x2D,0x3D,0x0E,COL_1,COL_2,COL_3,0x0E,0x30,0x30,0x30,')
+    src = src.replace(o, '0x0E,0x1D,0x2D,0x3D,0x0E,0x28,COL_2,COL_3,0x0E,0x30,0x30,0x30,')   # パレット 2 の 色 1 = リーチの 枠 (黄)
     # 背景は 後ろ半分の CHR
     o = 'pal_all(PALETTE);'
     assert src.count(o) == 1
@@ -426,6 +454,14 @@ try:
         o = 'has_changed = move(PAD_%s);' % d
         assert src.count(o) == 1
         src = src.replace(o, 'has_changed = move_anim(PAD_%s);' % d)
+    o = '            show_point_notification();\n'
+    assert src.count(o) == 1
+    src = src.replace(o, o + '            pal_col(9, (frame_cnt1 & 16) ? 0x30 : 0x28); // 8BIT-HUB: reach frame blinks\n')
+    src = src.replace('int main() {', 'extern unsigned char frame_cnt1;\n#pragma zpsym("frame_cnt1")\nint main() {', 1)
+    crt = open(os.path.join(work, 'crt0.s'), encoding='latin-1').read()
+    o2 = 'FRAME_CNT1: \t\t.res 1'
+    assert crt.count(o2) == 1
+    open(os.path.join(work, 'crt0.s'), 'w', encoding='latin-1').write(crt.replace(o2, o2 + '\n.exportzp _frame_cnt1 := FRAME_CNT1'))
     o = 'if(has_changed) add_cell();'
     assert src.count(o) == 1
     src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); check_lines(1); }')
