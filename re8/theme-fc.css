@@ -375,3 +375,20 @@ html.fc .pad .ss button.on, html.fc .pad .ss button:active { transform: translat
 .askb .yes { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
 .askb .yes:active { transform: translateY(2px); box-shadow: 0 1px 0 #5e1212; }
 .askb button:focus-visible { outline: 3px solid #e0b11c; outline-offset: 2px; }
+/* セーブ・ロードの 画面 (紙の 色に そろえる) */
+html.fc #slotback { background: rgba(29,27,23,.55); }
+html.fc #slots { background: #fbf7ec; color: #2b2520; border: 0; border-radius: 14px; padding: 16px 14px 14px; gap: 8px; box-shadow: 0 0 0 3px #2b2520, 0 6px 0 3px #2b2520, 0 14px 30px rgba(0,0,0,.35); }
+html.fc #slots b { color: #8c1d1d; font-size: 15px; margin: 0 2px 4px; }
+html.fc #slots .none { color: #6d6252; }
+html.fc #slots button { background: #fffdf6; color: #2b2520; border: 2px solid #d8ccae; border-radius: 10px; box-shadow: 0 2px 0 #d8ccae; min-height: 0; }
+html.fc #slots button:not(:disabled):hover { border-color: #8c1d1d; }
+html.fc #slots button:not(:disabled):active { transform: translateY(2px); box-shadow: none; }
+html.fc #slots button:disabled { opacity: 1; background: #f1ead9; color: #a89b84; border-style: dashed; box-shadow: none; }
+html.fc #slots button small { color: #6d6252; }
+html.fc #slots button:disabled small { color: #a89b84; }
+html.fc #slots .pic { width: 56px; height: 52px; border: 2px solid #2b2520; border-radius: 4px; }
+html.fc #slots button:disabled .pic { background: #e6dcc6; border-color: #d0c3a6; }
+html.fc #slots #slotx { background: #2b2520; color: #f4eedd; border-color: #2b2520; box-shadow: none; border-radius: 999px; margin-top: 6px; }
+html.fc #smsg, html.fc #resume { background: #fbf7ec; color: #2b2520; border: 2px solid #2b2520; box-shadow: 0 4px 0 #2b2520, 0 10px 24px rgba(0,0,0,.3); }
+html.fc #resume button { background: #fffdf6; color: #2b2520; border: 2px solid #2b2520; border-radius: 999px; }
+html.fc #resume #resb { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
