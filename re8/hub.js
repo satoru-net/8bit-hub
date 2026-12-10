@@ -39,7 +39,7 @@
     const w = document.createElement(H.me ? 'button' : 'a'); w.className = 'who';
     if (H.me) { w.type = 'button'; w.setAttribute('aria-haspopup', 'true'); w.setAttribute('aria-expanded', 'false'); w.innerHTML = avatar(H.me.name, 22, H.me.icon) + '<span></span>'; w.querySelector('span').textContent = H.me.display || H.me.name; w.title = '@' + H.me.name;
       w.onclick = e => { e.stopPropagation(); const on = umenu.hidden; umenu.hidden = !on; w.setAttribute('aria-expanded', on); if (on) { const r = w.getBoundingClientRect(); umenu.style.top = (r.bottom + scrollY + 6) + 'px'; umenu.style.left = Math.max(8, r.right + scrollX - umenu.offsetWidth) + 'px'; } };
-      umenu.innerHTML = `<a href="/u/${ea(H.me.name)}"><span>自分の ゲーム</span></a><a href="https://basic-hub.satoru.net/u/${ea(H.me.name)}/" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a><button type="button" data-out="1"><span>ログアウト</span></button>`;
+      umenu.innerHTML = `<a href="/u/${ea(H.me.name)}"><span>自分の ゲーム</span></a><button type="button" data-out="1"><span>ログアウト</span></button>`;
     } else { w.href = loginUrl(); w.textContent = 'ログイン'; w.onclick = () => saveDraft(); }
     acct.insertBefore(w, acct.firstChild);
     fitAcct();
@@ -92,8 +92,9 @@
     const day = d.joined ? new Date(d.joined * 1000).toISOString().slice(0, 10) : '';
     h.innerHTML = `<div class="uprof big">${avatar(d.name, 72, d.icon)}<div class="ui"><h1 class="ud"></h1><small class="uid">@${ea(d.name)}</small>` +
       '<p class="ubio" hidden></p>' +
-      `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span><span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
-      `<p class="ulinks"><a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` +
+      `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span>` + (d.basic_posts ? `<span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` : '') + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
+      '<p class="ulinks">' + (d.basic_posts ? `<a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` : '') +   // BASIC-HUB で 作品を 出して いる 人だけ
+
       (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなの ゲーム</span></a></p></div></div>';
     h.querySelector('.ud').textContent = d.display;
     if (d.bio) { const b = h.querySelector('.ubio'); b.textContent = d.bio; b.hidden = false; }

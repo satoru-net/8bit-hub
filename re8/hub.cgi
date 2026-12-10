@@ -426,7 +426,7 @@ def api(con, method, q, now):
             n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0', (u['uid'],)).fetchone()[0] if u else 0
             out({'name': name, 'display': d.get('display') or name, 'icon': d.get('icon') or '', 'bio': (d.get('bio') or '')[:500],
                  'joined': int(d.get('created') or 0), 'basic_posts': int(d.get('posts') or 0), 'posts': n,
-                 'me': bool(m and u and m['uid'] == u['uid']), 'hub': f"{HUB}/u/{name}/"})
+                 'me': bool(m and u and m['uid'] == u['uid']), 'hub': f"{HUB}/u/{name}/" if d.get('posts') else ''})   # BASIC-HUB で 作品を 出して いない 人には BASIC-HUB を 出さない
         if a == 'quota':
             u = need(con)
             c = lambda sec: con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND created>?', (u['uid'], now - sec)).fetchone()[0]
