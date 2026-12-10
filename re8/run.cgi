@@ -24,6 +24,10 @@ try:
 except Exception:
     PUBL = {}
 b = re.search(r'data-rom="[^"]*/' + re.escape(gid) + r'\.nes"><img[^>]*><span>(.*?)</span>', PUBL.get('html', '')) if gid else None
+# 外した 日本語版 (ID_ja) は、元の 版の ページへ うつす (前に 配った リンクを 404 に しない)
+if not b and gid.endswith('_ja') and re.search(r'data-rom="[^"]*/' + re.escape(gid[:-3]) + r'\.nes"', PUBL.get('html', '')):
+    sys.stdout.buffer.write(f'Status: 301 Moved Permanently\r\nLocation: {U}run/{gid[:-3]}\r\nContent-Length: 0\r\n\r\n'.encode())
+    sys.exit(0)
 if not b:
     send(page, '404 Not Found')
     sys.exit(0)

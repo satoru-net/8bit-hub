@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '867159';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '867209';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -904,7 +904,8 @@ async function insertCart(b) {
     const want = Math.max(0, scrollY + pl.getBoundingClientRect().top - 8);
     if (Math.abs(want - scrollY) > 4) { if (!rm) flying = true; scrollTo({ top: want, behavior: rm ? 'auto' : 'smooth' });
       if (!rm) { await sleep(60); let last = -1, same = 0; const t0 = performance.now();
-        while (performance.now() - t0 < 1200) { await frame(); if (Math.abs(scrollY - want) < 2) break; if (scrollY === last) { if (++same > 4) break; } else { same = 0; last = scrollY; } } } }
+        while (performance.now() - t0 < 1200) { await frame(); if (Math.abs(scrollY - want) < 2) break; if (scrollY === last) { if (++same > 4) break; } else { same = 0; last = scrollY; } } }
+      if (Math.abs(scrollY - want) > 4) scrollTo({ top: want, behavior: 'auto' }); }   // なめらかに 動かなかった (iPhone など) ときは すぐ 合わせる
     document.body.classList.remove('nogame');
     px.fill(0xFF000000); g.putImageData(img, 0, 0);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [document.querySelector('#player > .bar'), $('cv'), $('pad')].forEach((el, i) => el && el.animate([{ opacity: 0, transform: 'translateY(30px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'backwards' })); }
@@ -978,7 +979,8 @@ async function openLink() { const h = location.hash; let code = null;
   tab('make'); $('src').value = lastLoaded = code.replace(/\r\n/g, '\n'); showErr(''); srcN(); return true; }
 function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = pm ? [0, 'g', pm[1]] : /^#([gs])=([\w.-]+)$/.exec(location.hash);
   if (m && m[1] === 's' && SAMPLES[m[2]]) pickSample(m[2]);
-  else if (m && m[1] === 'g') { const b = [...document.querySelectorAll('#games > button')].find(x => gameId(x.dataset.rom) === m[2]); if (b) pickGame(b); } }
+  else if (m && m[1] === 'g') { const bs = [...document.querySelectorAll('#games > button')], f = id => bs.find(x => x.dataset.rom && gameId(x.dataset.rom) === id);
+    const b = f(m[2]) || (/_ja$/.test(m[2]) && f(m[2].slice(0, -3))); if (b) pickGame(b); } }   // 外した 日本語版の #g=ID_ja は 元の 版へ
 // 上の タブ: 遊ぶ (/)・入門 (#learn)・作る (#make)。ゲームを えらぶと 遊ぶ に なる
 function tab(t, push) {
   if (t !== 'learn' && window.miniClose) miniClose();   // 入門を はなれたら 小さな 画面を 止める
