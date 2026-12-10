@@ -31,9 +31,11 @@
   // ゲームの 題 (#gtitle) が 出て いれば、題が 見える 所まで で 止める (題まで 画面の 外に 出さない)
   // スマホで 画面が 帯より 上に ある 並び (2026-12-10 から) では、ゲーム画面の 上を 画面の いちばん 上に 合わせる
   const anchor = () => { const c = document.getElementById('cv'); if (c && c.offsetParent && c.getBoundingClientRect().top < bar.getBoundingClientRect().top) return c; const g = document.getElementById('gtitle'); return g && !g.hidden && g.offsetParent ? g : bar; };
-  const scroll = () => { if (matchMedia('(max-width: 640px) and (orientation: portrait)').matches) { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollBy({ top, behavior: 'smooth' }); } };
+  // ゲーム画面の ときは 枠の 内がわ (絵の 上の はし) を ぴったり 画面の 上に (上が 黒だけに なる)。題や 帯の ときは 4 ドット あける
+  const gap = () => { const a = anchor(); return a.id === 'cv' ? a.getBoundingClientRect().top + a.clientTop : a.getBoundingClientRect().top - 4; };
+  const scroll = () => { if (matchMedia('(max-width: 640px) and (orientation: portrait)').matches) { const top = gap(); if (Math.abs(top) > 1) scrollBy({ top, behavior: 'smooth' }); } };
   // プレイ画面まで かならず 動かす (画面の 大きさに よらない)。表示が 変わった あとに 位置を はかり、なめらかに 動かなかった ときは すぐ 合わせる
-  LAB.toTop = () => { const go = smooth => { const top = anchor().getBoundingClientRect().top - 4; if (Math.abs(top) > 4) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
+  LAB.toTop = () => { const go = smooth => { const top = gap(); if (Math.abs(top) > 1) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
     requestAnimationFrame(() => requestAnimationFrame(() => { go(true); setTimeout(() => go(false), 700); })); };
   LAB.setFree = on => { LAB.free = on; paint(); if (!on) scroll(); };
   LAB.fit = () => { LAB.started = true; goLabel(); btn.hidden = false; LAB.free = true; paint(); scroll(); };
