@@ -18,7 +18,7 @@
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
-#    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
+#    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて 効果音 7 番で 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -174,7 +174,7 @@ void __fastcall__ draw_score(void) {
     do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
     x = 56;
     while(k) { spr = oam_spr(x, 14, 0x10 + d[--k], 1, spr); x += 8; }
-    spr = put_mode(200, 14, hard, 1, spr);
+    spr = put_mode(200, 6, hard, 1, spr);   // one line higher than the moves: at most 8 sprites in a line
     oam_hide_rest(spr);
 }
 unsigned char __fastcall__ arrow_at(signed char tx, signed char ty, unsigned char d, unsigned char spr) {
@@ -348,7 +348,6 @@ found:
 // The 3 cards 2, 4, 8 in their places but a card in the empty place = reach: a label outside the board. All 4 = the line shines and a short tune plays
 static unsigned char lfull_prev, g_mus = 1;
 static const unsigned char PAT[4] = {1, 0, 2, 3};
-static const unsigned char TUNE[4] = {106, 84, 70, 52};   // C6 E6 G6 C7 (pulse 1 timer)
 void __fastcall__ glow_lines(unsigned char lines, unsigned char pal) {
     static unsigned char li, k;
     for(li=0; li<8; li++)
@@ -417,19 +416,14 @@ void __fastcall__ check_lines(unsigned char cheer) {
     t = full & (unsigned char)~lfull_prev;
     lfull_prev = full;
     if(!cheer || !t) return;
+    // the tune is sound effect 7 (writing the APU directly here put FamiTone's pulse 1 out of step: music notes went silent)
     music_pause(1);
+    sfx_play(7, 1);
     for(n=0; n<4; n++) {
         glow_lines(t, (n == 1) ? 0 : 3);
-        *(unsigned char*)0x4003 = 0x08;
-        for(f=0; f<8; f++) {
-            *(unsigned char*)0x4000 = 0xBF;
-            *(unsigned char*)0x4001 = 0x08;
-            *(unsigned char*)0x4002 = TUNE[n];
-            ppu_wait_nmi();
-        }
+        waitn(8);
     }
     waitn(6);
-    *(unsigned char*)0x4000 = 0x30;
     glow_lines(t, 0);
     if(g_mus) music_pause(0);
     if(!hard) line_clear = 1;   // EASY: "2048" in a line = clear (check_state says GAME_WON)
@@ -636,6 +630,8 @@ try:
     ]
     for lo, hi in ((0x0D5, 0x08E), (0x0A9, 0x071), (0x07F, 0x054)):  # 合わさる: キン (2 音)。数が 大きいほど 高い
         SFX.append(pul(0, [(lo, 15), (lo, 14), (hi, 15), (hi, 13), (hi, 10), (hi, 7), (hi, 4), (hi, 2)]))
+    # 列の「2048」の 曲: ド ミ ソ ド (8 コマずつ)
+    SFX.append(pul(0, [(t, v) for t in (106, 84, 70, 52) for v in (15, 15, 14, 14, 13, 13, 12, 12)], 2))
     snd = 'sounds:\n\t.word @ntsc\n\t.word @ntsc\n@ntsc:\n'
     snd += ''.join('\t.word @sfx%d\n' % i for i in range(len(SFX)))
     snd += ''.join('@sfx%d:\n\t.byte %s\n' % (i, ','.join('$%02x' % b for b in d)) for i, d in enumerate(SFX))
