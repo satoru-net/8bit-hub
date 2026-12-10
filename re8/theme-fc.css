@@ -166,3 +166,4 @@ body.upage #uplay.ugone > :not(#uhead) { display: none; }
 #uhead .ulinks .upost3 { background: #8c1d1d; color: #f4eedd; padding: 3px 10px; border-radius: 6px; text-decoration: none; }
 @media (max-width: 560px) { #uhead .uprof.big { gap: 12px; padding: 12px; } #uhead .uprof.big .av { width: 56px; height: 56px; } #uhead .uprof.big h1 { font-size: 20px; } }
 #umenu a, #umenu button { box-sizing: border-box; border-radius: 6px; }   /* 幅 100% + 余白 で はみ出して いた */
+#umenu a, #umenu button { font: 700 14px system-ui, sans-serif; }
