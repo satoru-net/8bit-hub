@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=f560212d">
+<link rel="stylesheet" href="/theme-fc.css?v=ab10a231">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -343,7 +343,7 @@
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
   <div id="gqw"><button type="button" id="gqchip" hidden></button><input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off"></div>
-  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">#サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">#日本語版 <small>0</small></button></div>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gqnone" hidden>見つかりません。</p>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '876001';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '876069';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -903,11 +903,21 @@ const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 
 const qok = x => { const q = fold($('gq').value); return !q || q.split(/[,、]/).every(w => !w || gtext(x).includes(w)); };
 const uIn = x => qok(x) && (curGenre === 'all' || curGenre === x.dataset.g || (curGenre === 'fav' && 'fav' in x.dataset) || (curGenre === 'hist' && 'hist' in x.dataset));   // 投稿された ゲーム: タグ (サンプル・日本語版・改造版) では 出さない
 const inGenre = x => !('unlisted' in x.dataset) && !dupHidden(x) && qok(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : curGenre === 'mod' ? 'mod' in x.dataset : curGenre === 'fav' ? 'fav' in x.dataset : curGenre === 'hist' ? 'hist' in x.dataset : x.dataset.g === curGenre));
-const showGenre = g => { curGenre = String(g); document.body.classList.toggle('g-hist', curGenre === 'hist'); { const c = $('gqchip'), t = document.querySelector('#gtabs button[data-g="' + curGenre + '"]'); c.hidden = curGenre === 'all' || !t; if (t && !c.hidden) { c.textContent = t.firstChild.textContent.trim(); c.className = t.classList.contains('tag') ? 'tag' : ''; c.title = window.T ? T('外す') : '外す'; } } document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games > button').forEach(x => { x.hidden = !inGenre(x); }); document.querySelectorAll('#ugames button').forEach(x => { x.hidden = !uIn(x); }); if (window.secHeads) secHeads(); if (window.h8favSec) h8favSec(); };
+const showGenre = g => { curGenre = String(g); document.body.classList.toggle('g-hist', curGenre === 'hist'); { const c = $('gqchip'), t = document.querySelector('#gtabs button[data-g="' + curGenre + '"]'); c.hidden = curGenre === 'all' || !t; if (t && !c.hidden) { c.textContent = [...t.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim(); c.className = t.classList.contains('tag') ? 'tag' : ''; c.title = window.T ? T('外す') : '外す'; } } document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games > button').forEach(x => { x.hidden = !inGenre(x); }); document.querySelectorAll('#ugames button').forEach(x => { x.hidden = !uIn(x); }); if (window.secHeads) secHeads(); if (window.h8favSec) h8favSec(); };
 $('gqchip').onclick = () => { showGenre('all'); $('gq').oninput(); $('gq').focus(); };
 $('gq').onkeydown = e => { if (e.key === 'Backspace' && !e.target.value && curGenre !== 'all') $('gqchip').click(); };
 $('gq').oninput = () => { showGenre(curGenre); $('gqnone').hidden = !$('gq').value.trim() || !![...document.querySelectorAll('#games > button')].some(x => !x.hidden); };
 $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGenre(b.dataset.g); };
+// ジャンルは ▼ で ひらく 一覧に する (2026-12-10)。ボタンに いま えらんで いる ジャンルを 出す
+{ const gt = $('gtabs'), w = document.createElement('div'), cat = document.createElement('button'); w.id = 'gcatw'; cat.type = 'button'; cat.id = 'gcat'; cat.setAttribute('aria-haspopup', 'true'); cat.setAttribute('aria-expanded', 'false');
+  gt.before(w); w.append(cat, gt); gt.classList.add('dd');
+  const set = o => { gt.classList.toggle('open', o); cat.setAttribute('aria-expanded', String(o)); };
+  const draw = () => { const s = gt.querySelector('button[aria-selected=true]') || gt.querySelector('button'); w.hidden = gt.hidden; if (s) { const h = s.innerHTML + '<b class="cv" aria-hidden="true">▼</b>'; if (cat.innerHTML !== h) cat.innerHTML = h; } };
+  new MutationObserver(draw).observe(gt, { attributes: true, subtree: true, childList: true, characterData: true, attributeFilter: ['aria-selected', 'hidden'] }); draw();
+  cat.onclick = e => { e.stopPropagation(); set(!gt.classList.contains('open')); };
+  gt.addEventListener('click', () => set(false));
+  document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
 // ならび順: ジャンル順 (元の 順) と 新着順 (あとから 足した ものが 先)
 $('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s; document.querySelectorAll('#gsort button').forEach(x => x.setAttribute('aria-pressed', x === b));
   [...document.querySelectorAll('#games > button')].sort((p, q) => (('own' in p.dataset) - ('own' in q.dataset)) || (k === 'n' ? q.dataset.n - p.dataset.n : p.dataset.i - q.dataset.i)).forEach(x => $('games').appendChild(x)); secHeads(); };
