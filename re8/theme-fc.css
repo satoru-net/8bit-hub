@@ -314,3 +314,4 @@ html.fc #gtabs.dd button small { margin-left: auto; padding-left: 12px; }
 html.fc #gtabs.dd button:hover { background: #f1e8d4; }
 html.fc #gtabs.dd button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; }
 html.fc #gtabs.dd button.tag { border: 0; }
+html.fc #gtabs.dd button[hidden] { display: none; }
