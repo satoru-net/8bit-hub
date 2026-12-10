@@ -86,11 +86,21 @@
 
   // 人の ページ (/u/ID)
   async function userPage(name) {
+    document.body.classList.add('upage');
     const d = await api({ a: 'user', name }); const h = document.getElementById('uhead');
-    if (d.error) { h.innerHTML = '<p class="uerr"></p>'; h.firstChild.textContent = tt(d.error); h.hidden = false; return; }
-    h.innerHTML = `<div class="uprof">${avatar(d.name, 48, d.icon)}<div><b class="ud"></b> <small>@${ea(d.name)}</small><br><a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a> · <a href="/" class="uall"><span>みんなの ゲーム</span></a></div></div>`;
-    h.querySelector('.ud').textContent = d.display; h.hidden = false;
-    document.getElementById('utitle').textContent = tt('この 人の ゲーム');
+    if (d.error) { h.innerHTML = '<div class="uprof"><p class="uerr"></p><p><a href="/"><span>← みんなの ゲーム</span></a></p></div>'; h.querySelector('.uerr').textContent = tt(d.error); h.hidden = false; document.getElementById('uplay').classList.add('ugone'); return; }
+    const day = d.joined ? new Date(d.joined * 1000).toISOString().slice(0, 10) : '';
+    h.innerHTML = `<div class="uprof big">${avatar(d.name, 72, d.icon)}<div class="ui"><h1 class="ud"></h1><small class="uid">@${ea(d.name)}</small>` +
+      '<p class="ubio" hidden></p>' +
+      `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span><span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
+      `<p class="ulinks"><a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` +
+      (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなの ゲーム</span></a></p></div></div>';
+    h.querySelector('.ud').textContent = d.display;
+    if (d.bio) { const b = h.querySelector('.ubio'); b.textContent = d.bio; b.hidden = false; }
+    const pp = h.querySelector('.upost3'); if (pp) pp.onclick = e => { e.preventDefault(); tab('make', true); };
+    h.hidden = false;
+    document.getElementById('utitle').textContent = (window.LANG === 'en' ? 'Games by ' + d.display : d.display + ' さんの ゲーム');
+    const none = document.getElementById('unone'); none.firstChild.textContent = tt(d.me ? 'まだ 投稿した ゲームは ありません。「作る」で 作って 投稿 できます。' : 'まだ 8BIT-HUB に 投稿した ゲームは ありません。');
     document.title = d.display + ' (@' + d.name + ') | 8BIT-HUB';
   }
 

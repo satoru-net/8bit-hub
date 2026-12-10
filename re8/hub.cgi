@@ -413,13 +413,20 @@ def api(con, method, q, now):
             send(head + r['code'], ctype='text/javascript; charset=utf-8',
                  extra=f"Content-Disposition: attachment; filename=\"re8-{r['slug']}.js\"\r\n")
         if a == 'user':
-            u = con.execute('SELECT * FROM users WHERE name=?', ((q.get('name') or '').lower()[:20],)).fetchone()
-            if not u:
-                fail('この サイトでは まだ 作品が ありません', '404 Not Found')
-            u = refresh(con, u, now, 600)
+            # 人の ページ: BASIC-HUB の 公開プロフィール (ID は 共通) と、8BIT-HUB の ゲームの 数。8BIT-HUB に まだ 来て いない 人も 出す
+            name = (q.get('name') or '').lower()[:20]
+            st, d = hub_call({'a': 'user', 'name': name})
+            if st != 200 or d.get('name') != name:
+                fail('その ID の 人は いません', '404 Not Found')
+            u = con.execute('SELECT * FROM users WHERE name=?', (name,)).fetchone()
+            if u and (u['display'] != (d.get('display') or name) or (u['icon'] or '') != (d.get('icon') or '')):
+                with con:
+                    keep_user(con, u['uid'], d, now)
             m = me(con)
-            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0', (u['uid'],)).fetchone()[0]
-            out(dict(pub_user(u), posts=n, me=bool(m and m['uid'] == u['uid']), hub=f"{HUB}/u/{u['name']}/"))
+            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0', (u['uid'],)).fetchone()[0] if u else 0
+            out({'name': name, 'display': d.get('display') or name, 'icon': d.get('icon') or '', 'bio': (d.get('bio') or '')[:500],
+                 'joined': int(d.get('created') or 0), 'basic_posts': int(d.get('posts') or 0), 'posts': n,
+                 'me': bool(m and u and m['uid'] == u['uid']), 'hub': f"{HUB}/u/{name}/"})
         if a == 'quota':
             u = need(con)
             c = lambda sec: con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND created>?', (u['uid'], now - sec)).fetchone()[0]

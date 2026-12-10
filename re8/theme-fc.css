@@ -153,3 +153,15 @@ html.fc .qs-in { background: #f6f1e4; border: 2px solid #b8ab90; border-top: 0; 
 html.fc .qs-ta { background: #1d1b17; color: #f1ecdf; border-color: #5a554b; }
 html.fc .qs-bar .qs-run { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
 html.fc .qs-msg.bad { color: #b3261e; }
+/* 人の ページ (/u/ID) */
+body.upage #playlist > :not(#uplay), body.upage #player > p[data-en], body.upage #uplay > .usub { display: none !important; }
+body.upage #uplay.ugone > :not(#uhead) { display: none; }
+#uhead .uprof.big { align-items: flex-start; gap: 16px; padding: 16px 18px; margin: 6px 0 18px; }
+#uhead .uprof.big .av { width: 72px; height: 72px; border-radius: 12px; image-rendering: pixelated; }
+#uhead .uprof.big h1 { display: inline; font-size: 24px; margin: 0 8px 0 0; color: #2b2520; line-height: 1.3; }
+#uhead .uprof.big .uid { color: #6a6052; font-size: 14px; }
+#uhead .ubio { margin: 6px 0 0; white-space: pre-wrap; color: #2b2520; font-size: 14px; }
+#uhead .ustat { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font-size: 13px; color: #5d4f3f; } #uhead .ustat b { color: #8c1d1d; font-size: 16px; }
+#uhead .ulinks { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0 0; font-size: 13px; font-weight: 700; } #uhead .ulinks a { color: #8c1d1d; }
+#uhead .ulinks .upost3 { background: #8c1d1d; color: #f4eedd; padding: 3px 10px; border-radius: 6px; text-decoration: none; }
+@media (max-width: 560px) { #uhead .uprof.big { gap: 12px; padding: 12px; } #uhead .uprof.big .av { width: 56px; height: 56px; } #uhead .uprof.big h1 { font-size: 20px; } }
