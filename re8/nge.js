@@ -61,6 +61,7 @@
       s = s.replace(/\bplaySong\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in songId)) bad(at, '「' + n + '」と いう 曲は ありません'); return 'Q_song(' + songId[n] + ')'; });
       s = s.replace(/\bstopSong\s*\(\s*\)/g, 'Q_song(0)');
       s = s.replace(/\bcount\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_cnt(' + symId[n] + ')'; });
+      s = s.replace(/\bcamera\s*\(/g, 'Q_setcam(');
       s = s.replace(/\bnextScene\s*\(\s*\)/g, '(Q_next = (Q_scene + 1) % ' + scenes.length + ')');
       s = s.replace(/\bgotoScene\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_next = ' + sceneId[n] + ')'; });
       s = s.replace(/\b(this|other)\s*\.\s*([A-Za-z_]\w*)(\s*\()?/g, (m0, who, k, call, at) => {
@@ -105,7 +106,8 @@
     syms.forEach(s => { base.push(sp); const c = sz(s) / 8; per.push(c * c);
       s.frames.forEach(f => { for (let r = 0; r < c; r++) for (let q = 0; q < c; q++) add('sprite.set(' + sp++ + ', ' + rows8(f, c * 8, q * 8, r * 8) + ');'); }); });
     if (sp > 256) throw new Error('キャラの 絵が 多すぎます (8 ドットの 絵で 255 まいまで)');
-    const arr = (n, a) => add('const ' + n + ' = [' + (a.length ? a : [0]).join(', ') + '];');
+    // 変わらない 表は ROM の バイト表 (メモリを 使わない)。0〜255 だけ
+    const arr = (n, a) => add('const ' + n + ' = bytes([' + (a.length ? a : [0]).map(v => Math.max(0, Math.min(255, v | 0))).join(', ') + ']);');
     arr('SB', base); arr('SQ', per); arr('SW', syms.map(sz)); arr('SP', syms.map(s => s.pal & 3));
     arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
     // 動き方・かべ・となりの シーンを 使う ときだけ、その ための 配列を 作る (メモリが 1024 バイトしか ない)
@@ -115,15 +117,25 @@
     for (const a of IA) add('const ' + a + ' = new Array(' + N + ').fill(0);');
     if (PH) {
       arr('SM', syms.map(mv)); arr('SS', syms.map(s => Math.max(1, Math.min(4, s.speed || 2)))); if (PG) arr('SJ', syms.map(s => Math.max(1, Math.min(5, s.jump || 3)) + 3));
-      add('const SOL = new Array(60).fill(0);');
-      add('const BIT = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768];');
+      add('const BIT = bytes([1, 2, 4, 8, 16, 32, 64, 128]);');
       const nb = []; scenes.forEach(sc => DIRS.forEach(d => { const n = sc.next && sc.next[d]; nb.push(n && n in sceneId ? sceneId[n] : -1); }));
       if (nb.length > 127) throw new Error('となりの シーンを 使う ときは、シーンは 31 こ まで です');
-      arr('NB', nb);
+      arr('NB', nb.map(v => v + 1)); // 0 は なし
     }
     const propAt = L.length; // キャラの 変数は あとで ここに 入れる
-    if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0;');
-    add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0;');
+    // マップは ROM の 表に 入れる。たて 1 列ずつ 「何マス・タイル」の くりかえし (MAPD)。MAPO は 各列の 始まり、WALLD は 各列の かべ (4 バイト = 30 マス)
+    const md = [], mo = [], wd = [], sceneCols = [], sceneBase = [];
+    scenes.forEach(sc => { const W = Math.max(1, Math.min(8, sc.w | 0 || 1)), C = W * 32, mp = sc.map || []; sceneCols.push(C); sceneBase.push(mo.length / 2);
+      for (let x = 0; x < C; x++) { mo.push(md.length & 255, md.length >> 8); let y = 0, wb = [0, 0, 0, 0];
+        while (y < 30) { const t = chrOf(mp[y * C + x]); let n = 1; while (y + n < 30 && chrOf(mp[(y + n) * C + x]) === t) n++; md.push(n, t); y += n; }
+        for (let y2 = 0; y2 < 30; y2++) { const tt = (mp[y2 * C + x] | 0) & 255; if (tt && p.tiles[tt - 1] && p.tiles[tt - 1].wall) wb[y2 >> 3] |= 1 << (y2 & 7); }
+        wd.push(...wb); } });
+    if (md.length > 60000) throw new Error('マップが 大きすぎます');
+    const hex = a => a.map(v => v.toString(16).padStart(2, '0')).join('');
+    add('const MAPD = bytes("' + hex(md) + '");'); add('const MAPO = bytes("' + hex(mo) + '");'); if (PH) add('const WALLD = bytes("' + hex(wd) + '");');
+    add('let Q_cam = 0, Q_cols = 32, Q_xmax = 255, Q_mo = 0, Q_cl = 0, Q_cr = 0, Q_fol = 1, Q_defer = 0, Q_cx = 0, Q_cy = 0, Q_cn = 0, Q_ct = 0, Q_cb = 0;');
+    if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0, Q_te = 0;');
+    add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0, Q_a2 = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
     if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
     add(`function Q_kd(k) { return (Q_pad & k) !== 0 ? 1 : 0; }
@@ -133,6 +145,7 @@ function Q_spawn(s, x, y) {
   return -1;
 }
 function Q_rm(i) { IS[i] = 0; return 0; }
+function Q_setcam(x) { Q_fol = 0; Q_cam = x; return 0; }
 function Q_cnt(s) { let n = 0; for (let j = 0; j < Q_top; j++) if (IS[j] === s) n++; return n; }
 function Q_gs(i, pl, f) { IF[i] = f - 1; IT[i] = 0; IPL[i] = pl; return 0; }
 function Q_pl(i, pl) { IPL[i] = pl; return 0; }
@@ -144,21 +157,20 @@ function Q_hit(i, s) {
 }`);
     if (PH) add(`// かべ: 0 なし、1 かべの タイル、2 画面の はし
 function isWall(x, y) {
-  if (x < 0) return 0; if (x > 255) return 0; if (y < 0) return 0; if (y > 239) return 0;
-  Q_a = x >> 3; return (SOL[((y >> 3) << 1) + (Q_a >> 4)] & BIT[Q_a & 15]) !== 0 ? 1 : 0;
+  if (x < 0) return 0; if (x > Q_xmax) return 0; if (y < 0) return 0; if (y > 239) return 0;
+  return (WALLD[((Q_mo + (x >> 3)) << 2) + (y >> 6)] & BIT[(y >> 3) & 7]) !== 0 ? 1 : 0;
 }
-function Q_tp(x, y, t) { tile.put(x, y, t); Q_a = (y << 1) + (x >> 4); SOL[Q_a] = SOL[Q_a] | BIT[x & 15]; return 0; }
 function Q_solid(x0, x1, y0, y1) {
-  if (x0 < 0) return 2; if (x1 > 255) return 2; if (y0 < 8) return 2; if (y1 > 231) return 2;
+  if (x0 < 0) return 2; if (x1 > Q_xmax) return 2; if (y0 < 8) return 2; if (y1 > 231) return 2;
   x0 = x0 >> 3; x1 = x1 >> 3; y0 = y0 >> 3; y1 = y1 >> 3;
-  for (let ty = y0; ty <= y1; ty++) { Q_b = ty << 1; for (let tx = x0; tx <= x1; tx++) if (SOL[Q_b + (tx >> 4)] & BIT[tx & 15]) return 1; }
+  for (let tx = x0; tx <= x1; tx++) { Q_b = (Q_mo + tx) << 2; for (let ty = y0; ty <= y1; ty++) if (WALLD[Q_b + (ty >> 3)] & BIT[ty & 7]) return 1; }
   return 0;
 }
 // 動かして、かべに ぶつかったら かべの 手前で 止める (1 コマで 8 ドットより 少ない 動き)
 function Q_mx(i) {
   Q_hx = 0; if (Q_dx === 0) return 0;
   if (Q_dx > 0) { Q_a = IX[i] + Q_wd - 1 + Q_dx; Q_r = Q_solid(Q_a, Q_a, IY[i], IY[i] + Q_wd - 1);
-    if (Q_r === 0) { IX[i] += Q_dx; return 0; } Q_hx = 1; if (Q_r === 2) { Q_e = 2; IX[i] = 256 - Q_wd; } else IX[i] = ((Q_a >> 3) << 3) - Q_wd; return 0; }
+    if (Q_r === 0) { IX[i] += Q_dx; return 0; } Q_hx = 1; if (Q_r === 2) { Q_e = 2; IX[i] = Q_xmax + 1 - Q_wd; } else IX[i] = ((Q_a >> 3) << 3) - Q_wd; return 0; }
   Q_a = IX[i] + Q_dx; Q_r = Q_solid(Q_a, Q_a, IY[i], IY[i] + Q_wd - 1);
   if (Q_r === 0) { IX[i] = Q_a; return 0; } Q_hx = 1; if (Q_r === 2) { Q_e = 1; IX[i] = 0; } else IX[i] = ((Q_a >> 3) + 1) << 3; return 0;
 }
@@ -193,17 +205,20 @@ function Q_phys(i) {
     if (IG[i]) if (IVY[i] > 0) { IVY[i] = 0; IYS[i] = 0; }
   }@G2@
   // キーで 動く キャラが 画面の はしに 来たら、となりの シーンへ
-  if (Q_e) if (Q_m <= 2) if (Q_tn < 0) { Q_a = NB[(Q_scene << 2) + Q_e - 1]; if (Q_a >= 0) {
-    Q_tn = Q_a; Q_ts = Q_w; Q_tx = IX[i]; Q_ty = IY[i]; Q_tf = IFL[i];@G3@
-    if (Q_e === 1) Q_tx = 256 - Q_wd; if (Q_e === 2) Q_tx = 0; if (Q_e === 3) Q_ty = 232 - Q_wd; if (Q_e === 4) Q_ty = 8;@PROPSAVE@
+  if (Q_e) if (Q_m <= 2) if (Q_tn < 0) { Q_a = NB[(Q_scene << 2) + Q_e - 1] - 1; if (Q_a >= 0) {
+    Q_tn = Q_a; Q_ts = Q_w; Q_tx = IX[i]; Q_ty = IY[i]; Q_tf = IFL[i]; Q_te = Q_e;@G3@
+    if (Q_e === 2) Q_tx = 0; if (Q_e === 3) Q_ty = 232 - Q_wd; if (Q_e === 4) Q_ty = 8;@PROPSAVE@
   } }
   return 0;
 }
+// となりの シーンへ: 絵を かく 前に キャラを 置いて、カメラを 合わせてから かく
 function Q_enter() {
-  Q_goto(Q_tn); Q_tn = -1; Q_a = -1;
+  Q_defer = 1; Q_goto(Q_tn); Q_defer = 0; Q_tn = -1; Q_a = -1;
+  if (Q_te === 1) Q_tx = Q_xmax + 1 - SW[Q_ts - 1];
   for (let j = 0; j < Q_top; j++) if (Q_a < 0) if (IS[j] === Q_ts) Q_a = j;
   if (Q_a < 0) Q_a = Q_spawn(Q_ts, 0, 0);
   if (Q_a >= 0) { IX[Q_a] = Q_tx; IY[Q_a] = Q_ty; IFL[Q_a] = Q_tf;@G4@ IL[Q_a] = 0;@PROPLOAD@ }
+  Q_show();
   return 0;
 }`);
     // 曲: 同じ 曲が 鳴って いれば そのまま。0 は 止める
@@ -224,28 +239,17 @@ function Q_enter() {
     const SH = scenes.map(s => handlers(s.script || '', 'シーン「' + s.name + '」'));
     scenes.forEach((sc, k) => {
       add('function Q_scene' + k + '() {');
-      const m = (sc.map || []).map(chrOf);
-      // かべの 表 (SOL) は、かべの タイルを かく ときに Q_tp が つける
-      const wl = (sc.map || []).map(v => { const t = (v | 0) & 255; return t && p.tiles[t - 1] && p.tiles[t - 1].wall ? 1 : 0; });
-      const put = (x, y, t, k) => PH && wl[k] ? 'Q_tp(' + x + ', ' + y + ', ' + t + ')' : 'tile.put(' + x + ', ' + y + ', ' + t + ')';
-      // 同じ タイルの 四角を まとめて ループで かく (プログラムを 小さく する)
-      const done = new Array(960).fill(false);
-      for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = m[y * 32 + x]; if (!t || done[y * 32 + x]) continue;
-        const same = k => m[k] === t && wl[k] === wl[y * 32 + x] && !done[k];
-        let w = 1; while (x + w < 32 && same(y * 32 + x + w)) w++;
-        let h = 1; while (y + h < 30) { let ok = true; for (let q = 0; q < w; q++) if (!same((y + h) * 32 + x + q)) { ok = false; break; } if (!ok) break; h++; }
-        for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) done[(y + r) * 32 + x + q] = true;
-        const k = y * 32 + x;
-        if (w === 1 && h === 1) add('  ' + put(x, y, t, k) + ';');
-        else if (h === 1) add('  for (let x = ' + x + '; x < ' + (x + w) + '; x++) ' + put('x', y, t, k) + ';');
-        else if (w === 1) add('  for (let y = ' + y + '; y < ' + (y + h) + '; y++) ' + put(x, 'y', t, k) + ';');
-        else add('  for (let y = ' + y + '; y < ' + (y + h) + '; y++) for (let x = ' + x + '; x < ' + (x + w) + '; x++) ' + put('x', 'y', t, k) + ';'); }
+      add('  Q_mo = ' + sceneBase[k] + '; Q_cols = ' + sceneCols[k] + '; Q_xmax = ' + (sceneCols[k] * 8 - 1) + ';');
       (sc.objs || []).forEach(o => { if (syms[o.s]) add('  Q_spawn(' + (o.s + 1) + ', ' + (o.x | 0) + ', ' + (o.y | 0) + ');'); });
       const w = 'シーン「' + sc.name + '」';
       if (sc.bgm === '-') add('  Q_song(0);'); else if (sc.bgm && songId[sc.bgm]) add('  Q_song(' + songId[sc.bgm] + ');');
-      (SH[k].load || []).forEach(h => add(tr(h.body, w, h.line, false), w, h.line));
       add('  return 0;\n}');
     });
+    // シーンの load は 絵を かいた あと (print が 消されない ように)
+    add('function Q_sload() {');
+    scenes.forEach((sc, k) => { const hs = SH[k].load; if (!hs) return; const w = 'シーン「' + sc.name + '」';
+      add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
+    add('  return 0;\n}');
     add('function Q_frameScene() {');
     scenes.forEach((sc, k) => { const hs = SH[k].enterFrame; if (!hs) return; const w = 'シーン「' + sc.name + '」';
       add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
@@ -253,10 +257,38 @@ function Q_enter() {
     add(`function Q_goto(k) {
   for (let j = 0; j < ${N}; j++) IS[j] = 0;
   Q_top = 0;
-  for (let j = 0; j < 64; j++) sprite.hide(j);@SOLCLR@
-  for (let y = 0; y < 30; y++) print(0, y, "                                ");
-  Q_scene = k; Q_next = -1;
+  for (let j = 0; j < 64; j++) sprite.hide(j);
+  Q_scene = k; Q_next = -1; Q_cam = 0; Q_fol = 1;
 ${scenes.map((s, k) => '  if (k === ' + k + ') Q_scene' + k + '();').join('\n')}
+  if (Q_defer === 0) Q_show();
+  return 0;
+}
+// カメラ: 横に 長い シーンでは キーで 動く キャラを 追いかける
+function Q_camera() {
+  if (Q_cols <= 32) { Q_cam = 0; return 0; }
+  if (Q_fol) {@CAMFOL@ }
+  if (Q_cam < 0) Q_cam = 0; if (Q_cam > Q_xmax - 255) Q_cam = Q_xmax - 255;
+  return 0;
+}
+// たて 1 列 (マップの c 列め) を 画面 (64 列の 輪) に かく
+function Q_col(c) {
+  Q_cb = (Q_mo + c) << 1; Q_cb = MAPO[Q_cb] + (MAPO[Q_cb + 1] << 8); Q_cx = c & 63; Q_cy = 0;
+  while (Q_cy < 30) { Q_cn = MAPD[Q_cb]; Q_ct = MAPD[Q_cb + 1]; Q_cb += 2; while (Q_cn > 0) { tile.put(Q_cx, Q_cy, Q_ct); Q_cy++; Q_cn--; } }
+  return 0;
+}
+function Q_show() {
+  Q_camera(); Q_cl = Q_cam >> 3; Q_cr = Q_cl + 32; if (Q_cr > Q_cols - 1) Q_cr = Q_cols - 1;
+  for (let c = Q_cl; c <= Q_cr; c++) Q_col(c);
+  scroll(Q_cam); Q_sload();
+  return 0;
+}
+// 動いた 分だけ 新しい 列を かく
+function Q_scrollStep() {
+  if (Q_cols <= 32) return 0;
+  Q_camera(); Q_a2 = Q_cam >> 3;
+  while (Q_cr < Q_a2 + 32) { if (Q_cr >= Q_cols - 1) break; Q_cr++; Q_col(Q_cr); if (Q_cr - Q_cl > 63) Q_cl = Q_cr - 63; }
+  while (Q_cl > Q_a2) { Q_cl--; Q_col(Q_cl); if (Q_cr - Q_cl > 63) Q_cr = Q_cl + 63; }
+  scroll(Q_cam);
   return 0;
 }
 function Q_draw() {
@@ -265,7 +297,8 @@ function Q_draw() {
     Q_s--; Q_t = IF[j];
     if (SA[Q_s]) if (IPL[j]) { IT[j]++; if (IT[j] >= SA[Q_s]) { IT[j] = 0; Q_t++; if (Q_t >= NF[Q_s]) Q_t = 0; IF[j] = Q_t; } }
     if (Q_t >= NF[Q_s]) { Q_t = 0; IF[j] = 0; }
-    Q_x = IX[j]; Q_y = IY[j]; Q_c = SP[Q_s];
+    Q_x = IX[j] - Q_cam; Q_y = IY[j]; Q_c = SP[Q_s];
+    if (Q_x < 0) continue; if (Q_x > 256 - SW[Q_s]) continue;
     if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
 @BIGDRAW@    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
       if (IFL[j]) { Q_c += 64; sprite.put(Q_n, Q_t + 1, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_y += 8; sprite.put(Q_n, Q_t + 3, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t + 2, Q_x + 8, Q_y, Q_c); Q_n++; }
@@ -281,6 +314,7 @@ while (true) {
   Q_padw = Q_pad; Q_pad = pad();
   for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ Q_enterFrame(Q_k); } }
   Q_frameScene();
+  Q_scrollStep();
   Q_draw();
   if (Q_next >= 0) Q_goto(Q_next);@PHENTER@
   vsync();
@@ -291,7 +325,7 @@ while (true) {
     let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''))
       .replace('@BIGDRAW@', syms.some(x => sz(x) > 16) ? '    else if (SQ[Q_s] > 4) { Q_w = SW[Q_s] >> 3; Q_t = SB[Q_s] + Q_t * SQ[Q_s]; if (IFL[j]) { Q_c += 64; Q_x += SW[Q_s] - 8; }\n      for (let r = 0; r < Q_w; r++) { Q_k2 = Q_x; for (let q = 0; q < Q_w; q++) { if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_k2, Q_y, Q_c); Q_n++; } Q_t++; if (IFL[j]) Q_k2 -= 8; else Q_k2 += 8; } Q_y += 8; } }\n' : '')
       .replace('@PHCLR@', PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '')
-      .replace('@SOLCLR@', PH ? '\n  for (let j = 0; j < 60; j++) SOL[j] = 0;' : '')
+      .replace('@CAMFOL@', PH ? ' Q_a2 = -1; for (let j = 0; j < Q_top; j++) if (Q_a2 < 0) if (IS[j]) if (SM[IS[j] - 1] > 0) if (SM[IS[j] - 1] <= 2) Q_a2 = j; if (Q_a2 >= 0) Q_cam = IX[Q_a2] + (SW[IS[Q_a2] - 1] >> 1) - 128;' : '')
       .replace('@PHCALL@', PH ? ' if (SM[Q_w - 1]) Q_phys(Q_k);' : '')
       .replace('@PHENTER@', PH ? '\n  else if (Q_tn >= 0) Q_enter();' : '')
       .replace('@PROPSAVE@', pl.map(k => ' Q_tp_' + k + ' = P_' + k + '[i];').join(''))

@@ -41,9 +41,6 @@ MT2 = $52
 OAM = $0200
 QUE = $0300
 .org $8000
-CHRDATA:
-.blob chr
-.org $A000
 RESET:
   SEI
   CLD
@@ -87,18 +84,6 @@ PL: LDA PALDATA,X
   LDA #0
   STA $2006
   STA $2006
-  STA PTR
-  LDA #>CHRDATA
-  STA PTR+1
-  LDX #32
-  LDY #0
-CH: LDA (PTR),Y
-  STA $2007
-  INY
-  BNE CH
-  INC PTR+1
-  DEX
-  BNE CH
   LDA #$20
   STA $2006
   LDA #0
@@ -709,7 +694,7 @@ MSTL2: JSR MSOFF
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}; let next = 0x0400, lab = 0, fn = '', xused = false;
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false;
     // 拡張音源 (カセットの 中の 音の 部品): sound.chip("n163" | "vrc6" | "vrc7" | "none")。書かなければ n163
     const XCH = { n163: 4, vrc6: 3, vrc7: 6, fds: 1, none: 0 }, XID = { n163: 0, vrc6: 2, vrc7: 3, none: 4, fds: 5 }, chips = new Set();
     for (const m of src.matchAll(/sound\.chip\(\s*["'](\w+)["']/g)) if (m[1] in XCH) chips.add(m[1]);
@@ -783,6 +768,8 @@ MSTL2: JSR MSOFF
         case 'Identifier': { const v = V(n, n.name); E('LDA ' + v); E('STA R0'); E('LDA ' + v + '+1'); E('STA R0+1'); return; }
         case 'MemberExpression': {
           if (!n.computed && n.property.name === 'length' && n.object.type === 'Identifier' && arrs[find(n.object.name)]) return lit(arrs[find(n.object.name)]);
+          if (n.object.type === 'Identifier' && romt[n.object.name] && !find(n.object.name)) { const r = romt[n.object.name]; if (!n.computed) { if (n.property.name === 'length') return lit(r.data.length); err(n, 'この 書き方は 使えません'); }
+            ev(n.property); E('CLC'); E('LDA R0'); E('ADC #<D' + r.id); E('STA T0'); E('LDA R0+1'); E('ADC #>D' + r.id); E('STA T1'); E('LDY #0'); E('LDA (T0),Y'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
           if (!n.computed || n.object.type !== 'Identifier') err(n, 'この 書き方は 使えません');
           const v = V(n, n.object.name); idxX(n.property); E('LDA ' + v + ',X'); E('STA R0'); E('LDA ' + v + '+1,X'); E('STA R0+1'); return; }
         case 'UnaryExpression': ev(n.argument); if (n.operator === '-') E('JSR NEG0'); else if (n.operator === '!') E('JSR NOT'); else if (n.operator !== '+') err(n, n.operator + ' は 使えません'); return;
@@ -911,6 +898,7 @@ MSTL2: JSR MSOFF
         case 'VariableDeclaration': for (const d of n.declarations) {
           if (d.id.type !== 'Identifier') err(d, 'この 書き方は 使えません');
           const i = d.init;
+          if (romt[d.id.name] && i && i.type === 'CallExpression' && i.callee.name === 'bytes') { if (fn) err(d, 'bytes は いちばん 外で 作ります'); continue; }
           if (i && i.type === 'ArrayExpression') { const k = fn + '.' + d.id.name, len = i.elements.length; if (len < 1 || len > 127) err(d, '配列は 1〜127 個です'); alloc(k, len); arrs[k] = len; const v = 'V' + vars[k].toString(16); i.elements.forEach((e, j) => { ev(e); E('LDA R0'); E('STA ' + v + '+' + j * 2); E('LDA R0+1'); E('STA ' + v + '+' + (j * 2 + 1)); }); continue; }
           const m = i && i.type === 'CallExpression' && i.callee.type === 'MemberExpression' && i.callee.property.name === 'fill' && i.callee.object.type === 'NewExpression' && i.callee.object.callee.name === 'Array';
           if (m) { const len = i.callee.object.arguments[0] && i.callee.object.arguments[0].value, k = fn + '.' + d.id.name; if (!(len >= 1 && len <= 127)) err(d, '配列は 1〜127 個です'); alloc(k, len); arrs[k] = len; const v = 'V' + vars[k].toString(16), l = L(); ev(i.arguments[0] || { type: 'Literal', value: 0 }); E('LDX #0'); label(l); E('LDA R0'); E('STA ' + v + ',X'); E('LDA R0+1'); E('STA ' + v + '+1,X'); E('INX'); E('INX'); E('CPX #' + len * 2); E('BNE ' + l); continue; }
@@ -928,6 +916,15 @@ MSTL2: JSR MSOFF
       }
     }
     // 関数: 引数は 決まった 場所に 置く (自分自身は 呼べない)
+    // ROM の バイト表: いちばん 外で const 名前 = bytes("0a0b…") (16 進) か bytes([1, 2, …])。名前[i] で 0〜255 を 読む (書けない)。メモリを 使わない
+    for (const n of ast.body) if (n.type === 'VariableDeclaration') for (const d of n.declarations) { const i = d.init;
+      if (!i || i.type !== 'CallExpression' || i.callee.type !== 'Identifier' || i.callee.name !== 'bytes') continue;
+      const a = i.arguments[0]; let data;
+      if (a && a.type === 'Literal' && typeof a.value === 'string' && /^([0-9a-fA-F]{2})*$/.test(a.value)) data = a.value.match(/../g) ? a.value.match(/../g).map(h => parseInt(h, 16)) : [];
+      else if (a && a.type === 'ArrayExpression') data = a.elements.map(e => { if (!e || e.type !== 'Literal' || !Number.isInteger(e.value) || e.value < 0 || e.value > 255) err(e || d, 'bytes の 中は 0〜255 の 数です'); return e.value; });
+      else err(d, 'bytes("0a0b…") か bytes([1, 2, …]) と 書きます');
+      if (!data.length) err(d, 'bytes が からっぽです');
+      romt[d.id.name] = { id: Object.keys(romt).length, data }; }
     for (const n of ast.body) if (n.type === 'FunctionDeclaration') { const f = n.id.name; fn = f; funcs[f] = { node: n, params: n.params.map(p => { if (p.type !== 'Identifier') err(p, '引数は 名前だけ'); return decl(p.name); }) }; fn = ''; }
     label('MAIN'); if (!chips.has('n163')) { E('LDA #' + XID[[...chips][0]]); E('STA MCHIP'); } ast.body.forEach(st); E('RTS');
     for (const f in funcs) { fn = f; label('F_' + f); st(funcs[f].node.body); E('RTS'); } fn = '';
@@ -936,7 +933,7 @@ MSTL2: JSR MSOFF
     // $3F10・$3F14・$3F18・$3F1C は $3F00・$3F04・$3F08・$3F0C と 同じ 場所 (ハードの きまり)。あとから 書く スプライト側で 背景の 色を 上書き しない ように そろえる
     for (let k = 0; k < 16; k += 4) pal[16 + k] = pal[k];
     const tail = [].concat(chunk('PERL', p16.map(v => v & 255)), chunk('PERH', p16.map(v => v >> 8 | 8)), chunk('TRL', p32.map(v => v & 255)), chunk('TRH', p32.map(v => v >> 8 | 8)),
-      ...tracks.map((t, k) => chunk('M' + k, t)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
+      ...tracks.map((t, k) => chunk('M' + k, t)), ...Object.values(romt).map(r => chunk('D' + r.id, r.data)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
     // 拡張音源の ドライバ。使う 部品の 分だけ 入れる。MCHIP: 0 n163・2 vrc6・3 vrc7・4 none
     const A = (lab, ...ls) => [lab + ': ' + ls[0], ...ls.slice(1).map(x => '  ' + x)], hz = k => 440 * Math.pow(2, (k - 57) / 12), K96 = f => Array.from({ length: 96 }, (_, k) => f(k));
     const X = [];
@@ -1001,7 +998,8 @@ MSTL2: JSR MSOFF
     const r = asm(text, { chr });
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
     if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
-    const rom = new Uint8Array(16 + 32768); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 0, 1, 0]); rom.set(r.mem.subarray(0x8000), 16);
+    // 絵 (CHR) は CHR-ROM (8 KB) に。プログラムは $8000〜 の 32 KB ぜんぶ 使える (2026-12-11 から。前は CHR-RAM で $A000〜)
+    const rom = new Uint8Array(16 + 32768 + 8192); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 1, 1, 0]); rom.set(r.mem.subarray(0x8000, 0x10000), 16); rom.set(chr, 16 + 32768);
     return { rom, asm: text, vars: (next - 0x400) / 2, code: r.sym.MSX - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
   }
   root.fcjs = { build };

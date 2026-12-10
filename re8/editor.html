@@ -33,7 +33,7 @@
   .item.add canvas { display: none; } .item.add b { width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; border: 2px dashed var(--line); border-radius: 4px; }
   #scenes { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
   #scenes button { white-space: nowrap; font-size: 12px; padding: 2px 8px; }
-  #stagebox { position: relative; }
+  #stagebox { position: relative; } #stagewrap { overflow-x: auto; } #stscroll { width: 100%; margin-top: 4px; }
   #stage { width: 100%; max-width: 768px; aspect-ratio: 256 / 240; image-rendering: pixelated; display: block; margin: 0 auto; background: #000; touch-action: none; border-radius: 4px; cursor: crosshair; }
   .tools button { font-size: 12px; padding: 3px 8px; }
   #props label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
@@ -105,7 +105,8 @@
         <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
         <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドットに そろえる</span></label>
       </div>
-      <canvas id="stage" width="768" height="720"></canvas>
+      <div id="stagewrap"><canvas id="stage" width="768" height="720"></canvas></div>
+      <input type="range" id="stscroll" min="0" max="1000" value="0" hidden aria-label="scroll">
       <div id="props" class="row" style="margin-top:6px"></div>
     </div>
   </section>
@@ -148,6 +149,7 @@ on(enterFrame) {
         <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
         <li><b>となりの シーン</b> (シーンの 列の 下): キーで 動く キャラが 画面の はしに 行くと、その シーンに 切りかわります。キャラの 変数は そのまま です</li>
         <li><code>this.ground</code>: 地面に 立って いれば 1。<code>this.vy</code>: 上下の 速さ (16 で 1 ドット、マイナスが 上)。たとえば 敵を ふんで はねる: <code>this.vy = -64;</code></li>
+        <li><b>広さ</b> (シーンの 列の 下): 2 画面 から 横に 長い ステージに なり、キーで 動く キャラを 画面が 追いかけます (横スクロール)。<code>camera(x)</code> で 画面の 場所を きめる (自動で 追うのを やめる)。print の 字は 背景と いっしょに 流れます</li>
         <li><code>count("コイン")</code>: その キャラが 今 いくつ いるか。<code>nextScene()</code>: 次の シーンへ (さいごの 次は 1 番め)。見本の「カギドア」は コインが 0 に なると ひらきます</li>
         <li><code>isWall(x, y)</code>: その 場所 (ドット) が かべなら 1</li>
         <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
@@ -214,8 +216,8 @@ on(enterFrame) {
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=3a810129"></script>
-<script src="nge.js?v=6eeaa58b"></script>
+<script src="fcjs.js?v=51e2ea62"></script>
+<script src="nge.js?v=be4ae04d"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -231,7 +233,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
+  'となりの シーン:': 'Next scenes:', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', '⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。': '⚠ The script also moves this sprite (this.x = / this.y = / Key.isDown lines). If it does not move right, delete those lines.', 'なし': 'none' };
@@ -313,34 +315,48 @@ function renderScenes() {
       if (sl.value) { me.next[d] = sl.value; const t = P.scenes.find(sc => sc.name === sl.value); if (t) { t.next = t.next || {}; t.next[OPP[d]] = me.name; } } else delete me.next[d];
       save(); renderScenes(); };
     l.appendChild(sl); nb.appendChild(l); }
+  // シーンの 広さ (横に 何 画面)。2 画面 から 横スクロール
+  const wl = document.createElement('label'), ws = document.createElement('select'); wl.append(T('広さ') + ' ');
+  for (let n = 1; n <= 8; n++) { const o = document.createElement('option'); o.value = n; o.textContent = n === 1 ? T('1 画面') : n + ' ' + T('画面 (横スクロール)'); ws.appendChild(o); }
+  ws.value = Math.max(1, me.w | 0); ws.onchange = () => { setWidth(me, ws.value | 0); cur.tsel = null; save(); renderStage(); renderProps(); }; wl.appendChild(ws); nb.appendChild(wl);
   // シーンの 曲
   const bl = document.createElement('label'), bs = document.createElement('select'); bl.append('♪ ');
   [['', T('そのまま')], ['-', T('止める')]].concat((P.songs || []).map(sg => [sg.name, sg.name])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; bs.appendChild(o); });
   bs.value = me.bgm && (me.bgm === '-' || (P.songs || []).some(sg => sg.name === me.bgm)) ? me.bgm : '';
   bs.onchange = () => { if (bs.value) me.bgm = bs.value; else delete me.bgm; save(); }; bl.appendChild(bs); nb.appendChild(bl);
 }
+// 広さを かえる: 右に 空の マスを 足す / 右を 切る。はみ出した キャラは 右の はしへ
+function setWidth(sc, w) { const ow = Math.max(1, sc.w | 0), oc = ow * 32, nc = w * 32; if (ow === w) return; const m = new Array(30 * nc).fill(0);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < Math.min(oc, nc); x++) m[y * nc + x] = sc.map[y * oc + x] | 0;
+  sc.map = m; if (w > 1) sc.w = w; else delete sc.w; sc.objs.forEach(o => { if (o.x > nc * 8 - 16) o.x = nc * 8 - 16; }); }
+$('stscroll').oninput = () => { const wr = $('stagewrap'); wr.scrollLeft = (wr.scrollWidth - wr.clientWidth) * $('stscroll').value / 1000; };
+$('stagewrap').addEventListener('scroll', () => { const wr = $('stagewrap'), mx = wr.scrollWidth - wr.clientWidth; if (mx > 0) $('stscroll').value = Math.round(wr.scrollLeft / mx * 1000); });
 // シーンの 名前を かえたら、となりの 指定も かえる
 function renameScene(s, n) { for (const sc of P.scenes) if (sc.next) for (const d in sc.next) if (sc.next[d] === s.name) sc.next[d] = n; s.name = n; }
 $('scup').onclick = () => { const i = cur.scene; if (i < 1) return; [P.scenes[i - 1], P.scenes[i]] = [P.scenes[i], P.scenes[i - 1]]; cur.scene--; save(); renderAll(); };
 $('scdn').onclick = () => { const i = cur.scene; if (i >= P.scenes.length - 1) return; [P.scenes[i + 1], P.scenes[i]] = [P.scenes[i], P.scenes[i + 1]]; cur.scene++; save(); renderAll(); };
 $('scdel').onclick = () => { if (P.scenes.length < 2) return; if (!confirm((LANG === 'en' ? 'Delete scene ' : 'シーンを けしますか: ') + P.scenes[cur.scene].name)) return; const gone = P.scenes[cur.scene].name; for (const sc of P.scenes) if (sc.next) for (const d in sc.next) if (sc.next[d] === gone) delete sc.next[d]; P.scenes.splice(cur.scene, 1); cur.scene = Math.max(0, cur.scene - 1); cur.obj = -1; save(); renderAll(); };
 
-// ステージ
+// ステージ。横に 長い シーン (w 画面ぶん) は マップの 1 行が 32 × w マス
 const SC = 3, stg = $('stage'), sg = stg.getContext('2d');
+const SCW = () => Math.max(1, P.scenes[cur.scene].w | 0), SCC = () => SCW() * 32, PXW = () => SCW() * 256;
 function renderStage() {
-  const sc = P.scenes[cur.scene], bc = bgCols();
-  sg.fillStyle = bc[0]; sg.fillRect(0, 0, 768, 720);
-  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const v = sc.map[y * 32 + x] | 0, t = v & 255, q = v >> 8; if (t && P.tiles[t - 1]) { const o = P.tiles[t - 1];
+  const sc = P.scenes[cur.scene], bc = bgCols(), C = SCC(), PW = C * 24;
+  if (stg.width !== PW) { stg.width = PW; stg.style.width = (SCW() * 100) + '%'; stg.style.maxWidth = (768 * SCW()) + 'px'; stg.style.aspectRatio = (256 * SCW()) + ' / 240'; $('stscroll').hidden = SCW() < 2; }
+  sg.fillStyle = bc[0]; sg.fillRect(0, 0, PW, 720);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < C; x++) { const v = sc.map[y * C + x] | 0, t = v & 255, q = v >> 8; if (t && P.tiles[t - 1]) { const o = P.tiles[t - 1];
     if (o.size === 16) drawSub(sg, o.px, 16, (q & 1) * 8, (q >> 1) * 8, bc, x * 8 * SC, y * 8 * SC, SC); else drawPx(sg, o.px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
     if (P.tiles[t - 1].wall) { sg.fillStyle = 'rgba(255,60,60,.8)'; sg.beginPath(); sg.moveTo(x * 24, y * 24); sg.lineTo(x * 24 + 7, y * 24); sg.lineTo(x * 24, y * 24 + 7); sg.fill(); } } }
   // マス目 と 上下の 見えない 所
-  sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= 32; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(768, y * 24 + .5); } sg.stroke();
-  sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, 768, 24); sg.fillRect(0, 696, 768, 24);
+  sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= C; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(PW, y * 24 + .5); } sg.stroke();
+  sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, PW, 24); sg.fillRect(0, 696, PW, 24);
+  // 画面の さかい目
+  sg.fillStyle = 'rgba(255,210,63,.6)'; for (let w = 1; w < SCW(); w++) sg.fillRect(w * 768 - 1, 0, 3, 720);
   sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (!s) return; drawPx(sg, s.frames[0], s.size, sprCols(s), o.x * SC, o.y * SC, SC);
     if (i === cur.obj) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 3; sg.strokeRect(o.x * SC - 2, o.y * SC - 2, s.size * SC + 4, s.size * SC + 4); } });
   // 選んだ キャラ・タイルの 右上に けす ボタン (×)
   const o = sc.objs[cur.obj], s = o && P.syms[o.s], ts = cur.tsel;
-  if (ts && !s) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 2; ts.cells.forEach(k => sg.strokeRect((k & 31) * 24 + 1, (k >> 5) * 24 + 1, 22, 22));
+  if (ts && !s) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 2; ts.cells.forEach(k => sg.strokeRect((k % C) * 24 + 1, Math.floor(k / C) * 24 + 1, 22, 22));
     const [bx0, by0, bx1, by1] = tsBox(ts); sg.lineWidth = 2; sg.setLineDash([8, 5]); sg.strokeRect(bx0 * SC - 3, by0 * SC - 3, (bx1 - bx0) * SC + 6, (by1 - by0) * SC + 6); sg.setLineDash([]);
     sg.lineWidth = 2; ts.objs.forEach(i => { const q = sc.objs[i], y = q && P.syms[q.s]; if (y) sg.strokeRect(q.x * SC - 1, q.y * SC - 1, y.size * SC + 2, y.size * SC + 2); }); }
   if (drag && drag.band) { const b = drag; sg.strokeStyle = '#fff'; sg.lineWidth = 2; sg.setLineDash([6, 4]); sg.strokeRect(Math.min(b.x0, b.x1) * SC, Math.min(b.y0, b.y1) * SC, Math.abs(b.x1 - b.x0) * SC, Math.abs(b.y1 - b.y0) * SC); sg.setLineDash([]); }
@@ -350,18 +366,18 @@ function renderStage() {
     const k = r * .42; sg.lineWidth = 3; sg.lineCap = 'round'; sg.beginPath(); sg.moveTo(cx * SC - k, cy * SC - k); sg.lineTo(cx * SC + k, cy * SC + k); sg.moveTo(cx * SC + k, cy * SC - k); sg.lineTo(cx * SC - k, cy * SC + k); sg.stroke(); sg.lineCap = 'butt'; }
 }
 const XR = 5; // × の 半径 (ゲームの ドット)
-const xPos = (o, s) => [Math.max(XR, Math.min(256 - XR, o.x + s.size + 1)), Math.max(XR, Math.min(240 - XR, o.y - 1))];
+const xPos = (o, s) => [Math.max(XR, Math.min(PXW() - XR, o.x + s.size + 1)), Math.max(XR, Math.min(240 - XR, o.y - 1))];
 function delObj() { const sc = P.scenes[cur.scene];
   if (cur.obj < 0 && cur.tsel) { cur.tsel.cells.forEach(k => { sc.map[k] = 0; }); cur.tsel.objs.slice().sort((a, b) => b - a).forEach(i => sc.objs.splice(i, 1)); cur.tsel = null; } else sc.objs.splice(cur.obj, 1);
   cur.obj = -1; save(); renderStage(); renderProps(); }
 // 選んだ もの: { cells: [タイルの ある マスの 番号 (y × 32 + x)], objs: [キャラの 番号] }。空の マスは 選ばない
 function tsBox(ts) { const sc = P.scenes[cur.scene]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = (a, b, c, d) => { x0 = Math.min(x0, a); y0 = Math.min(y0, b); x1 = Math.max(x1, c); y1 = Math.max(y1, d); };
-  ts.cells.forEach(k => add((k & 31) * 8, (k >> 5) * 8, (k & 31) * 8 + 8, (k >> 5) * 8 + 8)); ts.objs.forEach(i => { const o = sc.objs[i], s = o && P.syms[o.s]; if (s) add(o.x, o.y, o.x + s.size, o.y + s.size); }); return [x0, y0, x1, y1]; }
-const tsX = ts => { const [, y0, x1] = tsBox(ts); return [Math.max(XR, Math.min(256 - XR, x1 + 1)), Math.max(XR, Math.min(240 - XR, y0 - 1))]; };
-function tilePick(tx, ty) { const m = P.scenes[cur.scene].map, v = m[ty * 32 + tx] | 0, t = v & 255, q = v >> 8; if (!v) return null; const o = P.tiles[t - 1];
-  if (!o || o.size !== 16) return { cells: [ty * 32 + tx], objs: [] };
-  const bx = tx - (q & 1), by = ty - (q >> 1), cells = []; for (let j = 0; j < 4; j++) { const x = bx + (j & 1), y = by + (j >> 1); if (x >= 0 && y >= 0 && x < 32 && y < 30 && m[y * 32 + x] === t + 256 * j) cells.push(y * 32 + x); } return { cells, objs: [] }; }
-const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 256), Math.floor((e.clientY - r.top) / r.height * 240)]; };
+  const C = SCC(); ts.cells.forEach(k => add((k % C) * 8, Math.floor(k / C) * 8, (k % C) * 8 + 8, Math.floor(k / C) * 8 + 8)); ts.objs.forEach(i => { const o = sc.objs[i], s = o && P.syms[o.s]; if (s) add(o.x, o.y, o.x + s.size, o.y + s.size); }); return [x0, y0, x1, y1]; }
+const tsX = ts => { const [, y0, x1] = tsBox(ts); return [Math.max(XR, Math.min(PXW() - XR, x1 + 1)), Math.max(XR, Math.min(240 - XR, y0 - 1))]; };
+function tilePick(tx, ty) { const m = P.scenes[cur.scene].map, C = SCC(), v = m[ty * C + tx] | 0, t = v & 255, q = v >> 8; if (!v) return null; const o = P.tiles[t - 1];
+  if (!o || o.size !== 16) return { cells: [ty * C + tx], objs: [] };
+  const bx = tx - (q & 1), by = ty - (q >> 1), cells = []; for (let j = 0; j < 4; j++) { const x = bx + (j & 1), y = by + (j >> 1); if (x >= 0 && y >= 0 && x < C && y < 30 && m[y * C + x] === t + 256 * j) cells.push(y * C + x); } return { cells, objs: [] }; }
+const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * PXW()), Math.floor((e.clientY - r.top) / r.height * 240)]; };
 const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
 let drag = null;
 stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCapture(e.pointerId); const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
@@ -373,9 +389,9 @@ stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCap
       const base = sc.map.slice(), vals = t.cells.map(k => base[k]); t.cells.forEach(k => { base[k] = 0; });
       drag = { grp: 1, sx: tx, sy: ty, mx: 0, my: 0, base, vals }; renderStage(); renderProps(); };
     // 範囲の 中を さわったら、範囲ごと 動かす
-    if (ts && (ts.cells.includes(ty * 32 + tx) || ts.objs.includes(hit))) return grab(ts);
+    if (ts && (ts.cells.includes(ty * SCC() + tx) || ts.objs.includes(hit))) return grab(ts);
     cur.tsel = null;
-    if (hit < 0 && x >= 0 && y >= 0 && x < 256 && y < 240) { const t = tilePick(tx, ty); if (t) return grab(t);
+    if (hit < 0 && x >= 0 && y >= 0 && x < PXW() && y < 240) { const t = tilePick(tx, ty); if (t) return grab(t);
       // 何も ない 所から ドラッグで 範囲を 選ぶ
       cur.obj = -1; drag = { band: 1, x0: x, y0: y, x1: x, y1: y }; renderStage(); renderProps(); return; }
     cur.obj = hit; if (hit >= 0) drag = { dx: x - sc.objs[hit].x, dy: y - sc.objs[hit].y }; if (hit >= 0) { cur.sym = sc.objs[hit].s; cur.tab = 'sym'; } renderAll(); return; }
@@ -383,27 +399,27 @@ stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCap
   drag = { paint: 1 }; paint(x, y); });
 stg.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
   if (drag.paint) return paint(x, y);
-  if (drag.band) { drag.x1 = Math.max(0, Math.min(255, x)); drag.y1 = Math.max(0, Math.min(239, y)); renderStage(); return; }
+  if (drag.band) { drag.x1 = Math.max(0, Math.min(PXW() - 1, x)); drag.y1 = Math.max(0, Math.min(239, y)); renderStage(); return; }
   if (drag.grp) { const ts = cur.tsel; if (!ts) return; let dx = (x >> 3) - drag.sx, dy = (y >> 3) - drag.sy;
     // タイルが 画面から 出ない ように
-    ts.cells.forEach(k => { const cx = (k & 31) - drag.mx, cy = (k >> 5) - drag.my; dx = Math.max(-cx, Math.min(31 - cx, dx)); dy = Math.max(-cy, Math.min(29 - cy, dy)); });
+    const C = SCC(); ts.cells.forEach(k => { const cx = (k % C) - drag.mx, cy = Math.floor(k / C) - drag.my; dx = Math.max(-cx, Math.min(C - 1 - cx, dx)); dy = Math.max(-cy, Math.min(29 - cy, dy)); });
     const sx = dx - drag.mx, sy = dy - drag.my; if (!sx && !sy) return;
-    ts.cells = ts.cells.map(k => k + sy * 32 + sx); for (let k = 0; k < 960; k++) sc.map[k] = drag.base[k]; ts.cells.forEach((k, n) => { sc.map[k] = drag.vals[n]; });
+    ts.cells = ts.cells.map(k => k + sy * C + sx); for (let k = 0; k < drag.base.length; k++) sc.map[k] = drag.base[k]; ts.cells.forEach((k, n) => { sc.map[k] = drag.vals[n]; });
     ts.objs.forEach(i => { const q = sc.objs[i]; if (q) { q.x += sx * 8; q.y += sy * 8; } }); drag.mx = dx; drag.my = dy; renderStage(); return; }
-  const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(255, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
+  const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(PXW() - 1, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
 const up = () => { if (drag && drag.band) { const b = drag, sc = P.scenes[cur.scene], x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
-    const ts = { cells: [], objs: [] }; for (let ty = y0 >> 3; ty <= y1 >> 3; ty++) for (let tx = x0 >> 3; tx <= x1 >> 3; tx++) if (sc.map[ty * 32 + tx]) ts.cells.push(ty * 32 + tx);
+    const ts = { cells: [], objs: [] }; const C = SCC(); for (let ty = y0 >> 3; ty <= y1 >> 3; ty++) for (let tx = x0 >> 3; tx <= x1 >> 3; tx++) if (sc.map[ty * C + tx]) ts.cells.push(ty * C + tx);
     sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && o.x + s.size / 2 >= x0 && o.x + s.size / 2 <= x1 && o.y + s.size / 2 >= y0 && o.y + s.size / 2 <= y1) ts.objs.push(i); });
     const any = ts.objs.length + ts.cells.length > 0; cur.tsel = any && (x1 - x0 > 2 || y1 - y0 > 2) ? ts : null; drag = null; renderStage(); renderProps(); return; }
   if (drag) save(); drag = null; }; stg.addEventListener('pointerup', up); stg.addEventListener('pointercancel', up);
 // 16×16 の タイルは 2×2 マス (偶数の 場所に そろえる)。けす ときも 2×2 を まとめて
-function paint(x, y) { const sc = P.scenes[cur.scene], tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return; const m = sc.map, o = cur.tool === 'tile' && P.tiles[cur.tile];
-  const cells = (bx, by, f) => { for (let q = 0; q < 4; q++) { const cx = bx + (q & 1), cy = by + (q >> 1); if (cx <= 31 && cy <= 29) f(cy * 32 + cx, q); } };
+function paint(x, y) { const sc = P.scenes[cur.scene], C = SCC(), tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > C - 1 || ty < 0 || ty > 29) return; const m = sc.map, o = cur.tool === 'tile' && P.tiles[cur.tile];
+  const cells = (bx, by, f) => { for (let q = 0; q < 4; q++) { const cx = bx + (q & 1), cy = by + (q >> 1); if (cx >= 0 && cx <= C - 1 && cy <= 29) f(cy * C + cx, q); } };
   let ch = false;
   if (o && o.size === 16) cells(tx & ~1, ty & ~1, (k, q) => { const v = cur.tile + 1 + 256 * q; if (m[k] !== v) { m[k] = v; ch = true; } });
-  else if (o) { if (m[ty * 32 + tx] !== cur.tile + 1) { m[ty * 32 + tx] = cur.tile + 1; ch = true; } }
-  else { const v = m[ty * 32 + tx] | 0, t = v & 255, q = v >> 8; if (!v) return; ch = true;
-    if (P.tiles[t - 1] && P.tiles[t - 1].size === 16) cells(tx - (q & 1), ty - (q >> 1), (k, j) => { if (m[k] === t + 256 * j) m[k] = 0; }); else m[ty * 32 + tx] = 0; }
+  else if (o) { if (m[ty * C + tx] !== cur.tile + 1) { m[ty * C + tx] = cur.tile + 1; ch = true; } }
+  else { const v = m[ty * C + tx] | 0, t = v & 255, q = v >> 8; if (!v) return; ch = true;
+    if (P.tiles[t - 1] && P.tiles[t - 1].size === 16) cells(tx - (q & 1), ty - (q >> 1), (k, j) => { if (m[k] === t + 256 * j) m[k] = 0; }); else m[ty * C + tx] = 0; }
   if (ch) renderStage(); }
 function setTool(t) { cur.tool = t; if (t !== 'sel' && cur.tsel) { cur.tsel = null; if (typeof renderStage === 'function' && P) { renderStage(); renderProps(); } } document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
@@ -422,13 +438,13 @@ function copyBtns(box) { const mk = (t, f) => { const b = document.createElement
   if (stClip) mk(LANG === 'en' ? 'Paste' : 'はりつけ', stPaste); }
 function stCopy() { const sc = P.scenes[cur.scene], ts = cur.tsel || (cur.obj >= 0 ? { cells: [], objs: [cur.obj] } : null); if (!ts) return false;
   const [bx, by] = tsBox(ts), ox = Math.floor(bx / 8), oy = Math.floor(by / 8);
-  stClip = { cells: ts.cells.map(k => ({ x: (k & 31) - ox, y: (k >> 5) - oy, v: sc.map[k] })), objs: ts.objs.map(i => sc.objs[i]).filter(Boolean).map(o => ({ s: o.s, x: o.x - ox * 8, y: o.y - oy * 8 })), ox, oy, n: 0 };
+  const C = SCC(); stClip = { cells: ts.cells.map(k => ({ x: (k % C) - ox, y: Math.floor(k / C) - oy, v: sc.map[k] })), objs: ts.objs.map(i => sc.objs[i]).filter(Boolean).map(o => ({ s: o.s, x: o.x - ox * 8, y: o.y - oy * 8 })), ox, oy, n: 0 };
   renderProps(); return true; }
 function stPaste() { if (!stClip) return; const sc = P.scenes[cur.scene], c = stClip; c.n++;
   let w = 0, h = 0; c.cells.forEach(q => { w = Math.max(w, q.x); h = Math.max(h, q.y); });
-  const ox = Math.max(0, Math.min(31 - w, c.ox + 2 * c.n)), oy = Math.max(0, Math.min(29 - h, c.oy + 2 * c.n)), ts = { cells: [], objs: [] };
-  c.cells.forEach(q => { const k = (oy + q.y) * 32 + ox + q.x; sc.map[k] = q.v; ts.cells.push(k); });
-  c.objs.forEach(q => { if (!P.syms[q.s]) return; sc.objs.push({ s: q.s, x: Math.max(-8, Math.min(255, q.x + ox * 8)), y: Math.max(-8, Math.min(239, q.y + oy * 8)) }); ts.objs.push(sc.objs.length - 1); });
+  const C = SCC(), ox = Math.max(0, Math.min(C - 1 - w, c.ox + 2 * c.n)), oy = Math.max(0, Math.min(29 - h, c.oy + 2 * c.n)), ts = { cells: [], objs: [] };
+  c.cells.forEach(q => { const k = (oy + q.y) * C + ox + q.x; sc.map[k] = q.v; ts.cells.push(k); });
+  c.objs.forEach(q => { if (!P.syms[q.s]) return; sc.objs.push({ s: q.s, x: Math.max(-8, Math.min(PXW() - 1, q.x + ox * 8)), y: Math.max(-8, Math.min(239, q.y + oy * 8)) }); ts.objs.push(sc.objs.length - 1); });
   cur.obj = -1; cur.tsel = ts.cells.length + ts.objs.length ? ts : null; setTool('sel'); save(); renderStage(); renderProps(); }
 addEventListener('keydown', e => { const t = document.activeElement; if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.tagName === 'SELECT')) return; if (document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
