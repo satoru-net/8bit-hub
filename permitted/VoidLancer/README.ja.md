@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の たてスクロール シューティング **VOID LANCER** に、かなの 日本語を 足した 版です。
 
@@ -19,7 +19,7 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
 
 - [https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b](https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b) (日本語版などを 作る ときに 使った 版、2026-09-06)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/Riyoway/void-lancer-nes original
@@ -31,11 +31,11 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
 | `original/voidlancer.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。ソースから `python3 tools/build.py` で 作った ROM と 1 バイトも ちがわない |
 | `ja/voidlancer_ja.nes` | 日本語版の ROM |
-| `ja/voidlancer_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/voidlancer_ja.py`](ja/voidlancer_ja.py) | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -75,5 +75,5 @@ python3 ja/voidlancer_ja.py ja/voidlancer_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
