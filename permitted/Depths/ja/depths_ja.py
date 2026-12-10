@@ -349,28 +349,37 @@ for bank, a, old, new in PUT:
 
 # ======================================================================
 # 5. 上の 「Stamina」「Preservers」 (HUD)
-#    ゲーム中の 絵は CHR バンク 5 と 6 (水の アニメで 交互)。字の タイルは HUD 専用。
-#    draw_hud (bank 2) は 「lda #タイル / jsr vram_put」 を ならべて 書く ので、
-#    その lda の 即値 (1 バイト) を 変えて、同じ 字を 使いまわす 形を やめる。
-#    命令の 数も 時間も 同じ。かわるのは 画面に 書く タイルの 番号 だけ
+#    ゲーム中の 絵は CHR バンク 5 と 6 (水の アニメで 交互)。draw_hud (bank 2) は
+#    「lda #タイル / jsr vram_put」 と 「adc #$D9 の ループ」 で 字を 書く ので、その 即値 (1 バイト) だけ 変えて、
+#    かなを 置いた 新しい タイルを さす。命令の 数も 時間も 同じ。元の 字の タイル (C9〜CD, D9〜DE) は 変えない。
+#    かなは 空いて いる タイル 7C〜7F と BC〜BE に 置く。この 番号は 地図の ブロック 30,31,46,47 の 下半分で、
+#    どの 地図にも 出ない。また アドレス $07C0〜/$0BC0〜 は 「画面の 30〜31 行目」 に あたり、
+#    描画中の PPU アドレスが ここに 来る ことは ない。元の ゲームは ゲームオーバーの とき などに
+#    描画中の $2007 を 読んで しまい、そのとき の PPU アドレスの 絵の バイトが 音の 状態に 入る。
+#    ほかの タイルを 変えると、まれに 音と RAM が 元と ずれる (ためした)。この 場所なら ずれない
 # ======================================================================
 BLANK = 0xf2                               # HUD の 空白 (バンク 5/6 で 0 の タイル)
-for bank in (5, 6): assert not any(d[C + bank * 4096 + BLANK * 16:][:16])
+HUD_ST, HUD_PR = 0x7c, 0xbc
+for bank in (5, 6):
+    for t in [BLANK, 0x80, 0x81] + list(range(HUD_ST, HUD_ST + 4)) + list(range(HUD_PR, HUD_PR + 3)):
+        assert not any(d[C + bank * 4096 + t * 16:][:16]), (bank, hex(t))   # もとは 空
 def hud_tile(t, c):
-    g = bytes(FONT[c]) if c != ' ' else bytes(8)
+    g = bytes(FONT[c])
     for bank in (5, 6):                     # 元の 字と 同じ 色 3
         a = C + bank * 4096 + t * 16; d[a:a + 8] = g; d[a + 8:a + 16] = g
-def hud_imm(a, old, new):                  # lda #old → lda #new (つぎは jsr か jmp)
-    o = off(2, a); assert d[o - 1] == 0xa9 and d[o] == old and d[o + 1] in (0x20, 0x4c), hex(a); d[o] = new
-# Stamina: ループで d9〜de (6 字)、さいごに もう 一度 db。→ スタミナ + 空白 3
-o = off(2, 0x84ad); assert d[o:o + 12] == bytes.fromhex('a566c906f00da5661869d920')   # for (i=0;i!=6;) vram_put(0xd9+i)
-for t, c in zip(range(0xd9, 0xdf), 'スタミナ  '): hud_tile(t, c)
-hud_imm(0x84c1, 0xdb, BLANK)
-# Preservers: c9 ca cb cc cb ca cd cb ca cc (10 字)。→ 空白 3 + うきわ + 空白 4 (うきわ が かずの 上に くる)
-for t, c in zip((0xc9, 0xca, 0xcb), 'うきわ'): hud_tile(t, c)
+def hud_imm(a, op, old, new):              # op #old → op #new
+    o = off(2, a); assert d[o - 1] == op and d[o] == old, hex(a); d[o] = new
+# Stamina: for (i=0; i!=6; ++i) vram_put(0xD9+i); vram_put(0xDB);
+#   → 7C〜81 (スタミナ + 空白 2) と 空白。
+o = off(2, 0x84ad); assert d[o:o + 12] == bytes.fromhex('a566c906f00da5661869d920')
+for k, c in enumerate('スタミナ'): hud_tile(HUD_ST + k, c)
+hud_imm(0x84b7, 0x69, 0xd9, HUD_ST)
+hud_imm(0x84c1, 0xa9, 0xdb, BLANK)
+# Preservers: C9 CA CB CC CB CA CD CB CA CC (10 字) → 空白 3 + うきわ + 空白 4 (うきわ が かずの 上に くる)
+for k, c in enumerate('うきわ'): hud_tile(HUD_PR + k, c)
 PRES = [0xc9, 0xca, 0xcb, 0xcc, 0xcb, 0xca, 0xcd, 0xcb, 0xca, 0xcc]
-for k, (old, new) in enumerate(zip(PRES, [BLANK] * 3 + [0xc9, 0xca, 0xcb] + [BLANK] * 4)):
-    hud_imm(0x84d9 + k * 5, old, new)
+for k, (old, new) in enumerate(zip(PRES, [BLANK] * 3 + [HUD_PR, HUD_PR + 1, HUD_PR + 2] + [BLANK] * 4)):
+    hud_imm(0x84d9 + k * 5, 0xa9, old, new)   # lda #x / jsr vram_put (さいごは jmp)
 
 open(OUT, 'wb').write(d)
 print('かな %d 字 (のこり %d タイル)' % (len(TILES), len(SLOTS) - len(TILES)))
