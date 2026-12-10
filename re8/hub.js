@@ -54,7 +54,7 @@
 
   // ───── 遊ぶ: みんなの ゲーム ─────
   const up = document.createElement('div'); up.id = 'uplay';
-  up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなの ゲーム</span> <small class="ucount"></small></h2>' +
+  up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなのゲーム</span> <small class="ucount"></small></h2>' +
     '<p class="usub"><span>RE-8 で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
     '<div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
   const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
@@ -89,14 +89,14 @@
   async function userPage(name) {
     document.body.classList.add('upage');
     const d = await api({ a: 'user', name }); const h = document.getElementById('uhead');
-    if (d.error) { h.innerHTML = '<div class="uprof"><p class="uerr"></p><p><a href="/"><span>← みんなの ゲーム</span></a></p></div>'; h.querySelector('.uerr').textContent = tt(d.error); h.hidden = false; document.getElementById('uplay').classList.add('ugone'); return; }
+    if (d.error) { h.innerHTML = '<div class="uprof"><p class="uerr"></p><p><a href="/"><span>← みんなのゲーム</span></a></p></div>'; h.querySelector('.uerr').textContent = tt(d.error); h.hidden = false; document.getElementById('uplay').classList.add('ugone'); return; }
     const day = d.joined ? new Date(d.joined * 1000).toISOString().slice(0, 10) : '';
     h.innerHTML = `<div class="uprof big">${avatar(d.name, 72, d.icon)}<div class="ui"><h1 class="ud"></h1><small class="uid">@${ea(d.name)}</small>` +
       '<p class="ubio" hidden></p>' +
       `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span>` + (d.basic_posts ? `<span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` : '') + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
       '<p class="ulinks">' + (d.basic_posts ? `<a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` : '') +   // BASIC-HUB で 作品を 出して いる 人だけ
 
-      (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなの ゲーム</span></a></p></div></div>';
+      (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなのゲーム</span></a></p></div></div>';
     h.querySelector('.ud').textContent = d.display;
     if (d.bio) { const b = h.querySelector('.ubio'); b.textContent = d.bio; b.hidden = false; }
     const pp = h.querySelector('.upost3'); if (pp) pp.onclick = e => { e.preventDefault(); tab('make', true); };

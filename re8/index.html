@@ -587,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=7e6bd8d0"></script>
+<script src="en.js?v=4ba65419"></script>
 <script src="lang.js?v=0be46631"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '879257';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '879352';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -948,9 +948,9 @@ $('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return
 // コーナーの 見出し: オープンソースの ゲーム (作者が 公開した もの) と 自家製の ゲーム (この サイトで 作った もの) に 分ける
 window.secHeads = () => {
   const g = $('games'), mk = (id, ja, en, sja, sen) => $(id) || Object.assign(document.createElement('div'), { id, className: 'gsec', innerHTML: `<b data-en="${en}">${ja}</b><small data-en="${sen}">${sja}</small>` });
-  const hO = mk('sec-open', 'オープンソース ゲーム', 'Open-source games', '公開されて いる ゲームで、許可された ものを プレイ できます', 'Play published games whose authors gave permission');
+  const hO = mk('sec-open', 'オープンソースゲーム', 'Open-source games', '公開されて いる ゲームで、許可された ものを プレイ できます', 'Play published games whose authors gave permission');
   // 自家製 (この サイトの サンプル) と 投稿された ゲームは 「みんなの ゲーム」 に まとめる (2026-12-10 持ち主の 指示)。投稿の 札 (#ugames) は この すぐ 下に 続く
-  const hS = mk('sec-own', 'みんなの ゲーム', 'Community games', '8BIT-HUB ユーザーに よる 作品', 'Works by 8BIT-HUB users');
+  const hS = mk('sec-own', 'みんなのゲーム', 'Community games', '8BIT-HUB ユーザーに よる 作品', 'Works by 8BIT-HUB users');
   if (!hS.querySelector('.upost2')) { const a = Object.assign(document.createElement('a'), { href: '/#make', className: 'upost2', textContent: window.LANG === 'en' ? '+ Make and post' : '＋ 作って 投稿する' }); a.onclick = e => { e.preventDefault(); tab('make', true); }; hS.appendChild(a); }
   if (window.LANG === 'en') [hO, hS].forEach(h => h.querySelectorAll('[data-en]').forEach(e => { e.textContent = e.dataset.en; }));
   const bs = [...g.querySelectorAll(':scope > button')], o = bs.find(x => !('own' in x.dataset)), w = bs.find(x => 'own' in x.dataset);
@@ -1440,6 +1440,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=05ff9405"></script>
+<script src="hub.js?v=4fbf5c03"></script>
 </body>
 </html>
