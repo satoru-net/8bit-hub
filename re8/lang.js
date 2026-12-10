@@ -1,8 +1,8 @@
 // 英語 / 日本語の 切りかえ。index.html の ゲーム一覧の 前で 読む (この 時点で 上の 部品は できて いる)
-// 決め方: localStorage 're8-lang' → なければ DEF。DEF を 'ja' に すれば 日本語が デフォルトに もどる
+// 決め方: localStorage 're8-lang' (自分で えらんだ 言語) → なければ DEF (ブラウザの 言語)
 // 日本語の 文字を そのまま 鍵に して、英語に おきかえる。あとから 出る 文字も MutationObserver で おきかえる
 (() => {
-  const DEF = 'en';   // いまだけ 英語が デフォルト (2026-12-09、持ち主の 指示)
+  const DEF = (/^ja\b/i.test(navigator.language || '') ? 'ja' : 'en');   // ブラウザの 言語で 自動: 日本語なら 日本語、それ以外は 英語 (2026-12-10、持ち主の 指示)。自分で えらんだら そちらが 優先
   let L = DEF; try { L = localStorage.getItem('re8-lang') || DEF; } catch (_) {}
   window.LANG = L;
   const EN = window.EN_UI || {}, RX = window.EN_RX || [];

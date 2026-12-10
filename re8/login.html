@@ -22,7 +22,7 @@
   .hp { position: absolute; left: -9999px; } [hidden] { display: none !important; }
   [lang=ja] .en, [lang=en] .ja { display: none; }
 </style>
-<script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || 'en'; } catch (_) {}</script>
+<script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || (/^ja\b/i.test(navigator.language || '') ? 'ja' : 'en'); } catch (_) {}</script>
 </head>
 <body>
 <header><div class="in"><a class="logo" href="/">8BIT<b>-HUB</b></a></div></header>
