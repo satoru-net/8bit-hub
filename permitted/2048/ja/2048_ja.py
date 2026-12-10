@@ -12,6 +12,7 @@
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
+#    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
 #    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 列の 枠が 黄・白に 点めつ。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
@@ -373,7 +374,12 @@ void __fastcall__ check_lines(unsigned char cheer) {
 
 // slide, then the real move. The screen now shows disp, so the main loop redraws from there
 unsigned char __fastcall__ move_anim(unsigned char dir) {
-    static unsigned char shown, ret;
+    static unsigned char shown, ret, i, j;
+    // NEW marks of the last move go away as soon as the cards move
+    for(i=0; i<MAP_H; i++)
+        for(j=0; j<MAP_W; j++)
+            map[i][j] &= ~NOTIFY_FLAG;
+    oam_hide_rest(0);
     shown = animate(dir);
     ret = move(dir);
     if(shown) memcpy(prev_map, disp, MAP_SIZE);
