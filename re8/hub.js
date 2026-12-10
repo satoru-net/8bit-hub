@@ -260,21 +260,28 @@
   const HKEY = 'h8-hist', hist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (_) { return []; } };
   const played = k => { if (!k) return; const a = [k, ...hist().filter(x => x !== k)].slice(0, 100); try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (_) {} markHist(); };
   function markHist() { const a = hist(); document.querySelectorAll('#games > button, #ugames button').forEach(b => { const i = a.indexOf(favKey(b)); if (i >= 0) { b.dataset.hist = '1'; b.style.setProperty('--ho', String(i - 1000)); } else { delete b.dataset.hist; b.style.removeProperty('--ho'); } });
-    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'hist') showGenre('hist'); } }
+    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'hist') showGenre('hist'); } if (window.h8favSec) h8favSec(); }
   if (typeof window.pickGame === 'function') { const pg = window.pickGame; window.pickGame = function (b, ...r) { played(favKey(b)); return pg.call(this, b, ...r); }; }
   // ───── お気に入りの 枠: 一覧の いちばん 上に「★ お気に入り」の 見出しと ★ を つけた ゲームを ならべる (★ が ない ときは 出さない) ─────
   const fw = document.createElement('div'); fw.id = 'gfavw'; fw.hidden = true;
-  fw.innerHTML = '<div class="gsec" id="sec-fav"><b>★ <span>お気に入り</span></b><span class="scount"></span><small><span>★ を つけた ゲーム</span></small></div><div id="gfav" class="gl"></div>';
+  fw.innerHTML = '<div class="gsec" id="sec-fav"><span class="fsw" role="tablist"><button type="button" role="tab" data-m="fav">★ <span>お気に入り</span></button><button type="button" role="tab" data-m="hist">▶ <span>プレイした ゲーム</span></button></span><span class="scount"></span></div><div id="gfav" class="gl"></div><p class="fnone" hidden></p>';
   { const gg = document.getElementById('games'); gg.insertBefore(fw, gg.firstChild); }
+  const FM = 'h8-fsec'; let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
+  fw.querySelector('.fsw').addEventListener('click', e => { const t = e.target.closest('[data-m]'); if (!t) return; e.stopPropagation(); fmode = t.dataset.m; try { localStorage.setItem(FM, fmode); } catch (_) {} h8favSec(); }, true);
   fw.addEventListener('click', e => { const c = e.target.closest('#gfav button'); if (!c) return; e.preventDefault(); e.stopPropagation();
     const o = c.dataset.slug ? document.querySelector(`#ugames button[data-slug="${c.dataset.slug}"]`) : document.querySelector(`#games > button[data-rom="${c.dataset.rom}"]`); if (o) o.click(); }, true);
-  window.h8favSec = () => { const box = document.getElementById('gfav'), q = (document.getElementById('gq') || {}).value || '';
-    const show = FAV.size > 0 && typeof curGenre !== 'undefined' && curGenre === 'all' && !q.trim() && !document.body.classList.contains('upage');
-    const src = [...document.querySelectorAll('#games > button[data-fav], #ugames button[data-fav]')].filter(b => !('unlisted' in b.dataset) && !(typeof dupHidden === 'function' && dupHidden(b)));
-    const order = [...FAV].reverse(); src.sort((a, b) => order.indexOf(favKey(a)) - order.indexOf(favKey(b)));
-    if (fw.hidden !== !(show && src.length)) fw.hidden = !(show && src.length); if (fw.hidden) return;
+  window.h8favSec = () => { const box = document.getElementById('gfav'), q = (document.getElementById('gq') || {}).value || '', hl = hist();
+    const show = (FAV.size > 0 || hl.length > 0) && typeof curGenre !== 'undefined' && curGenre === 'all' && !q.trim() && !document.body.classList.contains('upage');
+    if (fw.hidden !== !show) fw.hidden = !show; if (!show) return;
+    const m = fmode === 'hist' || (fmode !== 'fav' && !FAV.size) ? 'hist' : 'fav';
+    fw.querySelectorAll('.fsw [data-m]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.m === m)));
+    const ok = b => !('unlisted' in b.dataset) && !(typeof dupHidden === 'function' && dupHidden(b));
+    let src = [...document.querySelectorAll(m === 'fav' ? '#games > button[data-fav], #ugames button[data-fav]' : '#games > button[data-hist], #ugames button[data-hist]')].filter(ok);
+    const order = m === 'fav' ? [...FAV].reverse() : hl; src.sort((a, b) => order.indexOf(favKey(a)) - order.indexOf(favKey(b)));
+    if (m === 'hist') src = src.slice(0, 24);
     const cur = document.querySelector('#games > button.cur, #ugames button.cur');
-    box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.style.visibility = ''; c.classList.toggle('cur', b === cur); c.tabIndex = 0; return c; }));
+    box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.style.visibility = ''; c.classList.toggle('cur', b === cur); return c; }));
+    const none = fw.querySelector('.fnone'); none.hidden = src.length > 0; none.textContent = tt(m === 'fav' ? 'まだ ありません。遊んで いる ゲームの ☆ を 押すと 入ります。' : 'まだ ありません。');
     fw.querySelector('.scount').textContent = ' (' + src.length + ')'; };
   // ≡ メニューや 通知から: 一覧で お気に入り / プレイ履歴を 出す
   window.h8go = g => { if (typeof showGenre !== 'function') { location.href = '/?g=' + g; return; }
