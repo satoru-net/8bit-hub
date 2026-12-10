@@ -75,6 +75,7 @@
     up.querySelector('.ucount').textContent = '(' + H.list.length + (H.more ? '+' : '') + ')';
     document.getElementById('unone').hidden = H.list.length > 0; up.querySelector('.umore').hidden = !H.more;
     if (H.cur) mark(H.cur.id);
+    if (window.h8fav) h8fav.mark();
     if (!listUser && typeof showGenre === 'function') { countTabs(); showGenre(curGenre); }   // 一覧の ジャンル・検索に 入れる
   }
   document.getElementById('umore').onclick = () => loadList(true);
@@ -229,6 +230,30 @@
   dlg.addEventListener('click', e => { if (e.target === dlg) close(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) close(); });
 
+  // ───── お気に入り (★)。ログイン して いれば サーバーに、して いなければ この 端末に。ログインした ときに 端末の ★ を 引きつぐ ─────
+  const FAV = new Set(), FKEY = 'h8-favs';
+  const favKey = b => b && (b.dataset.slug ? 'p:' + b.dataset.slug : b.dataset.rom ? b.dataset.rom.split('/').pop().replace(/\.nes$/, '') : null);
+  const curFavKey = () => { const b = document.querySelector('#games button.cur, #ugames button.cur'); return b ? favKey(b) : H.cur ? 'p:' + H.cur.id : null; };
+  const localFavs = () => { try { return JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch (_) { return []; } };
+  const markFavs = () => { document.querySelectorAll('#games button, #ugames button').forEach(b => { const k = favKey(b); if (k && FAV.has(k)) b.dataset.fav = '1'; else delete b.dataset.fav; });
+    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'fav') showGenre('fav'); } drawStar(); };
+  const star = document.createElement('button'); star.type = 'button'; star.id = 'favb'; star.hidden = true; star.textContent = '☆'; star.setAttribute('aria-pressed', 'x');
+  function drawStar() { const g = document.getElementById('gtitle'), k = curFavKey(); if (!g) return;
+    const h = g.querySelector('h2'); if (h && star.previousElementSibling !== h) h.after(star);
+    const on = !!k && FAV.has(k), txt = on ? '★' : '☆';   // 変わる ときだけ さわる (MutationObserver が また よばれない ように)
+    if (star.hidden !== !k) star.hidden = !k; if (star.textContent !== txt) star.textContent = txt;
+    if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
+  star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs();
+    if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
+    else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
+  async function loadFavs() { FAV.clear();
+    if (H.me) { const loc = localFavs(); if (loc.length) { const d = await api({ a: 'fav' }, { keys: loc, on: 1 }); if (!d.error) try { localStorage.removeItem(FKEY); } catch (_) {} }
+      const d = await api({ a: 'favs' }); (d.favs || []).forEach(k => FAV.add(k)); }
+    else localFavs().forEach(k => FAV.add(k));
+    markFavs(); }
+  { const gt = document.getElementById('gtitle'); if (gt) new MutationObserver(() => drawStar()).observe(gt, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+  window.h8fav = { mark: markFavs };
+
   // ───── はじめに ─────
   (async () => {
     try { H.edit = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (_) { H.edit = null; }
@@ -238,7 +263,7 @@
     try { H.me = JSON.parse(localStorage.getItem('h8-me') || 'null'); } catch (_) {} drawAcct();
     const m = await api({ a: 'me' }); H.me = m.user || null; try { localStorage.setItem('h8-me', JSON.stringify(H.me)); } catch (_) {} drawAcct();
     const pu = /^\/u\/([a-z0-9][a-z0-9_-]{2,19})$/.exec(location.pathname); if (pu) { listUser = pu[1]; userPage(pu[1]); }
-    await loadList(false);
+    await loadList(false); await loadFavs();
     const pp = /^\/p\/([0-9a-f]{10})$/.exec(location.pathname);
     if (pp) { const b = document.querySelector(`#ugames button[data-slug="${pp[1]}"]`); pickPost(pp[1], b, false); }
     if (reopen && H.me && document.body.classList.contains('t-make')) openPost();

@@ -167,3 +167,8 @@ body.upage #uplay.ugone > :not(#uhead) { display: none; }
 @media (max-width: 560px) { #uhead .uprof.big { gap: 12px; padding: 12px; } #uhead .uprof.big .av { width: 56px; height: 56px; } #uhead .uprof.big h1 { font-size: 20px; } }
 #umenu a, #umenu button { box-sizing: border-box; border-radius: 6px; }   /* 幅 100% + 余白 で はみ出して いた */
 #umenu a, #umenu button { font: 700 14px system-ui, sans-serif; }
+/* お気に入り (★) */
+#gtitle h2 { display: inline; } #favb { display: inline-flex; align-items: center; justify-content: center; vertical-align: 3px; margin-left: 8px; width: 34px; height: 30px; padding: 0; font-size: 20px; line-height: 1; border-radius: 8px; border: 1.5px solid #c9a227 !important; background: #fffdf6 !important; color: #c9a227 !important; box-shadow: none !important; cursor: pointer; }
+#favb[aria-pressed=true] { background: #e0b11c !important; color: #fff !important; border-color: #b8901a !important; } #favb[hidden] { display: none; }
+#games button[data-fav] span::after, #ugames button[data-fav] > span::after { content: "★"; position: absolute; z-index: 3; top: 2px; right: -2px; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; border-radius: 50%; background: #e0b11c; color: #fff; box-shadow: 0 1px 2px #0005; }
+#gtabs button.fav { color: #8a6a00; }

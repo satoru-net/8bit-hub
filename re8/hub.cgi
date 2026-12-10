@@ -79,7 +79,8 @@ def db():
       CREATE INDEX IF NOT EXISTS posts_uid ON posts(uid, deleted);
       CREATE TABLE IF NOT EXISTS versions(post_id INTEGER, n INTEGER, code TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(post_id, n));
       CREATE TABLE IF NOT EXISTS edits(uid INTEGER, t INTEGER);
-      CREATE TABLE IF NOT EXISTS builds(uid INTEGER, t INTEGER);''')
+      CREATE TABLE IF NOT EXISTS builds(uid INTEGER, t INTEGER);
+      CREATE TABLE IF NOT EXISTS favs(uid INTEGER NOT NULL, k TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(uid, k));''')
     return con
 
 
@@ -427,6 +428,9 @@ def api(con, method, q, now):
             out({'name': name, 'display': d.get('display') or name, 'icon': d.get('icon') or '', 'bio': (d.get('bio') or '')[:500],
                  'joined': int(d.get('created') or 0), 'basic_posts': int(d.get('posts') or 0), 'posts': n,
                  'me': bool(m and u and m['uid'] == u['uid']), 'hub': f"{HUB}/u/{name}/" if d.get('posts') else ''})   # BASIC-HUB で 作品を 出して いない 人には BASIC-HUB を 出さない
+        if a == 'favs':      # お気に入り (自分だけ 見える)
+            u = need(con)
+            out({'favs': [r[0] for r in con.execute('SELECT k FROM favs WHERE uid=? ORDER BY created DESC', (u['uid'],))]})
         if a == 'quota':
             u = need(con)
             c = lambda sec: con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND created>?', (u['uid'], now - sec)).fetchone()[0]
@@ -448,6 +452,26 @@ def api(con, method, q, now):
             out({'error': d.get('error') or 'ログイン できませんでした'}, f'{st or 502} Error')
         start_session(con, d, now)
         out({'user': {'name': d['user']['name'], 'display': d['user'].get('display') or d['user']['name'], 'icon': d['user'].get('icon') or ''}})
+    if a == 'fav':
+        # お気に入りの ★: k は 公開ゲームの ID (re8_snake など) か p:作品ID。on=1 で つける、0 で 外す。keys=[…] で まとめて つける (ログイン前の ★ を 引きつぐ)
+        u = need(con)
+        try:
+            ks = json.loads(q['keys']) if q.get('keys') else [q.get('k')]
+        except ValueError:
+            ks = []
+        ks = ks if isinstance(ks, list) else []
+        ks = [str(k) for k in ks[:500] if isinstance(k, str) and re.fullmatch(r'(?:p:[0-9a-f]{10}|[A-Za-z0-9_.-]{1,40})', k)]
+        on = str(q.get('on', '1')) not in ('0', 'false', '')
+        with con:
+            for k in ks:
+                if on:
+                    con.execute('INSERT OR IGNORE INTO favs VALUES(?,?,?)', (u['uid'], k, now))
+                else:
+                    con.execute('DELETE FROM favs WHERE uid=? AND k=?', (u['uid'], k))
+            n = con.execute('SELECT COUNT(*) FROM favs WHERE uid=?', (u['uid'],)).fetchone()[0]
+            if n > 2000:
+                con.execute('DELETE FROM favs WHERE uid=? AND k IN (SELECT k FROM favs WHERE uid=? ORDER BY created LIMIT ?)', (u['uid'], u['uid'], n - 2000))
+        out({'ok': True})
     if a == 'logout':
         t = get_cookie('h8_s')
         if t:
