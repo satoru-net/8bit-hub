@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '896483';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '897303';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -987,7 +987,7 @@ window.secHeads = () => {
   const nO = bs.filter(x => !('own' in x.dataset) && !x.hidden).length, nS = bs.filter(x => 'own' in x.dataset && !x.hidden).length + document.querySelectorAll('#ugames button:not([hidden])').length;
   [[hO, nO], [hS, nS]].forEach(([h, n]) => { let c = h.querySelector('.scount'); if (!c) { c = document.createElement('span'); c.className = 'scount'; h.querySelector('b').after(c); } c.textContent = ' (' + n + ')'; });
   hO.hidden = !bs.some(x => !('own' in x.dataset) && !x.hidden); hS.hidden = !bs.some(x => 'own' in x.dataset && !x.hidden) && !document.querySelector('#ugames button:not([hidden])'); if (hS.hidden && document.querySelector('#ugames button:not([hidden])')) g.appendChild(hS); };
-const markGame = b => { document.querySelectorAll('#games > button').forEach(x => x.classList.toggle('cur', x === b)); if (b && !inGenre(b)) showGenre(b.dataset.g); showHowto(b); };
+const markGame = b => { document.querySelectorAll('#games > button').forEach(x => x.classList.toggle('cur', x === b)); if (b && !inGenre(b)) showGenre('all'); showHowto(b); };   // えらんだ ゲームが 今の 一覧に ない ときは、その ジャンルでは なく「ぜんぶ」に もどす
 let flying = false;
 $('games').onclick = e => { const b = e.target.closest('button'); if (b && !flying) pickGame(b, true).then(() => LAB.toTop()); };
 const sleep = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
