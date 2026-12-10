@@ -515,4 +515,4 @@ html body #player > .bar #lock[aria-pressed=false] { background: #ffd23f !import
 html body #player > .bar { justify-content: flex-end; }
 #menu #rstb[hidden] { display: none; }
 /* セレクト・スタートは まん中から 少し 右に。十字キーの すぐ となりだと 指が ふれて セレクトが 押される (2026-12-11) */
-html body #pad .ss { left: calc(50% + 40px); }
+html body #pad .ss { left: calc(50% + 40px); } html body #pad .ss button { white-space: nowrap; }
