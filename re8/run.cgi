@@ -16,6 +16,16 @@ def send(body, status='200 OK'):
 
 page = (BASE / 'index.html').read_text(encoding='utf-8')
 uri = os.environ.get('DOCUMENT_URI') or os.environ.get('REQUEST_URI', '')
+# 検索の ページ /search?q=… (作者の 名前から とぶ)。題だけ 入れて、検索は ページの JS が する
+if uri.split('?')[0] == '/search':
+    from urllib.parse import parse_qs
+    q = (parse_qs(os.environ.get('QUERY_STRING', '')).get('q') or [''])[0].strip()[:60]
+    e = lambda x: html.escape(x, quote=True)
+    t = (f'「{q}」の ゲーム | 8BIT-HUB' if q else '検索 | 8BIT-HUB')
+    meta = (f'<title>{e(t)}</title>\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
+            f'<meta property="og:title" content="{e(t)}">\n<meta name="robots" content="noindex">')
+    send(re.sub(r'<title>.*?</title>', lambda _: meta, page, count=1, flags=re.S))
+    sys.exit(0)
 m = re.search(r'/run/([A-Za-z0-9_.-]{1,40})$', uri)
 gid = m.group(1) if m else ''
 # 公開して いる ゲーム (作者の 同意を 得た もの) は pub/list.json に ある。ほかは 名前を 出さない
