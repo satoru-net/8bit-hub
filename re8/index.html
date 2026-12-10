@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '874381';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '874440';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -780,9 +780,9 @@ function gtitle(b) { const g = document.getElementById('gtitle'), p = document.q
   if (!b) { g.hidden = true; if (p) p.hidden = false; return; }
   const t = (b.querySelector('span') || b).textContent.trim(), m = t.match(/^(.+?)(?: \(([^()]*)\))?(?: (日本語版|Japanese ver\.|Japanese version))?$/) || [t, t];   // 題名の 空白で 切らない (Twin Dragons など)
   const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
-  g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] ? ' <small>' + esc(m[3]) + '</small>' : '');
+  g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] && !(d.orig && window.LANG !== 'en') ? ' <small>' + esc(m[3]) + '</small>' : '');   // 日本語の 題が ある ときは「日本語版」を 出さない
   const sub = d.sub ? tt(d.sub) : m[2];   // 題の 下の ひとこと (どんな ゲームか)。一覧の 名前には 出さない
-  g.querySelector('.gm').innerHTML = (sub ? '<span class="gg">' + esc(sub) + '</span>' : '') + (d.by ? '<span>' + esc(tt('作者:')) + ' ' + esc(tt(d.by)) + '</span>' : '') + (d.orig && window.LANG !== 'en' ? '<span class="gorig">元の 名前: ' + esc(d.orig) + '</span>' : '');
+  g.querySelector('.gm').innerHTML = (sub ? '<span class="gg">' + esc(sub) + '</span>' : '') + (d.by ? '<span>' + esc(tt('作者:')) + ' ' + esc(tt(d.by)) + '</span>' : '');
   g.hidden = false; if (p) p.hidden = true; }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
@@ -870,8 +870,8 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.classList.add('man'); const nm = b.querySelector('span') ? b.querySelector('span').textContent : b.textContent, gt = document.querySelector('#gtabs [data-g="' + b.dataset.g + '"]'), im = b.querySelector('img');
   let n = 0; const ch = (t, en, body) => '<section class="mch"><h4><b>' + (++n) + '</b>' + esc(T2(t)) + (window.T ? '' : '<small>' + en + '</small>') + '</h4>' + body + '</section>';
-  box.innerHTML = '<div class="mcover">' + (im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="" width="256" height="240">' : '') + '<div><div class="kind">8BIT-HUB GAME MANUAL</div><h3>' + esc(nm.replace(/ \([^)]*\)/, '')) + '</h3>' +
-    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + (d.orig && window.LANG !== 'en' ? '<p class="orig">元の 名前: ' + esc(d.orig) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
+  box.innerHTML = '<div class="mcover">' + (im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="" width="256" height="240">' : '') + '<div><div class="kind">8BIT-HUB GAME MANUAL</div><h3>' + esc((d.orig && window.LANG !== 'en' ? nm.replace(/ 日本語版$/, '') : nm).replace(/ \([^)]*\)/, '')) + '</h3>' +
+    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + (d.orig && window.LANG !== 'en' ? '<p class="orig">原題: ' + esc(d.orig) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
     (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') +
     (d.keys ? ch('操作方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
     (d.src ? (() => { const L = (t, v) => '<tr><th>' + esc(T2(t)) + '</th><td>' + v + '</td></tr>', U = u => '<a class="url" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>';
