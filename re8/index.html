@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=b44984df">
+<link rel="stylesheet" href="/theme-fc.css?v=e86cc1ca">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '878325';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '878382';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -918,6 +918,16 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
   gt.addEventListener('click', () => set(false));
   document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
+// 検索窓は ふだん しまって おき、虫めがねを 押すと 出す (2026-12-10)。ことばが 入って いる 間は 出した まま
+{ const w = $('gqw'), q = $('gq'), qb = document.createElement('button'); qb.type = 'button'; qb.id = 'gqbtn'; qb.setAttribute('aria-label', T2('ゲームを 探す')); qb.title = T2('ゲームを 探す');
+  qb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
+  $('gcatw').after(qb);
+  const shut = o => { w.classList.toggle('shut', o); qb.setAttribute('aria-expanded', String(!o)); };
+  window.gqSync = () => shut(!q.value.trim() && document.activeElement !== q);
+  qb.onclick = () => { if (w.classList.contains('shut')) { shut(false); q.focus(); } else { q.value = ''; q.oninput(); shut(true); } };
+  q.addEventListener('blur', () => setTimeout(() => { if (!q.value.trim() && document.activeElement !== q) shut(true); }, 150));
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { q.value = ''; q.oninput(); q.blur(); shut(true); } });
+  shut(true); }
 // ならび順: ジャンル順 (元の 順) と 新着順 (あとから 足した ものが 先)
 $('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s; document.querySelectorAll('#gsort button').forEach(x => x.setAttribute('aria-pressed', x === b));
   [...document.querySelectorAll('#games > button')].sort((p, q) => (('own' in p.dataset) - ('own' in q.dataset)) || (k === 'n' ? q.dataset.n - p.dataset.n : p.dataset.i - q.dataset.i)).forEach(x => $('games').appendChild(x)); secHeads(); };
@@ -1091,7 +1101,7 @@ let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
 // 検索の ページ (/search?q=…): 一覧を その ことばで しぼって 出す
-const searchPage = () => { if (location.pathname !== '/search') return false; const q = new URLSearchParams(location.search).get('q') || ''; showGenre('all'); $('gq').value = q; $('gq').oninput(); requestAnimationFrame(() => $('gq').scrollIntoView({ block: 'start' })); return true; };
+const searchPage = () => { if (location.pathname !== '/search') return false; const q = new URLSearchParams(location.search).get('q') || ''; showGenre('all'); $('gq').value = q; $('gq').oninput(); if (window.gqSync) gqSync(); requestAnimationFrame(() => $('gq').scrollIntoView({ block: 'start' })); return true; };
 loadGames().then(async () => { if (searchPage()) return; if (!(await openLink())) route(); });
 // トップ (ゲームを えらぶ 前) は デモの 画面を 出さず、ゲームの 一覧を 先に 見せる。えらぶと 画面が 出る
 if (!location.hash && !/^\/run\//.test(location.pathname)) document.body.classList.add('nogame');

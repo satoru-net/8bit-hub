@@ -326,3 +326,8 @@ html.fc #gtabs.dd button[hidden] { display: none; }
 /* iPhone: 入力欄の 字が 16px より 小さいと、さわった とき 画面が 拡大される。スマホでは 16px に する */
 @media (pointer: coarse) { #gq, input[type=text], input[type=search], input:not([type]), textarea, select { font-size: 16px !important; } }
 #sidenav .sd a small { display: block; font-weight: 400; font-size: 12px; color: #6a6052; }
+/* 検索窓は 虫めがねで 出す */
+#gqw.shut { display: none; }
+#gqbtn { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 34px; margin: 6px 0 10px 6px; vertical-align: top; padding: 0; border-radius: 999px; border: 1.5px solid #2b2520; background: #fffdf6; color: #2b2520; cursor: pointer; }
+#gqbtn[aria-expanded=true] { background: #2b2520; color: #f4eedd; }
+#gcatw[hidden] + #gqbtn { display: none; }
