@@ -460,3 +460,7 @@ html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }
   body.t-play:not(.nogame) #player > .bar #full, body.t-play:not(.nogame) #player > .bar #favb, body.t-play:not(.nogame) #player > .bar #menub, body.t-play:not(.nogame) #player > .bar #lock { box-shadow: none !important; }
 }
 html.lab-full #player > .bar #st { display: none !important; }   /* 全画面では ゲームの 名前を 出さない (2026-12-10) */
+/* ☆ は ゲームの 題の 右 (2026-12-10) */
+html #gtitle > #favb { box-sizing: border-box; width: 36px; height: 34px; margin-left: 8px; vertical-align: 4px; padding: 0; border-radius: 50%; border: 2px solid #d8c9a3 !important; background: #fffaf0 !important; color: #c9a227 !important; box-shadow: none !important; font-size: 21px; line-height: 1; cursor: pointer; }
+html #gtitle > #favb[aria-pressed=true] { background: #e0b11c !important; color: #fff !important; border-color: #b8901a !important; }
+html #gtitle > #favb[hidden] { display: none; }

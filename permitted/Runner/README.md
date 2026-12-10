@@ -86,3 +86,36 @@ This is an unofficial translation, made with the author's permission (by email);
     hashes match the original (three 15000-frame random-input runs and scripted runs through every screen).
 - Kept in English: the "ZorchenRunner" logo, "Score", "Game Over", the "Twitch.tv/ Zorchenhimer" credit and people's names; the seed
   entry screen has no text.
+
+## Freeze fix (`fix/`)
+
+Fix for the report "while jumping, partway through, it glitches".
+
+- Symptom: starting a game from the title screen, the picture freezes at frame 504 of play (~8.4 s; music keeps
+  playing, the score rows vanish and the street shifts). Same frame every time, whatever the input; players are
+  usually mid-jump, hence the report. Also visible before that: the right half of the skyline is black and the first
+  screen of the street has a 4-tile black "hole" (neither is real art). Games started with Select (retry) are fine.
+- Cause: not a game bug as such, but the game combined with the site's emulator (JSNES). The title-to-game transition
+  (`title_trans.asm`) draws nametable B (skyline, the first two street columns, attributes) at `$2800` under horizontal
+  mirroring, then switches to vertical mirroring and uses it as `$2400`. On hardware that is the same CIRAM; JSNES keeps
+  the two views in separate memory (`vramMem[$2800]` vs `vramMem[$2400]`) and does not move data when mirroring changes,
+  so B is empty in game. Once the skyline has scrolled 168 px there is no background under sprite 0, and
+  `WaitSpriteZero` waits forever for the sprite-0 hit.
+- The author's later commits (`38187b9` fire sprite scroll, `e6b5fe2` skyline scroll while paused) are unrelated; a build
+  of `e6b5fe2` freezes at the same frame in JSNES. So this is our own fix.
+- Fix (`fix/runner_fix.py`, ROM patch): during the last transition phase (~34 NMIs where the screen only scrolls), each
+  NMI copies 32 bytes: read from `$2800` (horizontal), switch to vertical, write the same bytes to `$2400`, switch back;
+  32 NMIs copy the whole 1 KB. On hardware this rewrites CIRAM B with its own contents. `NMISubHandlers[8]` (`$C7AA`)
+  points to the new NMI routine, and `Title_GameTrans`'s `jsr LoadFrameSubPointer` (`$C535`) goes through a tiny routine
+  that zeroes the counter. 154 bytes of new code at `$FE00` in free fixed-bank space (clear of the Japanese patch at
+  `$F700–$FA7B`); scratch RAM `$0700–$0720` (unused by the game).
+- Build: `python3 fix/runner_fix.py` writes `fix/runner_fix.nes` (English, md5 `5b135b60b38b65ed446a0569dc035421`) and
+  `fix/runner_ja_fix.nes` (the same patch on `ja/runner_ja.nes`, md5 `59d6cb65d1a03e370b45e6a86e2612e4`).
+- Verified with JSNES: no freeze; skyline and street correct. The fixed ROM on JSNES renders every frame identically to
+  the original ROM on a JSNES patched to keep nametable B across mirroring changes (i.e. hardware behaviour), over four
+  input runs of 3000–15000 frames, English and Japanese; game RAM matches too (only the new counter, stack leftovers
+  and the NMI pointer differ). `fix/before_after.png`: before (top row) and after.
+- Caveat: during those 32 transition frames the NMI runs ~1200 cycles longer, so the sound driver writes the APU a bit
+  later in each of them. Notes and timing are the same but waveform phases shift, so audio hashes no longer match the
+  original (inaudible). Whether a pre-existing one-frame lag right at game start (a heavy first frame) happens can also
+  change with the cycle shift.
