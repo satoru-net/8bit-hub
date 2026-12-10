@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=36dec6c1">
+<link rel="stylesheet" href="/theme-fc.css?v=9030ee5c">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '870360';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '870642';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -792,6 +792,17 @@ const pairOf = b => { if (!b) return null; const id = gameId(b.dataset.rom), oth
 // 遊び方の 箱の 見出しの 下に 置く。遊んで いる ときは pickGame が すぐ 始める
 const showSwap = (b, box) => { const o = pairOf(b); if (!o) return; const v = document.createElement('button'); v.type = 'button'; v.className = 'vswap';
   v.textContent = 'ja' in o.dataset ? T2('🇯🇵 日本語版で 遊ぶ') : T2('🌐 元の 版で 遊ぶ'); v.onclick = () => pickGame(o); const h = box.querySelector('h3'); h.after(v); };
+// シリーズものは、遊び方の 箱から 同じ シリーズの ほかの 作品へ 移れる ように する (日本語版で 遊んで いれば 日本語版へ)
+const SERIES = [{ ja: 'Gruniożerca シリーズ', en: 'Gruniożerca series', ids: ['gruniozerca', 'grunio2', 'grunio3'], label: ['1', '2', '3'] }];
+const showSeries = (b, box) => { if (!b || !b.dataset.rom) return; const id = gameId(b.dataset.rom), base = id.replace(/_ja$/, ''), ja = id !== base;
+  const sr = SERIES.find(x => x.ids.includes(base)); if (!sr) return;
+  const find = k => [...document.querySelectorAll('#games > button')].find(x => x.dataset.rom && gameId(x.dataset.rom) === k);
+  const w = document.createElement('div'); w.className = 'series'; w.innerHTML = '<b>' + esc(window.LANG === 'en' ? sr.en : sr.ja) + '</b> ';
+  sr.ids.forEach((k, i) => { const o = (ja && find(k + '_ja')) || find(k); if (!o) return;
+    const t = document.createElement('button'); t.type = 'button'; t.textContent = sr.label[i];
+    if (k === base) { t.setAttribute('aria-current', 'true'); t.disabled = true; } else t.onclick = () => pickGame(o).then(() => LAB.toTop && LAB.toTop());
+    w.appendChild(t); });
+  const h = box.querySelector('h3'); (box.querySelector('.vswap') || h).after(w); };
 // その 場で ソースを 見る・いじる (みんなの ゲーム 用、2026-12-10)。qsrc(code, {open}) で 出す。qsrc(null) で しまう
 window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box.hidden = true; box.innerHTML = ''; return; }
   const n = code.split('\n').length, Tq = x => (window.T ? T(x) : x);
@@ -826,7 +837,7 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
       '<span class="ln"><span>元の ソース:</span> <a class="url" href="' + esc(d.src) + '" target="_blank" rel="noopener noreferrer">' + esc(d.src) + '</a></span>' +
       (d.commission ? '<span class="ln"><span>' + T2('ゲーム制作の ご依頼:') + '</span> <a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a></span>' : '') +
       (d.modsrc ? '<span class="ln"><span>' + T2(isJa ? '翻訳版 ソース:' : '改造した ソース:') + '</span> <a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + T2('見る') + '</a></span>' : '') + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') +
-      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : ''); showSwap(b, box); box.hidden = false; };
+      (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '' + '</p>' : ''); showSwap(b, box); showSeries(b, box); box.hidden = false; };
 // ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
 // カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };

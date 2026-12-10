@@ -212,3 +212,7 @@ body.g-hist #games .gsec { display: none !important; }
 #gfav.fscroll > * { flex: 0 0 calc((100% - 24px) / 4.3); scroll-snap-align: start; }
 /* 一覧の 名前は 2 行まで。はみ出す ときは … (開くと 題で ぜんぶ 見える) */
 #games button[data-rom] > span, #games button[data-slug] > span .ut, #ugames button > span .ut { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+#howto .series { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 10px; font-size: 13px; }
+#howto .series b { margin-right: 2px; }
+#howto .series button { min-width: 2.4em; padding: 4px 10px; border-radius: 999px; border: 1.5px solid #8c1d1d; background: #fffdf6; color: #8c1d1d; font-weight: 700; font-size: 13px; cursor: pointer; }
+#howto .series button[aria-current] { background: #8c1d1d; color: #f4eedd; cursor: default; opacity: 1; }
