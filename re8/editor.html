@@ -170,14 +170,14 @@ on(enterFrame) {
       <div class="row pxt" style="margin-top:6px"><button id="pxfh" title="↔">↔</button><button id="pxfv" title="↕">↕</button><button id="pxrot" title="⟳">⟳ 90°</button><button data-sh="-1,0">←</button><button data-sh="1,0">→</button><button data-sh="0,-1">↑</button><button data-sh="0,1">↓</button></div>
       <div class="row pxt" style="margin-top:6px"><button id="pxundo" title="Ctrl+Z" data-t>↶ もどす</button><button id="pxcopy" data-t>コピー</button><button id="pxpaste" data-t>はりつけ</button><button id="pxclr" data-t>ぜんぶ けす</button></div>
       <div id="symopt">
-        <div class="row" style="margin-top:8px"><span data-t>大きさ</span><button id="sz8">8×8</button><button id="sz16">16×16</button></div>
+        <div class="row" style="margin-top:8px"><span data-t>大きさ</span><button data-sz="8">8</button><button data-sz="16">16</button><button data-sz="24">24</button><button data-sz="32">32</button></div>
         <div class="row" style="margin-top:8px"><span data-t>色の くみ</span><select id="pxpal"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
         <div class="row" style="margin-top:8px"><span data-t>コマ</span><button id="fadd" data-t>＋ コピー</button><button id="fdel" data-t>けす</button></div>
         <div class="row" style="margin-top:8px"><label><span data-t>アニメ (何コマごと、0 で 止める)</span> <input type="number" id="pxanim" min="0" max="60"></label></div>
         <div class="row" style="margin-top:8px"><canvas id="pxprev" width="16" height="16" style="width:48px;height:48px;image-rendering:pixelated;background:#222;border-radius:3px"></canvas></div>
         <div class="row" style="margin-top:8px"><button id="symdel" data-t>この キャラを けす</button></div>
       </div>
-      <div id="tileopt"><div class="row" style="margin-top:8px"><label><input type="checkbox" id="pxwall"> <span data-t>かべ (キャラが 通れない)</span></label></div><div class="row" style="margin-top:8px"><button id="tiledel" data-t>この タイルを けす</button></div></div>
+      <div id="tileopt"><div class="row" style="margin-top:8px"><span data-t>大きさ</span><button data-tsz="8">8×8</button><button data-tsz="16">16×16</button></div><div class="row" style="margin-top:8px"><label><input type="checkbox" id="pxwall"> <span data-t>かべ (キャラが 通れない)</span></label></div><div class="row" style="margin-top:8px"><button id="tiledel" data-t>この タイルを けす</button></div></div>
       <div id="nesp" hidden style="margin-top:8px"></div>
     </div>
   </div>
@@ -214,7 +214,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=3a810129"></script>
-<script src="nge.js?v=a9ea3301"></script>
+<script src="nge.js?v=c33e0eff"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -272,6 +272,8 @@ P = load(); hNow = JSON.stringify(P);
 
 // 絵を canvas に かく。px は '0'〜'3' の 文字列 (w×w)、cols は 4 色
 const drawPx = (ctx, px, w, cols, ox, oy, s, flip) => { for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const c = px[y * w + (flip ? w - 1 - x : x)] | 0; if (!c) continue; ctx.fillStyle = cols[c]; ctx.fillRect(ox + x * s, oy + y * s, s, s); } };
+// 16×16 の タイルの 8×8 の 部分だけ かく
+const drawSub = (ctx, px, w, sx, sy, cols, ox, oy, s) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const c = px[(sy + y) * w + sx + x] | 0; if (!c) continue; ctx.fillStyle = cols[c]; ctx.fillRect(ox + x * s, oy + y * s, s, s); } };
 const sprCols = s => P.pal.spr[s.pal & 3].map(c => NESRGB[c]);
 const bgCols = () => P.pal.bg.map(c => NESRGB[c]);
 const thumb = (px, w, cols) => { const c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'); g.fillStyle = cols[0]; g.fillRect(0, 0, w, w); drawPx(g, px, w, cols, 0, 0, 1); return c; };
@@ -286,7 +288,7 @@ function renderLib() {
   a.onclick = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'on(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); };
   box.appendChild(a);
   const tb = $('tiles'); tb.textContent = '';
-  P.tiles.forEach((t, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.tile ? ' cur' : ''); b.appendChild(thumb(t.px, 8, bgCols())); b.append(t.name);
+  P.tiles.forEach((t, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.tile ? ' cur' : ''); b.appendChild(thumb(t.px, t.size || 8, bgCols())); b.append(t.name);
     b.onclick = () => { if (cur.tile === i && cur.tool === 'tile') return openPx('tile', i); cur.tile = i; setTool('tile'); renderLib(); }; b.ondblclick = () => openPx('tile', i); tb.appendChild(b); });
   const ta = document.createElement('button'); ta.className = 'item add'; ta.innerHTML = '<b>＋</b>'; ta.append(LANG === 'en' ? 'New' : '新しい タイル');
   ta.onclick = () => { P.tiles.push({ name: (LANG === 'en' ? 'tile' : 'タイル') + (P.tiles.length + 1), px: blank(8) }); cur.tile = P.tiles.length - 1; save(); renderLib(); openPx('tile', cur.tile); };
@@ -327,7 +329,8 @@ const SC = 3, stg = $('stage'), sg = stg.getContext('2d');
 function renderStage() {
   const sc = P.scenes[cur.scene], bc = bgCols();
   sg.fillStyle = bc[0]; sg.fillRect(0, 0, 768, 720);
-  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = sc.map[y * 32 + x] | 0; if (t && P.tiles[t - 1]) { drawPx(sg, P.tiles[t - 1].px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const v = sc.map[y * 32 + x] | 0, t = v & 255, q = v >> 8; if (t && P.tiles[t - 1]) { const o = P.tiles[t - 1];
+    if (o.size === 16) drawSub(sg, o.px, 16, (q & 1) * 8, (q >> 1) * 8, bc, x * 8 * SC, y * 8 * SC, SC); else drawPx(sg, o.px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
     if (P.tiles[t - 1].wall) { sg.fillStyle = 'rgba(255,60,60,.8)'; sg.beginPath(); sg.moveTo(x * 24, y * 24); sg.lineTo(x * 24 + 7, y * 24); sg.lineTo(x * 24, y * 24 + 7); sg.fill(); } } }
   // マス目 と 上下の 見えない 所
   sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= 32; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(768, y * 24 + .5); } sg.stroke();
@@ -356,7 +359,15 @@ stg.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = sta
   if (drag.paint) return paint(x, y);
   const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(255, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
 const up = () => { if (drag) save(); drag = null; }; stg.addEventListener('pointerup', up); stg.addEventListener('pointercancel', up);
-function paint(x, y) { const sc = P.scenes[cur.scene], tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return; const v = cur.tool === 'tile' && P.tiles[cur.tile] ? cur.tile + 1 : 0; if (sc.map[ty * 32 + tx] === v) return; sc.map[ty * 32 + tx] = v; renderStage(); }
+// 16×16 の タイルは 2×2 マス (偶数の 場所に そろえる)。けす ときも 2×2 を まとめて
+function paint(x, y) { const sc = P.scenes[cur.scene], tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return; const m = sc.map, o = cur.tool === 'tile' && P.tiles[cur.tile];
+  const cells = (bx, by, f) => { for (let q = 0; q < 4; q++) { const cx = bx + (q & 1), cy = by + (q >> 1); if (cx <= 31 && cy <= 29) f(cy * 32 + cx, q); } };
+  let ch = false;
+  if (o && o.size === 16) cells(tx & ~1, ty & ~1, (k, q) => { const v = cur.tile + 1 + 256 * q; if (m[k] !== v) { m[k] = v; ch = true; } });
+  else if (o) { if (m[ty * 32 + tx] !== cur.tile + 1) { m[ty * 32 + tx] = cur.tile + 1; ch = true; } }
+  else { const v = m[ty * 32 + tx] | 0, t = v & 255, q = v >> 8; if (!v) return; ch = true;
+    if (P.tiles[t - 1] && P.tiles[t - 1].size === 16) cells(tx - (q & 1), ty - (q >> 1), (k, j) => { if (m[k] === t + 256 * j) m[k] = 0; }); else m[ty * 32 + tx] = 0; }
+  if (ch) renderStage(); }
 function setTool(t) { cur.tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 function renderProps() {
@@ -395,7 +406,7 @@ $('pname').oninput = () => { P.name = $('pname').value; save(); };
 const pxc = $('pxc'), pg = pxc.getContext('2d');
 let PX = null; // { kind, i, f (コマ), color }
 function pxObj() { return PX.kind === 'sym' ? P.syms[PX.i] : P.tiles[PX.i]; }
-function pxW() { return PX.kind === 'sym' ? pxObj().size : 8; }
+function pxW() { return PX.kind === 'sym' ? pxObj().size : pxObj().size || 8; }
 function pxGet() { const o = pxObj(); return PX.kind === 'sym' ? o.frames[PX.f] : o.px; }
 function pxSet(v) { const o = pxObj(); if (PX.kind === 'sym') o.frames[PX.f] = v; else o.px = v; }
 function pxCols() { return PX.kind === 'sym' ? sprCols(pxObj()) : bgCols(); }
@@ -403,13 +414,14 @@ function pxRender() {
   const w = pxW(), s = 384 / w, cols = pxCols(), px = pxGet();
   pg.fillStyle = cols[0]; pg.fillRect(0, 0, 384, 384); drawPx(pg, px, w, cols, 0, 0, s);
   pg.strokeStyle = 'rgba(255,255,255,.15)'; pg.lineWidth = 1; pg.beginPath(); for (let k = 0; k <= w; k++) { pg.moveTo(k * s + .5, 0); pg.lineTo(k * s + .5, 384); pg.moveTo(0, k * s + .5); pg.lineTo(384, k * s + .5); } pg.stroke();
-  if (w === 16) { pg.strokeStyle = 'rgba(255,255,255,.35)'; pg.beginPath(); pg.moveTo(192.5, 0); pg.lineTo(192.5, 384); pg.moveTo(0, 192.5); pg.lineTo(384, 192.5); pg.stroke(); }
+  if (w > 8) { pg.strokeStyle = 'rgba(255,255,255,.4)'; pg.beginPath(); for (let k = 8; k < w; k += 8) { pg.moveTo(k * s + .5, 0); pg.lineTo(k * s + .5, 384); pg.moveTo(0, k * s + .5); pg.lineTo(384, k * s + .5); } pg.stroke(); }
   const sw = $('sw'); sw.textContent = '';
   cols.forEach((c, k) => { const b = document.createElement('button'); b.style.background = c; b.innerHTML = '<small>' + k + '</small>'; if (k === PX.color) b.className = 'on';
     b.onclick = () => { if (PX.color === k && k > 0) { nesPick(k); return; } PX.color = k; $('nesp').hidden = true; pxRender(); }; sw.appendChild(b); });
   const o = pxObj(); $('pxname').value = o.name;
   $('symopt').hidden = PX.kind !== 'sym'; $('tileopt').hidden = PX.kind === 'sym';
-  if (PX.kind === 'sym') { $('sz8').classList.toggle('on', o.size === 8); $('sz16').classList.toggle('on', o.size === 16); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0;
+  document.querySelectorAll('[data-tsz]').forEach(b => b.classList.toggle('on', +b.dataset.tsz === (o.size || 8)));
+  if (PX.kind === 'sym') { document.querySelectorAll('[data-sz]').forEach(b => b.classList.toggle('on', +b.dataset.sz === o.size)); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0;
     const fr = $('frames'); fr.textContent = ''; o.frames.forEach((f, k) => { const c = thumb(f, o.size, cols); if (k === PX.f) c.className = 'cur'; c.onclick = () => { PX.f = k; pxRender(); }; fr.appendChild(c); }); }
   else { $('frames').textContent = ''; $('pxwall').checked = !!o.wall; }
 }
@@ -458,8 +470,10 @@ $('pxok').onclick = () => { $('pxd').close(); };
 $('pxd').addEventListener('close', () => { save(); renderAll(); });
 // 大きさを かえる: 8 → 16 は 左上に 置く、16 → 8 は 左上を 切り取る
 const resize = (px, from, to) => { let o = ''; for (let y = 0; y < to; y++) for (let x = 0; x < to; x++) o += x < from && y < from ? px[y * from + x] : '0'; return o; };
-$('sz8').onclick = () => { const o = pxObj(); if (o.size === 8) return; o.frames = o.frames.map(f => resize(f, 16, 8)); o.size = 8; save(); pxRender(); };
-$('sz16').onclick = () => { const o = pxObj(); if (o.size === 16) return; o.frames = o.frames.map(f => resize(f, 8, 16)); o.size = 16; save(); pxRender(); };
+document.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { const o = pxObj(), n = +b.dataset.sz; if (o.size === n) return; o.frames = o.frames.map(f => resize(f, o.size, n)); o.size = n; PX.hist = []; save(); pxRender(); });
+// タイルの 大きさ: 16 → 8 の ときは、マップに 置いた 右・下の 部分を けす
+document.querySelectorAll('[data-tsz]').forEach(b => b.onclick = () => { const o = pxObj(), n = +b.dataset.tsz, w = o.size || 8; if (w === n) return; o.px = resize(o.px, w, n); if (n === 16) o.size = 16; else delete o.size;
+  if (n === 8) { const t = PX.i + 1; P.scenes.forEach(sc => { sc.map = sc.map.map(v => (v & 255) === t ? (v >> 8 ? 0 : t) : v); }); } PX.hist = []; save(); pxRender(); });
 $('pxpal').onchange = () => { pxObj().pal = $('pxpal').value | 0; save(); pxRender(); };
 $('pxanim').oninput = () => { pxObj().anim = Math.max(0, Math.min(60, $('pxanim').value | 0)); save(); };
 $('fadd').onclick = () => { const o = pxObj(); o.frames.splice(PX.f + 1, 0, o.frames[PX.f]); PX.f++; save(); pxRender(); };
@@ -467,7 +481,7 @@ $('fdel').onclick = () => { const o = pxObj(); if (o.frames.length < 2) return; 
 $('symdel').onclick = () => { const i = PX.i; if (!confirm((LANG === 'en' ? 'Delete sprite ' : 'キャラを けしますか: ') + P.syms[i].name)) return;
   P.syms.splice(i, 1); P.scenes.forEach(sc => { sc.objs = sc.objs.filter(o => o.s !== i); sc.objs.forEach(o => { if (o.s > i) o.s--; }); }); cur.sym = 0; cur.obj = -1; save(); $('pxd').close(); };
 $('tiledel').onclick = () => { const i = PX.i; if (!confirm((LANG === 'en' ? 'Delete tile ' : 'タイルを けしますか: ') + P.tiles[i].name)) return;
-  P.tiles.splice(i, 1); P.scenes.forEach(sc => { sc.map = sc.map.map(t => t === i + 1 ? 0 : t > i + 1 ? t - 1 : t); }); cur.tile = 0; save(); $('pxd').close(); };
+  P.tiles.splice(i, 1); P.scenes.forEach(sc => { sc.map = sc.map.map(v => { const t = v & 255; return t === i + 1 ? 0 : t > i + 1 ? v - 1 : v; }); }); cur.tile = 0; save(); $('pxd').close(); };
 // アニメの 見本
 setInterval(() => { if (!PX || PX.kind !== 'sym' || !$('pxd').open) return; const o = pxObj(), c = $('pxprev'), g = c.getContext('2d'), n = o.anim > 0 ? Math.floor(performance.now() / (o.anim * 16.7)) % o.frames.length : 0; c.width = c.height = o.size; g.fillStyle = sprCols(o)[0]; g.fillRect(0, 0, o.size, o.size); drawPx(g, o.frames[n], o.size, sprCols(o), 0, 0, 1); }, 50);
 $('editsym').onclick = () => openPx('sym', cur.sym);

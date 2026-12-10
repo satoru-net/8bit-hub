@@ -91,15 +91,20 @@
     if (pal.spr) add('palette.sprite([' + [].concat(...pal.spr).join(', ') + ']);');
     // タイル (背景): タイル k は 番号 k + 1
     const rows8 = (px, w, ox, oy) => { const r = []; for (let y = 0; y < 8; y++) { let t = ''; for (let x = 0; x < 8; x++) t += px[(oy + y) * w + ox + x] || '0'; r.push('"' + t + '"'); } return '[' + r.join(', ') + ']'; };
-    (p.tiles || []).forEach((t, k) => add('tile.set(' + (k + 1) + ', ' + rows8(t.px, 8, 0, 0) + ');'));
+    // 16×16 の タイルは 8×8 の 4 まい (左上・右上・左下・右下)。マップの 数は タイルの 番号 + 256 × 何まいめ
+    const tb = []; let tn = 1;
+    (p.tiles || []).forEach(t => { tb.push(tn); if (t.size === 16) for (const [ox, oy] of [[0, 0], [8, 0], [0, 8], [8, 8]]) add('tile.set(' + tn++ + ', ' + rows8(t.px, 16, ox, oy) + ');'); else add('tile.set(' + tn++ + ', ' + rows8(t.px, 8, 0, 0) + ');'); });
+    if (tn > 200) throw new Error('背景の タイルが 多すぎます (8×8 で 199 まいまで)');
+    const chrOf = v => { const t = (v | 0) & 255, q = (v | 0) >> 8, o = p.tiles[t - 1]; return !t || !o ? 0 : tb[t - 1] + (o.size === 16 ? q & 3 : 0); };
     // キャラの 絵: 16 ドットの 絵は 左上・右上・左下・右下の 4 まい
     let sp = 1; const base = [], per = [];
-    syms.forEach(s => { base.push(sp); const q = s.size === 16 ? 4 : 1; per.push(q);
-      s.frames.forEach(f => { if (q === 1) add('sprite.set(' + sp++ + ', ' + rows8(f, 8, 0, 0) + ');');
-        else for (const [ox, oy] of [[0, 0], [8, 0], [0, 8], [8, 8]]) add('sprite.set(' + sp++ + ', ' + rows8(f, 16, ox, oy) + ');'); }); });
+    // 大きい キャラは 8×8 を 横・たて に ならべる (左上から 右へ、下の 行へ)
+    const sz = s => [8, 16, 24, 32].includes(s.size) ? s.size : 8;
+    syms.forEach(s => { base.push(sp); const c = sz(s) / 8; per.push(c * c);
+      s.frames.forEach(f => { for (let r = 0; r < c; r++) for (let q = 0; q < c; q++) add('sprite.set(' + sp++ + ', ' + rows8(f, c * 8, q * 8, r * 8) + ');'); }); });
     if (sp > 256) throw new Error('キャラの 絵が 多すぎます (8 ドットの 絵で 255 まいまで)');
     const arr = (n, a) => add('const ' + n + ' = [' + (a.length ? a : [0]).join(', ') + '];');
-    arr('SB', base); arr('SQ', per); arr('SW', syms.map(s => s.size === 16 ? 16 : 8)); arr('SP', syms.map(s => s.pal & 3));
+    arr('SB', base); arr('SQ', per); arr('SW', syms.map(sz)); arr('SP', syms.map(s => s.pal & 3));
     arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
     // 動き方・かべ・となりの シーンを 使う ときだけ、その ための 配列を 作る (メモリが 1024 バイトしか ない)
     const mv = s => { const m = s.move | 0; return m > 0 && m < MOVES ? m : 0; };
@@ -116,7 +121,7 @@
     }
     const propAt = L.length; // キャラの 変数は あとで ここに 入れる
     if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0;');
-    add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0;');
+    add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
     if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
     add(`function Q_kd(k) { return (Q_pad & k) !== 0 ? 1 : 0; }
@@ -215,9 +220,9 @@ function Q_enter() {
     const SH = scenes.map(s => handlers(s.script || '', 'シーン「' + s.name + '」'));
     scenes.forEach((sc, k) => {
       add('function Q_scene' + k + '() {');
-      const m = sc.map || [];
+      const m = (sc.map || []).map(chrOf);
       if (PH) { const sol = new Array(60).fill(0);
-        for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = m[y * 32 + x] | 0; if (t && p.tiles[t - 1] && p.tiles[t - 1].wall) sol[y * 2 + (x >> 4)] |= 1 << (x & 15); }
+        for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = (m[y * 32 + x] | 0) & 255; if (t && p.tiles[t - 1] && p.tiles[t - 1].wall) sol[y * 2 + (x >> 4)] |= 1 << (x & 15); }
         sol.forEach((v, j) => { if (v) add('  SOL[' + j + '] = ' + v + ';'); }); }
       for (let y = 0; y < 30; y++) { let x = 0;
         while (x < 32) { const t = m[y * 32 + x] | 0; if (!t) { x++; continue; } let e = x; while (e < 32 && (m[y * 32 + e] | 0) === t) e++;
@@ -250,7 +255,7 @@ function Q_draw() {
     if (Q_t >= NF[Q_s]) { Q_t = 0; IF[j] = 0; }
     Q_x = IX[j]; Q_y = IY[j]; Q_c = SP[Q_s];
     if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
-    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
+@BIGDRAW@    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
       if (IFL[j]) { Q_c += 64; sprite.put(Q_n, Q_t + 1, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_y += 8; sprite.put(Q_n, Q_t + 3, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t + 2, Q_x + 8, Q_y, Q_c); Q_n++; }
       else { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_t++; Q_y += 8; sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; }
     }
@@ -272,6 +277,7 @@ while (true) {
     const pl = [...props];
     L.splice(propAt, 0, ...pl.map(k => 'const P_' + k + ' = new Array(' + N + ').fill(0);')); map.splice(propAt, 0, ...pl.map(() => null));
     let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''))
+      .replace('@BIGDRAW@', syms.some(x => sz(x) > 16) ? '    else if (SQ[Q_s] > 4) { Q_w = SW[Q_s] >> 3; Q_t = SB[Q_s] + Q_t * SQ[Q_s]; if (IFL[j]) { Q_c += 64; Q_x += SW[Q_s] - 8; }\n      for (let r = 0; r < Q_w; r++) { Q_k2 = Q_x; for (let q = 0; q < Q_w; q++) { if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_k2, Q_y, Q_c); Q_n++; } Q_t++; if (IFL[j]) Q_k2 -= 8; else Q_k2 += 8; } Q_y += 8; } }\n' : '')
       .replace('@PHCLR@', PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '')
       .replace('@SOLCLR@', PH ? '\n  for (let j = 0; j < 60; j++) SOL[j] = 0;' : '')
       .replace('@PHCALL@', PH ? ' if (SM[Q_w - 1]) Q_phys(Q_k);' : '')
