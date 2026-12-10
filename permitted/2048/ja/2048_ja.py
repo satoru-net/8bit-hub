@@ -1,6 +1,6 @@
 # 2048 (mmuszkow、Unlicense) の 日本語版 (非公式) を、作者の C の ソースから 作る。
 # 作者 (Maciek さん) からは 2026-12-10 に メールで 翻訳の 許可を もらった。
-# usage: python3 2048_ja.py [out.nes]   (cc65 が 要る。場所は 環境変数 CC65 か /root/basicmag/re8/tools/cc65)
+# usage: python3 2048_ja.py [out.nes]   (MOD_LANG=en で 英語の 改造版 2048_mod.nes)   (cc65 が 要る。場所は 環境変数 CC65 か /root/basicmag/re8/tools/cc65)
 #
 # しくみ
 #  - ../original/ の ソースを 一時 フォルダに 写して、2048.c と 2048.chr を 書きかえて から cc65 で 作る
@@ -23,7 +23,9 @@
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORIG = os.path.join(HERE, '..', 'original')
-OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '2048_ja.nes'))
+# MOD_LANG=en: 同じ 改造の 英語版 (作者の 確認用。文は 元の 英語の まま、かなは 使わない)
+EN = os.environ.get('MOD_LANG') == 'en'
+OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '2048_mod.nes' if EN else '2048_ja.nes'))
 CC65 = os.environ.get('CC65', '/root/basicmag/re8/tools/cc65')
 FONT = json.load(open(os.path.join(HERE, 'kana8.json'), encoding='utf-8'))
 FONT['｜'] = [0, 16, 16, 16, 16, 16, 16, 0]          # たて書きの「ー」
@@ -158,8 +160,10 @@ void __fastcall__ title_mode(void) {
     spr = oam_spr(96, hard ? 135 : 111, 0xF8, 0, 0);
     spr = put_mode(112, 111, 0, hard ? 1 : 0, spr);
     spr = put_mode(112, 135, 1, hard ? 0 : 1, spr);
+#ifndef LANG_EN
     for(i=0; i<6; i++) spr = oam_spr(128+i*8, 119, TX_R_EASY[i], 1, spr);
     for(i=0; i<7; i++) spr = oam_spr(128+i*8, 143, TX_R_HARD[i], 1, spr);
+#endif
     oam_hide_rest(spr);
     ppu_wait_nmi();
 }
@@ -169,11 +173,19 @@ void __fastcall__ draw_score(void) {
     static unsigned char spr, i, d[4], k, x;
     static unsigned int n;
     spr = SPR_TEXT;
+#ifdef LANG_EN
+    // "MOVES" is background (row 1, the English letters are still there); only the number is sprites
+    n = nmoves; k = 0;
+    do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
+    x = 72;
+    while(k) { spr = oam_spr(x, 7, 0x10 + d[--k], 1, spr); x += 8; }
+#else
     for(i=0; i<3; i++) spr = oam_spr(24+i*8, 14, TX_MOVES[i], 1, spr);
     n = nmoves; k = 0;
     do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
     x = 56;
     while(k) { spr = oam_spr(x, 14, 0x10 + d[--k], 1, spr); x += 8; }
+#endif
     spr = put_mode(200, 6, hard, 1, spr);   // one line higher than the moves: at most 8 sprites in a line
     oam_hide_rest(spr);
 }
@@ -390,10 +402,8 @@ void __fastcall__ check_lines(unsigned char cheer) {
         if(li < 4) { addr = NTADR_C(1, 4+li*6); abuf[az++] = MSB(addr)|NT_UPD_VERT; }
         else { addr = NTADR_C(4+(li-4)*6, 28); abuf[az++] = MSB(addr)|NT_UPD_HORZ; }
         abuf[az++] = LSB(addr);
-        abuf[az++] = 3;
-        abuf[az++] = r ? T_RI : 0;
-        abuf[az++] = r ? ((li < 4) ? T_BAR : T_LONG) : 0;
-        abuf[az++] = r ? T_CHI : 0;
+        abuf[az++] = REACH_N;
+        for(k=0; k<REACH_N; k++) abuf[az++] = r ? ((li < 4) ? REACH_V[k] : REACH_H[k]) : 0;
         if((li & 3) == 3) flush_cells();
     }
     // frame (board lines) around the 3 cards 2, 4, 8 of the reach lines (not the card in the "0" place):
@@ -494,8 +504,18 @@ try:
     bkg0 = [int(x, 16) for x in re.findall(r'0x[0-9a-fA-F]+', m.group(2))]
     m1 = re.search(r'BKG1\[1024\] = \{(.*?)\};', src, re.S)
     bkg1 = [int(x, 16) for x in re.findall(r'0x[0-9a-fA-F]+', m1.group(1))]
-    for r in CLEAR_ROWS: bkg0[r * 32:r * 32 + 32] = [0] * 32
-    for r in (15, 18): bkg0[r * 32 + 14:r * 32 + 16] = [0x12, 0x10]   # モードの 説明の「20」(背景の 数字。残りは スプライト)
+    asc = lambda t: [0 if ch == ' ' else ord(ch) - 0x20 for ch in t]   # 元の 英字の タイル (ASCII - 0x20)
+    if EN:
+        # 英語版: 元の 文の 行 17・19 を 20・21 に 下げ、モードの 説明と「UNOFFICIAL MOD」を 足す (行 1 は 盤の 上の「MOVES」)
+        r17, r19 = bkg0[17 * 32:18 * 32], bkg0[19 * 32:20 * 32]
+        for r in (17, 19): bkg0[r * 32:r * 32 + 32] = [0] * 32
+        bkg0[20 * 32:21 * 32], bkg0[21 * 32:22 * 32] = r17, r19
+        for r, c, t in ((15, 14, '2048 IN A LINE'), (18, 14, 'MAKE A 2048 TILE'), (23, 9, 'UNOFFICIAL MOD')):
+            bkg0[r * 32 + c:r * 32 + c + len(t)] = asc(t)
+        bkg1[1 * 32 + 3:1 * 32 + 8] = asc('MOVES')
+    else:
+        for r in CLEAR_ROWS: bkg0[r * 32:r * 32 + 32] = [0] * 32
+        for r in (15, 18): bkg0[r * 32 + 14:r * 32 + 16] = [0x12, 0x10]   # モードの 説明の「20」(背景の 数字。残りは スプライト)
     # 盤の 外 (16x16 の ブロックの 列 0・14・15、行 0・14) は パレット 0 に する: 外から 入る 新しい カードに 色が つく。
     # そこは 何も 描いて いない ので 見た目は 変わらない
     for by in range(15):
@@ -514,7 +534,7 @@ try:
         for r in range(4):
             for c in range(4): used.add((sp + r * 16 + c) & 255)
     free = [t for t in range(1, 0xE0) if t not in used]      # show_msg は 字 - 0x20 なので $DF まで
-    chars = sorted(set(''.join(t for _, t in TITLE) + ''.join(MSG.values()) + 'リーチ｜') - {' ', '1'})   # リーチ: 列の ラベル
+    chars = [] if EN else sorted(set(''.join(t for _, t in TITLE) + ''.join(MSG.values()) + 'リーチ｜') - {' ', '1'})   # リーチ: 列の ラベル
     assert len(chars) <= len(free), f'かなが {len(chars)} 字、空きは {len(free)}'
     tile = {' ': 0, '1': 0x11}
     chr_[0x1000:0x2000] = chr_[0:0x1000]                     # 後ろ半分 = 前半の 写し (背景用)
@@ -535,13 +555,13 @@ try:
         g = FONT[ch]; tile[ch] = t
         chr_[0x1000 + t * 16:0x1000 + t * 16 + 16] = bytes(8) + bytes(g)   # 色 2 (元の 英字と 同じ 赤)
 
-    for r, text in TITLE:
+    for r, text in ([] if EN else TITLE):
         c0 = (32 - len(text)) // 2
         for i, ch in enumerate(text): bkg0[r * 32 + c0 + i] = tile[ch]
     body = ',\n    '.join(','.join('0x%02x' % x for x in bkg0[i:i + 32]) for i in range(0, 1024, 32))
     src = src[:m.start(2)] + '\n    ' + body + '\n' + src[m.end(2):]
 
-    for en, ja in MSG.items():
+    for en, ja in ([] if EN else MSG.items()):
         assert src.count('"' + en + '"') == 1 and len(ja) <= 21
         src = src.replace('"' + en + '"', '"' + ''.join('\\x%02x' % (tile[ch] + 0x20) for ch in ja) + '"')
 
@@ -566,7 +586,13 @@ try:
     src = src.replace(o, o + '\n    bank_bg(1); // 8BIT-HUB: background uses the 2nd half (with kana)')
 
     # リーチの ラベルの 字の タイル番号
-    defs = '#define T_RI 0x%02x\n#define T_LONG 0x%02x\n#define T_BAR 0x%02x\n#define T_CHI 0x%02x\n' % (tile['リ'], tile['ー'], tile['｜'], tile['チ'])
+    if EN:
+        defs = ('#define LANG_EN 1\n#define REACH_N 5\n'
+                'static const unsigned char REACH_V[5] = {%s}, REACH_H[5] = {%s};\n' % ((','.join('0x%02x' % t for t in asc('REACH')),) * 2))
+    else:
+        defs = ('#define REACH_N 3\n'
+                'static const unsigned char REACH_V[3] = {0x%02x,0x%02x,0x%02x}, REACH_H[3] = {0x%02x,0x%02x,0x%02x};\n'
+                % (tile['リ'], tile['｜'], tile['チ'], tile['リ'], tile['ー'], tile['チ']))
     # 途中の 動き
     mark = '// shows single frame of notification'
     assert src.count(mark) == 1
@@ -650,6 +676,6 @@ try:
     if os.environ.get('DUMP'): shutil.copy(os.path.join(work, '2048.s'), os.environ['DUMP'])
     b(CC65 + '/bin/ca65', '2048.s', '-o', '2048.o')
     b(CC65 + '/bin/ld65', '-C', '2048.cfg', '-o', OUT, 'crt0.o', '2048.o', CC65 + '/lib/nes.lib')
-    print(OUT, os.path.getsize(OUT), 'bytes,', len(chars), 'かな')
+    print(OUT, os.path.getsize(OUT), 'bytes,', 'English' if EN else '%d かな' % len(chars))
 finally:
     shutil.rmtree(work, ignore_errors=True)

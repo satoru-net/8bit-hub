@@ -30,6 +30,7 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 | `ja/2048_ja.nes` | 日本語版の ROM |
 | `ja/2048_ja.py` | 元の ソースから 日本語版を 作る スクリプト (訳した 文と 足した C の コードも この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8) |
+| `ja/2048_mod.nes` | 英語の 改造版の ROM (同じ 動きを 足して、文は 英語の まま。作者の 確認用) |
 
 ## 作り方
 
@@ -37,6 +38,19 @@ cc65 (https://github.com/cc65/cc65) が 要ります。
 
 ```
 CC65=/path/to/cc65 python3 ja/2048_ja.py ja/2048_ja.nes
+CC65=/path/to/cc65 MOD_LANG=en python3 ja/2048_ja.py ja/2048_mod.nes   # 英語の 改造版
 ```
 
 `original/` を 一時 フォルダに 写して `2048.c` (文・パレット・足した 動き)・`2048.chr`・`2048.cfg`・`crt0.s` を 書きかえ、cc65 で 作ります。`original/` は 変えません。
+
+## English (for the author)
+
+`ja/2048_mod.nes` is an unofficial English mod built from the same script (`MOD_LANG=en python3 ja/2048_ja.py`). The text stays in English; it adds the same things as the Japanese version:
+
+- Tiles slide one cell at a time, with a white arrow in front of each moving tile. Merging tiles overlap by half, shine white, and the number goes up while they shine. New tiles slide in from outside the board.
+- The game is cleared as soon as a 2048 tile exists. In the original, `check_state()` returns `NO_CHANGE` while there are empty cells, before it looks for the 2048 tile, so the win only came when the board was full.
+- A move counter ("MOVES") above the board.
+- Modes on the title screen (D-pad): HARD (default) = make a 2048 tile. EASY = a line reading 2, empty, 4, 8 ("2048") also clears; with 3 of those in place, "REACH" appears and their frames blink.
+- Sound effects through FamiTone2's own SFX code (`FT_SFX_ENABLE`, 2 streams): a sound per direction and a chime on merges.
+- The cleared tile (and in EASY the line) blinks with its frame until START.
+- The ROM is 32K (NROM-256) because of the added code. The game rules in `move()` are unchanged.
