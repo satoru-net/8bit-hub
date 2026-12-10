@@ -9,6 +9,8 @@
 #  - かなの 字形 (美咲フォント 8x8、kana8.json) の 置き場: 元は 背景と スプライトが 同じ 前半の CHR を 使う。
 #    後ろ半分 (空っぽ) に 前半を 写して 背景だけ そちらを 使い (bank_bg(1))、使わなく なった 英字と 空きの タイルに かなを 置く
 #  - 足した 動き: 方向キーを 押すと、タイルが 1 マスずつ すべって から 合わさる (途中が 見える)。
+#    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
+#    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,13 +36,13 @@ static unsigned char az;
 static unsigned char scr[MAP_H][MAP_W];   // values now on the screen
 static unsigned char disp[MAP_H][MAP_W];  // values to show in this step
 
-void __fastcall__ buf_cell(unsigned char y, unsigned char x, unsigned char val) {
+void __fastcall__ buf_card(unsigned char tx, unsigned char ty, unsigned char val) {
     static unsigned char k, sprite;
     sprite = val<<2;
     if(val > 7) sprite += 0xA0;
     else if(val > 3) sprite += 0x70;
     else sprite += 0x40;
-    addr = NTADR_C(4+x*6, 4+y*6);
+    addr = NTADR_C(tx, ty);
     for(k=0; k<4; k++) {
         abuf[az++] = MSB(addr)|NT_UPD_HORZ;
         abuf[az++] = LSB(addr);
@@ -53,6 +55,41 @@ void __fastcall__ buf_cell(unsigned char y, unsigned char x, unsigned char val) 
         addr += 32;
     }
 }
+#define buf_cell(y, x, val) buf_card(4+(x)*6, 4+(y)*6, (val))
+
+// puts back the board lines (from BKG1) in a w x h rect of tiles
+void __fastcall__ buf_bkg(unsigned char rx, unsigned char ry, unsigned char w, unsigned char h) {
+    static unsigned char i, j;
+    for(i=0; i<h; i++) {
+        addr = NTADR_C(rx, ry+i);
+        abuf[az++] = MSB(addr)|NT_UPD_HORZ;
+        abuf[az++] = LSB(addr);
+        abuf[az++] = w;
+        for(j=0; j<w; j++) abuf[az++] = BKG1[((ry+i)<<5)+rx+j];
+    }
+}
+
+// palette of one 16x16 block of the attribute table (at = copy of it)
+static unsigned char at[64];
+void __fastcall__ buf_block(unsigned char bx, unsigned char by, unsigned char pal) {
+    static unsigned char idx, sh;
+    idx = ((by>>1)<<3)+(bx>>1);
+    sh = ((by&1)<<2)|((bx&1)<<1);
+    if(pal > 3) pal = (BKG1[960+idx] >> sh) & 3;   // 4 = put the original back
+    at[idx] = (at[idx] & (unsigned char)~(3<<sh)) | (pal<<sh);
+    addr = 0x2BC0+idx;
+    abuf[az++] = MSB(addr);
+    abuf[az++] = LSB(addr);
+    abuf[az++] = at[idx];
+}
+// colours of the card at tile (tx, ty): pal 3 = shining white, 0 = normal
+void __fastcall__ buf_glow(unsigned char tx, unsigned char ty, unsigned char pal) {
+    buf_block(tx>>1, ty>>1, pal);
+    buf_block((tx>>1)+1, ty>>1, pal);
+    buf_block(tx>>1, (ty>>1)+1, pal);
+    buf_block((tx>>1)+1, (ty>>1)+1, pal);
+}
+static void waitn(unsigned char n) { while(n--) ppu_wait_nmi(); }
 
 void __fastcall__ flush_cells(void) {
     abuf[az] = NT_UPD_EOF;
@@ -79,17 +116,22 @@ void __fastcall__ draw_disp(void) {
 }
 
 // shows the tiles sliding before move() changes the map. Returns 1 if something was drawn
-unsigned char __fastcall__ animate(unsigned char dir) {
+// (adir is copied to a static first: cc65 read the stack argument from a wrong place in the merge part)
+static unsigned char adir;
+unsigned char __fastcall__ animate(unsigned char dir0) {
     static unsigned char l, k, v, d, merged, n, a, an, s, maxd, pos;
     static unsigned char asrc[16], adst[16], aval[16], aline[16];
-    an = 0; maxd = 0;
+    static unsigned char mline[4], mdst[4], mval[4], mn, mx[4], my[4];
+    static signed char ox, oy;
+    adir = dir0;
+    an = 0; maxd = 0; mn = 0;
     for(l=0; l<4; l++) {
         n = 0; d = 0; merged = 0;
         for(k=0; k<4; k++) {
-            v = MAP_VAL(map[CY(dir,l,k)][CX(dir,l,k)]);
+            v = MAP_VAL(map[CY(adir,l,k)][CX(adir,l,k)]);
             if(v) {
                 asrc[an] = k; aval[an] = v; aline[an] = l;
-                if(!merged && n > 0 && aval[an-1] == v) { adst[an] = adst[an-1]; merged = 1; }
+                if(!merged && n > 0 && aval[an-1] == v) { adst[an] = adst[an-1]; merged = 1; mline[mn] = l; mdst[mn] = adst[an]; mval[mn] = v; mn++; }
                 else adst[an] = d++;
                 if(k - adst[an] > maxd) maxd = k - adst[an];
                 n++; an++;
@@ -104,14 +146,111 @@ unsigned char __fastcall__ animate(unsigned char dir) {
         memfill(disp, 0, MAP_SIZE);
         for(a=0; a<an; a++) {
             pos = (asrc[a] >= adst[a] + s) ? asrc[a] - s : adst[a];
-            disp[CY(dir,aline[a],pos)][CX(dir,aline[a],pos)] = aval[a];
+            disp[CY(adir,aline[a],pos)][CX(adir,aline[a],pos)] = aval[a];
         }
         draw_disp();
-        ppu_wait_nmi();   // keep each step on the screen a little
-        ppu_wait_nmi();
-        ppu_wait_nmi();
+        waitn(3);   // keep each step on the screen a little
+    }
+    if(mn == 0) return 1;
+    // merge: 1) the card that came is put half on the card that was there (2 cards, one on the other)
+    //        2) they become one card that shines  3) the number goes up while it shines  4) normal colour
+    ox = (adir == PAD_LEFT) ? 2 : (adir == PAD_RIGHT) ? -2 : 0;
+    oy = (adir == PAD_UP) ? 2 : (adir == PAD_DOWN) ? -2 : 0;
+    for(a=0; a<mn; a++) { mx[a] = 4+CX(adir,mline[a],mdst[a])*6; my[a] = 4+CY(adir,mline[a],mdst[a])*6; }
+    az = 0;
+    memcpy(at, BKG1+960, 64);
+    for(a=0; a<mn; a++) {
+        buf_card(mx[a]+ox, my[a]+oy, mval[a]);
+        if(ox > 0) { buf_block((mx[a]+4)>>1, my[a]>>1, 0); buf_block((mx[a]+4)>>1, (my[a]>>1)+1, 0); }
+        else if(ox < 0) { buf_block((mx[a]-2)>>1, my[a]>>1, 0); buf_block((mx[a]-2)>>1, (my[a]>>1)+1, 0); }
+        else if(oy > 0) { buf_block(mx[a]>>1, (my[a]+4)>>1, 0); buf_block((mx[a]>>1)+1, (my[a]+4)>>1, 0); }
+        else { buf_block(mx[a]>>1, (my[a]-2)>>1, 0); buf_block((mx[a]>>1)+1, (my[a]-2)>>1, 0); }
+        flush_cells();
+    }
+    waitn(8);
+    for(a=0; a<mn; a++) {
+        buf_card(mx[a], my[a], mval[a]);
+        if(ox > 0) { buf_block((mx[a]+4)>>1, my[a]>>1, 4); buf_block((mx[a]+4)>>1, (my[a]>>1)+1, 4); }
+        else if(ox < 0) { buf_block((mx[a]-2)>>1, my[a]>>1, 4); buf_block((mx[a]-2)>>1, (my[a]>>1)+1, 4); }
+        else if(oy > 0) { buf_block(mx[a]>>1, (my[a]+4)>>1, 4); buf_block((mx[a]>>1)+1, (my[a]+4)>>1, 4); }
+        else { buf_block(mx[a]>>1, (my[a]-2)>>1, 4); buf_block((mx[a]>>1)+1, (my[a]-2)>>1, 4); }
+        if(ox > 0) buf_bkg(mx[a]+4, my[a], 2, 4);
+        else if(ox < 0) buf_bkg(mx[a]-2, my[a], 2, 4);
+        else if(oy > 0) buf_bkg(mx[a], my[a]+4, 4, 2);
+        else buf_bkg(mx[a], my[a]-2, 4, 2);
+        flush_cells();
+    }
+    for(a=0; a<mn; a++) buf_glow(mx[a], my[a], 3);
+    flush_cells();
+    waitn(6);
+    for(a=0; a<mn; a++) {
+        buf_card(mx[a], my[a], mval[a]+1);
+        if(a & 1) flush_cells();
+    }
+    if(az) flush_cells();
+    waitn(8);
+    for(a=0; a<mn; a++) buf_glow(mx[a], my[a], 0);
+    flush_cells();
+    for(a=0; a<mn; a++) {
+        k = CY(adir,mline[a],mdst[a]); v = CX(adir,mline[a],mdst[a]);
+        disp[k][v] = scr[k][v] = mval[a]+1;
     }
     return 1;
+}
+
+// the new card comes in from outside the board, from the side the cards moved away from.
+// The cells on that side of it are empty (the cards were pushed to the other side), so it passes over nothing
+void __fastcall__ buf_clip(signed char tx, signed char ty, unsigned char val, unsigned char bkg) {
+    static unsigned char r, c0, c1, c, sprite;
+    static signed char y;
+    sprite = val<<2;
+    if(val > 7) sprite += 0xA0;
+    else if(val > 3) sprite += 0x70;
+    else sprite += 0x40;
+    c0 = tx < 0 ? -tx : 0;
+    c1 = tx > 28 ? 32 - tx : 4;
+    for(r=0; r<4; r++, sprite += 0x10) {
+        y = ty + r;
+        if(y < 0 || y > 29) continue;
+        addr = NTADR_C(tx + c0, y);
+        abuf[az++] = MSB(addr)|NT_UPD_HORZ;
+        abuf[az++] = LSB(addr);
+        abuf[az++] = c1 - c0;
+        for(c=c0; c<c1; c++) abuf[az++] = bkg ? BKG1[(y<<5) + tx + c] : sprite + c;
+    }
+}
+
+void __fastcall__ enter_anim(void) {
+    static unsigned char y, x, k, p, v;
+    static signed char tx, ty, px, py, cy, cx;
+    for(y=0; y<MAP_H; y++)
+        for(x=0; x<MAP_W; x++)
+            if(MAP_VAL(map[y][x]) && !disp[y][x]) goto found;
+    return;
+found:
+    v = MAP_VAL(map[y][x]);
+    k = (adir==PAD_LEFT) ? x : (adir==PAD_RIGHT) ? 3-x : (adir==PAD_UP) ? y : 3-y;
+    px = 0; py = 0;
+    for(p=4; ; p--) {
+        // cell of position p on this line (p = 4 is just outside the board)
+        if(adir==PAD_LEFT) { cy = y; cx = p; }
+        else if(adir==PAD_RIGHT) { cy = y; cx = 3 - p; }
+        else if(adir==PAD_UP) { cy = p; cx = x; }
+        else { cy = 3 - p; cx = x; }
+        tx = 4 + cx*6; ty = 4 + cy*6;
+        az = 0;
+        buf_clip(tx, ty, v, 0);
+        if(p < 4) {
+            if(p == 3) buf_clip(px, py, 0, 1);       // put the outside back
+            else buf_card(px, py, 0);                // empty cell
+        }
+        flush_cells();
+        waitn(2);
+        px = tx; py = ty;
+        if(p == k) break;
+    }
+    disp[y][x] = scr[y][x] = v;
+    prev_map[y][x] = map[y][x];
 }
 
 // slide, then the real move. The screen now shows disp, so the main loop redraws from there
@@ -138,6 +277,16 @@ try:
     m1 = re.search(r'BKG1\[1024\] = \{(.*?)\};', src, re.S)
     bkg1 = [int(x, 16) for x in re.findall(r'0x[0-9a-fA-F]+', m1.group(1))]
     for r in CLEAR_ROWS: bkg0[r * 32:r * 32 + 32] = [0] * 32
+    # 盤の 外 (16x16 の ブロックの 列 0・14・15、行 0・14) は パレット 0 に する: 外から 入る 新しい カードに 色が つく。
+    # そこは 何も 描いて いない ので 見た目は 変わらない
+    for by in range(15):
+        for bx in range(16):
+            if bx in (0, 14, 15) or by in (0, 14):
+                i, sh = 960 + (by >> 1) * 8 + (bx >> 1), ((by & 1) << 2) | ((bx & 1) << 1)
+                bkg1[i] &= ~(3 << sh) & 255
+    body1 = ',\n    '.join(','.join('0x%02x' % x for x in bkg1[i:i + 32]) for i in range(0, 1024, 32))
+    src = src[:m1.start(1)] + '\n    ' + body1 + '\n' + src[m1.end(1):]
+    m = re.search(r'(BKG0\[1024\] = \{)(.*?)(\};)', src, re.S)
 
     # 背景が 使う タイル (文の 行を 消した あと) と、ます目の 数字の タイル
     used = set(bkg0[:960]) | set(bkg1[:960])
@@ -164,6 +313,10 @@ try:
         assert src.count('"' + en + '"') == 1 and len(ja) <= 21
         src = src.replace('"' + en + '"', '"' + ''.join('\\x%02x' % (tile[ch] + 0x20) for ch in ja) + '"')
 
+    # 背景の パレット 3 (元は 使って いない) を 白に: 合わさる ときに カードが 光る 色
+    o = '0x0E,0x1D,0x2D,0x3D,0x0E,COL_1,COL_2,COL_3,0x0E,COL_1,COL_2,COL_3,'
+    assert src.count(o) == 1
+    src = src.replace(o, '0x0E,0x1D,0x2D,0x3D,0x0E,COL_1,COL_2,COL_3,0x0E,0x30,0x30,0x30,')
     # 背景は 後ろ半分の CHR
     o = 'pal_all(PALETTE);'
     assert src.count(o) == 1
@@ -177,6 +330,9 @@ try:
         o = 'has_changed = move(PAD_%s);' % d
         assert src.count(o) == 1
         src = src.replace(o, 'has_changed = move_anim(PAD_%s);' % d)
+    o = 'if(has_changed) add_cell();'
+    assert src.count(o) == 1
+    src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); }')
 
     open(os.path.join(work, '2048.c'), 'w', encoding='latin-1').write(src)
     open(os.path.join(work, '2048.chr'), 'wb').write(chr_)
@@ -190,6 +346,7 @@ try:
     b = lambda *a: subprocess.run(a, cwd=work, check=True)
     b(CC65 + '/bin/cc65', '-Oi', '--add-source', '-t', 'nes', '2048.c', '-o', '2048.s')
     b(CC65 + '/bin/ca65', 'crt0.s', '-o', 'crt0.o')
+    if os.environ.get('DUMP'): shutil.copy(os.path.join(work, '2048.s'), os.environ['DUMP'])
     b(CC65 + '/bin/ca65', '2048.s', '-o', '2048.o')
     b(CC65 + '/bin/ld65', '-C', '2048.cfg', '-o', OUT, 'crt0.o', '2048.o', CC65 + '/lib/nes.lib')
     print(OUT, os.path.getsize(OUT), 'bytes,', len(chars), 'かな')
