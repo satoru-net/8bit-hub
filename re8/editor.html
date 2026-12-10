@@ -148,6 +148,7 @@ on(enterFrame) {
         <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
         <li><b>となりの シーン</b> (シーンの 列の 下): キーで 動く キャラが 画面の はしに 行くと、その シーンに 切りかわります。キャラの 変数は そのまま です</li>
         <li><code>this.ground</code>: 地面に 立って いれば 1。<code>this.vy</code>: 上下の 速さ (16 で 1 ドット、マイナスが 上)。たとえば 敵を ふんで はねる: <code>this.vy = -64;</code></li>
+        <li><code>count("コイン")</code>: その キャラが 今 いくつ いるか。<code>nextScene()</code>: 次の シーンへ (さいごの 次は 1 番め)。見本の「カギドア」は コインが 0 に なると ひらきます</li>
         <li><code>isWall(x, y)</code>: その 場所 (ドット) が かべなら 1</li>
         <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
         <li><b>曲</b>: 上の「♪ 作曲」で 作って、シーンの 列の 下の「♪」で えらぶと、その シーンで ずっと 鳴ります。スクリプトからは <code>playSong("曲1")</code> と <code>stopSong()</code></li>
@@ -214,7 +215,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=3a810129"></script>
-<script src="nge.js?v=c33e0eff"></script>
+<script src="nge.js?v=6eeaa58b"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);

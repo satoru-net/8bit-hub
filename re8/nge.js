@@ -60,6 +60,8 @@
       s = s.replace(/\bspawn\s*\(\s*(["'])([^"']*)\1/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_spawn(' + symId[n]; });
       s = s.replace(/\bplaySong\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in songId)) bad(at, '「' + n + '」と いう 曲は ありません'); return 'Q_song(' + songId[n] + ')'; });
       s = s.replace(/\bstopSong\s*\(\s*\)/g, 'Q_song(0)');
+      s = s.replace(/\bcount\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_cnt(' + symId[n] + ')'; });
+      s = s.replace(/\bnextScene\s*\(\s*\)/g, '(Q_next = (Q_scene + 1) % ' + scenes.length + ')');
       s = s.replace(/\bgotoScene\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_next = ' + sceneId[n] + ')'; });
       s = s.replace(/\b(this|other)\s*\.\s*([A-Za-z_]\w*)(\s*\()?/g, (m0, who, k, call, at) => {
         if (who === 'this' && !self) bad(at, 'ここでは this は 使えません (キャラの スクリプトの 中だけ)');
@@ -131,6 +133,7 @@ function Q_spawn(s, x, y) {
   return -1;
 }
 function Q_rm(i) { IS[i] = 0; return 0; }
+function Q_cnt(s) { let n = 0; for (let j = 0; j < Q_top; j++) if (IS[j] === s) n++; return n; }
 function Q_gs(i, pl, f) { IF[i] = f - 1; IT[i] = 0; IPL[i] = pl; return 0; }
 function Q_pl(i, pl) { IPL[i] = pl; return 0; }
 function Q_hit(i, s) {
@@ -144,6 +147,7 @@ function isWall(x, y) {
   if (x < 0) return 0; if (x > 255) return 0; if (y < 0) return 0; if (y > 239) return 0;
   Q_a = x >> 3; return (SOL[((y >> 3) << 1) + (Q_a >> 4)] & BIT[Q_a & 15]) !== 0 ? 1 : 0;
 }
+function Q_tp(x, y, t) { tile.put(x, y, t); Q_a = (y << 1) + (x >> 4); SOL[Q_a] = SOL[Q_a] | BIT[x & 15]; return 0; }
 function Q_solid(x0, x1, y0, y1) {
   if (x0 < 0) return 2; if (x1 > 255) return 2; if (y0 < 8) return 2; if (y1 > 231) return 2;
   x0 = x0 >> 3; x1 = x1 >> 3; y0 = y0 >> 3; y1 = y1 >> 3;
@@ -221,13 +225,21 @@ function Q_enter() {
     scenes.forEach((sc, k) => {
       add('function Q_scene' + k + '() {');
       const m = (sc.map || []).map(chrOf);
-      if (PH) { const sol = new Array(60).fill(0);
-        for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = (m[y * 32 + x] | 0) & 255; if (t && p.tiles[t - 1] && p.tiles[t - 1].wall) sol[y * 2 + (x >> 4)] |= 1 << (x & 15); }
-        sol.forEach((v, j) => { if (v) add('  SOL[' + j + '] = ' + v + ';'); }); }
-      for (let y = 0; y < 30; y++) { let x = 0;
-        while (x < 32) { const t = m[y * 32 + x] | 0; if (!t) { x++; continue; } let e = x; while (e < 32 && (m[y * 32 + e] | 0) === t) e++;
-          if (e - x > 2) add('  for (let x = ' + x + '; x < ' + e + '; x++) tile.put(x, ' + y + ', ' + t + ');'); else for (let q = x; q < e; q++) add('  tile.put(' + q + ', ' + y + ', ' + t + ');');
-          x = e; } }
+      // かべの 表 (SOL) は、かべの タイルを かく ときに Q_tp が つける
+      const wl = (sc.map || []).map(v => { const t = (v | 0) & 255; return t && p.tiles[t - 1] && p.tiles[t - 1].wall ? 1 : 0; });
+      const put = (x, y, t, k) => PH && wl[k] ? 'Q_tp(' + x + ', ' + y + ', ' + t + ')' : 'tile.put(' + x + ', ' + y + ', ' + t + ')';
+      // 同じ タイルの 四角を まとめて ループで かく (プログラムを 小さく する)
+      const done = new Array(960).fill(false);
+      for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = m[y * 32 + x]; if (!t || done[y * 32 + x]) continue;
+        const same = k => m[k] === t && wl[k] === wl[y * 32 + x] && !done[k];
+        let w = 1; while (x + w < 32 && same(y * 32 + x + w)) w++;
+        let h = 1; while (y + h < 30) { let ok = true; for (let q = 0; q < w; q++) if (!same((y + h) * 32 + x + q)) { ok = false; break; } if (!ok) break; h++; }
+        for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) done[(y + r) * 32 + x + q] = true;
+        const k = y * 32 + x;
+        if (w === 1 && h === 1) add('  ' + put(x, y, t, k) + ';');
+        else if (h === 1) add('  for (let x = ' + x + '; x < ' + (x + w) + '; x++) ' + put('x', y, t, k) + ';');
+        else if (w === 1) add('  for (let y = ' + y + '; y < ' + (y + h) + '; y++) ' + put(x, 'y', t, k) + ';');
+        else add('  for (let y = ' + y + '; y < ' + (y + h) + '; y++) for (let x = ' + x + '; x < ' + (x + w) + '; x++) ' + put('x', 'y', t, k) + ';'); }
       (sc.objs || []).forEach(o => { if (syms[o.s]) add('  Q_spawn(' + (o.s + 1) + ', ' + (o.x | 0) + ', ' + (o.y | 0) + ');'); });
       const w = 'シーン「' + sc.name + '」';
       if (sc.bgm === '-') add('  Q_song(0);'); else if (sc.bgm && songId[sc.bgm]) add('  Q_song(' + songId[sc.bgm] + ');');
@@ -314,6 +326,11 @@ while (true) {
     const coin1 = g(["00011000","00122100","00133100","00133100","00133100","00133100","00122100","00011000"]);
     const ghost = g(["0000011111100000","0001111111111000","0011111111111100","0111111111111110","0113311111331110","0113311111331110","1111111111111111","1111111111111111",
       "1111122222211111","1111111111111111","1111111111111111","1111111111111111","1111111111111111","1101110110111011","1000100100010001","0000000000000000"]);
+    // ドア: 1 コマめ しまって いる、2 コマめ あいて いる
+    const door0 = g(["0002222222222000","0022222222222200","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0221222222221220",
+      "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"]);
+    const door1 = g(["0002222222222000","0022222222222200","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220",
+      "0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0222222222222220"]);
     const block = g(["33333332","31111112","31111112","31111112","31111112","31111112","31111112","22222222"]);
     const grass = g(["11111111","11111111","22122212","22222222","22222222","22222222","22222222","22222222"]);
     const map = new Array(960).fill(0);
@@ -321,6 +338,11 @@ while (true) {
     for (let y = 3; y < 28; y++) { map[y * 32] = 1; map[y * 32 + 31] = 1; }
     for (let x = 8; x < 14; x++) map[12 * 32 + x] = 1;
     for (let x = 18; x < 24; x++) map[19 * 32 + x] = 1;
+    // ステージ2: 階段の ような 足場
+    const map2 = new Array(960).fill(0);
+    for (let x = 0; x < 32; x++) { map2[3 * 32 + x] = 1; map2[27 * 32 + x] = 2; map2[28 * 32 + x] = 2; }
+    for (let y = 3; y < 28; y++) { map2[y * 32] = 1; map2[y * 32 + 31] = 1; }
+    for (const [x0, x1, y] of [[4, 9, 22], [11, 16, 17], [18, 23, 12], [24, 29, 20], [6, 11, 9]]) for (let x = x0; x < x1; x++) map2[y * 32 + x] = 1;
     const tmap = new Array(960).fill(0);
     for (let x = 0; x < 32; x++) { tmap[27 * 32 + x] = 2; tmap[28 * 32 + x] = 2; }
     return {
@@ -343,6 +365,32 @@ on(enterFrame) {
   }
 }` },
         { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
+        { name: 'ドア', size: 16, pal: 1, anim: 0, frames: [door0, door1], script:
+`// さわると 次の シーンへ (いつでも あいて いる ドア)
+on(load) {
+  this.gotoAndStop(2);
+}
+on(enterFrame) {
+  if (this.hitTest("ネコ")) {
+    beep(300);
+    nextScene();
+  }
+}` },
+        { name: 'カギドア', size: 16, pal: 1, anim: 0, frames: [door0, door1], script:
+`// コインを ぜんぶ とると ひらく ドア
+on(load) {
+  this.gotoAndStop(1);
+  this.open = 0;
+}
+on(enterFrame) {
+  if (this.open == 0 && count("コイン") == 0) {
+    this.open = 1;
+    this.gotoAndStop(2);
+    print(9, 2, "ドアが ひらいた!");
+    beep(150);
+  }
+  if (this.open == 1 && this.hitTest("ネコ")) nextScene();
+}` },
         { name: 'オバケ', size: 16, pal: 2, anim: 0, frames: [ghost], script:
 `on(load) {
   this.vx = 1;
@@ -363,11 +411,29 @@ on(enterFrame) {
 on(enterFrame) {
   if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("ステージ1");
 }` },
-        { name: 'ステージ1', bgm: 'テーマ', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 2, x: 150, y: 80 }], script:
+        { name: 'ステージ1', bgm: 'テーマ', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 4, x: 150, y: 80 }, { s: 2, x: 216, y: 200 }], script:
 `on(load) {
   score = 0;
   print(2, 1, "コイン");
   print(8, 1, score);
+}` },
+        { name: 'ステージ2', bgm: 'テーマ', map: map2, objs: [{ s: 0, x: 16, y: 200 }, { s: 1, x: 52, y: 160 }, { s: 1, x: 108, y: 120 }, { s: 1, x: 164, y: 80 }, { s: 1, x: 212, y: 140 }, { s: 1, x: 68, y: 56 },
+          { s: 4, x: 120, y: 60 }, { s: 4, x: 200, y: 170 }, { s: 3, x: 216, y: 144 }], script:
+`on(load) {
+  print(2, 1, "コイン");
+  print(8, 1, score);
+  print(16, 1, "ぜんぶ とると ドアが ひらく");
+}` },
+        { name: 'クリア', bgm: '-', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
+`on(load) {
+  print(12, 10, "クリア!");
+  print(9, 13, "コイン");
+  print(16, 13, score);
+  print(6, 17, "A ボタンで タイトルへ");
+  beep(200);
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("タイトル");
 }` }],
       songs: [theme()],
       global: `// ゲーム全体の 変数と 関数
