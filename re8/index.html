@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '902451';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '902726';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -793,7 +793,7 @@ const ask = (msg, yes) => new Promise(ok => { const tt = x => (window.T ? T(x) :
   addEventListener('keydown', key, true); w.querySelector('.no').onclick = () => end(false); w.querySelector('.yes').onclick = () => end(true);
   w.onclick = e => { if (e.target === w) end(false); };
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); w.querySelector('.no').focus(); });
-$('go').onclick = async () => { if (LAB.started) { if (await ask('ゲームを リセット しますか?\nいまの とちゅうの ようすは 消えます。', '↺ リセット')) reset(); return; } curRom ? runRom(curRom[0], curRom[1]) : start(); };
+$('go').onclick = async () => { if (LAB.started) { if (await ask('ゲームを リセット しますか?\nいまの とちゅうの ようすは 消えます。', '↺ リセット')) { reset(); audio(); curRom ? runRom(curRom[0], curRom[1]) : start(); } return; }   /* リセットしたら 止めずに すぐ 最初から (2026-12-10) */ curRom ? runRom(curRom[0], curRom[1]) : start(); };
 if (!ROMIO) { document.querySelectorAll('#menu .mh:not(.mh2), #menu button[data-rom=""], #menu button[data-rom="~cart"]').forEach(x => x.remove()); $('menub').hidden = false; }
 const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
