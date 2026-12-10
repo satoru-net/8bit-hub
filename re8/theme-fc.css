@@ -444,3 +444,18 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 html.fc.scr-old #cv { border: 14px solid #1b1a18; border-radius: 14px; box-shadow: 0 0 0 3px #3a3733, 0 8px 18px #0005; }
 @media (max-width: 600px) { html.fc.scr-old:not(.lab-full) #cv { width: 100%; margin-left: 0; margin-right: 0; } }
 html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }
+/* スマホ 縦: 上に ゲーム画面、その すぐ 下に 操作の 帯 (BASIC-HUB の 作品ページと 同じ 並び。2026-12-10) */
+@media (max-width: 600px) {
+  body.t-play:not(.nogame) #player { display: flex; flex-direction: column; }
+  body.t-play:not(.nogame) #player > * { order: 5; }
+  body.t-play:not(.nogame) #player > #mktabs, body.t-play:not(.nogame) #player > #gtitle { order: 0; }
+  body.t-play:not(.nogame) #player > #gtitle { margin-bottom: 6px; }
+  body.t-play:not(.nogame) #player > #cv { order: 1; margin-bottom: 0; }
+  body.t-play:not(.nogame) #player > .bar { order: 2; margin: 0 0 10px; padding: 8px 10px; background: #1b1a18; border-radius: 0 0 12px 12px; box-shadow: 0 6px 14px #0003; }
+  body.t-play:not(.nogame) #player > #pad { order: 3; }
+  html.fc.scr-old body.t-play:not(.nogame) #cv { border-bottom-width: 6px; border-radius: 14px 14px 0 0; box-shadow: 0 0 0 3px #3a3733; }
+  html.fc.scr-old body.t-play:not(.nogame) #player > .bar { box-shadow: 0 0 0 3px #3a3733, 0 8px 18px #0005; clip-path: inset(0 -4px -30px -4px); }
+  html.fc:not(.scr-old) body.t-play:not(.nogame) #player > .bar { margin-left: -12px; margin-right: -12px; border-radius: 0; }
+  body.t-play:not(.nogame) #player > .bar #go { margin-right: auto; }
+  body.t-play:not(.nogame) #player > .bar #full, body.t-play:not(.nogame) #player > .bar #favb, body.t-play:not(.nogame) #player > .bar #menub, body.t-play:not(.nogame) #player > .bar #lock { box-shadow: none !important; }
+}
