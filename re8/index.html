@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=d2da7982">
+<link rel="stylesheet" href="/theme-fc.css?v=875a46f1">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '867557';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '867666';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -838,7 +838,7 @@ const dupHidden = x => { if (!x.dataset.rom) return false; const id = gameId(x.d
   if (!document.querySelector('#games > button[data-rom$="/' + other + '.nes"]')) return false; return window.LANG === 'en' ? ja : !ja; };
 // ジャンルは 5 つに まとめる (2026-12-10): シューティング・ヘビ/ブロックくずし → アクション、ボードゲーム → パズル・ボード。日本語版・サンプル・改造版は タグ
 const G5 = { 1: '0', 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja)\.nes$/;
-const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1'; });
+const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; const sp = x.querySelector(':scope > span'); if (sp && !sp.querySelector('.gi')) sp.insertAdjacentHTML('afterbegin', '<i class="gi" aria-hidden="true"></i>'); if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1'; });
 // さがす: 題名・作者・説明 (遊び方の goal) に ふくまれて いれば 出す。かな/カナ・大文字/小文字は 同じ あつかい
 const fold = v => (v || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
 const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 'undefined' ? HOWTO : {})[gameId(x.dataset.rom || '')] || {}; return x._q = fold([x.textContent, h.by, h.goal, h.lic, window.T ? T(h.goal || '') : ''].join(' ')); };
@@ -1346,6 +1346,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=edfb140f"></script>
+<script src="hub.js?v=822692f2"></script>
 </body>
 </html>
