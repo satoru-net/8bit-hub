@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '879109';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '879150';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -883,14 +883,14 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
       return '<table class="mstaff"><caption>' + esc(T2('詳細')) + '</caption>' + (d.orig && window.LANG !== 'en' ? L('原題', esc(d.orig.replace(/ \([^()]*\)$/, ''))) : '') + L('作者', byLink(d.by)) + L('ライセンス', esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
         (d.commission ? L('ゲーム制作の ご依頼', '<a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a>') : '') +
         (d.modsrc ? L(isJa ? '翻訳版 ソース' : '改造した ソース', '<a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + esc(T2('見る')) + '</a>') : '') +
-        '</table>' + (d.cr || d.mod ? '<p class="s">' + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') + (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '</p>' : ''); })() : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); manMini(box); box.hidden = false; };
-// 説明書は 右上の × で 小さく (表紙だけ) できる。もう いちど 押すと ひらく。えらんだ 形は おぼえて おく
-function manMini(box) { const c = box.querySelector('.mcover'); if (!c) return; const K = 're8-man-mini', tt = x => (window.T ? T(x) : x);
+        '</table>' + (d.cr || d.mod ? '<p class="s">' + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') + (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '</p>' : ''); })() : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); manMini(box, b); box.hidden = false; };
+// 説明書は 右上の × で 小さく (表紙だけ) できる。もう いちど 押すと ひらく。えらんだ 形は ゲームごとに おぼえて おく
+function manMini(box, b) { const c = box.querySelector('.mcover'); if (!c) return; const K = 're8-man-mini:' + (b && b.dataset.rom ? gameId(b.dataset.rom) : '?'), tt = x => (window.T ? T(x) : x);
   const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mmin'; c.appendChild(bt);
   const set = m => { box.classList.toggle('mini', m); bt.textContent = m ? '＋' : '×'; bt.title = tt(m ? '説明書を ひらく' : '説明書を 小さく する'); bt.setAttribute('aria-label', bt.title); bt.setAttribute('aria-expanded', String(!m)); };
   let m = false; try { m = localStorage.getItem(K) === '1'; } catch (_) {} set(m);
   // スライドで ちぢむ・のびる (高さを 動かす)
-  bt.onclick = () => { m = !box.classList.contains('mini'); try { localStorage.setItem(K, m ? '1' : '0'); } catch (_) {}
+  bt.onclick = () => { m = !box.classList.contains('mini'); try { if (m) localStorage.setItem(K, '1'); else localStorage.removeItem(K); } catch (_) {}
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate) { set(m); return; }
     const h0 = box.offsetHeight; set(m); const h1 = box.offsetHeight;
     if (!m) { box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
