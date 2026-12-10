@@ -22,7 +22,7 @@
     const ln = (code, name) => `<button type="button" data-lang="${code}" aria-pressed="${L === code}">${name}</button>`;
     d.innerHTML = `<div class="sd-bg"></div><nav class="sd" aria-label="${J ? 'メニュー' : 'Menu'}"><button type="button" class="sd-x" aria-label="${J ? '閉じる' : 'Close'}">×</button>` +
       `<h3>${J ? '言語' : 'Language'}</h3><div class="sd-lang">${ln('ja', '日本語')}${ln('en', 'English')}</div>` +
-      `<h3>${J ? 'マイ リスト' : 'My lists'}</h3><a href="/?g=fav" data-go="fav">★ ${J ? 'お気に入り' : 'Favorites'}</a><a href="/?g=hist" data-go="hist">▶ ${J ? 'プレイ履歴' : 'History'}</a>` +
+      `<h3>${J ? 'マイ リスト' : 'My lists'}</h3><a href="/?g=fav" data-go="fav">★ ${J ? 'お気に入り' : 'Favorites'}</a><a href="/?g=hist" data-go="hist">▶ ${J ? 'プレイした ゲーム' : 'Played'}</a>` +
       `<h3>${J ? 'メニュー' : 'Menu'}</h3><a href="/">${J ? '遊ぶ' : 'Play'}</a><a href="/#learn">${J ? '入門' : 'Learn'}</a><a href="/#make">${J ? '作る' : 'Make'}</a>` +
       `<a href="/credits.html">${J ? 'クレジット' : 'Credits'}</a><a href="https://git.satoru.net/emu-bit8-game/source/">${J ? 'ソース' : 'Source'}</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a></nav>`;
     document.body.appendChild(d);   // iPhone の Safari は スクロールする 箱の 中の fixed を 切るので body に 置く
