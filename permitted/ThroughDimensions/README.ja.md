@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の アクションパズル **Through Dimensions** に、かなの 日本語を 足した 版です。
 
@@ -19,7 +19,7 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 
 - [https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478](https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478) (日本語版などを 作る ときに 使った 版、2026-12-09)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/potatolain/through-dimensions original
@@ -31,11 +31,11 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
 | `original/throughdim.nes` (ここには ありません) | 元の ROM (作者が 送って くれた もの。8BIT-HUB で 使って いる もの と 同じ) |
 | `ja/throughdim_ja.nes` | 日本語版の ROM |
-| `ja/throughdim_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/throughdim_ja.py`](ja/throughdim_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -82,5 +82,5 @@ python3 ja/throughdim_ja.py ja/throughdim_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
