@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '874590';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '874664';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -845,7 +845,7 @@ const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST:
     const ts = k.split(/・|, | か | or /), cs = ts.map(cls); if (cs.some(c => !c)) { ex.push(p); return; }
     ts.forEach((t, j) => { const dir = cs[j] === 'dp' ? t.replace(/^(十字キー(の)?|D-pad)\s*/, '') : '';
       if (cs[j] === 'dp' && !dir && /^(動く|うごく|移動|移動する|歩く|あるく|Move|move|Walk|walk|Move around)$/.test(v)) { m.dpq = 1; return; }   // 「十字キー: 動く」は あたりまえ なので 書かない
-      m[cs[j]].push((dir && ts.length === 1 ? dir + ': ' : '') + v); }); });
+      m[cs[j]].push((dir ? dir + ': ' : '') + v); }); });
   const any = m.dpq || ['dp', 'A', 'B', 'SE', 'ST'].some(q => m[q].length), xl = ex.length ? '<ul class="kx">' + ex.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
   if (!any) return xl;
   // スマホ: 図の 文字が 小さく なるので、ボタンに 番号を つけて、説明は 図の 下に ならべる
