@@ -144,6 +144,7 @@ on(enterFrame) {
         <li><code>this.ground</code>: 地面に 立って いれば 1。<code>this.vy</code>: 上下の 速さ (16 で 1 ドット、マイナスが 上)。たとえば 敵を ふんで はねる: <code>this.vy = -64;</code></li>
         <li><code>isWall(x, y)</code>: その 場所 (ドット) が かべなら 1</li>
         <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
+        <li><code>bgm("T150L8O5 [CDEF GABC]0")</code>: 曲。<code>[ ]0</code> で かこむと ずっと くりかえします (<code>[ ]3</code> なら 3 回)</li>
         <li>そのほか <code>print</code> <code>beep</code> <code>bgm</code> <code>rnd</code> など、<a href="/#make" target="_blank">作る</a> の 命令が ぜんぶ 使えます。数は 整数だけ です</li>
       </ul>
     </details>
@@ -195,7 +196,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=46eb098c"></script>
-<script src="nge.js?v=013ac044"></script>
+<script src="nge.js?v=21e72b86"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -232,6 +233,7 @@ const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (
 const OLDCAT = 'on(load) {\n  this.speed = 2;\n}\non(enterFrame) {\n  if (Key.isDown(Key.LEFT)) { this.x -= this.speed; this.flip = 1; }\n  if (Key.isDown(Key.RIGHT)) { this.x += this.speed; this.flip = 0; }\n  if (Key.isDown(Key.UP)) this.y -= this.speed;\n  if (Key.isDown(Key.DOWN)) this.y += this.speed;\n  this.x = Math.max(8, Math.min(232, this.x));\n  this.y = Math.max(32, Math.min(200, this.y));\n';
 function migrate(j) { const nw = NGE.sample();
   for (const sy of j.syms || []) if ((sy.script || '').replace(/^onClipEvent\(/gm, 'on(').startsWith(OLDCAT)) { sy.script = nw.syms[0].script; if (!sy.move) { sy.move = 1; sy.speed = 2; } }
+  for (const sc of j.scenes || []) if (sc.script) sc.script = sc.script.replace('bgm("T150L8O5 CEGE CEGE DFAF DFAF", "T150L4O3 C G D A");', 'bgm("T150L8O5 [CEGE CEGE DFAF DFAF]0", "T150L2O3 [C C D D]0");');
   for (const t of j.tiles || []) { const n = nw.tiles.find(x => x.px === t.px); if (n && !('wall' in t)) t.wall = true; }
   return j; }
 // 保存と もどす (Ctrl+Z)・やり直す (Ctrl+Y / Ctrl+Shift+Z)。続けて した 変更は 1 回分に まとめる
