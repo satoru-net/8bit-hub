@@ -392,3 +392,4 @@ html.fc #slots #slotx { background: #2b2520; color: #f4eedd; border-color: #2b25
 html.fc #smsg, html.fc #resume { background: #fbf7ec; color: #2b2520; border: 2px solid #2b2520; box-shadow: 0 4px 0 #2b2520, 0 10px 24px rgba(0,0,0,.3); }
 html.fc #resume button { background: #fffdf6; color: #2b2520; border: 2px solid #2b2520; border-radius: 999px; }
 html.fc #resume #resb { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
+html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space: nowrap; }
