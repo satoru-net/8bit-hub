@@ -20,11 +20,29 @@
   .osg { columns: 2 280px; column-gap: 24px; padding: 0; margin: 10px 0; list-style: none; font-size: 13.5px; } .osg li { break-inside: avoid; margin: 0 0 4px; }
   .osg small { color: #6d6252; font-size: 11.5px; }
   [lang=ja] .en, [lang=en] .ja { display: none; }
+html #langb.sideb, .mast #acct #langb.sideb { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 38px; height: 34px; padding: 0 9px; border-radius: 8px; box-sizing: border-box; cursor: pointer; }
+#langb.sideb span { display: block; height: 2.5px; border-radius: 2px; background: currentColor; }
+#sidenav[hidden] { display: none; }
+#sidenav .sd-bg { position: fixed; inset: 0; z-index: 1000; background: #0007; }
+#sidenav .sd { position: fixed; z-index: 1001; top: 0; right: 0; bottom: 0; width: min(280px, 82vw); overflow: auto; background: #f4eedd; color: #2b2520; padding: 16px 18px 24px; box-sizing: border-box; box-shadow: -6px 0 20px #0005; border-left: 4px solid #8c1d1d; animation: sdin .18s ease-out; }
+@keyframes sdin { from { transform: translateX(100%); } }
+#sidenav .sd-x { position: absolute; right: 10px; top: 8px; width: 36px; height: 36px; border: 0; background: none; color: #8c1d1d; font-size: 26px; line-height: 1; cursor: pointer; }
+#sidenav h3 { margin: 22px 0 8px; font-size: 12px; color: #8c1d1d; letter-spacing: .05em; }
+#sidenav h3:first-of-type { margin-top: 30px; }
+#sidenav .sd-lang { display: flex; gap: 6px; }
+#sidenav .sd-lang button { flex: 1; padding: 9px 0; border-radius: 8px; border: 1.5px solid #8c1d1d; background: #fffdf6; color: #8c1d1d; font: 700 14px system-ui, sans-serif; cursor: pointer; }
+#sidenav .sd-lang button[aria-pressed=true] { background: #8c1d1d; color: #f4eedd; }
+#sidenav .sd a { display: block; padding: 10px 4px; border-bottom: 1px solid #d8ccae; color: #2b2520; text-decoration: none; font-weight: 700; }
+#sidenav .sd a:hover { color: #8c1d1d; }
+html.sd-open, html.sd-open body { overflow: hidden; }
+#sidenav .sd a small { display: block; font-weight: 400; font-size: 12px; color: #6a6052; }
+  .mast #langb.sideb { color: #f4eedd; background: #6e1515; border: 1.5px solid #e8d9a8; margin-left: 8px; }
+  .topback { display: inline-block; margin: 12px 0 0; font-size: 13px; }
 </style>
 <script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || 'en'; } catch (_) {}</script>
 </head>
 <body>
-<header><div class="in"><a class="logo" href="/">8BIT<b>-HUB</b></a><button id="lang" type="button"></button></div></header>
+<header><div class="in mast"><a class="logo" href="/">8BIT<b>-HUB</b></a><span style="display:flex;align-items:center"><button id="lang" type="button"></button></span></div></header>
 <main>
 <h1><span class="en">Credits</span><span class="ja">クレジット</span></h1>
 <p class="en">8BIT-HUB is a place to play and make games on RE-8, an 8-bit game console that runs in your browser.</p>
@@ -108,5 +126,6 @@ const b = document.getElementById('lang'), L = document.documentElement.lang;
 b.textContent = L === 'en' ? '日本語' : 'English';
 b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); };
 </script>
+<script src="/lang.js"></script>
 </body>
 </html>
