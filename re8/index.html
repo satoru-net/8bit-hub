@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '900877';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '900907';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -742,7 +742,7 @@ const landFit = () => { if (!window.LAB || !LAB.setFull) return; if (LAND.matche
 (LAND.addEventListener ? LAND.addEventListener('change', landFit) : LAND.addListener(landFit));
 // 画面の 大きさ: 大きく (枠なし・はしまで) か、前の 大きさ (太い 枠つき) か。くらべる ため ≡ で 切りかえ、この 端末に おぼえる
 { const de = document.documentElement, b = $('scrb'), set = old => { de.classList.toggle('scr-old', old); b.textContent = (window.T ? T : x => x)(old ? '画面: 前の 大きさ (枠つき)' : '画面: 大きく'); b.setAttribute('aria-pressed', old); };
-  let old = false; try { old = localStorage.getItem('re8-scr') === 'old'; } catch (_) {} set(old);
+  let old = true; try { old = localStorage.getItem('re8-scr') !== 'big'; } catch (_) {} set(old);   // ふだんは 枠つき (2026-12-10 持ち主の 指示)
   b.onclick = () => { old = !old; try { localStorage.setItem('re8-scr', old ? 'old' : 'big'); } catch (_) {} set(old); if (window.LAB && LAB.fit) LAB.fit(); dispatchEvent(new Event('resize')); }; }
 // スクリーンショット: いまの ゲーム画面 (256×224) を 3 倍の PNG に して 保存。スマホは 共有 (写真に 保存 など)、パソコンは ダウンロード
 $('shotb').onclick = async () => { $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
