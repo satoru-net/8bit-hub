@@ -397,7 +397,6 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 /* お気に入りの 知らせは ☆ の 真下に ふきだしで */
 #h8toast.anch { position: fixed; bottom: auto; transform: translateY(-6px); transition: opacity .18s, transform .18s; width: max-content; max-width: min(300px, calc(100vw - 16px)); }
 #h8toast.anch.on { transform: none; }
-#h8toast.ovr::before { display: none; }   /* ゲーム画面の 上に 出す ときは 矢印なし */
 #h8toast.anch::before { content: ""; position: absolute; top: -7px; left: calc(var(--ax, 50%) - 7px); border: 7px solid transparent; border-top: 0; border-bottom-color: #e0b11c; }
 /* ≡ メニューは ふわっと 出て、さっと 消える (消える ときは すぐ) */
 #menu:not([hidden]) { animation: menuIn .24s cubic-bezier(.2,.8,.2,1); transform-origin: top right; }
