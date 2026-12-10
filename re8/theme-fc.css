@@ -408,3 +408,8 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 #gfav.gl.fscroll.ffit { padding-left: 0; margin-left: 0; overflow-x: visible; }
 #gfav.fscroll.ffit > * { flex: 0 0 calc((100% - 24px) / 4); }
 #gfav.gl.fscroll { scroll-padding-left: 4px; }   /* スナップで 4px 左に ずれない ように */
+/* 題の 下の 行: 原題は 左、ひとことは 右に (入りきらない ときは 折り返す)。縦を つめる */
+#gtitle { margin-bottom: 6px; }
+#gtitle .gm { margin-top: 2px; justify-content: space-between; gap: 4px 10px; }
+#gtitle .gm .ot { font-size: 14px; font-weight: 600; color: #6a6052; letter-spacing: .01em; }
+#gtitle .gm .gg { margin-left: auto; padding: 2px 10px; font-size: 12.5px; }
