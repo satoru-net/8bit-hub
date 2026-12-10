@@ -13,7 +13,7 @@
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
-#    モード: タイトルで 上下で えらぶ (下に「2048 そろえば」「2048 できるまで」)。EASY は 列の「2048」が そろっても クリア、HARD は 2048 の タイルだけ
+#    モード: タイトルで 上下で えらぶ (はじめは HARD) (下に「2048 そろえば」「2048 できるまで」)。EASY は 列の「2048」が そろっても クリア、HARD は 2048 の タイルだけ
 #    (HARD では リーチも 列の「2048」も 出さない)。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
@@ -137,7 +137,7 @@ void __fastcall__ arrows_hide(unsigned char spr) {
 // moves of this game and the best (fewest) moves of a clear, at the top left (sprites 192-)
 static unsigned int nmoves;
 // mode: EASY (0) = a "2048" line also clears, HARD (1) = only the 2048 tile clears
-static unsigned char hard, line_clear;
+static unsigned char hard = 1, line_clear;   // HARD is the default
 static const unsigned char TX_EASY[4] = {0x25, 0x21, 0x33, 0x39};   // font tiles = ASCII - 0x20 (1st half of CHR)
 static const unsigned char TX_HARD[4] = {0x28, 0x21, 0x32, 0x24};
 unsigned char __fastcall__ put_mode(unsigned char x, unsigned char y, unsigned char h, unsigned char pal, unsigned char spr) {
