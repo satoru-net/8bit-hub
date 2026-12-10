@@ -253,17 +253,17 @@
   // ☆ を 押した ときの 音: 8 ビットらしい 矩形波の「キラリーン」(入れた とき)。外した ときは 短く「ポッ」
   // ☆ の 動き: 入れた ときは「ピヨーン」と 跳ねて くるっと 回り、着地で つぶれて もどる。外した ときは しょんぼり 小さく
   const hop = on => { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; star.style.display = 'inline-block';
-    star.animate(on ? [
+    star.animate(on ? [   // クルクル 3 回転 (1080 度) しながら 跳ぶ
       { transform: 'translateY(0) scale(1,1) rotate(0)', easing: 'ease-out' },
-      { transform: 'translateY(2px) scale(1.25,.7) rotate(0)', offset: .1, easing: 'cubic-bezier(.2,.8,.3,1)' },
-      { transform: 'translateY(-26px) scale(.85,1.2) rotate(200deg)', offset: .42, easing: 'ease-in' },
-      { transform: 'translateY(-30px) scale(1.1,1.1) rotate(300deg)', offset: .52, easing: 'cubic-bezier(.5,0,.8,.4)' },
-      { transform: 'translateY(0) scale(1,1) rotate(360deg)', offset: .78 },
-      { transform: 'translateY(1px) scale(1.3,.7) rotate(360deg)', offset: .86 },
-      { transform: 'translateY(-3px) scale(.92,1.08) rotate(360deg)', offset: .94 },
-      { transform: 'translateY(0) scale(1,1) rotate(360deg)' } ] : [
+      { transform: 'translateY(2px) scale(1.25,.7) rotate(0)', offset: .08, easing: 'cubic-bezier(.2,.8,.3,1)' },
+      { transform: 'translateY(-30px) scale(.9,1.15) rotate(600deg)', offset: .4, easing: 'linear' },
+      { transform: 'translateY(-34px) scale(1.15,1.15) rotate(800deg)', offset: .5, easing: 'cubic-bezier(.5,0,.8,.4)' },
+      { transform: 'translateY(0) scale(1,1) rotate(1080deg)', offset: .8 },
+      { transform: 'translateY(1px) scale(1.3,.7) rotate(1080deg)', offset: .87 },
+      { transform: 'translateY(-3px) scale(.92,1.08) rotate(1080deg)', offset: .94 },
+      { transform: 'translateY(0) scale(1,1) rotate(1080deg)' } ] : [
       { transform: 'scale(1)' }, { transform: 'scale(.6) rotate(-15deg)', offset: .35 }, { transform: 'scale(1.08) rotate(8deg)', offset: .7 }, { transform: 'scale(1) rotate(0)' } ],
-      { duration: on ? 820 : 380 }); };
+      { duration: on ? 1000 : 380 }); };
   let kac = null;
   const kira = on => { try { kac = kac || new (window.AudioContext || window.webkitAudioContext)(); if (kac.state === 'suspended') kac.resume();
     const t0 = kac.currentTime + .01, out = kac.createGain(); out.gain.value = .11; out.connect(kac.destination);
