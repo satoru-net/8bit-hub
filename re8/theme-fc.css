@@ -485,3 +485,6 @@ html .dp.stick > button.on { background: linear-gradient(#ffe680, #d9a900) !impo
 .parrow { position: absolute; z-index: 51; width: 0; height: 0; border: 8px solid transparent; border-top: 0; border-bottom-color: #8c1d1d; pointer-events: none; }
 .parrow::after { content: ""; position: absolute; left: -7px; top: 1.5px; border: 7px solid transparent; border-top: 0; border-bottom-color: #f6f1e4; }
 .parrow[hidden] { display: none; }
+/* 枠なしの ときは 画面の 下の 黒い 帯も なくす (ボタンは ページの 上に そのまま 並べる)。パソコンの 細い 黒い ふちも なし (2026-12-10) */
+@media (max-width: 600px) { html.fc:not(.scr-old) body.t-play:not(.nogame) #player > .bar { background: none; box-shadow: none; margin: 8px 0 10px; padding: 0; } }
+html.fc:not(.scr-old):not(.lab-full) #cv { box-shadow: 0 6px 16px #0004; }
