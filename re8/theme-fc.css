@@ -466,3 +466,12 @@ html #gtitle > #favb { box-sizing: content-box; width: 1em; height: 1em; min-wid
 html #gtitle > #favb[aria-pressed=true] { background: none !important; color: #e0a800 !important; text-shadow: 0 1px 0 #a87d00; }
 html #gtitle > #favb:active { transform: scale(1.25); }
 html #gtitle > #favb[hidden] { display: none; }
+/* 共有の ボタンと メニュー (≡ と 同じ 見た目。2026-12-10) */
+html #player > .bar #shareb { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 40px; height: 36px; padding: 0; border-radius: 6px; border: 2px solid #b8ab90; background: #f6f1e4; color: #2b2520; box-shadow: 0 2px 0 #b8ab90; }
+body.t-make #player > .bar #shareb { display: none; }
+#sharem { position: absolute; z-index: 50; width: min(260px, calc(100vw - 16px)); background: #f6f1e4; border: 1px solid #8c1d1d; color: #2b2520; border-radius: 10px; padding: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+#sharem button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; background: none; color: inherit; font: inherit; font-weight: 400; padding: 11px 12px; border-radius: 6px; box-shadow: none; cursor: pointer; }
+#sharem button:hover, #sharem button:active { background: #e8dfca; }
+#sharem[hidden] { display: none; }
+@media (max-width: 600px) { body.t-play:not(.nogame) #player > .bar #shareb { box-shadow: none !important; } }
+html #player > .bar #shareb { order: 1; } html #player > .bar #menub { order: 2; }   /* 並びは 🔒 ⛶ 共有 ≡ */

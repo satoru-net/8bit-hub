@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=c9bfc514">
+<link rel="stylesheet" href="/theme-fc.css?v=44ed686b">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -283,7 +283,7 @@
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true">✎ 編集</button><button type="button" role="tab" data-m="run" aria-selected="false">▶ 画面</button></div>
   <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
   <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
-  <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
+  <div class="bar"><button id="go">▶ 実行</button><button id="shareb" type="button" aria-label="共有" title="共有" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V2.5M5.5 6 9 2.5 12.5 6"/><path d="M6 8.5H4v7h10v-7h-2"/></svg></button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="224" style="aspect-ratio: 256 / 224"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
   <button type="button" id="tapgo" hidden><span>▶ タップで スタート</span></button>
@@ -586,8 +586,8 @@ while (true) {
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button">📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面: 枠つき</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=c040ba60"></script>
+<div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="line">LINE で送る</button><button type="button" data-sh="shot">📷 スクショを撮る</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面: 枠つき</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
+<script src="en.js?v=88f3f18b"></script>
 <script src="lang.js?v=0be46631"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '903014';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '903241';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -745,7 +745,7 @@ const landFit = () => { if (!window.LAB || !LAB.setFull) return; if (LAND.matche
   let old = true; try { old = localStorage.getItem('re8-scr') !== 'big'; } catch (_) {} set(old);   // ふだんは 枠つき (2026-12-10 持ち主の 指示)
   b.onclick = () => { old = !old; try { localStorage.setItem('re8-scr', old ? 'old' : 'big'); } catch (_) {} set(old); if (window.LAB && LAB.fit) LAB.fit(); dispatchEvent(new Event('resize')); }; }
 // スクリーンショット: いまの ゲーム画面 (256×224) を 3 倍の PNG に して 保存。スマホは 共有 (写真に 保存 など)、パソコンは ダウンロード
-$('shotb').onclick = async () => { $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
+$('shotb').onclick = async () => { $('menu').hidden = true; $('sharem').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
   const c = $('cv'), K = 3, o = document.createElement('canvas'); o.width = c.width * K; o.height = c.height * K; const og = o.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, o.width, o.height);
   c.animate([{ filter: 'brightness(2.2)' }, { filter: 'none' }], { duration: 260, easing: 'ease-out' });   // カシャッと 光る
   const d = new Date(), z = n => String(n).padStart(2, '0'), name = fileName(romName()) + '-' + d.getFullYear() + z(d.getMonth() + 1) + z(d.getDate()) + '-' + z(d.getHours()) + z(d.getMinutes()) + z(d.getSeconds()) + '.png';
@@ -799,6 +799,17 @@ const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
 addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) menuShow(false); });
+// 共有 (BASIC-HUB と 同じ): URL の コピー・X・LINE・スクショ。≡ とは 別の ボタン (2026-12-10)
+{ const sm = $('sharem'), sb = $('shareb'), Ts = x => (window.T ? T(x) : x), say = m => window.h8toast ? h8toast(m, sb) : null;
+  const show = on => { sm.hidden = !on; sb.setAttribute('aria-expanded', on); if (on) { menuShow(false); const r = sb.getBoundingClientRect(); sm.style.top = (r.bottom + scrollY + 4) + 'px'; sm.style.left = Math.max(8, Math.min(r.right + scrollX - sm.offsetWidth, scrollX + innerWidth - sm.offsetWidth - 8)) + 'px'; } };
+  sb.onclick = e => { e.stopPropagation(); show(sm.hidden); };
+  addEventListener('click', e => { if (!sm.hidden && !sm.contains(e.target) && e.target !== sb) show(false); });
+  sm.onclick = e => { const b = e.target.closest('button'); if (!b) return; show(false);
+    const url = location.origin + location.pathname + location.search, text = document.title.split(' | ')[0] + ' (8BIT-HUB)', q = encodeURIComponent, k = b.dataset.sh;
+    if (k === 'url') navigator.clipboard.writeText(url).then(() => say(Ts('URL を コピーしました')), () => prompt('URL', url));
+    else if (k === 'x') open('https://twitter.com/intent/tweet?text=' + q(text) + '&url=' + q(url), '_blank', 'noopener');
+    else if (k === 'line') open('https://social-plugins.line.me/lineit/share?url=' + q(url), '_blank', 'noopener');
+    else if (k === 'shot') $('shotb').onclick(); }; }
 // 選んだ ものを URL に 入れる: #g=ゲーム、#s=サンプル。その URL を 開くと 同じ ものが 始まる
 const TITLE0 = document.title.replace(/^.* \| (8BIT-HUB)$/, '$1 | ' + (window.LANG === 'en' ? 'The hub for 8-bit game code' : '8BIT の ゲームコードが 集まる 場所'));   // /run/ID の ページでも 元の 題を 覚える
 const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/run/' + v.slice(2) : '/' + (v ? '#' + v : '')); } catch (_) {}
