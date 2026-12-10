@@ -208,3 +208,5 @@ body.g-hist #games .gsec { display: none !important; }
 #gfav > .fhide { display: none !important; }
 #gfavw .fmore { display: block; margin: 2px 0 8px; padding: 7px 0; text-align: center; border: 1.5px dashed #c9a640; border-radius: 8px; color: #8a6a00; font-size: 13px; font-weight: 700; text-decoration: none; background: #fffdf6; }
 #gfavw .fmore[hidden] { display: none; }
+#gfav.gl.fscroll { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: thin; padding-top: 6px; padding-left: 4px; margin-left: -4px; }
+#gfav.fscroll > * { flex: 0 0 calc((100% - 24px) / 4.3); scroll-snap-align: start; }

@@ -288,13 +288,13 @@
   let fexp = false;
   const fclamp = () => { const box = document.getElementById('gfav'); if (!box) return; let more = fw.querySelector('.fmore');
     if (!more) { more = Object.assign(document.createElement('a'), { href: '#', className: 'fmore' }); more.onclick = e => { e.preventDefault(); fexp = !fexp; fclamp(); }; box.after(more); }
-    const cs = [...box.children]; cs.forEach(c => c.classList.remove('fhide'));
-    if (!matchMedia('(max-width: 640px)').matches || !cs.length) { more.hidden = true; return; }
-    const top = cs[0].offsetTop, extra = cs.filter(c => c.offsetTop > top + 4);
-    if (!extra.length) { more.hidden = true; return; }
+    const cs = [...box.children], sp = matchMedia('(max-width: 640px)').matches && cs.length > 0;
+    box.classList.toggle('fscroll', sp && !fexp);   // スマホ: 1 行で 横に すべらせて 見る
+    if (!sp) { more.hidden = true; return; }
+    const w = box.clientWidth, extra = fexp ? cs.filter(c => c.offsetTop > cs[0].offsetTop + 4).length : cs.filter(c => c.offsetLeft - box.offsetLeft + c.offsetWidth > w + 2).length;
+    if (!extra && !fexp) { more.hidden = true; return; }
     more.hidden = false;
-    if (!fexp) extra.forEach(c => c.classList.add('fhide'));
-    more.textContent = fexp ? tt('▲ たたむ') : tt('▼ すべて 見る') + ' (+' + extra.length + ')'; };
+    more.textContent = fexp ? tt('▲ たたむ') : tt('▼ すべて 見る') + ' (+' + extra + ')'; };
   let frz; addEventListener('resize', () => { clearTimeout(frz); frz = setTimeout(fclamp, 150); });
   // ≡ メニューや 通知から: 一覧で お気に入り / プレイ履歴を 出す
   window.h8go = g => { if (typeof showGenre !== 'function' || document.body.classList.contains('upage')) { location.href = '/?g=' + g; return; }
