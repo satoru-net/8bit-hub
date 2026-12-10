@@ -108,7 +108,7 @@
 
   // ───── 作品を 遊ぶ ─────
   const showInfo = p => {
-    const box = document.getElementById('howto'), lic = p.source_public ? (LIC[p.license] || p.license) : '';
+    const box = document.getElementById('howto'); box.classList.remove('man'); const lic = p.source_public ? (LIC[p.license] || p.license) : '';
     const by = `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>`;
     box.innerHTML = '<h3 class="uh"></h3><p class="ua"></p>' +
       `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` +
