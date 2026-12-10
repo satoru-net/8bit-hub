@@ -393,5 +393,5 @@ html.fc #smsg, html.fc #resume { background: #fbf7ec; color: #2b2520; border: 2p
 html.fc #resume button { background: #fffdf6; color: #2b2520; border: 2px solid #2b2520; border-radius: 999px; }
 html.fc #resume #resb { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
 html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space: nowrap; }
-#menu a#siteb { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
-#menu a#siteb:hover { background: rgba(0,0,0,.06); }
+#menu a#siteb, #menu a#srcb { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 9px 10px; border-radius: 6px; color: inherit; text-decoration: none; }
+#menu a#siteb:hover, #menu a#srcb:hover { background: rgba(0,0,0,.06); }
