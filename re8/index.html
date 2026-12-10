@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=d1871750">
+<link rel="stylesheet" href="/theme-fc.css?v=4ce3f5d9">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -586,8 +586,8 @@ while (true) {
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/re8_snake"><img src="thumb/re8_snake.png" alt="" width="34" height="32" loading="lazy"><span data-en="Snake Game">へび ゲーム</span></a><a href="/run/re8_breakout"><img src="thumb/re8_breakout.png" alt="" width="34" height="32" loading="lazy"><span data-en="Breakout">ブロック くずし</span></a><a href="/run/re8_shooter"><img src="thumb/re8_shooter.png" alt="" width="34" height="32" loading="lazy"><span data-en="Star Shooter">スター シューター</span></a><a href="/run/re8_jumpcoin"><img src="thumb/re8_jumpcoin.png" alt="" width="34" height="32" loading="lazy"><span data-en="Jump Coin">ジャンプ コイン</span></a><a href="/run/re8_reversi"><img src="thumb/re8_reversi.png" alt="" width="34" height="32" loading="lazy"><span data-en="Reversi">リバーシ</span></a><a href="/run/re8_mole"><img src="thumb/re8_mole.png" alt="" width="34" height="32" loading="lazy"><span data-en="Whack-a-Mole">もぐら たたき</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
-<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=624a3fed"></script>
+<div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
+<script src="en.js?v=a4274fa6"></script>
 <script src="lang.js?v=0be46631"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '882253';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '882338';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1122,7 +1122,11 @@ RE8MIDI.onChange = on => { $('sndb').textContent = on ? '♪ 音: MIDI (楽器�
 $('manb').onclick = () => { const h = $('howto'); $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
   if (h.classList.contains('mini')) { const x = h.querySelector('.mmin'); if (x) x.click(); }
   setTimeout(() => h.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); };
-$('menub').addEventListener('click', () => { $('manb').hidden = $('howto').hidden || !$('howto').classList.contains('man'); }, true);
+$('menub').addEventListener('click', () => { $('manb').hidden = $('howto').hidden || !$('howto').classList.contains('man');
+  // 作者の サイト (ほかの 作者の ゲームだけ): site が あれば それ、なければ 元の ソースの ページ
+  const b = document.querySelector('#games > button.cur'), d = b && !('own' in b.dataset) && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')], u = d && (d.site || d.src);
+  $('siteb').hidden = !u || !/^https?:/.test(u); if (u) $('siteb').href = u; }, true);
+$('siteb').addEventListener('click', () => { $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false'); });
 function sndAvail() { const own = !curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur');
   $('sndb').hidden = !own; const h = document.querySelector('#menu .mh2'); if (h) h.hidden = !own;
   if (!own) { if (RE8MIDI.on) RE8MIDI.set(false); } else if (RE8MIDI.on !== RE8MIDI.pref) RE8MIDI.set(RE8MIDI.pref); }
