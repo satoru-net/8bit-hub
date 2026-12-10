@@ -363,3 +363,15 @@ html.fc .pad .ss button.on, html.fc .pad .ss button:active { transform: translat
 #howto.man .mmin.p i::before { transform: rotate(0deg); }
 #howto.man .mmin.p i::after { transform: rotate(90deg); }
 @media (prefers-reduced-motion: reduce) { #howto.man .mmin i, #howto.man .mmin i::before, #howto.man .mmin i::after { transition: none; } }
+/* 独自の 確認ウィンドウ */
+.askw { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(29,27,23,.55); opacity: 0; transition: opacity .15s; }
+.askw.on { opacity: 1; }
+.ask { width: min(340px, 100%); background: #fbf7ec; color: #2b2520; border-radius: 14px; padding: 20px 18px 16px; box-shadow: 0 0 0 3px #2b2520, 0 6px 0 3px #2b2520, 0 14px 30px rgba(0,0,0,.35); transform: translateY(8px) scale(.97); transition: transform .15s; }
+.askw.on .ask { transform: none; }
+.ask p { margin: 0 0 16px; white-space: pre-line; font-size: 15px; line-height: 1.7; text-align: center; font-weight: 600; }
+.askb { display: flex; gap: 10px; }
+.askb button { flex: 1; min-height: 42px; border-radius: 999px; font: 700 15px system-ui, sans-serif; cursor: pointer; border: 2px solid #2b2520; }
+.askb .no { background: #fffdf6; color: #2b2520; }
+.askb .yes { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
+.askb .yes:active { transform: translateY(2px); box-shadow: 0 1px 0 #5e1212; }
+.askb button:focus-visible { outline: 3px solid #e0b11c; outline-offset: 2px; }
