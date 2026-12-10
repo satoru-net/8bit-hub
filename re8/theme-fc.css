@@ -180,3 +180,8 @@ body.g-hist #games .gsec { display: none !important; }
 #gfavw { grid-column: 1 / -1; } #gfavw[hidden] { display: none; }
 #gfav.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; margin: 8px 0 6px; }
 #sec-fav b { color: #b8901a !important; } #sec-fav { margin-top: 0; }
+/* 通知 (h8toast) */
+#h8toast { position: fixed; z-index: 1200; left: 50%; bottom: 22px; transform: translate(-50%, 30px); opacity: 0; pointer-events: none; max-width: calc(100vw - 24px); box-sizing: border-box;
+  background: #2b2520; color: #f4eedd; border: 2px solid #e0b11c; border-radius: 12px; padding: 10px 16px; font: 700 14px/1.5 system-ui, sans-serif; box-shadow: 0 6px 20px #0006; transition: opacity .2s, transform .2s; text-align: center; }
+#h8toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+#h8toast a { color: #ffd23f; margin-left: 8px; } #h8toast small { display: block; font-weight: 400; font-size: 12px; opacity: .8; }

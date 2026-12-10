@@ -243,7 +243,11 @@
     const on = !!k && FAV.has(k), txt = on ? '★' : '☆';   // 変わる ときだけ さわる (MutationObserver が また よばれない ように)
     if (star.hidden !== !k) star.hidden = !k; if (star.textContent !== txt) star.textContent = txt;
     if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
+  const toast = msg => { let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.innerHTML = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
+  window.h8toast = toast;
   star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs();
+    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`);
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
   async function loadFavs() { FAV.clear();
@@ -270,8 +274,14 @@
     const order = [...FAV].reverse(); src.sort((a, b) => order.indexOf(favKey(a)) - order.indexOf(favKey(b)));
     if (fw.hidden !== !(show && src.length)) fw.hidden = !(show && src.length); if (fw.hidden) return;
     const cur = document.querySelector('#games > button.cur, #ugames button.cur');
-    box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.classList.toggle('cur', b === cur); c.tabIndex = 0; return c; }));
+    box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.style.visibility = ''; c.classList.toggle('cur', b === cur); c.tabIndex = 0; return c; }));
     fw.querySelector('.scount').textContent = ' (' + src.length + ')'; };
+  // ≡ メニューや 通知から: 一覧で お気に入り / プレイ履歴を 出す
+  window.h8go = g => { if (typeof showGenre !== 'function') { location.href = '/?g=' + g; return; }
+    if (document.body.classList.contains('upage')) { location.href = '/?g=' + g; return; }
+    if (typeof tab === 'function' && !document.body.classList.contains('t-play')) tab('play', true);
+    showGenre(g); const pl = document.getElementById('playlist'); if (pl) setTimeout(() => pl.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
+  document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); window.h8go(a.dataset.go); const sn = document.getElementById('sidenav'); if (sn && !sn.hidden) { const x = sn.querySelector('.sd-x'); if (x) x.click(); } });
   window.h8played = played;
   window.h8fav = { mark: () => { markFavs(); markHist(); } };
 
@@ -285,6 +295,7 @@
     const m = await api({ a: 'me' }); H.me = m.user || null; try { localStorage.setItem('h8-me', JSON.stringify(H.me)); } catch (_) {} drawAcct();
     const pu = /^\/u\/([a-z0-9][a-z0-9_-]{2,19})$/.exec(location.pathname); if (pu) { listUser = pu[1]; userPage(pu[1]); }
     await loadList(false); await loadFavs();
+    { const g = new URLSearchParams(location.search).get('g'); if (g === 'fav' || g === 'hist') window.h8go(g); }
     const pp = /^\/p\/([0-9a-f]{10})$/.exec(location.pathname);
     if (pp) { const b = document.querySelector(`#ugames button[data-slug="${pp[1]}"]`); pickPost(pp[1], b, false); }
     if (reopen && H.me && document.body.classList.contains('t-make')) openPost();
