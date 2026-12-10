@@ -440,3 +440,7 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 #gpnote.on { opacity: 1; transform: translate(-50%, 0); }
 /* スマホ 縦: 画面を 左右の はしから はしまで (2026-12-10) */
 @media (max-width: 600px) { html.fc:not(.lab-full) #cv { width: calc(100% + 24px); max-width: none; margin-left: -12px; margin-right: -12px; border-radius: 0; box-shadow: 0 6px 14px #0004; } }
+/* ≡ の「画面: 前の 大きさ」: 前の 太い 枠に もどす (くらべる ため) */
+html.fc.scr-old #cv { border: 14px solid #1b1a18; border-radius: 14px; box-shadow: 0 0 0 3px #3a3733, 0 8px 18px #0005; }
+@media (max-width: 600px) { html.fc.scr-old:not(.lab-full) #cv { width: 100%; margin-left: 0; margin-right: 0; } }
+html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }

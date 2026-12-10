@@ -111,7 +111,7 @@
     'html.lab-full #pad { flex: 1; width: 100%; max-width: 560px; margin: 0; padding: 8px 6px; box-sizing: border-box; min-height: 0; }' +
     'html.lab-full.lab-wide #pad { position: absolute; left: 0; right: 0; bottom: max(8px, env(safe-area-inset-bottom)); max-width: none; padding: 0 18px; opacity: .7; pointer-events: none; flex: none; }' +
     // スマホを 横に した とき: 画面は 高さ いっぱい、十字キーは 左、A・B は 右、セレクト・スタートは 右上、上の ボタンは 左上 (画面に かさならない)
-    'html.lab-full.lab-wide .wrap { justify-content: center; padding: 0; }' + 'html.lab-full.lab-wide #cv { border-radius: 0; box-shadow: none; }' +
+    'html.lab-full.lab-wide .wrap { justify-content: center; padding: 0; }' + 'html.lab-full.lab-wide:not(.scr-old) #cv { border-radius: 0; box-shadow: none; }' +
     'html.lab-full.lab-wide .wrap > .bar, html.lab-full.lab-wide #player > .bar { position: absolute; top: max(6px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); width: auto; margin: 0; gap: 6px; z-index: 3; transform: scale(.82); transform-origin: 0 0; }' +
     'html.lab-full.lab-wide .bar #st { display: none; }' +
     'html.lab-full.lab-wide #pad { inset: 0; bottom: 0; padding: 0; opacity: 1; display: block; }' +
@@ -130,7 +130,7 @@
   const sideW = () => { let w = 150; ['#pad .dp', '#pad .ab'].forEach(q => { const e = document.querySelector(q); if (e) w = Math.max(w, e.getBoundingClientRect().width + 26); }); return Math.min(w, 260); };
   const size = () => { const el = scrEl(); if (!el) return;
     if (!isFull) { el.style.width = el.style.height = ''; return; }
-    const W0 = wrap.clientWidth - 12, wide = W0 > (wrap.clientHeight - bar.offsetHeight - 18) * 1.15, H = wide ? wrap.clientHeight : wrap.clientHeight - bar.offsetHeight - 18, W = wide ? W0 - 2 * sideW() : W0, cs = getComputedStyle(el).aspectRatio.split('/'), cv = el.tagName === 'CANVAS';
+    const W0 = wrap.clientWidth - 12, wide = W0 > (wrap.clientHeight - bar.offsetHeight - 18) * 1.15, H = wide ? wrap.clientHeight - (document.documentElement.classList.contains('scr-old') ? 12 : 0) : wrap.clientHeight - bar.offsetHeight - 18, W = wide ? W0 - 2 * sideW() : W0, cs = getComputedStyle(el).aspectRatio.split('/'), cv = el.tagName === 'CANVAS';
     const ratio = cv ? el.width / el.height : (parseFloat(cs[0]) / parseFloat(cs[1] || 1) || 1.6);
     document.documentElement.classList.toggle('lab-wide', wide);
     const h = wide ? H : Math.max(120, H - 200), w = Math.floor(Math.min(W, h * ratio));
