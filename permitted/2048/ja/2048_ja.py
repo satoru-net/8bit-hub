@@ -137,24 +137,28 @@ static unsigned int nmoves, nbest;
 static unsigned char line_clear;
 static const unsigned char TX_MOVES[3] = {K_TE, K_SU, K_U};
 static const unsigned char TX_BEST[4] = {K_SA, K_I, K_TA, K_N};
-unsigned char __fastcall__ put_num(unsigned char x, unsigned char y, unsigned int n, unsigned char spr) {
-    static unsigned char d[5], k;
+// one line above the board: moves, then best. 8 sprites at most in a line, so the words are
+// sprites (palette 1 = red) and the numbers are background tiles (row 1; palette 0 colour 2 = red)
+void __fastcall__ buf_num(unsigned char tx, unsigned int n, unsigned char show) {
+    static unsigned char d[4], k, c;
     k = 0;
-    do { d[k++] = n % 10; n /= 10; } while(n && k < 5);
-    while(k) { spr = oam_spr(x, y, 0x10 + d[--k], 0, spr); x += 8; }
-    return spr;
+    if(show) do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
+    addr = NTADR_C(tx, 1);
+    abuf[az++] = MSB(addr)|NT_UPD_HORZ;
+    abuf[az++] = LSB(addr);
+    abuf[az++] = 4;
+    for(c=0; c<4; c++) abuf[az++] = k ? 0x10 + d[--k] : 0;
 }
 void __fastcall__ draw_score(void) {
     static unsigned char spr, i;
     spr = SPR_TEXT;
-    // above the board (the top 8 lines are cut off on the site; below the board are the column reach labels)
-    for(i=0; i<3; i++) spr = oam_spr(24+i*8, 7, TX_MOVES[i], 0, spr);
-    spr = put_num(64, 7, nmoves, spr);
-    if(nbest) {
-        for(i=0; i<4; i++) spr = oam_spr(24+i*8, 15, TX_BEST[i], 0, spr);
-        spr = put_num(64, 14, nbest, spr);
-    }
+    for(i=0; i<3; i++) spr = oam_spr(24+i*8, 7, TX_MOVES[i], 1, spr);
+    if(nbest) for(i=0; i<4; i++) spr = oam_spr(112+i*8, 7, TX_BEST[i], 1, spr);
     oam_hide_rest(spr);
+    az = 0;
+    buf_num(7, nmoves, 1);
+    buf_num(19, nbest, nbest != 0);
+    flush_cells();
 }
 // a clear: fewer moves than the best = new best
 void __fastcall__ record_clear(void) {
