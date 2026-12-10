@@ -1,12 +1,12 @@
-name: "日本語版: 沈まぬ海 / Depths"
-description: "「沈まぬ海」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Depths"
+name: "日本語版: 海の真ん中 / Depths"
+description: "「海の真ん中」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Depths"
 title: "[depths_ja] "
 labels: ["日本語版"]
 body:
   - type: markdown
     attributes:
       value: |
-        **沈まぬ海 日本語版** (Depths) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/depths_ja
+        **海の真ん中 日本語版** (Depths) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/depths_ja
         8BIT-HUB の 非公式の 日本語版に ついての 報告を 受けつけます。元の ゲーム そのものの ことは、元の 作者へ お願いします。
         Reports about the unofficial Japanese version on 8BIT-HUB. For the original game, please contact its author.
   - type: dropdown
