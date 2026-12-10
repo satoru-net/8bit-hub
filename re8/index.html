@@ -587,7 +587,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/emu-bit8-game/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button></div>
-<script src="en.js?v=81e19b1e"></script>
+<script src="en.js?v=549dd918"></script>
 <script src="lang.js?v=3cfc7df2"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=ad726b25"></script>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '874191';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '874234';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -852,7 +852,7 @@ const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST:
   if (narrow) { const P = [['dp', '十字キー', 196, 160], ['SE', 'セレクト', 250, 178], ['ST', 'スタート', 300, 178], ['B', 'B ボタン', 392, 168], ['A', 'A ボタン', 452, 168]].filter(q => m[q[0]].length); let no = 0;
     const mk = P.map(q => { ++no; return '<g><circle cx="' + q[2] + '" cy="' + q[3] + '" r="13" fill="#8c1d1d" stroke="#f4eedd" stroke-width="2"/><text x="' + q[2] + '" y="' + (q[3] + 6) + '" text-anchor="middle" font-size="16" font-weight="800" fill="#f4eedd">' + no + '</text></g>'; }).join('');
     no = 0; const lg = '<ol class="mleg">' + P.map(q => '<li><b>' + (++no) + '</b><span><em>' + esc(T2(q[1])) + '</em>' + m[q[0]].map(esc).join('<br>') + '</span></li>').join('') + '</ol>';
-    return '<div class="mctl"><svg viewBox="50 120 460 160" role="img" aria-label="' + esc(T2('そうさ方法')) + '">' + PADSVG(m) + mk + '</svg></div>' + lg + xl; }
+    return '<div class="mctl"><svg viewBox="50 120 460 160" role="img" aria-label="' + esc(T2('操作方法')) + '">' + PADSVG(m) + mk + '</svg></div>' + lg + xl; }
   const F = 15, LH = F + 4, W = 1;
   const wrap = (t, n) => { n = Math.max(4, Math.round(n * W * (window.T ? 1.9 : 1))); const out = []; let cur = ''; for (const w of t.split(/(?<=[ 、・,])/)) { if ((cur + w).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += w; } if (cur.trim()) out.push(cur.trim()); return out; };
   const lab = (x, y, title, arr, anc, n, up) => { if (!arr.length) return ''; const L = []; arr.forEach(a => wrap(a, n).forEach(l => L.push(l))); if (up) y -= LH * L.length;
@@ -860,7 +860,7 @@ const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST:
   const off = a => a.length ? '' : ' class="off"', dot = (on, x, y) => on ? '<circle cx="' + x + '" cy="' + y + '" r="4"/>' : '', ln = (on, pts) => on ? '<polyline points="' + pts + '"/>' : '';
   const k = m, up = Math.max(...['dp', 'A', 'B'].map(q => k[q].reduce((s, a) => s + wrap(a, q === 'A' ? 8 : q === 'B' ? 12 : 14).length, 0))), dn = Math.max(...['SE', 'ST'].map(q => k[q].reduce((s, a) => s + wrap(a, 12).length, 0)));
   const top = up ? 78 - LH * (up + 1) - 6 : 110, bot = dn ? 292 + LH * (dn + 1) : 280, X0 = 0, XW = 560;
-  return '<div class="mctl"><svg viewBox="' + X0 + ' ' + top + ' ' + XW + ' ' + (bot - top) + '" role="img" aria-label="' + esc(T2('そうさ方法')) + '">' +
+  return '<div class="mctl"><svg viewBox="' + X0 + ' ' + top + ' ' + XW + ' ' + (bot - top) + '" role="img" aria-label="' + esc(T2('操作方法')) + '">' +
     PADSVG(k) +
     '<g stroke="#8c1d1d" stroke-width="2" fill="none" stroke-linejoin="round">' + ln(k.dp.length, '140,150 140,100 115,88') + ln(k.SE.length, '250,206 250,262 150,272') + ln(k.ST.length, '300,206 300,262 350,280') + ln(k.B.length, '392,190 392,100 362,88') + ln(k.A.length, '452,190 452,100 470,88') + '</g>' +
     '<g fill="#f4eedd" stroke="#8c1d1d" stroke-width="2">' + dot(k.dp.length, 140, 150) + dot(k.SE.length, 250, 206) + dot(k.ST.length, 300, 206) + dot(k.B.length, 392, 190) + dot(k.A.length, 452, 190) + '</g>' +
@@ -872,8 +872,8 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
   let n = 0; const ch = (t, en, body) => '<section class="mch"><h4><b>' + (++n) + '</b>' + esc(T2(t)) + (window.T ? '' : '<small>' + en + '</small>') + '</h4>' + body + '</section>';
   box.innerHTML = '<div class="mcover">' + (im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="" width="256" height="240">' : '') + '<div><div class="kind">8BIT-HUB GAME MANUAL</div><h3>' + esc(nm.replace(/ \([^)]*\)/, '')) + '</h3>' +
     (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + (d.orig && window.LANG !== 'en' ? '<p class="orig">元の 名前: ' + esc(d.orig) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
-    (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.keys ? ch('そうさ方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') +
-    (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
+    (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') +
+    (d.keys ? ch('操作方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
     (d.src ? (() => { const L = (t, v) => '<tr><th>' + esc(T2(t)) + '</th><td>' + v + '</td></tr>', U = u => '<a class="url" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>';
       return '<table class="mstaff"><caption>STAFF</caption>' + L('作者', esc(d.by)) + L('ライセンス', esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
         (d.commission ? L('ゲーム制作の ご依頼', '<a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a>') : '') +
