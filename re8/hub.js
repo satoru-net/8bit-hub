@@ -264,9 +264,9 @@
   if (typeof window.pickGame === 'function') { const pg = window.pickGame; window.pickGame = function (b, ...r) { played(favKey(b)); return pg.call(this, b, ...r); }; }
   // ───── お気に入りの 枠: 一覧の いちばん 上に「★ お気に入り」の 見出しと ★ を つけた ゲームを ならべる (★ が ない ときは 出さない) ─────
   const fw = document.createElement('div'); fw.id = 'gfavw'; fw.hidden = true;
-  fw.innerHTML = '<div class="gsec" id="sec-fav"><span class="fsw" role="tablist"><a role="tab" tabindex="0" data-m="fav">★ <span>お気に入り</span></a><a role="tab" tabindex="0" data-m="hist">▶ <span>プレイした ゲーム</span></a></span><span class="scount"></span></div><div id="gfav" class="gl"></div><p class="fnone" hidden></p>';
+  fw.innerHTML = '<div class="gsec" id="sec-fav"><span class="fsw" role="tablist"><a role="tab" tabindex="0" data-m="hist">▶ <span>プレイした ゲーム</span></a><a role="tab" tabindex="0" data-m="fav">★ <span>お気に入り</span></a></span><span class="scount"></span></div><div id="gfav" class="gl"></div><p class="fnone" hidden></p>';
   { const gg = document.getElementById('games'); gg.insertBefore(fw, gg.firstChild); }
-  const FM = 'h8-fsec'; let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
+  const FM = 'h8-fsec2';   // 2026-12-10: 「プレイした ゲーム」を さいしょに (前の 選び方は 使わない) let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
   fw.querySelector('.fsw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
   fw.querySelector('.fsw').addEventListener('click', e => { const t = e.target.closest('[data-m]'); if (!t) return; e.stopPropagation(); fmode = t.dataset.m; fexp = false; try { localStorage.setItem(FM, fmode); } catch (_) {} h8favSec(); }, true);
   fw.addEventListener('click', e => { const c = e.target.closest('#gfav button'); if (!c) return; e.preventDefault(); e.stopPropagation();
@@ -274,7 +274,7 @@
   window.h8favSec = () => { const box = document.getElementById('gfav'), q = (document.getElementById('gq') || {}).value || '', hl = hist();
     const show = (FAV.size > 0 || hl.length > 0) && typeof curGenre !== 'undefined' && curGenre === 'all' && !q.trim() && !document.body.classList.contains('upage');
     if (fw.hidden !== !show) fw.hidden = !show; if (!show) return;
-    const m = fmode === 'hist' || (fmode !== 'fav' && !FAV.size) ? 'hist' : 'fav';
+    const m = fmode === 'fav' || (fmode !== 'hist' && !hl.length) ? 'fav' : 'hist';
     fw.querySelectorAll('.fsw [data-m]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.m === m)));
     const ok = b => !('unlisted' in b.dataset) && !(typeof dupHidden === 'function' && dupHidden(b));
     let src = [...document.querySelectorAll(m === 'fav' ? '#games > button[data-fav], #ugames button[data-fav]' : '#games > button[data-hist], #ugames button[data-hist]')].filter(ok);
