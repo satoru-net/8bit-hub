@@ -12,7 +12,7 @@
 #    元の 文が あった マスは まず 0 (空白) に して、新しい 文を 中央に 書く
 #  - プログラムは $2007 を 読まない (CHR を 読まない)。ネームテーブルを 読むのは 画面を 出す ときだけ。
 #    だから 音・乱数・RAM は 元と 同じ (JSNES で 同じ 入力の RAM と 音を くらべて 確認)
-#  - 英語の まま: ロゴ 「VOID LANCER」、START、1 PLAYER、PRESS START、FINAL SCORE、「// 01」
+#  - 英語の まま: ロゴ 「VOID LANCER」、START、1 PLAYER、FINAL SCORE、「// 01」
 import sys, os, json, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROM = os.path.join(HERE, '..', 'original', 'voidlancer.nes')
@@ -76,6 +76,7 @@ put('title', 25, 9, '', 'にほんごばん (ひこうしき)')
 put('gameover', 10, 10, 'LANCER LOST', 'ランサーを うしなった')
 put('gameover', 13, 9, 'SIGNAL DEAD', 'しんごうが とだえた')
 put('gameover', 15, 8, 'RETRY THE VOID', 'もう いちど ボイドへ')
+put('gameover', 20, 10, 'PRESS START', 'スタートを おしてね')
 
 # ======================================================================
 # 3. クリア
@@ -83,6 +84,7 @@ put('gameover', 15, 8, 'RETRY THE VOID', 'もう いちど ボイドへ')
 put('win', 10, 9, 'CORE SILENCED', 'コアは しずまった')
 put('win', 13, 7, 'MISSION COMPLETE', 'にんむ かんりょう')
 put('win', 15, 9, 'VOID IS QUIET', 'ボイドは しずかに なった')
+put('win', 20, 10, 'PRESS START', 'スタートを おしてね')
 # 元は 「MISSION COMPLETE」が カードの 左の わく (列 7、タイル 30) に かぶって いた。文が 短く なったので わくを もどす
 assert d[cell('win', 12, 7)] == 30 and d[cell('win', 14, 7)] == 30
 d[cell('win', 13, 7)] = 30
