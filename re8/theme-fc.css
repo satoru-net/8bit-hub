@@ -493,3 +493,8 @@ html.fc.lab-full .wrap { background: #ece5d3; }   /* 全画面でも 操作の �
 html.lab-full:not(.lab-wide) body #player > .bar { box-sizing: border-box; padding: 10px max(14px, env(safe-area-inset-left)) 10px max(14px, env(safe-area-inset-right)) !important; margin-bottom: 4px !important; }
 html.lab-full.lab-wide body #player > .bar { top: max(14px, env(safe-area-inset-top)) !important; left: max(18px, env(safe-area-inset-left)) !important; }
 html.lab-full.lab-wide body #pad .ss { top: max(16px, env(safe-area-inset-top)) !important; right: max(18px, env(safe-area-inset-right)) !important; }
+/* 全画面の ときの 縮小ボタンを 目立たせる: 黄色の 地に 字つき (2026-12-10) */
+html.lab-full body #player > .bar #full { box-sizing: border-box; height: 36px !important; width: auto !important; min-width: 0; padding: 0 12px !important; gap: 6px; display: inline-flex; align-items: center; background: #ffd23f !important; color: #2b2520 !important; border: 2px solid #b8901a !important; box-shadow: 0 2px 0 #b8901a !important; font-weight: 700; font-size: 14px; animation: fullhint 1.4s ease-in-out 2; }
+html.lab-full body #player > .bar #full::after { content: "縮小"; }
+html.lab-full[lang=en] body #player > .bar #full::after { content: "Exit"; }
+@keyframes fullhint { 50% { box-shadow: 0 2px 0 #b8901a, 0 0 0 5px #ffd23f66; } }
