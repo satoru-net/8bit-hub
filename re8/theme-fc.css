@@ -10,7 +10,7 @@ html.fc button:where(:not(.pad *):not(#games button):not(#ugames button):not(.to
 html.fc #go { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; box-shadow: 0 3px 0 #5e1212; }
 html.fc #gtitle h2 { color: #2b2520; } html.fc #gtitle h2 small { color: #8c1d1d; }
 html.fc #gtitle .gm { color: #5a5045; } html.fc #gtitle .gg { background: #8c1d1d; color: #f4eedd; border-color: #8c1d1d; }
-html.fc #cv { border: 14px solid #1b1a18; border-radius: 14px; box-shadow: 0 0 0 3px #3a3733, 0 8px 18px #0005; background: #000; }
+html.fc #cv { border: 0; border-radius: 6px; box-shadow: 0 0 0 3px #1b1a18, 0 8px 18px #0005; background: #000; }   /* 画面の 太い 枠を やめて、画面を 大きく (2026-12-10)。前は border: 14px */
 html.fc #howto { background: #f6f1e4; border: 2px solid #b8ab90; border-left: 6px solid #8c1d1d; color: #2b2520; }
 html.fc #howto h3 { color: #8c1d1d; } html.fc #howto p { color: #2b2520; } html.fc #howto .k { color: #1f5fa8; } html.fc #howto .n, html.fc #howto .s { color: #6a6052; }
 html.fc .gsec { border-bottom: 2px solid #c9a227; } html.fc .gsec b { color: #8c1d1d; } html.fc .gsec small { color: #6a6052; }
