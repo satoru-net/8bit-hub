@@ -284,3 +284,7 @@ html.fc #howto.man .mcover .sub { margin: 0 0 6px; }
 html.fc #howto.man .mstaff + p.s { border-top: 0; margin-top: 8px; padding-top: 0; }
 #gtitle .gorig { display: block; font-size: 12px; color: #6a6052; }
 html.fc #howto.man .mcover .orig { font-size: 11px; margin: -2px 0 6px; color: #f4eedd; opacity: .8; }
+/* 日本語の 題の 下に 元の 題 */
+#games button > span .ot { display: block; font-size: .78em; font-weight: 400; opacity: .7; margin-top: 1px; }
+#gtitle h2 .ot { display: block; font-size: 13px; font-weight: 600; color: #6a6052; margin-top: 2px; letter-spacing: .01em; }
+html.fc #howto.man .mcover .orig { font-size: 13px; font-weight: 600; margin: -2px 0 6px; opacity: .85; }
