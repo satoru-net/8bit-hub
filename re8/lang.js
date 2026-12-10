@@ -19,9 +19,13 @@
     b.setAttribute('aria-label', J ? 'メニュー' : 'Menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'sidenav');
     b.innerHTML = '<span></span><span></span><span></span>';
     const d = document.createElement('div'); d.id = 'sidenav'; d.hidden = true;
+    // テーマ: ホワイト (ふだん)・ダーク・ピンク・ターミナル。えらぶと すぐ かわり、この 端末に おぼえる (2026-12-10)
+    const TH = [['white', 'ホワイト', 'White'], ['dark', 'ダーク', 'Dark'], ['pink', 'ピンク', 'Pink'], ['term', 'ターミナル', 'Terminal']];
+    const thNow = () => { try { return localStorage.getItem('re8-theme') || 'white'; } catch (_) { return 'white'; } };
     const ln = (code, name) => `<button type="button" data-lang="${code}" aria-pressed="${L === code}">${name}</button>`;
     d.innerHTML = `<div class="sd-bg"></div><nav class="sd" aria-label="${J ? 'メニュー' : 'Menu'}"><button type="button" class="sd-x" aria-label="${J ? '閉じる' : 'Close'}">×</button>` +
       `<h3>${J ? '言語' : 'Language'}</h3><div class="sd-lang">${ln('ja', '日本語')}${ln('en', 'English')}</div>` +
+      `<h3>${J ? 'テーマ' : 'Theme'}</h3><div class="sd-theme">${TH.map(([k, ja, en]) => `<button type="button" data-theme="${k}" aria-pressed="${thNow() === k}"><i></i>${J ? ja : en}</button>`).join('')}</div>` +
       `<h3>${J ? 'マイ リスト' : 'My lists'}</h3><a href="/?g=fav" data-go="fav">★ ${J ? 'お気に入り' : 'Favorites'}</a><a href="/?g=hist" data-go="hist">▶ ${J ? 'プレイした ゲーム' : 'Played'}</a>` +
       `<h3>${J ? 'メニュー' : 'Menu'}</h3><a href="/about.html">${J ? '8BIT-HUB とは' : 'About 8BIT-HUB'}</a><a href="/">${J ? '遊ぶ' : 'Play'}</a><a href="/#learn">${J ? '入門' : 'Learn'}</a><a href="/#make">${J ? '作る' : 'Make'}</a>` +
       `<a href="/credits.html">${J ? 'クレジット' : 'Credits'}</a><a href="https://git.satoru.net/emu-bit8-game/source/">${J ? 'ソース' : 'Source'}</a></nav>`.replace('</nav>', `<h3>${J ? '姉妹サイト' : 'Sister site'}</h3><a href="https://basic-hub.satoru.net/">BASIC-HUB<small>${J ? 'BASIC の コードが 集まる 場所' : 'The hub for BASIC code'}</small></a></nav>`);
@@ -29,6 +33,8 @@
     const open = o => { d.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('sd-open', o); if (o) d.querySelector('.sd-x').focus(); else b.focus(); };
     b.onclick = () => open(d.hidden);
     d.onclick = e => { const t = e.target;
+      if (t.closest('[data-theme]')) { const v = t.closest('[data-theme]').dataset.theme, h = document.documentElement; try { localStorage.setItem('re8-theme', v); } catch (_) {}
+        TH.forEach(([k]) => h.classList.toggle('th-' + k, k === v && k !== 'white')); d.querySelectorAll('[data-theme]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.theme === v))); return; }
       if (t.closest('[data-lang]')) { const v = t.closest('[data-lang]').dataset.lang; if (v !== L) { try { localStorage.setItem('re8-lang', v); } catch (_) {} location.reload(); } else open(false); return; }
       if (t.classList.contains('sd-bg') || t.classList.contains('sd-x') || t.closest('a')) open(false); };
     addEventListener('keydown', e => { if (e.key === 'Escape' && !d.hidden) open(false); });

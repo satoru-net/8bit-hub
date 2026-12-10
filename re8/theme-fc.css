@@ -506,3 +506,12 @@ html body #player > .bar #lock[aria-pressed=false] { background: #ffd23f !import
 #h8toast.hasx { padding-right: 40px; }
 #h8toast .tx { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #ffffff1a; color: #f4eedd; font-size: 18px; line-height: 30px; box-shadow: none; cursor: pointer; }
 #h8toast .tx:hover { background: #ffffff33; }
+/* ≡ の テーマ えらび */
+#sidenav .sd-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#sidenav .sd-theme button { display: flex; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; border: 1.5px solid #b8ab90; background: #fffdf6; color: #2b2520; font: 700 14px system-ui, sans-serif; cursor: pointer; text-align: left; }
+#sidenav .sd-theme button[aria-pressed=true] { border-color: #8c1d1d; box-shadow: inset 0 0 0 1.5px #8c1d1d; }
+#sidenav .sd-theme i { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #0003; }
+#sidenav .sd-theme [data-theme=white] i { background: linear-gradient(135deg, #ece5d3 50%, #8c1d1d 50%); }
+#sidenav .sd-theme [data-theme=dark] i { background: linear-gradient(135deg, #17161b 50%, #8c1d1d 50%); }
+#sidenav .sd-theme [data-theme=pink] i { background: linear-gradient(135deg, #ffe8f1 50%, #d63f80 50%); }
+#sidenav .sd-theme [data-theme=term] i { background: linear-gradient(135deg, #020802 50%, #3dff6e 50%); }
