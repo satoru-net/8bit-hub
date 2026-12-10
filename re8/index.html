@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '861442';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '861538';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -797,7 +797,7 @@ window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box
   box.innerHTML = `<button type="button" class="qs-tg" aria-expanded="false"><b>{ }</b> <span>${esc(Tq('ソースを 見る・いじる'))}</span> <small>${n} ${esc(Tq('行'))}</small></button>` +
     `<div class="qs-in" hidden><textarea class="qs-ta" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>` +
     `<div class="qs-bar"><button type="button" class="qs-run">▶ <span>${esc(Tq('この コードで 動かす'))}</span></button><button type="button" class="qs-reset">↺ <span>${esc(Tq('元に もどす'))}</span></button>` +
-    `<button type="button" class="qs-copy">⧉ <span>${esc(Tq('コピー'))}</span></button>` + (o.open ? `<button type="button" class="qs-open">✎ <span>${esc(Tq(o.openLabel || '作る で 開く'))}</span></button>` : '') + `</div>` +
+    `<button type="button" class="qs-copy"><span>${esc(Tq('コピー'))}</span></button>` + (o.open ? `<button type="button" class="qs-open">✎ <span>${esc(Tq(o.openLabel || '作る で 開く'))}</span></button>` : '') + `</div>` +
     `<p class="qs-msg" role="status"></p><p class="qs-hint">${esc(Tq('書きかえて「この コードで 動かす」を 押すと、すぐ 上の ゲーム機で 動きます。元の ゲームは 変わりません。'))}</p></div>`;
   const ta = box.querySelector('.qs-ta'), tg = box.querySelector('.qs-tg'), inn = box.querySelector('.qs-in'), msg = box.querySelector('.qs-msg');
   ta.value = code; ta.rows = Math.min(22, Math.max(8, n));
@@ -805,7 +805,7 @@ window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box
   ta.onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); box.querySelector('.qs-run').click(); } };
   box.querySelector('.qs-run').onclick = () => { const hw = $('howto'), keep = !hw.hidden, cur = document.querySelector('#games button.cur, #ugames button.cur');
-    start(ta.value); hw.hidden = !keep; box.hidden = false; if (cur) cur.classList.add('cur');
+    window._qsRun = true; try { start(ta.value); } finally { window._qsRun = false; } hw.hidden = !keep; box.hidden = false; if (cur) cur.classList.add('cur');
     const er = $('err').textContent; msg.textContent = er ? '⚠ ' + er : Tq('動かしました。'); msg.classList.toggle('bad', !!er);
     if (!er) { const pl = $('player'); if (pl && pl.getBoundingClientRect().top < 0) pl.scrollIntoView({ behavior: 'smooth' }); } };
   box.querySelector('.qs-reset').onclick = () => { ta.value = code; msg.textContent = Tq('元に もどしました。'); msg.classList.remove('bad'); };
@@ -817,7 +817,7 @@ const ownSrc = async b => { const f = b.dataset.rom.replace(/\.nes$/, '.js'); le
   try { const r = await fetch('roms/' + f + '?v=' + RV); if (r.ok) code = await r.text(); } catch (_) {}
   if (!code || !b.classList.contains('cur')) return;
   qsrc(code, { open: c => { tab('make', true); $('src').value = c; showErr(''); srcN(); } }); };
-const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if (!b || !b.dataset.slug) qsrc(null); const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
+const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b || !b.dataset.slug) && !window._qsRun) qsrc(null); const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.innerHTML = '<h3>' + esc(b.textContent.replace(/ \([^)]*\)/, '')) + ' の 遊び方</h3>' + (d.goal ? '<p>' + esc(d.goal) + '</p>' : '') + (d.how && d.how.length ? '<ul>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') +
     (d.keys ? '<p class="k">' + d.keys.split(' / ').map(esc).join('<br>') + '</p>' : '') + (d.note ? '<p class="n">' + esc(d.note) + '</p>' : '') +
