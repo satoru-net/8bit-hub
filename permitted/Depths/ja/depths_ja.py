@@ -347,6 +347,31 @@ for bank, a, old, new in PUT:
     b = sbytes(new) + b'\0'; assert len(b) <= len(old) + 1, new
     d[o:o + len(old) + 1] = b + bytes(len(old) + 1 - len(b))
 
+# ======================================================================
+# 5. 上の 「Stamina」「Preservers」 (HUD)
+#    ゲーム中の 絵は CHR バンク 5 と 6 (水の アニメで 交互)。字の タイルは HUD 専用。
+#    draw_hud (bank 2) は 「lda #タイル / jsr vram_put」 を ならべて 書く ので、
+#    その lda の 即値 (1 バイト) を 変えて、同じ 字を 使いまわす 形を やめる。
+#    命令の 数も 時間も 同じ。かわるのは 画面に 書く タイルの 番号 だけ
+# ======================================================================
+BLANK = 0xf2                               # HUD の 空白 (バンク 5/6 で 0 の タイル)
+for bank in (5, 6): assert not any(d[C + bank * 4096 + BLANK * 16:][:16])
+def hud_tile(t, c):
+    g = bytes(FONT[c]) if c != ' ' else bytes(8)
+    for bank in (5, 6):                     # 元の 字と 同じ 色 3
+        a = C + bank * 4096 + t * 16; d[a:a + 8] = g; d[a + 8:a + 16] = g
+def hud_imm(a, old, new):                  # lda #old → lda #new (つぎは jsr か jmp)
+    o = off(2, a); assert d[o - 1] == 0xa9 and d[o] == old and d[o + 1] in (0x20, 0x4c), hex(a); d[o] = new
+# Stamina: ループで d9〜de (6 字)、さいごに もう 一度 db。→ スタミナ + 空白 3
+o = off(2, 0x84ad); assert d[o:o + 12] == bytes.fromhex('a566c906f00da5661869d920')   # for (i=0;i!=6;) vram_put(0xd9+i)
+for t, c in zip(range(0xd9, 0xdf), 'スタミナ  '): hud_tile(t, c)
+hud_imm(0x84c1, 0xdb, BLANK)
+# Preservers: c9 ca cb cc cb ca cd cb ca cc (10 字)。→ 空白 3 + うきわ + 空白 4 (うきわ が かずの 上に くる)
+for t, c in zip((0xc9, 0xca, 0xcb), 'うきわ'): hud_tile(t, c)
+PRES = [0xc9, 0xca, 0xcb, 0xcc, 0xcb, 0xca, 0xcd, 0xcb, 0xca, 0xcc]
+for k, (old, new) in enumerate(zip(PRES, [BLANK] * 3 + [0xc9, 0xca, 0xcb] + [BLANK] * 4)):
+    hud_imm(0x84d9 + k * 5, old, new)
+
 open(OUT, 'wb').write(d)
 print('かな %d 字 (のこり %d タイル)' % (len(TILES), len(SLOTS) - len(TILES)))
 print(''.join(sorted(TILES)))
