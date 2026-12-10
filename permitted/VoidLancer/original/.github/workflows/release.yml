@@ -1,0 +1,36 @@
+name: Release ROM
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and test
+        run: |
+          python tools/build.py
+          python tools/music_test.py
+          python tools/smoke_test.py
+      - name: Prepare versioned release assets
+        run: |
+          cp build/void-lancer.nes "build/VOID-LANCER-${GITHUB_REF_NAME}.nes"
+          sha256sum "build/VOID-LANCER-${GITHUB_REF_NAME}.nes" > "build/VOID-LANCER-${GITHUB_REF_NAME}-SHA256SUMS.txt"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "build/VOID-LANCER-${GITHUB_REF_NAME}.nes" \
+            "build/VOID-LANCER-${GITHUB_REF_NAME}-SHA256SUMS.txt" \
+            --generate-notes \
+            --title "VOID LANCER ${GITHUB_REF_NAME}"
