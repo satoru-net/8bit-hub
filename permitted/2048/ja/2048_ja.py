@@ -141,11 +141,11 @@ void __fastcall__ draw_score(void) {
     static unsigned char spr, i, d[4], k, x;
     static unsigned int n;
     spr = SPR_TEXT;
-    for(i=0; i<3; i++) spr = oam_spr(24+i*8, 7, TX_MOVES[i], 1, spr);
+    for(i=0; i<3; i++) spr = oam_spr(24+i*8, 14, TX_MOVES[i], 1, spr);
     n = nmoves; k = 0;
     do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
     x = 56;
-    while(k) { spr = oam_spr(x, 7, 0x10 + d[--k], 1, spr); x += 8; }
+    while(k) { spr = oam_spr(x, 14, 0x10 + d[--k], 1, spr); x += 8; }
     oam_hide_rest(spr);
 }
 unsigned char __fastcall__ arrow_at(signed char tx, signed char ty, unsigned char d, unsigned char spr) {
