@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '878884';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '879109';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -889,7 +889,14 @@ function manMini(box) { const c = box.querySelector('.mcover'); if (!c) return; 
   const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mmin'; c.appendChild(bt);
   const set = m => { box.classList.toggle('mini', m); bt.textContent = m ? '＋' : '×'; bt.title = tt(m ? '説明書を ひらく' : '説明書を 小さく する'); bt.setAttribute('aria-label', bt.title); bt.setAttribute('aria-expanded', String(!m)); };
   let m = false; try { m = localStorage.getItem(K) === '1'; } catch (_) {} set(m);
-  bt.onclick = () => { m = !box.classList.contains('mini'); set(m); try { localStorage.setItem(K, m ? '1' : '0'); } catch (_) {} };
+  // スライドで ちぢむ・のびる (高さを 動かす)
+  bt.onclick = () => { m = !box.classList.contains('mini'); try { localStorage.setItem(K, m ? '1' : '0'); } catch (_) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !box.animate) { set(m); return; }
+    const h0 = box.offsetHeight; set(m); const h1 = box.offsetHeight;
+    if (!m) { box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+    set(false); box.style.height = h0 + 'px';   // ちぢむ ときは 中身を 見せた まま 高さを へらし、さいごに 小さい 形に する
+    const an = box.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: 'cubic-bezier(.4,0,.2,1)' });
+    an.onfinish = an.oncancel = () => { box.style.height = ''; set(true); }; };
   c.onclick = e => { if (box.classList.contains('mini') && !e.target.closest('a, button')) bt.click(); }; }
 // ジャンルの タブ: えらんだ ジャンルの 一覧だけ 出す
 // カセットの 色: ゲームごとに 決まった 色 (名前から 決めるので ならべかえても 変わらない)
