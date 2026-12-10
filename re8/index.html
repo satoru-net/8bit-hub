@@ -282,7 +282,7 @@
 <div id="player">
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true">✎ 編集</button><button type="button" role="tab" data-m="run" aria-selected="false">▶ 画面</button></div>
   <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
-  <p data-en="Play retro 8-bit games forever, and make your own. <a href=&quot;/about.html&quot;>About 8BIT-HUB →</a>">レトロな 8 ビットの ゲームを、いつまでも 遊べる・作れる 場所です。 <a href="/about.html">8BIT-HUB とは →</a></p>
+  <p data-en="Retro games, forever.">レトロな ゲームを、いつまでも。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="240"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '881687';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '881714';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
