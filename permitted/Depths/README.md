@@ -26,15 +26,15 @@ python3 ja/depths_ja.py ja/depths_ja.nes
 ```
 
 元の ROM (`original/depths.nes`、md5 `22346d1c733dd6ce1ea53a992a7aaa37`、MMC1、PRG 128K / CHR 128K) の 文字の データと 絵だけを 書きかえます。
-プログラムの コードは 1 バイトも 変えて いません。何度 作っても 同じ ROM に なります (md5 `335174a291281e6cdb37c7b6b5b20228`)。
+プログラムの コードは、上の 「Stamina」「Preservers」 を 書く ところの 数字 (タイルの 番号) 12 バイト だけ 変えます。何度 作っても 同じ ROM に なります (md5 `bf2a6d4d4bc1a572fe8c870200751867`)。
 
 - 文字の 絵 (CHR バンク 7 と 8) の うち、題の 画面と さいごの 「ありがとう」 画面が 使わない タイル 78 まいに かなを 置く (77 まい 使用)
 - 会話は 元と 同じ 「30 字 × 3 行」 で、ページの 数も 元と 同じ (A を おす 回数が 同じ)。入らない 文は 同じ バンクの 空きに 置き、ポインタ表を 書きかえる
 - 文の 画面 (RLE) は ほどいて 書きかえ、同じ 形式で つめなおす (どれも 元の 大きさに 入った)
 - 元の ゲームは ゲームオーバーの とき、会話の バンクを つないだ まま 音の ドライバを 初期化し、文字の バイトを 読んで しまう。音と RAM を 元と 同じに するため、その あたり (bank 4 `$8540〜$863F`) の バイトは 変えない
+- 上の 「スタミナ」「うきわ」: ゲーム中の 絵 (CHR バンク 5 と 6) の 空いた タイル `7C〜7F`・`BC〜BE` に かなを 置き、HUD を 書く コード (bank 2) の タイル番号を その タイルに 変える。元の 英字の タイルは 変えない。この タイルを えらんだ わけ: 元の ゲームは 画面を 描いて いる さいちゅうに `$2007` を 読む ことが あり、その とき PPU が さして いる 絵の バイトが 音の 状態に 入る。`7C〜7F`・`BC〜BE` は その とき さす ことの ない 場所なので、音と RAM が 元と 同じに なる
 
 英語の まま の もの: ロゴ・見出しの 「Depths」、URL、作者名と Copyright、「- Paused -」、
-上の 「Stamina」「Preservers」 (ゲームの 絵の タイルで、同じ 字を 使いまわす 形なので 書きかえられない)、
 人・作品の 名前 (Anna Borges、Chloe Price、Final Fantasy 9 など)、本の 名前、アメリカの 相談先の 名前と 番号、デバッグ用の エラー画面。
 
 ## 訳した 文 (おもな もの)
@@ -56,6 +56,7 @@ python3 ja/depths_ja.py ja/depths_ja.nes
 | Game Design, Music + Art / Inspired by a post by | ゲームの せっけい,おんがく,え / もとに なった きじを かいた ひと |
 | Read the article: / A few life preservers: / In case you need one. | きじを よむ: / いくつかの うきわ: / ひつような ときの ために。 |
 | Thank You / For Playing! | あそんで くれて / ありがとう! |
+| Stamina / Preservers (上の 表示) | スタミナ / うきわ |
 
 会話 (35 こ) と 画面 (10 まい) の 全文は `ja/depths_ja.py` に あります。
 
@@ -76,14 +77,19 @@ Content note: like the original, the game deals with passive suicidal ideation, 
 - `original/` holds the author's source at the latest `release` commit (`301b3be`), plus the original ROM `depths.nes`
   (md5 `22346d1c733dd6ce1ea53a992a7aaa37`, the site's "Rom Download").
 - `ja/depths_ja.py` patches the original ROM into the Japanese one: `python3 ja/depths_ja.py ja/depths_ja.nes`
-  (reproducible, md5 `335174a291281e6cdb37c7b6b5b20228`). No code bytes are changed, only text data and CHR:
+  (reproducible, md5 `bf2a6d4d4bc1a572fe8c870200751867`). Only text data and CHR are changed, plus 12 immediate operands
+  (tile numbers) in the HUD drawing code:
   - kana glyphs (Misaki font, `ja/kana8.json`) go into the 78 tiles of menu CHR banks 7/8 that neither the title art nor the final
     "Thank You" art uses (77 used);
   - dialog keeps the 30×3 box and the same page count per message; messages that do not fit in place move to free space in bank 4
     and the pointer table (in the DATA image in the fixed bank) is updated;
   - RLE screens are decoded, rewritten and re-encoded (all fit in place); game-over "fates" move to free space in bank 2;
   - the original initialises the sound driver at game over while bank 4 (dialog text) is mapped, so it reads text bytes at `$857A`
-    as song data. Bank 4 `$8540–$863F` is left unchanged so sound state and RAM match the original.
-- Kept in English: the "Depths" logo/headers, URL, author name and copyright, "- Paused -", the HUD labels "Stamina"/"Preservers"
-  (tile graphics in the game banks that reuse letters in a fixed pattern), names of people and works, the US crisis line names and
+    as song data. Bank 4 `$8540–$863F` is left unchanged so sound state and RAM match the original;
+  - the HUD labels "Stamina"/"Preservers" become スタミナ/うきわ: the kana go into blank tiles `$7C–$7F`/`$BC–$BE` of the gameplay
+    CHR banks 5/6, and the `lda #`/`adc #` operands in `draw_hud` (bank 2 `$84B7`, `$84C1`, `$84D9–$8506`) point at them; the
+    original letter tiles are untouched. Those tiles were chosen because the original sometimes reads `$2007` mid-render, and the
+    byte at the PPU address of that moment ends up in the sound state; mid-render the PPU never points at these tiles (they sit at
+    the "row 30–31" addresses), so sound and RAM still match. Changing other gameplay tiles made them drift in testing.
+- Kept in English: the "Depths" logo/headers, URL, author name and copyright, "- Paused -", names of people and works, the US crisis line names and
   numbers, and the debug error screen.
