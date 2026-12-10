@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '862679';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '862879';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1082,7 +1082,7 @@ addEventListener('resize', () => { if (paused) pauseSet(true); });
 const startKey = (d) => { if (!pausable()) return false; if (d) pauseSet(!paused); return true; };
 const btn = (k, d) => { if (!nes) return; if (k === 'START' && startKey(d)) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
 $('pad').addEventListener('touchstart', e => { if (!LAB.free || e.target.closest && e.target.closest('.dp, .ab, button')) e.preventDefault(); }, { passive: false });   // 固定なし でも スティックと ボタンは きく (すきまは スクロール)
-addEventListener('selectstart', e => { if (!e.target.closest || !e.target.closest('textarea, input')) e.preventDefault(); });
+addEventListener('selectstart', e => { const t = e.target.nodeType === 1 ? e.target : e.target.parentElement; if (t && t.closest('.pad, #cv, canvas, .exrun .pad')) e.preventDefault(); });   // 選べないのは コントローラーと 画面だけ (説明文などは コピー できる)
 LAB.dpad(document.querySelector('.dp'), (b, d) => btn(b.dataset.k, d));
 LAB.slide(document.querySelector('.ab'), (b, d) => btn(b.dataset.k, d));
 document.querySelectorAll('#pad button').forEach(b => { if (b.closest('.dp, .ab')) return;
