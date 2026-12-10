@@ -284,7 +284,7 @@
   <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
   <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
-  <canvas id="cv" width="256" height="240"></canvas>
+  <canvas id="cv" width="256" height="224" style="aspect-ratio: 256 / 224"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
   <button type="button" id="tapgo" hidden><span>▶ タップで スタート</span></button>
   <div class="pad" id="pad">
@@ -733,14 +733,14 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '897998';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '898311';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
-// 画面の 上下 8 ドットを かくす (昔の テレビでは 見えなかった ところ)。上下に 黒い 帯や 乱れが 出る ゲームだけ (説明書の ovs)
+// 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
 const LAND = matchMedia('(orientation: landscape) and (pointer: coarse) and (max-height: 520px)'); let autoFull = false;
 const landFit = () => { if (!window.LAB || !LAB.setFull) return; if (LAND.matches && nes && !LAB.isFull()) { autoFull = true; LAB.setFull(true); } else if (!LAND.matches && autoFull) { autoFull = false; if (LAB.isFull()) LAB.setFull(false); } };
 (LAND.addEventListener ? LAND.addEventListener('change', landFit) : LAND.addListener(landFit));
-let OY = 0; const setOvs = on => { const c = $('cv'), h = on ? 224 : 240; OY = on ? -8 : 0; if (c.height !== h) c.height = h; c.style.aspectRatio = on ? '256 / 224' : ''; };
+let OY = -8; const setOvs = on => { const c = $('cv'), h = on ? 224 : 240; OY = on ? -8 : 0; if (c.height !== h) c.height = h; c.style.aspectRatio = on ? '256 / 224' : ''; };
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
   return new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) out[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5 + RE8CHIP.ext(SR); rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } }); };
@@ -752,7 +752,7 @@ function runRom(rom, label, isProg) {
   lastRom = rom; lastLabel = label;
   if (isProg) markGame(null);
   curRom = isProg ? null : [rom, label]; document.body.classList.toggle('rom-mode', !isProg); $('toprog').hidden = !!isProg; $('menub').hidden = false;
-  { const cb = isProg ? null : document.querySelector('#games > button.cur'), hw = cb && cb.dataset.rom ? HOWTO[gameId(cb.dataset.rom)] : null; setOvs(!!(hw && hw.ovs)); }
+  { const cb = isProg ? null : document.querySelector('#games > button.cur'), hw = cb && cb.dataset.rom ? HOWTO[gameId(cb.dataset.rom)] : null; setOvs(!(hw && hw.ovs === 0)); }
   $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
   nes = nesNew(px); setTimeout(landFit, 0);
   const s = romStr(rom);
@@ -1073,7 +1073,7 @@ function tapShow(fn, thumb, label) { document.body.classList.remove('nogame');
   px.fill(0xFF000000); g.putImageData(img, 0, OY);
   // サムネ: 一覧の 絵は 遅れて 読む (lazy) ので、まだ なら 読みおわってから 描く。iPhone でも 出る ように
   const src = typeof thumb === 'string' ? thumb : thumb && (thumb.currentSrc || thumb.src);
-  if (src) { const im = new Image(), my = ready; im.onload = () => { if (ready !== my || $('tapgo').hidden) return; g.imageSmoothingEnabled = false; g.drawImage(im, 0, 0, 256, 240); }; im.src = src; }
+  if (src) { const im = new Image(), my = ready; im.onload = () => { if (ready !== my || $('tapgo').hidden) return; g.imageSmoothingEnabled = false; g.drawImage(im, 0, OY, 256, 240); }; im.src = src; }
   if (label) $('st').textContent = label;
   $('tapgo').firstChild.textContent = '▶ タップで スタート'; $('tapgo').hidden = false; tapPlace();
 }
@@ -1510,7 +1510,7 @@ const romName = () => { const t = ((document.querySelector('#games > button.cur 
 const fileName = t => t.replace(/\.nes$/i, '').replace(/[^\w\u3040-\u30ff\u4e00-\u9fff-]+/g, '_').slice(0, 40) || 'rom';
 async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに ゲームか プログラムを 動かして ください'; return; }
   const cur = document.querySelector('#games > button.cur'), col = cur ? getComputedStyle(cur).getPropertyValue('--c').trim() || '#c8412f' : '#c8412f', t = romName();
-  const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, 0);   // いまの 画面を とって おく (色を かえて 作り直す ため)
+  const scr = document.createElement('canvas'); scr.width = 256; scr.height = 240; scr.getContext('2d').drawImage(document.getElementById('cv'), 0, -OY);   // いまの 画面を とって おく (色を かえて 作り直す ため)
   try { saveBlob(await PHOTO.cart(lastRom, '', col, scr), fileName(t) + '-cart', 'カセットの 絵', { now: col, make: (c, named) => PHOTO.cart(lastRom, named ? t : '', c, scr) }); } catch (_) { $('err').textContent = 'カセットの 絵を 作れませんでした'; } }
 // 画面に ファイルを 落としても 開ける (ROM も 写真も)
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
