@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '862879';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '863275';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -778,7 +778,7 @@ const setHash = v => { try { history.replaceState(null, '', /^g=/.test(v) ? '/ru
 // カセットを 入れた ときは、説明文の かわりに ゲームの 題を 大きく 出す (BASIC-HUB の 作品ページの 題と 同じ 考え)
 function gtitle(b) { const g = document.getElementById('gtitle'), p = document.querySelector('#player > p'); if (!g) return;
   if (!b) { g.hidden = true; if (p) p.hidden = false; return; }
-  const t = (b.querySelector('span') || b).textContent.trim(), m = t.match(/^(.*?)(?: \(([^)]*)\))?(?: (.*))?$/) || [t, t];
+  const t = (b.querySelector('span') || b).textContent.trim(), m = t.match(/^(.+?)(?: \(([^()]*)\))?(?: (日本語版|Japanese ver\.|Japanese version))?$/) || [t, t];   // 題名の 空白で 切らない (Twin Dragons など)
   const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
   g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] ? ' <small>' + esc(m[3]) + '</small>' : '');
   g.querySelector('.gm').innerHTML = (m[2] ? '<span class="gg">' + esc(m[2]) + '</span>' : '') + (d.by ? '<span>' + esc(tt('作者:')) + ' ' + esc(d.by) + '</span>' : '');
