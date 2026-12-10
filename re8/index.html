@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '882120';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '882253';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -901,13 +901,19 @@ function issueLinks(id, d) { const sp = document.querySelector('#games > button[
   const nw = GH + '/issues/new?template=ja-game.yml&title=' + encodeURIComponent('[' + id + '] ') + '&game=' + encodeURIComponent(id + ' (' + nm + ')');
   const ls = GH + '/issues?q=' + encodeURIComponent('is:issue "[' + id + ']" in:title');
   return '<a href="' + nw + '" target="_blank" rel="noopener noreferrer">' + esc(T2('報告する')) + '</a> · <a href="' + ls + '" target="_blank" rel="noopener noreferrer">' + esc(T2('これまでの 報告')) + '</a>'; }
-// 説明書の 開け閉めの 8 ビットっぽい 音 (矩形波の ピロッ)。閉じる = 下がる、開く = 上がる
+// 説明書の 開け閉めの 音: 紙を めくる 「サッ」 (ノイズを 帯域フィルタで しぼり、すべらせる)。閉じる ときは 最後に 紙を 置く 「トン」
 let manAc = null;
 function manSnd(open) { try { manAc = manAc || new (window.AudioContext || window.webkitAudioContext)(); const a = manAc; if (a.state === 'suspended') a.resume();
-  const t0 = a.currentTime + .01, ns = open ? [523, 784, 1047] : [1047, 784, 523], g = a.createGain(); g.connect(a.destination);
-  g.gain.setValueAtTime(.0001, t0); g.gain.exponentialRampToValueAtTime(.07, t0 + .005);
-  ns.forEach((f, i) => { const o = a.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(f, t0 + i * .055); o.connect(g); o.start(t0 + i * .055); o.stop(t0 + i * .055 + .05); });
-  g.gain.setValueAtTime(.07, t0 + ns.length * .055 - .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + ns.length * .055 + .03); } catch (_) {} }
+  const t0 = a.currentTime + .01, sr = a.sampleRate, len = Math.floor(sr * .35), buf = a.createBuffer(1, len, sr), ch = buf.getChannelData(0);
+  for (let k = 0; k < len; k++) ch[k] = (Math.random() * 2 - 1) * (.6 + .4 * Math.random());   // ざらつきの ある ノイズ
+  const swish = (at, dur, f0, f1, vol) => { const n = a.createBufferSource(); n.buffer = buf; const bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = .9;
+    bp.frequency.setValueAtTime(f0, at); bp.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    const hp = a.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 700;
+    const g = a.createGain(); g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + dur * .25); g.gain.exponentialRampToValueAtTime(.0001, at + dur);
+    n.connect(bp); bp.connect(hp); hp.connect(g); g.connect(a.destination); n.start(at); n.stop(at + dur + .02); };
+  if (open) { swish(t0, .2, 1800, 5200, .22); swish(t0 + .09, .14, 3000, 6500, .08); }
+  else { swish(t0, .18, 5000, 1600, .2); swish(t0 + .17, .05, 900, 500, .12); }   // めくって … とん
+} catch (_) {} }
 function manMini(box, b) { const c = box.querySelector('.mcover'); if (!c) return; const K = 're8-man-mini:' + (b && b.dataset.rom ? gameId(b.dataset.rom) : '?'), tt = x => (window.T ? T(x) : x);
   const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mmin'; bt.innerHTML = '<i aria-hidden="true"></i>'; c.appendChild(bt);
   const set = m => { box.classList.toggle('mini', m); bt.classList.toggle('p', m); bt.title = tt(m ? '説明書を ひらく' : '説明書を 小さく する'); bt.setAttribute('aria-label', bt.title); bt.setAttribute('aria-expanded', String(!m)); };
