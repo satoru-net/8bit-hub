@@ -17,9 +17,13 @@
   a { color: #8c1d1d; font-weight: 700; } a:hover { color: #c0392b; }
   p, li { margin: 6px 0; } small { color: #6d6252; }
   .back { display: inline-block; margin: 28px 0 40px; }
-  .osg { columns: 2 280px; column-gap: 24px; padding: 0; margin: 10px 0; list-style: none; font-size: 13.5px; } .osg li { break-inside: avoid; margin: 0 0 4px; }
+  .osg { padding: 0; margin: 10px 0; list-style: none; font-size: 13.5px; }
+  .osg li { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 8.5em; gap: 0 14px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid #d8ccae; }
+  .osg li.hd { font-size: 11.5px; font-weight: 700; color: #8c1d1d; border-bottom: 2px solid #8c1d1d; padding-bottom: 4px; }
+  .osg .t a { font-weight: 700; } .osg .by { color: #2b2520; }
   .osg small { color: #6d6252; font-size: 11.5px; }
-  .osg .jn { color: #6d6252; font-size: 11.5px; } .osg .jn::before { content: "（"; } .osg .jn::after { content: "）"; }
+  .osg .jn { display: block; color: #6d6252; font-size: 11.5px; }
+  @media (max-width: 560px) { .osg li { grid-template-columns: 1fr auto; } .osg .t { grid-column: 1 / -1; } .osg .by { font-size: 12.5px; color: #5d4f3f; } .osg li.hd .t { grid-column: auto; } .osg li.hd .by { display: none; } }
   [lang=ja] .en, [lang=en] .ja { display: none; }
 html #langb.sideb, .mast #acct #langb.sideb { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 38px; height: 34px; padding: 0 9px; border-radius: 8px; box-sizing: border-box; cursor: pointer; }
 #langb.sideb span { display: block; height: 2.5px; border-radius: 2px; background: currentColor; }
@@ -53,39 +57,40 @@ html.sd-open, html.sd-open body { overflow: hidden; }
 <p class="en">Besides the samples made on this site, 8BIT-HUB lists homebrew games that their authors share as open source. Each is listed with the author's permission and the ROM is unchanged. Many also have a Japanese version, and a few have a small mod (a CPU opponent, a bug fix); these are unofficial versions made here with the author's permission. Each game's copyright belongs to its author, and its author, license and source are shown under the game's "How to play".</p>
 <p class="ja">8BIT-HUB には、この サイトで 作った サンプルの ほかに、作者が オープンソースで 公開して いる 自作の ゲームが あります。どれも 作者の 許可を もらって のせて いて、ROM は そのまま です。多くの ゲームには 日本語版が あり、いくつかは 小さな 改造版 (CPU 対戦・不具合の 直し) も あります。これらは 作者の 許可を もらって この サイトで 作った 非公式の 版です。各ゲームの 著作権は それぞれの 作者に あり、作者・ライセンス・ソースは 各ゲームの「遊び方」の 下に 出して います。</p>
 <!--OSG--><ul class="osg">
-<li><a href="/run/table_tennis">8-Bit Table Tennis</a> <span class="ja jn">8ビット卓球</span> <span class="en">by Michael Billington</span><span class="ja">Michael Billington</span> <small>MIT</small></li>
-<li><a href="/run/airhockey">Air Hockey</a> <span class="ja jn">エアホッケー</span> <span class="en">by Brandon Thacker (Music: Grayson Solis)</span><span class="ja">Brandon Thacker (音楽: Grayson Solis)</span> <small>MIT</small></li>
-<li><a href="/run/annalog">Annalog</a> <span class="ja jn">アナログ ― 地下の機械と遺跡</span> <span class="en">by Matthew D. Steele</span><span class="ja">Matthew D. Steele</span> <small>GPL v3</small></li>
-<li><a href="/run/daringescape">Closing In: Barney&#x27;s Daring Escape</a> <span class="ja jn">犬のバーニー大脱出</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/codemaster">Codemaster</a> <span class="ja jn">暗号マスター</span> <span class="en">by Daniel Vukelich</span><span class="ja">Daniel Vukelich</span> <small>GPL v3</small></li>
-<li><a href="/run/depths">Depths</a> <span class="ja jn">沈まぬ海</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/dreamdog">Dream Dog Dilemma</a> <span class="ja jn">夢みる犬の大冒険</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/dushlan">Dúshlán</a> <span class="ja jn">ドゥースラーン ― 落ち物パズル</span> <span class="en">by Peter McQuillan</span><span class="ja">Peter McQuillan</span> <small>BSD 3 条項</small></li>
-<li><a href="/run/felineflood">Feline Flood Fiasco</a> <span class="ja jn">ネコホテル大水騒動</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/fines">FINes</a> <span class="ja jn">水槽の魚ファインズ</span> <span class="en">by Adam Gastineau</span><span class="ja">Adam Gastineau</span> <small>MIT</small></li>
-<li><a href="/run/fluffyspace">Fluffy Space Escape</a> <span class="ja jn">ふわふわ宇宙脱出</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/ghostsgraves">Ghosts And Graves</a> <span class="ja jn">おばけとお墓</span> <span class="en">by Anthony Bongers</span><span class="ja">Anthony Bongers</span> <small>Unlicense (パブリックドメイン)</small></li>
-<li><a href="/run/gruniozerca">Gruniożerca</a> <span class="ja jn">グルニオのニンジンキャッチ</span> <span class="en">by Łukasz Kur, Ryszard Brzukała (Music: Ozzed, CC BY-SA 3.0)</span><span class="ja">Łukasz Kur、Ryszard Brzukała (音楽: Ozzed、CC BY-SA 3.0)</span> <small>Unlicense (パブリックドメイン)</small></li>
-<li><a href="/run/grunio2">Gruniożerca 2</a> <span class="ja jn">グルニオの地下室大冒険</span> <span class="en">by Łukasz Kur, M-Tee (music: Shiru, CC BY 3.0)</span><span class="ja">Łukasz Kur、M-Tee (音楽: Shiru、CC BY 3.0)</span> <small>フリーウェア (オープンな ライセンスは なし)</small></li>
-<li><a href="/run/grunio3">Gruniożerca 3</a> <span class="ja jn">グルニオのお片づけ大作戦</span> <span class="en">by Łukasz Kur, M-Tee (music: Chip Jockey)</span><span class="ja">Łukasz Kur、M-Tee (音楽: Chip Jockey)</span> <small>フリーウェア (オープンな ライセンスは なし)</small></li>
-<li><a href="/run/jeznes">JezNES</a> <span class="ja jn">ジェズ ― 線で囲め！</span> <span class="en">by Taylor Woll</span><span class="ja">Taylor Woll</span> <small>MIT</small></li>
-<li><a href="/run/linearcollision">Linear Collision</a> <span class="ja jn">まっすぐ迷路</span> <span class="en">by ComprosoftCEO</span><span class="ja">ComprosoftCEO</span> <small>GPL v3</small></li>
-<li><a href="/run/lunarlimit">Lunar Limit</a> <span class="ja jn">月面リミット</span> <span class="en">by Pubby</span><span class="ja">Pubby</span> <small>MIT</small></li>
-<li><a href="/run/missinglands">Missing Lands</a> <span class="ja jn">消えた世界のかけら</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/openbreakout">openNES Breakout</a> <span class="ja jn">openNES ブロックくずし</span> <span class="en">by Sebastian Dine</span><span class="ja">Sebastian Dine</span> <small>zlib</small></li>
-<li><a href="/run/openpong">openNES Pong</a> <span class="ja jn">openNES ピンポン</span> <span class="en">by Sebastian Dine</span><span class="ja">Sebastian Dine</span> <small>zlib</small></li>
-<li><a href="/run/opensnake">openNES Snake</a> <span class="ja jn">openNES へび</span> <span class="en">by Sebastian Dine</span><span class="ja">Sebastian Dine</span> <small>zlib</small></li>
-<li><a href="/run/petris">Petris</a> <span class="ja jn">犬をなでなで ペトリス</span> <span class="en">by Mark T. Tomczak</span><span class="ja">Mark T. Tomczak</span> <small>MIT</small></li>
-<li><a href="/run/zpong">Pong.nes</a> <span class="ja jn">ピンポン.nes</span> <span class="en">by Zorchenhimer</span><span class="ja">Zorchenhimer</span> <small>BSD 3 条項</small></li>
-<li><a href="/run/rainfall">Rainfall</a> <span class="ja jn">雨ふり雲</span> <span class="en">by Benjamin Bossa (音楽: Thomas Pons)</span><span class="ja">Benjamin Bossa (音楽: Thomas Pons)</span> <small>CC0 (パブリックドメイン)</small></li>
-<li><a href="/run/runner">runner.nes</a> <span class="ja jn">ランナー</span> <span class="en">by Zorchenhimer</span><span class="ja">Zorchenhimer</span> <small>MIT</small></li>
-<li><a href="/run/mibisnake">Snake NES</a> <span class="ja jn">へび NES</span> <span class="en">by Mibi88</span><span class="ja">Mibi88</span> <small>BSD 3 条項</small></li>
-<li><a href="/run/snek">snek</a> <span class="ja jn">へび</span> <span class="en">by Zorchenhimer</span><span class="ja">Zorchenhimer</span> <small>MIT</small></li>
-<li><a href="/run/throughdim">Through Dimensions</a> <span class="ja jn">次元を越えて</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
-<li><a href="/run/twindragons">Twin Dragons</a> <span class="ja jn">双子の竜 α版</span> <span class="en">by Antonio Montes (Garydos)</span><span class="ja">Antonio Montes (Garydos)</span> <small>zlib</small></li>
-<li><a href="/run/vaadivasal">Vaadivasal</a> <span class="ja jn">暴れ牛ヴァーディヴァーサル</span> <span class="en">by Dinesh Richard</span><span class="ja">Dinesh Richard</span> <small>MIT</small></li>
-<li><a href="/run/voidlancer">VOID LANCER</a> <span class="ja jn">ヴォイドランサー</span> <span class="en">by Riyoway</span><span class="ja">Riyoway</span> <small>MIT</small></li>
-<li><a href="/run/waddles">Waddles the Duck</a> <span class="ja jn">アヒルのワドルズ</span> <span class="en">by IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span> <small>MIT</small></li>
+<li class="hd"><span class="t"><span class="ja">ゲーム</span><span class="en">Game</span></span><span class="by"><span class="ja">作者</span><span class="en">Author</span></span><small><span class="ja">ライセンス</span><span class="en">License</span></small></li>
+<li><span class="t"><a href="/run/table_tennis">8-Bit Table Tennis</a> <span class="ja jn">8ビット卓球</span></span><span class="by"><span class="en">Michael Billington</span><span class="ja">Michael Billington</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/airhockey">Air Hockey</a> <span class="ja jn">エアホッケー</span></span><span class="by"><span class="en">Brandon Thacker (Music: Grayson Solis)</span><span class="ja">Brandon Thacker (音楽: Grayson Solis)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/annalog">Annalog</a> <span class="ja jn">アナログ ― 地下の機械と遺跡</span></span><span class="by"><span class="en">Matthew D. Steele</span><span class="ja">Matthew D. Steele</span></span><small>GPL v3</small></li>
+<li><span class="t"><a href="/run/daringescape">Closing In: Barney&#x27;s Daring Escape</a> <span class="ja jn">犬のバーニー大脱出</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/codemaster">Codemaster</a> <span class="ja jn">暗号マスター</span></span><span class="by"><span class="en">Daniel Vukelich</span><span class="ja">Daniel Vukelich</span></span><small>GPL v3</small></li>
+<li><span class="t"><a href="/run/depths">Depths</a> <span class="ja jn">沈まぬ海</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/dreamdog">Dream Dog Dilemma</a> <span class="ja jn">夢みる犬の大冒険</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/dushlan">Dúshlán</a> <span class="ja jn">ドゥースラーン ― 落ち物パズル</span></span><span class="by"><span class="en">Peter McQuillan</span><span class="ja">Peter McQuillan</span></span><small>BSD 3 条項</small></li>
+<li><span class="t"><a href="/run/felineflood">Feline Flood Fiasco</a> <span class="ja jn">ネコホテル大水騒動</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/fines">FINes</a> <span class="ja jn">水槽の魚ファインズ</span></span><span class="by"><span class="en">Adam Gastineau</span><span class="ja">Adam Gastineau</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/fluffyspace">Fluffy Space Escape</a> <span class="ja jn">ふわふわ宇宙脱出</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/ghostsgraves">Ghosts And Graves</a> <span class="ja jn">おばけとお墓</span></span><span class="by"><span class="en">Anthony Bongers</span><span class="ja">Anthony Bongers</span></span><small>Unlicense (パブリックドメイン)</small></li>
+<li><span class="t"><a href="/run/gruniozerca">Gruniożerca</a> <span class="ja jn">グルニオのニンジンキャッチ</span></span><span class="by"><span class="en">Łukasz Kur, Ryszard Brzukała (Music: Ozzed, CC BY-SA 3.0)</span><span class="ja">Łukasz Kur、Ryszard Brzukała (音楽: Ozzed、CC BY-SA 3.0)</span></span><small>Unlicense (パブリックドメイン)</small></li>
+<li><span class="t"><a href="/run/grunio2">Gruniożerca 2</a> <span class="ja jn">グルニオの地下室大冒険</span></span><span class="by"><span class="en">Łukasz Kur, M-Tee (music: Shiru, CC BY 3.0)</span><span class="ja">Łukasz Kur、M-Tee (音楽: Shiru、CC BY 3.0)</span></span><small>フリーウェア (オープンな ライセンスは なし)</small></li>
+<li><span class="t"><a href="/run/grunio3">Gruniożerca 3</a> <span class="ja jn">グルニオのお片づけ大作戦</span></span><span class="by"><span class="en">Łukasz Kur, M-Tee (music: Chip Jockey)</span><span class="ja">Łukasz Kur、M-Tee (音楽: Chip Jockey)</span></span><small>フリーウェア (オープンな ライセンスは なし)</small></li>
+<li><span class="t"><a href="/run/jeznes">JezNES</a> <span class="ja jn">ジェズ ― 線で囲め！</span></span><span class="by"><span class="en">Taylor Woll</span><span class="ja">Taylor Woll</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/linearcollision">Linear Collision</a> <span class="ja jn">まっすぐ迷路</span></span><span class="by"><span class="en">ComprosoftCEO</span><span class="ja">ComprosoftCEO</span></span><small>GPL v3</small></li>
+<li><span class="t"><a href="/run/lunarlimit">Lunar Limit</a> <span class="ja jn">月面リミット</span></span><span class="by"><span class="en">Pubby</span><span class="ja">Pubby</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/missinglands">Missing Lands</a> <span class="ja jn">消えた世界のかけら</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/openbreakout">openNES Breakout</a> <span class="ja jn">openNES ブロックくずし</span></span><span class="by"><span class="en">Sebastian Dine</span><span class="ja">Sebastian Dine</span></span><small>zlib</small></li>
+<li><span class="t"><a href="/run/openpong">openNES Pong</a> <span class="ja jn">openNES ピンポン</span></span><span class="by"><span class="en">Sebastian Dine</span><span class="ja">Sebastian Dine</span></span><small>zlib</small></li>
+<li><span class="t"><a href="/run/opensnake">openNES Snake</a> <span class="ja jn">openNES へび</span></span><span class="by"><span class="en">Sebastian Dine</span><span class="ja">Sebastian Dine</span></span><small>zlib</small></li>
+<li><span class="t"><a href="/run/petris">Petris</a> <span class="ja jn">犬をなでなで ペトリス</span></span><span class="by"><span class="en">Mark T. Tomczak</span><span class="ja">Mark T. Tomczak</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/zpong">Pong.nes</a> <span class="ja jn">ピンポン.nes</span></span><span class="by"><span class="en">Zorchenhimer</span><span class="ja">Zorchenhimer</span></span><small>BSD 3 条項</small></li>
+<li><span class="t"><a href="/run/rainfall">Rainfall</a> <span class="ja jn">雨ふり雲</span></span><span class="by"><span class="en">Benjamin Bossa (音楽: Thomas Pons)</span><span class="ja">Benjamin Bossa (音楽: Thomas Pons)</span></span><small>CC0 (パブリックドメイン)</small></li>
+<li><span class="t"><a href="/run/runner">runner.nes</a> <span class="ja jn">ランナー</span></span><span class="by"><span class="en">Zorchenhimer</span><span class="ja">Zorchenhimer</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/mibisnake">Snake NES</a> <span class="ja jn">へび NES</span></span><span class="by"><span class="en">Mibi88</span><span class="ja">Mibi88</span></span><small>BSD 3 条項</small></li>
+<li><span class="t"><a href="/run/snek">snek</a> <span class="ja jn">へび</span></span><span class="by"><span class="en">Zorchenhimer</span><span class="ja">Zorchenhimer</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/throughdim">Through Dimensions</a> <span class="ja jn">次元を越えて</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/twindragons">Twin Dragons</a> <span class="ja jn">双子の竜 α版</span></span><span class="by"><span class="en">Antonio Montes (Garydos)</span><span class="ja">Antonio Montes (Garydos)</span></span><small>zlib</small></li>
+<li><span class="t"><a href="/run/vaadivasal">Vaadivasal</a> <span class="ja jn">暴れ牛ヴァーディヴァーサル</span></span><span class="by"><span class="en">Dinesh Richard</span><span class="ja">Dinesh Richard</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/voidlancer">VOID LANCER</a> <span class="ja jn">ヴォイドランサー</span></span><span class="by"><span class="en">Riyoway</span><span class="ja">Riyoway</span></span><small>MIT</small></li>
+<li><span class="t"><a href="/run/waddles">Waddles the Duck</a> <span class="ja jn">アヒルのワドルズ</span></span><span class="by"><span class="en">IGW Games (Sarah Parker)</span><span class="ja">IGW Games (Sarah Parker)</span></span><small>MIT</small></li>
 </ul><!--/OSG-->
 <h2><span class="en">Samples and source</span><span class="ja">サンプルと ソース</span></h2>
 <ul class="en">
