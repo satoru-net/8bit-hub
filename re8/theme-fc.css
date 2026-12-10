@@ -298,3 +298,4 @@ html #player > .bar #favb[hidden] { display: none; }
 html #player > .bar #favb:not([aria-pressed=true]) { border: 2px solid #b8ab90 !important; background: #f6f1e4 !important; color: #c9a227 !important; box-shadow: 0 2px 0 #b8ab90 !important; }
 #howto.man .mstaff a.byq { color: #1f5fa8; text-decoration: underline; text-underline-offset: 2px; }
 #howto.man .mstaff .pop { display: inline-block; font-size: 11px; font-weight: 700; line-height: 1; padding: 3px 7px; border-radius: 999px; background: #8c1d1d; color: #f4eedd; vertical-align: 1px; margin-left: 2px; }
+#howto.man .mstaff caption { font-size: 12px; letter-spacing: .05em; font-weight: 700; color: #8c1d1d; }
