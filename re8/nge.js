@@ -1,6 +1,6 @@
 // 8BIT-HUB エディタ (NesGameEditor): エディタの データ (キャラ・タイル・シーン・スクリプト) から、fcjs の JS を 作る。
 //   NGE.gen(プロジェクト) → { code: 文字列, map: [ [場所, 行], ... ] (作った JS の 行 → もとの スクリプトの 場所) }
-// スクリプトは ActionScript に にた 書き方: onClipEvent(load) { ... } / onClipEvent(enterFrame) { ... }
+// スクリプトは ActionScript に にた 書き方: on(load) { ... } / on(enterFrame) { ... } (onClipEvent も 可)
 //   this.x・this.y・this.なまえ (キャラごとの 変数)・this.hitTest("キャラ")・other.〜・this.remove()・spawn("キャラ", x, y)・gotoScene("シーン")・Key.isDown(Key.LEFT)
 (function (root) {
   'use strict';
@@ -8,13 +8,13 @@
   const BUILT = { x: 'IX', _x: 'IX', y: 'IY', _y: 'IY', flip: 'IFL' };
   const METHODS = ['hitTest', 'remove', 'removeMovieClip', 'gotoAndStop', 'gotoAndPlay', 'stop', 'play'];
 
-  // onClipEvent(名前) { ... } を 取り出す。なければ ぜんぶ enterFrame
+  // on(名前) { ... } (onClipEvent でも よい) を 取り出す。なければ ぜんぶ enterFrame
   function handlers(src, where) {
-    const out = {}, re = /onClipEvent\s*\(\s*(\w+)\s*\)\s*\{/g; let m, found = false;
+    const out = {}, re = /\b(?:onClipEvent|on)\s*\(\s*(\w+)\s*\)\s*\{/g; let m, found = false;
     while ((m = re.exec(src))) {
       found = true; let d = 1, i = re.lastIndex;
       for (; i < src.length && d; i++) { const c = src[i]; if (c === '{') d++; else if (c === '}') d--; else if (c === '"' || c === "'") { const q = c; for (i++; i < src.length && src[i] !== q; i++) if (src[i] === '\\') i++; } else if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; } }
-      if (d) throw new Error(where + ': onClipEvent(' + m[1] + ') の { } が 閉じて いません');
+      if (d) throw new Error(where + ': on(' + m[1] + ') の { } が 閉じて いません');
       const line = src.slice(0, re.lastIndex).split('\n').length;
       (out[m[1]] = out[m[1]] || []).push({ body: src.slice(re.lastIndex, i - 1), line });
       re.lastIndex = i;
@@ -201,10 +201,10 @@ while (true) {
       tiles: [{ name: 'ブロック', px: block }, { name: 'じめん', px: grass }],
       syms: [
         { name: 'ネコ', size: 16, pal: 0, anim: 8, frames: [cat0, cat1], script:
-`onClipEvent(load) {
+`on(load) {
   this.speed = 2;
 }
-onClipEvent(enterFrame) {
+on(enterFrame) {
   if (Key.isDown(Key.LEFT)) { this.x -= this.speed; this.flip = 1; }
   if (Key.isDown(Key.RIGHT)) { this.x += this.speed; this.flip = 0; }
   if (Key.isDown(Key.UP)) this.y -= this.speed;
@@ -224,11 +224,11 @@ onClipEvent(enterFrame) {
 }` },
         { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
         { name: 'オバケ', size: 16, pal: 2, anim: 0, frames: [ghost], script:
-`onClipEvent(load) {
+`on(load) {
   this.vx = 1;
   this.vy = 1;
 }
-onClipEvent(enterFrame) {
+on(enterFrame) {
   this.x += this.vx;
   this.y += this.vy;
   if (this.x < 8 || this.x > 232) this.vx = -this.vx;
@@ -236,16 +236,16 @@ onClipEvent(enterFrame) {
 }` }],
       scenes: [
         { name: 'タイトル', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
-`onClipEvent(load) {
+`on(load) {
   print(10, 10, "ネコと コイン");
   print(8, 16, "A ボタンで スタート");
   bgm.stop();
 }
-onClipEvent(enterFrame) {
+on(enterFrame) {
   if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("ステージ1");
 }` },
         { name: 'ステージ1', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 2, x: 150, y: 80 }], script:
-`onClipEvent(load) {
+`on(load) {
   score = 0;
   print(2, 1, "コイン");
   print(8, 1, score);

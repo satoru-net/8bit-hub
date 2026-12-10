@@ -108,11 +108,11 @@
     </div>
     <details class="box" id="help"><summary><b data-t>スクリプトの 書き方</b></summary>
       <p>キャラの スクリプトは、Flash の ActionScript に にた 書き方です。</p>
-<pre>onClipEvent(load) {
+<pre>on(load) {
   // 出て きた とき 1 回
   this.speed = 2;
 }
-onClipEvent(enterFrame) {
+on(enterFrame) {
   // 毎コマ (1 秒に 60 回)
   if (Key.isDown(Key.RIGHT)) this.x += this.speed;
   if (this.hitTest("コイン")) other.remove();
@@ -126,7 +126,8 @@ onClipEvent(enterFrame) {
         <li><code>spawn("キャラ", x, y)</code>: キャラを 出す</li>
         <li><code>gotoScene("シーン")</code>: シーンを かえる</li>
         <li><code>this.gotoAndStop(2)</code> <code>this.gotoAndPlay(1)</code> <code>this.stop()</code> <code>this.play()</code>: 絵の コマ</li>
-        <li>シーンの スクリプトでも <code>onClipEvent(load)</code> と <code>onClipEvent(enterFrame)</code> が 使えます (this は なし)</li>
+        <li>Flash と 同じ <code>onClipEvent(enterFrame)</code> と 書いても 動きます</li>
+        <li>シーンの スクリプトでも <code>on(load)</code> と <code>on(enterFrame)</code> が 使えます (this は なし)</li>
         <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
         <li>そのほか <code>print</code> <code>beep</code> <code>bgm</code> <code>rnd</code> など、<a href="/#make" target="_blank">作る</a> の 命令が ぜんぶ 使えます。数は 整数だけ です</li>
       </ul>
@@ -179,7 +180,7 @@ onClipEvent(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=46eb098c"></script>
-<script src="nge.js?v=10f0d8bb"></script>
+<script src="nge.js?v=8e9023b7"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -223,7 +224,7 @@ function renderLib() {
   P.syms.forEach((s, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.sym ? ' cur' : ''); b.appendChild(thumb(s.frames[0], s.size, sprCols(s))); b.append(s.name);
     b.onclick = () => { if (cur.sym === i && cur.tool === 'put') return openPx('sym', i); cur.sym = i; setTool('put'); cur.tab = 'sym'; renderAll(); }; b.ondblclick = () => openPx('sym', i); box.appendChild(b); });
   const a = document.createElement('button'); a.className = 'item add'; a.innerHTML = '<b>＋</b>'; a.append(LANG === 'en' ? 'New' : '新しい キャラ');
-  a.onclick = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'onClipEvent(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); };
+  a.onclick = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'on(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); };
   box.appendChild(a);
   const tb = $('tiles'); tb.textContent = '';
   P.tiles.forEach((t, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.tile ? ' cur' : ''); b.appendChild(thumb(t.px, 8, bgCols())); b.append(t.name);
@@ -259,17 +260,17 @@ function renderStage() {
   // 選んだ キャラの 右上に けす ボタン (×)
   const o = sc.objs[cur.obj], s = o && P.syms[o.s];
   if (s) { const [cx, cy] = xPos(o, s), r = XR * SC;
-    sg.fillStyle = '#e03030'; sg.beginPath(); sg.arc(cx * SC, cy * SC, r, 0, 7); sg.fill(); sg.strokeStyle = '#fff'; sg.lineWidth = 3; sg.stroke();
-    const k = r * .45; sg.lineWidth = 5; sg.lineCap = 'round'; sg.beginPath(); sg.moveTo(cx * SC - k, cy * SC - k); sg.lineTo(cx * SC + k, cy * SC + k); sg.moveTo(cx * SC + k, cy * SC - k); sg.lineTo(cx * SC - k, cy * SC + k); sg.stroke(); sg.lineCap = 'butt'; }
+    sg.fillStyle = '#e03030'; sg.beginPath(); sg.arc(cx * SC, cy * SC, r, 0, 7); sg.fill(); sg.strokeStyle = '#fff'; sg.lineWidth = 2; sg.stroke();
+    const k = r * .42; sg.lineWidth = 3; sg.lineCap = 'round'; sg.beginPath(); sg.moveTo(cx * SC - k, cy * SC - k); sg.lineTo(cx * SC + k, cy * SC + k); sg.moveTo(cx * SC + k, cy * SC - k); sg.lineTo(cx * SC - k, cy * SC + k); sg.stroke(); sg.lineCap = 'butt'; }
 }
-const XR = 9; // × の 半径 (ゲームの ドット)
-const xPos = (o, s) => [Math.max(XR, Math.min(256 - XR, o.x + s.size + 3)), Math.max(XR, Math.min(240 - XR, o.y - 3))];
+const XR = 5; // × の 半径 (ゲームの ドット)
+const xPos = (o, s) => [Math.max(XR, Math.min(256 - XR, o.x + s.size + 1)), Math.max(XR, Math.min(240 - XR, o.y - 1))];
 function delObj() { P.scenes[cur.scene].objs.splice(cur.obj, 1); cur.obj = -1; save(); renderStage(); renderProps(); }
 const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 256), Math.floor((e.clientY - r.top) / r.height * 240)]; };
 const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
 let drag = null;
 stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCapture(e.pointerId); const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
-  { const o = sc.objs[cur.obj], s = o && P.syms[o.s]; if (s) { const [cx, cy] = xPos(o, s); if ((x - cx) ** 2 + (y - cy) ** 2 <= (XR + 2) ** 2) return delObj(); } }
+  { const o = sc.objs[cur.obj], s = o && P.syms[o.s]; if (s) { const [cx, cy] = xPos(o, s); if ((x - cx) ** 2 + (y - cy) ** 2 <= (XR + 4) ** 2) return delObj(); } }
   if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
     cur.obj = hit; if (hit >= 0) drag = { dx: x - sc.objs[hit].x, dy: y - sc.objs[hit].y }; if (hit >= 0) { cur.sym = sc.objs[hit].s; cur.tab = 'sym'; } renderAll(); return; }
   if (cur.tool === 'put') { const s = P.syms[cur.sym]; if (!s) return; const o = { s: cur.sym, x: snap(x - s.size / 2), y: snap(y - s.size / 2) }; sc.objs.push(o); cur.obj = sc.objs.length - 1; drag = { dx: s.size / 2, dy: s.size / 2 }; save(); renderStage(); renderProps(); return; }
