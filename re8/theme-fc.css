@@ -514,3 +514,5 @@ html body #player > .bar #lock[aria-pressed=false] { background: #ffd23f !import
 /* 十字キーの 近くで 誤って 押さない ように、上の ボタンは 右に よせる。リセットは ≡ の 中 (持ち主の 指示 2026-12-11) */
 html body #player > .bar { justify-content: flex-end; }
 #menu #rstb[hidden] { display: none; }
+/* セレクト・スタートは 十字キーから はなして 右はし (B・A の 下) に。十字キーの となりだと 指が ふれて セレクトが 押される (2026-12-11) */
+html body #pad .ss { left: auto; right: 10px; transform: none; }
