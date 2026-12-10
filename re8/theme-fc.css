@@ -404,3 +404,6 @@ html.fc p a[href="/about.html"] { color: #8c1d1d; font-weight: 700; white-space:
 #menu:not([hidden]) { animation: menuIn .24s cubic-bezier(.2,.8,.2,1); transform-origin: top right; }
 @keyframes menuIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #menu:not([hidden]) { animation: none; } }
+/* プレイした ゲーム: 4 本 までは 下の 一覧と 同じ 4 列に そろえる */
+#gfav.gl.fscroll.ffit { padding-left: 0; margin-left: 0; overflow-x: visible; }
+#gfav.fscroll.ffit > * { flex: 0 0 calc((100% - 24px) / 4); }

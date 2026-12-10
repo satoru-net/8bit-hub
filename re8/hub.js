@@ -294,6 +294,7 @@
     if (!more) { more = Object.assign(document.createElement('a'), { href: '#', className: 'fmore' }); more.onclick = e => { e.preventDefault(); fexp = !fexp; fclamp(); }; box.after(more); }
     const cs = [...box.children], sp = matchMedia('(max-width: 640px)').matches && cs.length > 0;
     box.classList.toggle('fscroll', sp && !fexp);   // スマホ: 1 行で 横に すべらせて 見る
+    box.classList.toggle('ffit', cs.length <= 4);   // 4 本 までは 下の 一覧と 同じ 幅・同じ 位置に そろえる (右が あまって 左に よって 見えない ように)
     if (!sp) { more.hidden = true; return; }
     const w = box.clientWidth, extra = fexp ? cs.filter(c => c.offsetTop > cs[0].offsetTop + 4).length : cs.filter(c => c.offsetLeft - box.offsetLeft + c.offsetWidth > w + 2).length;
     if (!extra && !fexp) { more.hidden = true; return; }
