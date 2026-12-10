@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=b128812d">
+<link rel="stylesheet" href="/theme-fc.css?v=f560212d">
 </head>
 <body>
 <header class="mast"><div class="in">
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '875713';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '875782';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -870,7 +870,7 @@ const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST:
 const byKey = by => by.replace(/ ?\((音楽|music|Music)[^)]*\)/g, '').split(/、|, /)[0].trim();
 const byCount = k => { const q = fold(k); return [...document.querySelectorAll('#games > button[data-rom]')].filter(x => !('unlisted' in x.dataset) && !dupHidden(x) && fold((HOWTO[gameId(x.dataset.rom)] || {}).by).includes(q)).length; };
 const byLink = by => { const raw = byKey(by), n = byCount(raw); if (n < 2) return esc(by);   // 同じ 作者の ゲームが 2 本 以上 ある ときだけ リンク
-  return '<a href="/search?q=' + encodeURIComponent(raw) + '" class="byq" title="' + esc(T2('この 作者の ゲームを さがす')) + '">' + esc(by) + '</a> <span class="pop">' + (window.LANG === 'en' ? n + ' games' : n + ' 件') + '</span>'; };
+  return '<a href="/search?q=' + encodeURIComponent(raw) + '" class="byq" title="' + esc(T2('この 作者の ゲームを さがす')) + '">' + esc(by) + '</a><sup class="pop">' + (window.LANG === 'en' ? n : n + '件') + '</sup>'; };
 const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b || !b.dataset.slug) && !window._qsRun) qsrc(null); const box = $('howto'); const isJa = !!(b && 'ja' in b.dataset); let d = b && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]; if (!d) { box.hidden = true; return; }
   if (window.T) d = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, Array.isArray(v) ? v.map(T) : T(v)]));   // 英語の とき
   box.classList.add('man'); const nm = b.querySelector('span') ? b.querySelector('span').textContent : b.textContent, gt = document.querySelector('#gtabs [data-g="' + b.dataset.g + '"]'), im = b.querySelector('img');
