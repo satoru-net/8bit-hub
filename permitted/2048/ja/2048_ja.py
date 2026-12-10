@@ -12,7 +12,7 @@
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
-#    手数を 数えて 左上に「てすう」、クリアした ときの いちばん 少ない 手数を「さいたん」と 出す (電源を 切ると 消える)。
+#    手数を 数えて 盤の 上に「てすう」と 出す。
 #    列の「2048」が そろった ときも クリア。クリアした ところは スタートを 押すまで 光る。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
@@ -133,37 +133,20 @@ void __fastcall__ arrows_hide(unsigned char spr) {
 }
 
 // moves of this game and the best (fewest) moves of a clear, at the top left (sprites 192-)
-static unsigned int nmoves, nbest;
+static unsigned int nmoves;
 static unsigned char line_clear;
 static const unsigned char TX_MOVES[3] = {K_TE, K_SU, K_U};
-static const unsigned char TX_BEST[4] = {K_SA, K_I, K_TA, K_N};
-// one line above the board: moves, then best. 8 sprites at most in a line, so the words are
-// sprites (palette 1 = red) and the numbers are background tiles (row 1; palette 0 colour 2 = red)
-void __fastcall__ buf_num(unsigned char tx, unsigned int n, unsigned char show) {
-    static unsigned char d[4], k, c;
-    k = 0;
-    if(show) do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
-    addr = NTADR_C(tx, 1);
-    abuf[az++] = MSB(addr)|NT_UPD_HORZ;
-    abuf[az++] = LSB(addr);
-    abuf[az++] = 4;
-    for(c=0; c<4; c++) abuf[az++] = k ? 0x10 + d[--k] : 0;
-}
+// moves of this game above the board, all sprites (digits of the 1st half of CHR; the 2nd half has kana there)
 void __fastcall__ draw_score(void) {
-    static unsigned char spr, i;
+    static unsigned char spr, i, d[4], k, x;
+    static unsigned int n;
     spr = SPR_TEXT;
     for(i=0; i<3; i++) spr = oam_spr(24+i*8, 7, TX_MOVES[i], 1, spr);
-    if(nbest) for(i=0; i<4; i++) spr = oam_spr(112+i*8, 7, TX_BEST[i], 1, spr);
+    n = nmoves; k = 0;
+    do { d[k++] = n % 10; n /= 10; } while(n && k < 4);
+    x = 56;
+    while(k) { spr = oam_spr(x, 7, 0x10 + d[--k], 1, spr); x += 8; }
     oam_hide_rest(spr);
-    az = 0;
-    buf_num(7, nmoves, 1);
-    buf_num(19, nbest, nbest != 0);
-    flush_cells();
-}
-// a clear: fewer moves than the best = new best
-void __fastcall__ record_clear(void) {
-    if(!nbest || nmoves < nbest) nbest = nmoves;
-    draw_score();
 }
 unsigned char __fastcall__ arrow_at(signed char tx, signed char ty, unsigned char d, unsigned char spr) {
     static int x, y;
@@ -492,7 +475,7 @@ try:
     RIGHT = [0x08, 0x0C, 0xFE, 0xFF, 0xFE, 0x0C, 0x08, 0x00]
     UP = [0x18, 0x3C, 0x7E, 0xFF, 0x3C, 0x3C, 0x3C, 0x00]
     # 手数の 字 (スプライト): かなは 前半の $E0〜 (前半を 見るのは スプライトだけ)。数字は 元の 字 ($10〜$19) を そのまま
-    SPRK = {'て': 'K_TE', 'す': 'K_SU', 'う': 'K_U', 'さ': 'K_SA', 'い': 'K_I', 'た': 'K_TA', 'ん': 'K_N'}
+    SPRK = {'て': 'K_TE', 'す': 'K_SU', 'う': 'K_U'}
     kdefs = ''
     for i, (ch, name) in enumerate(SPRK.items()):
         t = 0xE0 + i
@@ -561,9 +544,6 @@ try:
     o = 'unsigned char __fastcall__ check_state(void) {\n    static unsigned char i, j;\n'
     assert src.count(o) == 1
     src = src.replace(o, o + '    if(line_clear) return GAME_WON; // 8BIT-HUB: "2048" in a line\n')
-    o = 'case GAME_WON:'
-    assert src.count(o) == 1
-    src = src.replace(o, o + ' record_clear();')
     # クリアした ところ (2048 の タイル・列の 2048) を スタートまで 光らせる
     w = 'while(!(pad_poll(0) & PAD_START));'
     k = src.index(w, src.index('case GAME_WON:'))
