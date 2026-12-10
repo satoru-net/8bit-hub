@@ -233,10 +233,10 @@
   // ───── お気に入り (★)。ログイン して いれば サーバーに、して いなければ この 端末に。ログインした ときに 端末の ★ を 引きつぐ ─────
   const FAV = new Set(), FKEY = 'h8-favs';
   const favKey = b => b && (b.dataset.slug ? 'p:' + b.dataset.slug : b.dataset.rom ? b.dataset.rom.split('/').pop().replace(/\.nes$/, '').replace(/_ja$/, '') : null);   // 日本語版と 元の 版は 同じ ★
-  const curFavKey = () => { const b = document.querySelector('#games button.cur, #ugames button.cur'); return b ? favKey(b) : H.cur ? 'p:' + H.cur.id : null; };
+  const curFavKey = () => { const b = document.querySelector('#games > button.cur, #ugames button.cur'); return b ? favKey(b) : H.cur ? 'p:' + H.cur.id : null; };
   const localFavs = () => { try { return JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch (_) { return []; } };
-  const markFavs = () => { document.querySelectorAll('#games button, #ugames button').forEach(b => { const k = favKey(b); if (k && FAV.has(k)) b.dataset.fav = '1'; else delete b.dataset.fav; });
-    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'fav') showGenre('fav'); } drawStar(); };
+  const markFavs = () => { document.querySelectorAll('#games > button, #ugames button').forEach(b => { const k = favKey(b); if (k && FAV.has(k)) b.dataset.fav = '1'; else delete b.dataset.fav; });
+    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'fav') showGenre('fav'); } drawStar(); if (window.h8favSec) h8favSec(); };
   const star = document.createElement('button'); star.type = 'button'; star.id = 'favb'; star.hidden = true; star.textContent = '☆'; star.setAttribute('aria-pressed', 'x');
   function drawStar() { const g = document.getElementById('gtitle'), k = curFavKey(); if (!g) return;
     const h = g.querySelector('h2'); if (h && star.previousElementSibling !== h) h.after(star);
@@ -251,13 +251,27 @@
       const d = await api({ a: 'favs' }); (d.favs || []).forEach(k => FAV.add(k)); }
     else localFavs().forEach(k => FAV.add(k));
     markFavs(); markHist(); }
-  { const gt = document.getElementById('gtitle'); if (gt) new MutationObserver(() => drawStar()).observe(gt, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
+  { const gt = document.getElementById('gtitle'); if (gt) new MutationObserver(() => { drawStar(); if (window.h8favSec) h8favSec(); }).observe(gt, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
   // ───── プレイ履歴 (この 端末だけ、新しい 順に 100 本) ─────
   const HKEY = 'h8-hist', hist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (_) { return []; } };
   const played = k => { if (!k) return; const a = [k, ...hist().filter(x => x !== k)].slice(0, 100); try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (_) {} markHist(); };
-  function markHist() { const a = hist(); document.querySelectorAll('#games button, #ugames button').forEach(b => { const i = a.indexOf(favKey(b)); if (i >= 0) { b.dataset.hist = '1'; b.style.setProperty('--ho', String(i - 1000)); } else { delete b.dataset.hist; b.style.removeProperty('--ho'); } });
+  function markHist() { const a = hist(); document.querySelectorAll('#games > button, #ugames button').forEach(b => { const i = a.indexOf(favKey(b)); if (i >= 0) { b.dataset.hist = '1'; b.style.setProperty('--ho', String(i - 1000)); } else { delete b.dataset.hist; b.style.removeProperty('--ho'); } });
     if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'hist') showGenre('hist'); } }
   if (typeof window.pickGame === 'function') { const pg = window.pickGame; window.pickGame = function (b, ...r) { played(favKey(b)); return pg.call(this, b, ...r); }; }
+  // ───── お気に入りの 枠: 一覧の いちばん 上に「★ お気に入り」の 見出しと ★ を つけた ゲームを ならべる (★ が ない ときは 出さない) ─────
+  const fw = document.createElement('div'); fw.id = 'gfavw'; fw.hidden = true;
+  fw.innerHTML = '<div class="gsec" id="sec-fav"><b>★ <span>お気に入り</span></b><span class="scount"></span><small><span>★ を つけた ゲーム</span></small></div><div id="gfav" class="gl"></div>';
+  { const gg = document.getElementById('games'); gg.insertBefore(fw, gg.firstChild); }
+  fw.addEventListener('click', e => { const c = e.target.closest('#gfav button'); if (!c) return; e.preventDefault(); e.stopPropagation();
+    const o = c.dataset.slug ? document.querySelector(`#ugames button[data-slug="${c.dataset.slug}"]`) : document.querySelector(`#games > button[data-rom="${c.dataset.rom}"]`); if (o) o.click(); }, true);
+  window.h8favSec = () => { const box = document.getElementById('gfav'), q = (document.getElementById('gq') || {}).value || '';
+    const show = FAV.size > 0 && typeof curGenre !== 'undefined' && curGenre === 'all' && !q.trim() && !document.body.classList.contains('upage');
+    const src = [...document.querySelectorAll('#games > button[data-fav], #ugames button[data-fav]')].filter(b => !('unlisted' in b.dataset) && !(typeof dupHidden === 'function' && dupHidden(b)));
+    const order = [...FAV].reverse(); src.sort((a, b) => order.indexOf(favKey(a)) - order.indexOf(favKey(b)));
+    if (fw.hidden !== !(show && src.length)) fw.hidden = !(show && src.length); if (fw.hidden) return;
+    const cur = document.querySelector('#games > button.cur, #ugames button.cur');
+    box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.classList.toggle('cur', b === cur); c.tabIndex = 0; return c; }));
+    fw.querySelector('.scount').textContent = ' (' + src.length + ')'; };
   window.h8played = played;
   window.h8fav = { mark: () => { markFavs(); markHist(); } };
 

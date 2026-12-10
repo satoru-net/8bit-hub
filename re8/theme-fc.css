@@ -176,3 +176,7 @@ body.upage #uplay.ugone > :not(#uhead) { display: none; }
 body.g-hist #games button[data-hist], body.g-hist #ugames button[data-hist] { order: var(--ho); }
 body.g-hist #games .gsec { display: none !important; }
 #gtabs button.hist { color: #4a5a6a; }
+/* お気に入りの 枠 (#games の いちばん 上) */
+#gfavw { grid-column: 1 / -1; } #gfavw[hidden] { display: none; }
+#gfav.gl { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px 8px; margin: 8px 0 6px; }
+#sec-fav b { color: #b8901a !important; } #sec-fav { margin-top: 0; }
