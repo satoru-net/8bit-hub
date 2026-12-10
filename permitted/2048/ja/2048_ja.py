@@ -14,7 +14,7 @@
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
-#    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 列の 枠が 黄・白に 点めつ。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
+#    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
 #    どこに 動くか・何が 合わさるかは 元の move() の まま (ルールは 変えない)。コードが ふえて 16K に 入らないので 32K (NROM-256) に する
 import sys, os, re, json, shutil, subprocess, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -308,6 +308,13 @@ void __fastcall__ set_blk(unsigned char bx, unsigned char by, unsigned char pal)
     sh = ((by&1)<<2)|((bx&1)<<1);
     at[idx] = (at[idx] & (unsigned char)~(3<<sh)) | (pal<<sh);
 }
+// frame of the cell (x, y): the blocks of board lines around it
+void __fastcall__ frame_cell(unsigned char x, unsigned char y) {
+    static unsigned char i;
+    for(i=0; i<4; i++) { set_blk(1+3*x+i, 1+3*y, 2); set_blk(1+3*x+i, 4+3*y, 2); }
+    set_blk(1+3*x, 2+3*y, 2); set_blk(1+3*x, 3+3*y, 2);
+    set_blk(4+3*x, 2+3*y, 2); set_blk(4+3*x, 3+3*y, 2);
+}
 void __fastcall__ check_lines(unsigned char cheer) {
     static unsigned char li, k, m, v, full, r, t, n, f, rm;
     full = 0; rm = 0; az = 0;
@@ -330,19 +337,15 @@ void __fastcall__ check_lines(unsigned char cheer) {
         abuf[az++] = r ? T_CHI : 0;
         if((li & 3) == 3) flush_cells();
     }
-    // frame (board lines) around the reach lines: palette 2 (blinks yellow / white in the main loop)
+    // frame (board lines) around the 3 cards 2, 4, 8 of the reach lines (not the card in the "0" place):
+    // palette 2 (blinks yellow / white in the main loop)
     memcpy(at, BKG1+960, 64);
     for(li=0; li<8; li++)
-        if(rm & (1<<li)) {
-            for(k=1; k<14; k++) {
-                if(li < 4) { set_blk(k, 1+3*li, 2); set_blk(k, 4+3*li, 2); }
-                else { set_blk(1+3*(li-4), k, 2); set_blk(4+3*(li-4), k, 2); }
+        if(rm & (1<<li))
+            for(k=0; k<4; k++) {
+                if(k == 1) continue;
+                if(li < 4) frame_cell(k, li); else frame_cell(li-4, k);
             }
-            for(k=1; k<14; k+=3) {   // the lines between the cards of the line
-                if(li < 4) { set_blk(k, 2+3*li, 2); set_blk(k, 3+3*li, 2); }
-                else { set_blk(2+3*(li-4), k, 2); set_blk(3+3*(li-4), k, 2); }
-            }
-        }
     for(k=0; k<2; k++) {
         az = 0;
         addr = 0x2BC0 + k*32;
