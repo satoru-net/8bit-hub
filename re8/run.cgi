@@ -50,6 +50,11 @@ desc = goal or full
 url = f'{U}run/{gid}'
 card = BASE / 'card' / f'{gid}.png'
 img = f'{U}card/{gid}.png?v={int(card.stat().st_mtime)}' if card.exists() else 'https://basic-hub.satoru.net/og/default.png'
+# ?s=ID: 遊んで いる 人が X に 出した スクショ (shot.cgi が data/shot/ に 置いた 1200×630 の 絵) を カードに
+from urllib.parse import parse_qs
+sid = (parse_qs(os.environ.get('QUERY_STRING', '')).get('s') or [''])[0]
+if re.fullmatch(r'[0-9a-f]{12}', sid) and (BASE / 'data' / 'shot' / f'{sid}.png').exists():
+    img, url = f'{U}shot/{sid}.png', f'{url}?s={sid}'
 meta = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
         f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
         f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n'
