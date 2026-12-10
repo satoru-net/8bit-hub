@@ -97,7 +97,10 @@
   };
   // 🔒 を 押したら、固定した こと / はずした ことを ふきだしで 少し 知らせる (2026-12-10)
   btn.onclick = () => { LAB.setFree(!LAB.free); const T = window.T || (x => x), say = window.h8toast; if (!say) return;
-    setTimeout(() => say(LAB.free ? T('🔓 ロックを はずしました。ページを スクロール できます') : '<b>' + T('🔒 画面を ロック しました') + '</b><br><small>' + T('画面が ずれません。はずす ときは もう 一度 押してね!') + '</small>', btn), 350); };
+    setTimeout(() => say(LAB.free ? T('🔓 ロックを はずしました。ページを スクロール できます') : '<b>' + T('🔒 画面を ロック しました') + '</b><br><small>' + T('画面が ずれません。はずす ときは もう 一度 押してね!') + '</small>', btn), 350);
+    // はずした ときの ふきだしは、ページを スクロール したら すぐ 消す
+    if (LAB.free) setTimeout(() => { const off = () => { const t = document.getElementById('h8toast'); if (t) t.classList.remove('on'); removeEventListener('scroll', off); };
+      addEventListener('scroll', off, { passive: true }); setTimeout(() => removeEventListener('scroll', off), 3500); }, 400); };
   paint();
   // 全画面: 実行の 帯・画面・パッドだけを 画面いっぱいに 出す。ブラウザの 全画面が 使えれば それも 使う (iPhone は 使えないので ページの 中で 広げる)
   const full = document.createElement('button'); full.type = 'button'; full.id = 'full';
