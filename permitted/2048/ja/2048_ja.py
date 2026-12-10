@@ -12,6 +12,8 @@
 #    合わさる ときは 2 枚が 半分 重なり、1 枚に なって 白く 光り、光った まま 数字が ふえる。
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
+#    手数を 数えて 左上に「てすう」、クリアした ときの いちばん 少ない 手数を「さいたん」と 出す (電源を 切ると 消える)。
+#    列の「2048」が そろった ときも クリア。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
 #    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
@@ -124,6 +126,41 @@ void __fastcall__ draw_disp(void) {
 #define ARROW_R 0xF8
 #define ARROW_U 0xF9
 #define SPR_ARROW 128
+#define SPR_TEXT 192
+// sprites 0-191: NEW marks and arrows. Hidden ones go below the screen (y 240)
+void __fastcall__ arrows_hide(unsigned char spr) {
+    while(spr < SPR_TEXT) spr = oam_spr(0, 240, 0, 0, spr);
+}
+
+// moves of this game and the best (fewest) moves of a clear, at the top left (sprites 192-)
+static unsigned int nmoves, nbest;
+static unsigned char line_clear;
+static const unsigned char TX_MOVES[3] = {K_TE, K_SU, K_U};
+static const unsigned char TX_BEST[4] = {K_SA, K_I, K_TA, K_N};
+unsigned char __fastcall__ put_num(unsigned char x, unsigned char y, unsigned int n, unsigned char spr) {
+    static unsigned char d[5], k;
+    k = 0;
+    do { d[k++] = n % 10; n /= 10; } while(n && k < 5);
+    while(k) { spr = oam_spr(x, y, 0x10 + d[--k], 0, spr); x += 8; }
+    return spr;
+}
+void __fastcall__ draw_score(void) {
+    static unsigned char spr, i;
+    spr = SPR_TEXT;
+    // above the board (the top 8 lines are cut off on the site; below the board are the column reach labels)
+    for(i=0; i<3; i++) spr = oam_spr(24+i*8, 7, TX_MOVES[i], 0, spr);
+    spr = put_num(64, 7, nmoves, spr);
+    if(nbest) {
+        for(i=0; i<4; i++) spr = oam_spr(24+i*8, 15, TX_BEST[i], 0, spr);
+        spr = put_num(64, 14, nbest, spr);
+    }
+    oam_hide_rest(spr);
+}
+// a clear: fewer moves than the best = new best
+void __fastcall__ record_clear(void) {
+    if(!nbest || nmoves < nbest) nbest = nmoves;
+    draw_score();
+}
 unsigned char __fastcall__ arrow_at(signed char tx, signed char ty, unsigned char d, unsigned char spr) {
     static int x, y;
     x = tx*8; y = ty*8;
@@ -176,11 +213,11 @@ unsigned char __fastcall__ animate(unsigned char dir0) {
                 if(pos != adst[a] || s == 1 || asrc[a] - adst[a] >= s)
                     sp = arrow_at(4+CX(adir,aline[a],pos)*6, 4+CY(adir,aline[a],pos)*6, adir, sp);
             }
-        oam_hide_rest(sp);
+        arrows_hide(sp);
         draw_disp();
         waitn(3);   // keep each step on the screen a little
     }
-    oam_hide_rest(SPR_ARROW);
+    arrows_hide(SPR_ARROW);
     if(mn == 0) return 1;
     // merge: 1) the card that came is put half on the card that was there (2 cards, one on the other)
     //        2) they become one card that shines  3) the number goes up while it shines  4) normal colour
@@ -274,13 +311,13 @@ found:
             if(p == 3) buf_clip(px, py, 0, 1);       // put the outside back
             else buf_card(px, py, 0);                // empty cell
         }
-        oam_hide_rest(arrow_at(tx, ty, adir, SPR_ARROW));
+        arrows_hide(arrow_at(tx, ty, adir, SPR_ARROW));
         flush_cells();
         waitn(2);
         px = tx; py = ty;
         if(p == k) break;
     }
-    oam_hide_rest(SPR_ARROW);
+    arrows_hide(SPR_ARROW);
     disp[y][x] = scr[y][x] = v;
     prev_map[y][x] = map[y][x];
 }
@@ -373,6 +410,7 @@ void __fastcall__ check_lines(unsigned char cheer) {
     *(unsigned char*)0x4000 = 0x30;
     glow_lines(t, 0);
     if(g_mus) music_pause(0);
+    line_clear = 1;   // "2048" in a line = clear (check_state says GAME_WON)
 }
 
 // slide, then the real move. The screen now shows disp, so the main loop redraws from there
@@ -382,7 +420,7 @@ unsigned char __fastcall__ move_anim(unsigned char dir) {
     for(i=0; i<MAP_H; i++)
         for(j=0; j<MAP_W; j++)
             map[i][j] &= ~NOTIFY_FLAG;
-    oam_hide_rest(0);
+    arrows_hide(0);   // NEW marks and arrows (not the text)
     shown = animate(dir);
     ret = move(dir);
     if(shown) memcpy(prev_map, disp, MAP_SIZE);
@@ -429,6 +467,13 @@ try:
     # 動く カードの 矢印 (スプライト、前半の CHR の $F8・$F9)。背景は 上で 写した 後ろ半分を 使うので、前半を 見るのは スプライトだけ (NEW の $1A・$1B と 空の $00)。色 2 = 白
     RIGHT = [0x08, 0x0C, 0xFE, 0xFF, 0xFE, 0x0C, 0x08, 0x00]
     UP = [0x18, 0x3C, 0x7E, 0xFF, 0x3C, 0x3C, 0x3C, 0x00]
+    # 手数の 字 (スプライト): かなは 前半の $E0〜 (前半を 見るのは スプライトだけ)。数字は 元の 字 ($10〜$19) を そのまま
+    SPRK = {'て': 'K_TE', 'す': 'K_SU', 'う': 'K_U', 'さ': 'K_SA', 'い': 'K_I', 'た': 'K_TA', 'ん': 'K_N'}
+    kdefs = ''
+    for i, (ch, name) in enumerate(SPRK.items()):
+        t = 0xE0 + i
+        chr_[t * 16:t * 16 + 16] = bytes(8) + bytes(FONT[ch])
+        kdefs += '#define %s 0x%02x\n' % (name, t)
     for t, g in ((0xF8, RIGHT), (0xF9, UP)):
         assert t not in (0, 0x1A, 0x1B)               # 背景は 後ろ半分の 写しを 使うので、前半は スプライト だけ
         chr_[t * 16:t * 16 + 16] = bytes(8) + bytes(g)
@@ -471,7 +516,7 @@ try:
     # 途中の 動き
     mark = '// shows single frame of notification'
     assert src.count(mark) == 1
-    src = src.replace(mark, defs + ANIM + '\n' + mark)
+    src = src.replace(mark, defs + kdefs + ANIM + '\n' + mark)
     for d in ('LEFT', 'RIGHT', 'UP', 'DOWN'):
         o = 'has_changed = move(PAD_%s);' % d
         assert src.count(o) == 1
@@ -484,12 +529,23 @@ try:
     o2 = 'FRAME_CNT1: \t\t.res 1'
     assert crt.count(o2) == 1
     open(os.path.join(work, 'crt0.s'), 'w', encoding='latin-1').write(crt.replace(o2, o2 + '\n.exportzp _frame_cnt1 := FRAME_CNT1'))
+    # かくした NEW の スプライトは 画面の 外 (y 240) に (元は 左上 0,0 に 32 枚 かさなり、上の 手数の 字が 消える)
+    o = 'oam_buff = oam_spr(0, 0, 0, 0, oam_buff);'
+    assert src.count(o) == 2
+    src = src.replace(o, 'oam_buff = oam_spr(0, 240, 0, 0, oam_buff);')
+    # クリア: 列の「2048」も。手数の 記録
+    o = 'unsigned char __fastcall__ check_state(void) {\n    static unsigned char i, j;\n'
+    assert src.count(o) == 1
+    src = src.replace(o, o + '    if(line_clear) return GAME_WON; // 8BIT-HUB: "2048" in a line\n')
+    o = 'case GAME_WON:'
+    assert src.count(o) == 1
+    src = src.replace(o, o + ' record_clear();')
     o = 'if(has_changed) add_cell();'
     assert src.count(o) == 1
-    src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); check_lines(1); }')
+    src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); if(nmoves < 9999) nmoves++; draw_score(); check_lines(1); }')
     o = 'show_msg("                     ");'
     assert src.count(o) == 1
-    src = src.replace(o, o + ' lfull_prev = 0; check_lines(0);')
+    src = src.replace(o, o + ' lfull_prev = 0; check_lines(0); nmoves = 0; line_clear = 0; draw_score();')
     o = 'music_on = music_on ? 0 : 1;'
     assert src.count(o) == 1
     src = src.replace(o, o + ' g_mus = music_on;')
