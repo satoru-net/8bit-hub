@@ -14,7 +14,7 @@
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
 #    モード: タイトルで 上下で えらぶ (下に「2048 そろえば」「2048 できるまで」)。EASY は 列の「2048」が そろっても クリア、HARD は 2048 の タイルだけ
-#    (HARD では 列の「2048」は おまけ: 光って 音が 鳴るだけ)。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
+#    (HARD では リーチも 列の「2048」も 出さない)。クリアした ところは まわりの 枠ごと スタートを 押すまで 光る。
 #    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
@@ -385,6 +385,7 @@ void __fastcall__ check_lines(unsigned char cheer) {
         }
         if(m == 3 && !r) full |= 1<<li;
         r = (m == 3 && r);                    // reach = the 3 cards are there, only the empty place is missing
+        if(hard) { r = 0; full = 0; }         // HARD: no reach, no "2048" line
         if(r) rm |= 1<<li;
         if(li < 4) { addr = NTADR_C(1, 4+li*6); abuf[az++] = MSB(addr)|NT_UPD_VERT; }
         else { addr = NTADR_C(4+(li-4)*6, 28); abuf[az++] = MSB(addr)|NT_UPD_HORZ; }
