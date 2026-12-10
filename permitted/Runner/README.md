@@ -82,7 +82,7 @@ python3 ja/runner_ja.py
     (日本語版の `$F700〜$FA7B` とは かさならない)。作業用 RAM は 使われて いない `$0700〜$0720`。
 - 作り方: `python3 fix/runner_fix.py` → `fix/runner_fix.nes` (英語、md5 `5b135b60b38b65ed446a0569dc035421`) と
   `fix/runner_ja_fix.nes` (日本語。`ja/runner_ja.nes` に 同じ パッチ。md5 `59d6cb65d1a03e370b45e6a86e2612e4`)。
-- たしかめた こと (JSNES): 止まらない。空の まち・地面が 正しい。直した ROM を JSNES で 動かした 画面は、
+- たしかめた こと (JSNES): 止まらない (空の まちの スクロール 512 通り すべてで スプライト0ヒットが 起きる。元の ROM は 168〜416 の 249 通りで 止まる)。空の まち・地面が 正しい。直した ROM を JSNES で 動かした 画面は、
   元の ROM を 「ミラーを かえても B の 中身を たもつ」 (実機と 同じ) ように した JSNES で 動かした 画面と
   毎フレーム 同じ (3000 フレームの プレイ と 15000 フレームの ランダム入力、英語・日本語とも)。ゲームの RAM も 同じ
   (ちがうのは 新しい カウンタ・スタックの のこり・NMI の ポインタ だけ)。ほかの ランダム入力 2 本では、
@@ -148,7 +148,7 @@ Fix for the report "while jumping, partway through, it glitches".
   `$F700–$FA7B`); scratch RAM `$0700–$0720` (unused by the game).
 - Build: `python3 fix/runner_fix.py` writes `fix/runner_fix.nes` (English, md5 `5b135b60b38b65ed446a0569dc035421`) and
   `fix/runner_ja_fix.nes` (the same patch on `ja/runner_ja.nes`, md5 `59d6cb65d1a03e370b45e6a86e2612e4`).
-- Verified with JSNES: no freeze; skyline and street correct. The fixed ROM on JSNES renders every frame identically to
+- Verified with JSNES: no freeze (sprite-0 hit occurs at all 512 skyline scroll values; the original ROM hangs at 249 of them, 168–416); skyline and street correct. The fixed ROM on JSNES renders every frame identically to
   the original ROM on a JSNES patched to keep nametable B across mirroring changes (i.e. hardware behaviour), English and
   Japanese, in a 3000-frame play run and a 15000-frame random-input run; game RAM matches too (only the new counter,
   stack leftovers and the NMI pointer differ). In two more 15000-frame random runs the two sides match until a game

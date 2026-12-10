@@ -598,7 +598,7 @@ while (true) {
 <script src="chip.js?v=dbe6591d"></script>
 <script src="tour.js?v=ba33830e"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=a8952e2b"></script>
+<script src="fit.js?v=3170730f"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '903241';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '903573';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -799,6 +799,11 @@ const menu = $('menu'), menub = $('menub');
 const menuShow = on => { menu.hidden = !on; menub.setAttribute('aria-expanded', on); if (on) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; } };
 menub.onclick = e => { e.stopPropagation(); menuShow(menu.hidden); };
 addEventListener('click', e => { if (!menu.hidden && !menu.contains(e.target)) menuShow(false); });
+// ボタンの ふきだし・メニューは 1 つだけ: 別の ボタンを 押したら、前の ふきだし (と 出る 前の ふきだし) と 開いて いる メニューを 消す (2026-12-10)
+document.addEventListener('click', e => { const b = e.target.closest('#player > .bar button, #favb, #pad button'); if (!b) return;
+  const t = $('h8toast'); if (t) { t.classList.remove('on'); clearTimeout(t._t); } if (b.id !== 'lock' && window.LAB) clearTimeout(LAB.tipT);
+  if (b.id !== 'shareb' && $('sharem')) { $('sharem').hidden = true; $('shareb').setAttribute('aria-expanded', 'false'); }
+  if (b.id !== 'menub' && !$('menu').hidden) menuShow(false); }, true);
 // 共有 (BASIC-HUB と 同じ): URL の コピー・X・LINE・スクショ。≡ とは 別の ボタン (2026-12-10)
 { const sm = $('sharem'), sb = $('shareb'), Ts = x => (window.T ? T(x) : x), say = m => window.h8toast ? h8toast(m, sb) : null;
   const show = on => { sm.hidden = !on; sb.setAttribute('aria-expanded', on); if (on) { menuShow(false); const r = sb.getBoundingClientRect(); sm.style.top = (r.bottom + scrollY + 4) + 'px'; sm.style.left = Math.max(8, Math.min(r.right + scrollX - sm.offsetWidth, scrollX + innerWidth - sm.offsetWidth - 8)) + 'px'; } };
