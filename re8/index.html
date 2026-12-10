@@ -343,7 +343,7 @@
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
   <div id="gqw"><button type="button" id="gqchip" hidden></button><input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off"></div>
-  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル・ボード <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="6" aria-selected="false">音楽・歌 <small>0</small></button><button role="tab" data-g="fav" class="tag fav" aria-selected="false">★ お気に入り <small>0</small></button><button role="tab" data-g="hist" class="tag hist" aria-selected="false">▶ プレイ履歴 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">#サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">#日本語版 <small>0</small></button></div>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false">アクション <small>0</small></button><button role="tab" data-g="2" aria-selected="false">パズル・ボード <small>0</small></button><button role="tab" data-g="3" aria-selected="false">探検・RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false">スポーツ・対戦 <small>0</small></button><button role="tab" data-g="6" aria-selected="false">音楽・歌 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">#サンプル <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">#日本語版 <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button></div>
   <div id="games" class="gl"></div>
   <p id="gqnone" hidden>見つかりません。</p>
@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '862561';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '862593';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -1338,6 +1338,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=a6e79515"></script>
+<script src="hub.js?v=fa8db160"></script>
 </body>
 </html>
