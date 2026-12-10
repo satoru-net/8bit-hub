@@ -12,10 +12,27 @@
     return v === undefined ? s : s.replace(k, v); };
   window.T = T;
   document.documentElement.lang = L;
-  // 切りかえの ボタン (h1 の 右)
+  // ≡ の サイドメニュー (2026-12-10): 日本語 / English の 切りかえと 主な リンク。ボタンの id は 前の まま langb (hub.js が ログインの 横に 動かす)
   const h1 = document.querySelector('.mast') || document.querySelector('h1');
-  if (h1) { const b = document.createElement('button'); b.id = 'langb'; b.type = 'button'; b.textContent = L === 'en' ? '日本語' : 'English';
-    b.onclick = () => { try { localStorage.setItem('re8-lang', L === 'en' ? 'ja' : 'en'); } catch (_) {} location.reload(); }; h1.appendChild(b); }
+  if (h1) {
+    const J = L !== 'en', b = document.createElement('button'); b.id = 'langb'; b.type = 'button'; b.className = 'sideb';
+    b.setAttribute('aria-label', J ? 'メニュー' : 'Menu'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'sidenav');
+    b.innerHTML = '<span></span><span></span><span></span>';
+    const d = document.createElement('div'); d.id = 'sidenav'; d.hidden = true;
+    const ln = (code, name) => `<button type="button" data-lang="${code}" aria-pressed="${L === code}">${name}</button>`;
+    d.innerHTML = `<div class="sd-bg"></div><nav class="sd" aria-label="${J ? 'メニュー' : 'Menu'}"><button type="button" class="sd-x" aria-label="${J ? '閉じる' : 'Close'}">×</button>` +
+      `<h3>${J ? '言語' : 'Language'}</h3><div class="sd-lang">${ln('ja', '日本語')}${ln('en', 'English')}</div>` +
+      `<h3>${J ? 'メニュー' : 'Menu'}</h3><a href="/">${J ? '遊ぶ' : 'Play'}</a><a href="/#learn">${J ? '入門' : 'Learn'}</a><a href="/#make">${J ? '作る' : 'Make'}</a>` +
+      `<a href="/credits.html">${J ? 'クレジット' : 'Credits'}</a><a href="https://git.satoru.net/emu-bit8-game/source/">${J ? 'ソース' : 'Source'}</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a></nav>`;
+    document.body.appendChild(d);   // iPhone の Safari は スクロールする 箱の 中の fixed を 切るので body に 置く
+    const open = o => { d.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('sd-open', o); if (o) d.querySelector('.sd-x').focus(); else b.focus(); };
+    b.onclick = () => open(d.hidden);
+    d.onclick = e => { const t = e.target;
+      if (t.closest('[data-lang]')) { const v = t.closest('[data-lang]').dataset.lang; if (v !== L) { try { localStorage.setItem('re8-lang', v); } catch (_) {} location.reload(); } else open(false); return; }
+      if (t.classList.contains('sd-bg') || t.classList.contains('sd-x') || t.closest('a')) open(false); };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !d.hidden) open(false); });
+    h1.appendChild(b);
+  }
   if (L !== 'en') return;
   if (window.EN_TITLE) document.title = window.EN_TITLE;
   // まとまった 文 (中に code や a が ある もの) は data-en の HTML に 入れかえる。下の スクリプトが 動く 前 なので 部品の つなぎは こわれない
