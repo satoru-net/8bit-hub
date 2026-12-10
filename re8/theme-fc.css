@@ -459,3 +459,4 @@ html.lab-full.lab-wide.scr-old .wrap { padding: 6px; }
   body.t-play:not(.nogame) #player > .bar #go { margin-right: auto; }
   body.t-play:not(.nogame) #player > .bar #full, body.t-play:not(.nogame) #player > .bar #favb, body.t-play:not(.nogame) #player > .bar #menub, body.t-play:not(.nogame) #player > .bar #lock { box-shadow: none !important; }
 }
+html.lab-full #player > .bar #st { display: none !important; }   /* 全画面では ゲームの 名前を 出さない (2026-12-10) */
