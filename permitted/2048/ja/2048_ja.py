@@ -13,7 +13,7 @@
 #    新しい カード (NEW) は、カードが 動いて 空いた がわの 盤の 外から すべって 入る。
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 左上に「てすう」、クリアした ときの いちばん 少ない 手数を「さいたん」と 出す (電源を 切ると 消える)。
-#    列の「2048」が そろった ときも クリア。
+#    列の「2048」が そろった ときも クリア。クリアした ところは スタートを 押すまで 光る。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
 #    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
@@ -413,6 +413,26 @@ void __fastcall__ check_lines(unsigned char cheer) {
     line_clear = 1;   // "2048" in a line = clear (check_state says GAME_WON)
 }
 
+// after a clear: the cleared cards (the 2048 tile, or the "2048" line) blink until START
+void __fastcall__ win_glow(void) {
+    static unsigned char i, j, n, f, pal;
+    f = 0;
+    while(!(pad_poll(0) & PAD_START)) {
+        if(!(f & 15)) {
+            pal = (f & 16) ? 0 : 3;
+            az = 0; n = 0;
+            for(i=0; i<MAP_H; i++)
+                for(j=0; j<MAP_W; j++)
+                    if(MAP_VAL(map[i][j]) == 11 || (lfull_prev & (1<<i)) || (lfull_prev & (1<<(4+j)))) {
+                        buf_glow(4+j*6, 4+i*6, pal);
+                        if(++n == 4) { flush_cells(); n = 0; }
+                    }
+            if(n) flush_cells(); else ppu_wait_nmi();
+        } else ppu_wait_nmi();
+        f++;
+    }
+}
+
 // slide, then the real move. The screen now shows disp, so the main loop redraws from there
 unsigned char __fastcall__ move_anim(unsigned char dir) {
     static unsigned char shown, ret, i, j;
@@ -540,6 +560,10 @@ try:
     o = 'case GAME_WON:'
     assert src.count(o) == 1
     src = src.replace(o, o + ' record_clear();')
+    # クリアした ところ (2048 の タイル・列の 2048) を スタートまで 光らせる
+    w = 'while(!(pad_poll(0) & PAD_START));'
+    k = src.index(w, src.index('case GAME_WON:'))
+    src = src[:k] + 'win_glow();' + src[k + len(w):]
     o = 'if(has_changed) add_cell();'
     assert src.count(o) == 1
     src = src.replace(o, 'if(has_changed) { add_cell(); enter_anim(); if(nmoves < 9999) nmoves++; draw_score(); check_lines(1); }')
