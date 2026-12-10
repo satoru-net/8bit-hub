@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を 足した 版です。
 
@@ -19,7 +19,7 @@ NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を �
 
 - [https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac](https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac) (日本語版などを 作る ときに 使った 版、2019-06-25)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/zorchenhimer/nes-runner original
@@ -31,14 +31,14 @@ NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を �
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
 | `original/runner.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。`v1` の ソースを ビルドすると この ROM と 1 バイトも ちがわない |
 | `ja/runner_ja.nes` | 日本語版の ROM |
-| `ja/runner_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/runner_ja.py`](ja/runner_ja.py) | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 GitHub の いちばん 新しい コミット (`e6b5fe2`、2020-04-29) は `v1` の あとに 直しが 入って いて、サイトの ROM とは ちがいます。
-`LICENSE` は 元の ROM と いっしょに くばられて いる MIT ライセンスの 文 (GitHub の `LICENSE.md` と 同じ 文) です。
+[`LICENSE`](LICENSE) は 元の ROM と いっしょに くばられて いる MIT ライセンスの 文 (GitHub の `LICENSE.md` と 同じ 文) です。
 
 ## 作り方
 
@@ -94,7 +94,7 @@ python3 ja/runner_ja.py
   スプライト 0 の 下に 絵が なくなり、`WaitSpriteZero` が スプライト0ヒットを ずっと 待って 止まる。
 - 作者の 直し (GitHub の `38187b9` 火の スクロール、`e6b5fe2` ポーズ中の 空の スクロール) は この 件とは 別。
   `e6b5fe2` を ビルドしても JSNES では 同じ フレームで 止まる。だから 自分で 直した。
-- 直し方 (`fix/runner_fix.py`、ROM パッチ): 移りかわりの 最後の 段 (画面が スクロール して いる だけの 約 34 フレーム) の
+- 直し方 ([`fix/runner_fix.py`](fix/runner_fix.py)、ROM パッチ): 移りかわりの 最後の 段 (画面が スクロール して いる だけの 約 34 フレーム) の
   NMI で、毎回 32 バイトずつ、横ミラーで `$2800` から 読み、たてミラーに して `$2400` に 同じ 値を 書き、
   横ミラーに もどす。32 回で 1 KB ぜんぶ。実機では 同じ メモリに 同じ 値を 書き直す だけ。
   - `NMISubHandlers[8]` (`$C7AA`) を 新しい NMI ルーチンに、`Title_GameTrans` の `jsr LoadFrameSubPointer` (`$C535`) を
@@ -107,7 +107,7 @@ python3 ja/runner_ja.py
   毎フレーム 同じ (3000 フレームの プレイ と 15000 フレームの ランダム入力、英語・日本語とも)。ゲームの RAM も 同じ
   (ちがうのは 新しい カウンタ・スタックの のこり・NMI の ポインタ だけ)。ほかの ランダム入力 2 本では、
   ゲームが はじまる ところで どちらかが 1 フレーム おそく はじまり、そこから 先は ずれて いく (下の 「気を つける 点」)。
-  `fix/before_after.png` は 前 (上の 行) と 後の 画面。
+  [`fix/before_after.png`](fix/before_after.png) は 前 (上の 行) と 後の 画面。
 - 気を つける 点: 移りかわりの 32 フレームは NMI が 約 1200 サイクル 長く なり、音の ドライバが 鳴らす 時刻が
   その間 少し おそく なる。音の 高さ・長さは 同じだが、波形の 位相が かわるので、音の ハッシュは 元と 一致しない
   (耳では わからない)。ゲームの さいしょの フレームは 重く、ときどき 2 フレーム かかる (元から そう。
@@ -116,5 +116,5 @@ python3 ja/runner_ja.py
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
