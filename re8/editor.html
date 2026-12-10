@@ -256,11 +256,20 @@ function renderStage() {
   sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, 768, 24); sg.fillRect(0, 696, 768, 24);
   sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (!s) return; drawPx(sg, s.frames[0], s.size, sprCols(s), o.x * SC, o.y * SC, SC);
     if (i === cur.obj) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 3; sg.strokeRect(o.x * SC - 2, o.y * SC - 2, s.size * SC + 4, s.size * SC + 4); } });
+  // 選んだ キャラの 右上に けす ボタン (×)
+  const o = sc.objs[cur.obj], s = o && P.syms[o.s];
+  if (s) { const [cx, cy] = xPos(o, s), r = XR * SC;
+    sg.fillStyle = '#e03030'; sg.beginPath(); sg.arc(cx * SC, cy * SC, r, 0, 7); sg.fill(); sg.strokeStyle = '#fff'; sg.lineWidth = 3; sg.stroke();
+    const k = r * .45; sg.lineWidth = 5; sg.lineCap = 'round'; sg.beginPath(); sg.moveTo(cx * SC - k, cy * SC - k); sg.lineTo(cx * SC + k, cy * SC + k); sg.moveTo(cx * SC + k, cy * SC - k); sg.lineTo(cx * SC - k, cy * SC + k); sg.stroke(); sg.lineCap = 'butt'; }
 }
+const XR = 9; // × の 半径 (ゲームの ドット)
+const xPos = (o, s) => [Math.max(XR, Math.min(256 - XR, o.x + s.size + 3)), Math.max(XR, Math.min(240 - XR, o.y - 3))];
+function delObj() { P.scenes[cur.scene].objs.splice(cur.obj, 1); cur.obj = -1; save(); renderStage(); renderProps(); }
 const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 256), Math.floor((e.clientY - r.top) / r.height * 240)]; };
 const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
 let drag = null;
 stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCapture(e.pointerId); const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
+  { const o = sc.objs[cur.obj], s = o && P.syms[o.s]; if (s) { const [cx, cy] = xPos(o, s); if ((x - cx) ** 2 + (y - cy) ** 2 <= (XR + 2) ** 2) return delObj(); } }
   if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
     cur.obj = hit; if (hit >= 0) drag = { dx: x - sc.objs[hit].x, dy: y - sc.objs[hit].y }; if (hit >= 0) { cur.sym = sc.objs[hit].s; cur.tab = 'sym'; } renderAll(); return; }
   if (cur.tool === 'put') { const s = P.syms[cur.sym]; if (!s) return; const o = { s: cur.sym, x: snap(x - s.size / 2), y: snap(y - s.size / 2) }; sc.objs.push(o); cur.obj = sc.objs.length - 1; drag = { dx: s.size / 2, dy: s.size / 2 }; save(); renderStage(); renderProps(); return; }
@@ -277,7 +286,7 @@ function renderProps() {
   if (!o) { box.innerHTML = '<span class="muted">' + (LANG === 'en' ? 'Tap a sprite to select it. Drag to move.' : 'キャラを タップで 選ぶ。ドラッグで 動かす。') + '</span>'; return; }
   const s = P.syms[o.s]; const nm = document.createElement('b'); nm.textContent = s ? s.name : '?'; box.appendChild(nm);
   for (const k of ['x', 'y']) { const l = document.createElement('label'); l.append(k + ' '); const i = document.createElement('input'); i.type = 'number'; i.value = o[k]; i.oninput = () => { o[k] = i.value | 0; save(); renderStage(); }; l.appendChild(i); box.appendChild(l); }
-  const d = document.createElement('button'); d.textContent = LANG === 'en' ? 'Remove' : 'ステージから けす'; d.onclick = () => { P.scenes[cur.scene].objs.splice(cur.obj, 1); cur.obj = -1; save(); renderStage(); renderProps(); }; box.appendChild(d);
+  const d = document.createElement('button'); d.textContent = LANG === 'en' ? 'Remove' : 'ステージから けす'; d.onclick = delObj; box.appendChild(d);
 }
 
 // スクリプト
