@@ -28,7 +28,7 @@
       `<h3>${J ? 'テーマ' : 'Theme'}</h3><div class="sd-theme">${TH.map(([k, ja, en]) => `<button type="button" data-theme="${k}" aria-pressed="${thNow() === k}"><i></i>${J ? ja : en}</button>`).join('')}</div>` +
       `<h3>${J ? 'マイ リスト' : 'My lists'}</h3><a href="/?g=fav" data-go="fav">★ ${J ? 'お気に入り' : 'Favorites'}</a><a href="/?g=hist" data-go="hist">▶ ${J ? 'プレイした ゲーム' : 'Played'}</a>` +
       `<h3>${J ? 'メニュー' : 'Menu'}</h3><a href="/about.html">${J ? '8BIT-HUB とは' : 'About 8BIT-HUB'}</a><a href="/">${J ? '遊ぶ' : 'Play'}</a><a href="/#learn">${J ? '入門' : 'Learn'}</a><a href="/#make">${J ? '作る' : 'Make'}</a>` +
-      `<a href="/credits.html">${J ? 'クレジット' : 'Credits'}</a><a href="https://git.satoru.net/emu-bit8-game/source/">${J ? 'ソース' : 'Source'}</a></nav>`.replace('</nav>', `<h3>${J ? '姉妹サイト' : 'Sister site'}</h3><a href="https://basic-hub.satoru.net/">BASIC-HUB<small>${J ? 'BASIC の コードが 集まる 場所' : 'The hub for BASIC code'}</small></a></nav>`);
+      `<a href="/credits.html">${J ? 'クレジット' : 'Credits'}</a><a href="https://git.satoru.net/8bit-hub/source/">${J ? 'ソース' : 'Source'}</a></nav>`.replace('</nav>', `<h3>${J ? '姉妹サイト' : 'Sister site'}</h3><a href="https://basic-hub.satoru.net/">BASIC-HUB<small>${J ? 'BASIC の コードが 集まる 場所' : 'The hub for BASIC code'}</small></a></nav>`);
     document.body.appendChild(d);   // iPhone の Safari は スクロールする 箱の 中の fixed を 切るので body に 置く
     const open = o => { d.hidden = !o; b.setAttribute('aria-expanded', String(o)); document.documentElement.classList.toggle('sd-open', o); if (o) d.querySelector('.sd-x').focus(); else b.focus(); };
     b.onclick = () => open(d.hidden);

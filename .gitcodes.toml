@@ -1,4 +1,4 @@
-title = "emu-bit8-game"
+title = "8bit-hub"
 summary = "RE-8 (8bit-hub.satoru.net): an 8-bit console in the browser, a JavaScript-to-6502 compiler, and homebrew games"
 description = "Source of the RE-8 8-bit game console and the games that run on it. Main repo on gitcode; GitHub is a mirror."
 license = "MIT License"

@@ -4,7 +4,7 @@
 
 Source code of **RE-8**, the 8-bit game console that runs on [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/), and sample games that run on it.
 
-> **The main repository is on gitcode**: https://git.satoru.net/emu-bit8-game/source/
+> **The main repository is on gitcode**: https://git.satoru.net/8bit-hub/source/
 > The GitHub repository (https://github.com/satoru-net/8bit-hub) is an automatic mirror of it.
 
 RE-8 is an experiment: an 8-bit game console runs in an emulator inside the browser, and our own small OS runs on top of it.

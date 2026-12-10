@@ -4,7 +4,7 @@ English: [README.md](README.md)
 
 [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/) の ゲーム機 RE-8 の ソースと、そこで 動く 8 ビット ゲームの サンプルです。
 
-> **本体は gitcode** です: https://git.satoru.net/emu-bit8-game/source/
+> **本体は gitcode** です: https://git.satoru.net/8bit-hub/source/
 > GitHub ( https://github.com/satoru-net/8bit-hub ) は、自動で 同じ 中身に なる コピー です。
 
 RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレータで 動かし、その 上で 自前の OS が 動く じっけんです。
