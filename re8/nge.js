@@ -1,0 +1,260 @@
+// 8BIT-HUB エディタ (NesGameEditor): エディタの データ (キャラ・タイル・シーン・スクリプト) から、fcjs の JS を 作る。
+//   NGE.gen(プロジェクト) → { code: 文字列, map: [ [場所, 行], ... ] (作った JS の 行 → もとの スクリプトの 場所) }
+// スクリプトは ActionScript に にた 書き方: onClipEvent(load) { ... } / onClipEvent(enterFrame) { ... }
+//   this.x・this.y・this.なまえ (キャラごとの 変数)・this.hitTest("キャラ")・other.〜・this.remove()・spawn("キャラ", x, y)・gotoScene("シーン")・Key.isDown(Key.LEFT)
+(function (root) {
+  'use strict';
+  const KEYS = { RIGHT: 1, LEFT: 2, DOWN: 4, UP: 8, START: 16, SELECT: 32, B: 64, A: 128, SPACE: 128, ENTER: 16 };
+  const BUILT = { x: 'IX', _x: 'IX', y: 'IY', _y: 'IY', flip: 'IFL' };
+  const METHODS = ['hitTest', 'remove', 'removeMovieClip', 'gotoAndStop', 'gotoAndPlay', 'stop', 'play'];
+
+  // onClipEvent(名前) { ... } を 取り出す。なければ ぜんぶ enterFrame
+  function handlers(src, where) {
+    const out = {}, re = /onClipEvent\s*\(\s*(\w+)\s*\)\s*\{/g; let m, found = false;
+    while ((m = re.exec(src))) {
+      found = true; let d = 1, i = re.lastIndex;
+      for (; i < src.length && d; i++) { const c = src[i]; if (c === '{') d++; else if (c === '}') d--; else if (c === '"' || c === "'") { const q = c; for (i++; i < src.length && src[i] !== q; i++) if (src[i] === '\\') i++; } else if (c === '/' && src[i + 1] === '/') { while (i < src.length && src[i] !== '\n') i++; } }
+      if (d) throw new Error(where + ': onClipEvent(' + m[1] + ') の { } が 閉じて いません');
+      const line = src.slice(0, re.lastIndex).split('\n').length;
+      (out[m[1]] = out[m[1]] || []).push({ body: src.slice(re.lastIndex, i - 1), line });
+      re.lastIndex = i;
+    }
+    if (!found && src.trim()) out.enterFrame = [{ body: src, line: 1 }];
+    return out;
+  }
+
+  function gen(p) {
+    const N = Math.max(4, Math.min(40, p.max || 20));
+    const syms = p.syms, scenes = p.scenes, symId = {}, sceneId = {};
+    syms.forEach((s, i) => { symId[s.name] = i + 1; }); scenes.forEach((s, i) => { sceneId[s.name] = i; });
+    const L = [], map = [];
+    const add = (s, where, line) => { for (const x of String(s).split('\n')) { L.push(x); map.push(where ? [where, line] : null); if (where) line++; } };
+    const props = new Set();
+    // スクリプトの 1 かたまりを fcjs の JS に 書きかえる (行の 数は かえない)
+    const tr = (body, where, line, self) => {
+      const ln = k => line + body.slice(0, k).split('\n').length - 1;
+      const bad = (k, m) => { const e = new Error(where + ' ' + ln(k) + ' 行目: ' + m); e.where = where; e.line = ln(k); throw e; };
+      let s = body.replace(/\b_root\./g, '');
+      s = s.replace(/\bKey\.(isDown|isPressed)\s*\(/g, (_, f) => f === 'isDown' ? 'Q_kd(' : 'Q_kp(');
+      s = s.replace(/\bKey\.([A-Z]+)\b/g, (m0, k, at) => { if (!(k in KEYS)) bad(at, 'Key.' + k + ' は ありません (LEFT・RIGHT・UP・DOWN・A・B・START・SELECT)'); return String(KEYS[k]); });
+      s = s.replace(/\bspawn\s*\(\s*(["'])([^"']*)\1/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_spawn(' + symId[n]; });
+      s = s.replace(/\bgotoScene\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_next = ' + sceneId[n] + ')'; });
+      s = s.replace(/\b(this|other)\s*\.\s*([A-Za-z_]\w*)(\s*\()?/g, (m0, who, k, call, at) => {
+        if (who === 'this' && !self) bad(at, 'ここでは this は 使えません (キャラの スクリプトの 中だけ)');
+        const ix = who === 'this' ? 'Q_i' : 'Q_o';
+        if (call) {
+          if (k === 'hitTest') return 'Q_hit(' + ix + ', ';
+          if (k === 'remove' || k === 'removeMovieClip') return 'Q_rm(' + ix;
+          if (k === 'gotoAndStop') return 'Q_gs(' + ix + ', 0, ';
+          if (k === 'gotoAndPlay') return 'Q_gs(' + ix + ', 1, ';
+          if (k === 'stop') return 'Q_pl(' + ix + ', 0';
+          if (k === 'play') return 'Q_pl(' + ix + ', 1';
+          bad(at, who + '.' + k + '() は ありません');
+        }
+        if (k === '_currentframe') return '(IF[' + ix + '] + 1)';
+        if (BUILT[k]) return BUILT[k] + '[' + ix + ']';
+        if (METHODS.includes(k)) bad(at, who + '.' + k + ' は ( ) を つけて 呼びます');
+        props.add(k); return 'P_' + k + '[' + ix + ']';
+      });
+      // hitTest("名前") の 名前を 番号に。Q_hit(Q_i, "coin") → Q_hit(Q_i, 3)
+      s = s.replace(/Q_hit\((Q_[io]), \s*(["'])([^"']*)\2\s*\)/g, (m0, ix, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_hit(' + ix + ', ' + symId[n] + ')'; });
+      // Q_gs(Q_i, 0, ) のように 引数が ない ときは 1 コマめ
+      s = s.replace(/Q_gs\((Q_[io]), ([01]), \s*\)/g, 'Q_gs($1, $2, 1)');
+      return s;
+    };
+
+    // パレット
+    const pal = p.pal || {};
+    if (pal.bg) add('palette.bg([' + pal.bg.join(', ') + ']);');
+    if (pal.spr) add('palette.sprite([' + [].concat(...pal.spr).join(', ') + ']);');
+    // タイル (背景): タイル k は 番号 k + 1
+    const rows8 = (px, w, ox, oy) => { const r = []; for (let y = 0; y < 8; y++) { let t = ''; for (let x = 0; x < 8; x++) t += px[(oy + y) * w + ox + x] || '0'; r.push('"' + t + '"'); } return '[' + r.join(', ') + ']'; };
+    (p.tiles || []).forEach((t, k) => add('tile.set(' + (k + 1) + ', ' + rows8(t.px, 8, 0, 0) + ');'));
+    // キャラの 絵: 16 ドットの 絵は 左上・右上・左下・右下の 4 まい
+    let sp = 1; const base = [], per = [];
+    syms.forEach(s => { base.push(sp); const q = s.size === 16 ? 4 : 1; per.push(q);
+      s.frames.forEach(f => { if (q === 1) add('sprite.set(' + sp++ + ', ' + rows8(f, 8, 0, 0) + ');');
+        else for (const [ox, oy] of [[0, 0], [8, 0], [0, 8], [8, 8]]) add('sprite.set(' + sp++ + ', ' + rows8(f, 16, ox, oy) + ');'); }); });
+    if (sp > 256) throw new Error('キャラの 絵が 多すぎます (8 ドットの 絵で 255 まいまで)');
+    const arr = (n, a) => add('const ' + n + ' = [' + (a.length ? a : [0]).join(', ') + '];');
+    arr('SB', base); arr('SQ', per); arr('SW', syms.map(s => s.size === 16 ? 16 : 8)); arr('SP', syms.map(s => s.pal & 3));
+    arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
+    for (const a of ['IX', 'IY', 'IS', 'IF', 'IT', 'IL', 'IPL', 'IFL']) add('const ' + a + ' = new Array(' + N + ').fill(0);');
+    const propAt = L.length; // キャラの 変数は あとで ここに 入れる
+    add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0;');
+    // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
+    if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
+    add(`function Q_kd(k) { return (Q_pad & k) !== 0 ? 1 : 0; }
+function Q_kp(k) { return (Q_pad & k) !== 0 && (Q_padw & k) === 0 ? 1 : 0; }
+function Q_spawn(s, x, y) {
+  for (let j = 0; j < ${N}; j++) if (!IS[j]) { IS[j] = s; IX[j] = x; IY[j] = y; IF[j] = 0; IT[j] = 0; IL[j] = 1; IPL[j] = 1; IFL[j] = 0;@PROPCLR@ if (j >= Q_top) Q_top = j + 1; return j; }
+  return -1;
+}
+function Q_rm(i) { IS[i] = 0; return 0; }
+function Q_gs(i, pl, f) { IF[i] = f - 1; IT[i] = 0; IPL[i] = pl; return 0; }
+function Q_pl(i, pl) { IPL[i] = pl; return 0; }
+function Q_hit(i, s) {
+  let w = SW[IS[i] - 1], v = SW[s - 1], x0 = IX[i] - v, y0 = IY[i] - v, x1 = IX[i] + w, y1 = IY[i] + w, a = 0;
+  for (let j = 0; j < Q_top; j++) if (IS[j] === s) { a = IX[j];
+    if (a > x0) if (a < x1) { a = IY[j]; if (a > y0) if (a < y1) if (j !== i) { Q_o = j; return 1; } } }
+  return 0;
+}`);
+    // キャラの load と enterFrame
+    const H = syms.map((s, i) => { try { return handlers(s.script || '', 'キャラ「' + s.name + '」'); } catch (e) { e.where = 'キャラ「' + s.name + '」'; throw e; } });
+    for (const ev of ['load', 'enterFrame']) {
+      add('function Q_' + ev + '(Q_i) {\n  Q_w = IS[Q_i];');
+      let first = true;
+      syms.forEach((s, i) => { const hs = H[i][ev]; if (!hs) return; const w = 'キャラ「' + s.name + '」';
+        add('  ' + (first ? '' : 'else ') + 'if (Q_w === ' + (i + 1) + ') {'); first = false;
+        hs.forEach(h => add(tr(h.body, w, h.line, true), w, h.line)); add('  }'); });
+      add('  return 0;\n}');
+    }
+    // シーン: 背景を かいて、キャラを 置いて、シーンの load
+    const SH = scenes.map(s => handlers(s.script || '', 'シーン「' + s.name + '」'));
+    scenes.forEach((sc, k) => {
+      add('function Q_scene' + k + '() {');
+      const m = sc.map || [];
+      for (let y = 0; y < 30; y++) { let x = 0;
+        while (x < 32) { const t = m[y * 32 + x] | 0; if (!t) { x++; continue; } let e = x; while (e < 32 && (m[y * 32 + e] | 0) === t) e++;
+          if (e - x > 2) add('  for (let x = ' + x + '; x < ' + e + '; x++) tile.put(x, ' + y + ', ' + t + ');'); else for (let q = x; q < e; q++) add('  tile.put(' + q + ', ' + y + ', ' + t + ');');
+          x = e; } }
+      (sc.objs || []).forEach(o => { if (syms[o.s]) add('  Q_spawn(' + (o.s + 1) + ', ' + (o.x | 0) + ', ' + (o.y | 0) + ');'); });
+      const w = 'シーン「' + sc.name + '」';
+      (SH[k].load || []).forEach(h => add(tr(h.body, w, h.line, false), w, h.line));
+      add('  return 0;\n}');
+    });
+    add('function Q_frameScene() {');
+    scenes.forEach((sc, k) => { const hs = SH[k].enterFrame; if (!hs) return; const w = 'シーン「' + sc.name + '」';
+      add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
+    add('  return 0;\n}');
+    add(`function Q_goto(k) {
+  for (let j = 0; j < ${N}; j++) IS[j] = 0;
+  Q_top = 0;
+  for (let j = 0; j < 64; j++) sprite.hide(j);
+  for (let y = 0; y < 30; y++) print(0, y, "                                ");
+  Q_scene = k; Q_next = -1;
+${scenes.map((s, k) => '  if (k === ' + k + ') Q_scene' + k + '();').join('\n')}
+  return 0;
+}
+function Q_draw() {
+  Q_n = 0;
+  for (let j = 0; j < Q_top; j++) { Q_s = IS[j]; if (Q_s) {
+    Q_s--; Q_t = IF[j];
+    if (SA[Q_s]) if (IPL[j]) { IT[j]++; if (IT[j] >= SA[Q_s]) { IT[j] = 0; Q_t++; if (Q_t >= NF[Q_s]) Q_t = 0; IF[j] = Q_t; } }
+    if (Q_t >= NF[Q_s]) { Q_t = 0; IF[j] = 0; }
+    Q_x = IX[j]; Q_y = IY[j]; Q_c = SP[Q_s];
+    if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
+    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
+      if (IFL[j]) { Q_c += 64; sprite.put(Q_n, Q_t + 1, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_y += 8; sprite.put(Q_n, Q_t + 3, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t + 2, Q_x + 8, Q_y, Q_c); Q_n++; }
+      else { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_t++; Q_y += 8; sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; }
+    }
+  } }
+  for (let j = Q_n; j < Q_last; j++) sprite.hide(j);
+  Q_last = Q_n;
+  return 0;
+}
+Q_goto(0);
+while (true) {
+  Q_padw = Q_pad; Q_pad = pad();
+  for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } if (IS[Q_k]) Q_enterFrame(Q_k); }
+  Q_frameScene();
+  Q_draw();
+  if (Q_next >= 0) Q_goto(Q_next);
+  vsync();
+}`);
+    // キャラごとの 変数 (this.なまえ): 配列を 1 本ずつ
+    const pl = [...props];
+    L.splice(propAt, 0, ...pl.map(k => 'const P_' + k + ' = new Array(' + N + ').fill(0);')); map.splice(propAt, 0, ...pl.map(() => null));
+    let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''));
+    return { code, map };
+  }
+  // fcjs の エラー (「12 行目: …」) を、もとの スクリプトの 場所に 直す
+  function where(msg, map) {
+    const m = /^(\d+) 行目: ([\s\S]*)$/.exec(msg) || /^([\s\S]*?)\s*\((\d+):\d+\)$/.exec(msg);
+    if (!m) return { msg };
+    const n = /^\d+$/.test(m[1]) ? +m[1] : +m[2], text = /^\d+$/.test(m[1]) ? m[2] : m[1], o = map[n - 1];
+    return o ? { msg: o[0] + ' ' + o[1] + ' 行目: ' + text, where: o[0], line: o[1] } : { msg: '(作った JS の ' + n + ' 行目) ' + text };
+  }
+  // はじめての 人の ための 見本: 十字キーで 動く ネコ、コインを ひろう、おばけに あたると タイトルへ
+  function sample() {
+    const g = rows => rows.join('');
+    const cat0 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
+      "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0001100000011000","0011100000011100","0000000000000000"]);
+    const cat1 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
+      "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0000110000110000","0001110000111000","0000000000000000"]);
+    const coin0 = g(["00111100","01122110","11233211","11233211","11233211","11233211","01122110","00111100"]);
+    const coin1 = g(["00011000","00122100","00133100","00133100","00133100","00133100","00122100","00011000"]);
+    const ghost = g(["0000011111100000","0001111111111000","0011111111111100","0111111111111110","0113311111331110","0113311111331110","1111111111111111","1111111111111111",
+      "1111122222211111","1111111111111111","1111111111111111","1111111111111111","1111111111111111","1101110110111011","1000100100010001","0000000000000000"]);
+    const block = g(["33333332","31111112","31111112","31111112","31111112","31111112","31111112","22222222"]);
+    const grass = g(["11111111","11111111","22122212","22222222","22222222","22222222","22222222","22222222"]);
+    const map = new Array(960).fill(0);
+    for (let x = 0; x < 32; x++) { map[3 * 32 + x] = 1; map[27 * 32 + x] = 2; map[28 * 32 + x] = 2; }
+    for (let y = 3; y < 28; y++) { map[y * 32] = 1; map[y * 32 + 31] = 1; }
+    for (let x = 8; x < 14; x++) map[12 * 32 + x] = 1;
+    for (let x = 18; x < 24; x++) map[19 * 32 + x] = 1;
+    const tmap = new Array(960).fill(0);
+    for (let x = 0; x < 32; x++) { tmap[27 * 32 + x] = 2; tmap[28 * 32 + x] = 2; }
+    return {
+      v: 1, name: 'ネコと コイン', max: 20,
+      pal: { bg: [0x21, 0x2A, 0x17, 0x30], spr: [[0x21, 0x27, 0x16, 0x30], [0x21, 0x28, 0x18, 0x30], [0x21, 0x30, 0x0F, 0x10], [0x21, 0x14, 0x24, 0x30]] },
+      tiles: [{ name: 'ブロック', px: block }, { name: 'じめん', px: grass }],
+      syms: [
+        { name: 'ネコ', size: 16, pal: 0, anim: 8, frames: [cat0, cat1], script:
+`onClipEvent(load) {
+  this.speed = 2;
+}
+onClipEvent(enterFrame) {
+  if (Key.isDown(Key.LEFT)) { this.x -= this.speed; this.flip = 1; }
+  if (Key.isDown(Key.RIGHT)) { this.x += this.speed; this.flip = 0; }
+  if (Key.isDown(Key.UP)) this.y -= this.speed;
+  if (Key.isDown(Key.DOWN)) this.y += this.speed;
+  this.x = Math.max(8, Math.min(232, this.x));
+  this.y = Math.max(32, Math.min(200, this.y));
+  if (this.hitTest("コイン")) {
+    other.remove();
+    score += 1;
+    print(8, 1, score);
+    beep(80);
+  }
+  if (this.hitTest("オバケ")) {
+    beep(900);
+    gotoScene("タイトル");
+  }
+}` },
+        { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
+        { name: 'オバケ', size: 16, pal: 2, anim: 0, frames: [ghost], script:
+`onClipEvent(load) {
+  this.vx = 1;
+  this.vy = 1;
+}
+onClipEvent(enterFrame) {
+  this.x += this.vx;
+  this.y += this.vy;
+  if (this.x < 8 || this.x > 232) this.vx = -this.vx;
+  if (this.y < 32 || this.y > 200) this.vy = -this.vy;
+}` }],
+      scenes: [
+        { name: 'タイトル', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
+`onClipEvent(load) {
+  print(10, 10, "ネコと コイン");
+  print(8, 16, "A ボタンで スタート");
+  bgm.stop();
+}
+onClipEvent(enterFrame) {
+  if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("ステージ1");
+}` },
+        { name: 'ステージ1', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 2, x: 150, y: 80 }], script:
+`onClipEvent(load) {
+  score = 0;
+  print(2, 1, "コイン");
+  print(8, 1, score);
+  bgm("T150L8O5 CEGE CEGE DFAF DFAF", "T150L4O3 C G D A");
+}` }],
+      global: `// ゲーム全体の 変数と 関数
+let score = 0;
+` };
+  }
+  const NGE = { gen, where, handlers, sample };
+  if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
+})(typeof self !== 'undefined' ? self : this);

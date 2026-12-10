@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8BIT-HUB エディタ</title>
+<link rel="icon" href="/thumb/favicon.png">
+<style>
+  :root { --bg: #ece5d3; --card: #f6f1e4; --ink: #2b2520; --line: #b8ab90; --dark: #2a2825; --red: #a8322a; --acc: #ffd23f; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  button { font: inherit; background: var(--card); color: var(--ink); border: 2px solid var(--line); border-radius: 6px; box-shadow: 0 2px 0 var(--line); padding: 4px 10px; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button.on { background: var(--acc); border-color: #b08f10; box-shadow: 0 2px 0 #b08f10; }
+  button.go { background: var(--red); color: #fff; border-color: #5e1212; box-shadow: 0 2px 0 #5e1212; font-weight: bold; }
+  input, select, textarea { font: inherit; border: 2px solid var(--line); border-radius: 6px; background: #fffdf6; color: var(--ink); padding: 3px 6px; }
+  input[type=number] { width: 5.5em; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dark); color: #ece5d3; position: sticky; top: 0; z-index: 5; }
+  header h1 { font-size: 15px; margin: 0 8px 0 0; letter-spacing: .05em; } header h1 a { color: var(--acc); text-decoration: none; }
+  header input { width: 11em; }
+  header .sp { flex: 1; }
+  main { display: grid; grid-template-columns: 230px minmax(0, 1fr) 360px; gap: 10px; padding: 10px; align-items: start; }
+  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr) 340px; } #lib { grid-column: 1 / -1; order: 3; } }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } #lib { order: 2; } #side { order: 3; } }
+  .box { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; }
+  .box h2 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; } .box h2 .sp { flex: 1; }
+  .box + .box { margin-top: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .items { display: flex; flex-wrap: wrap; gap: 6px; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; width: 64px; font-size: 11px; text-align: center; word-break: break-all; background: none; box-shadow: none; }
+  .item canvas { width: 40px; height: 40px; image-rendering: pixelated; background: #222; border-radius: 3px; }
+  .item.cur { border-color: var(--red); background: #fff6d8; }
+  .item.add canvas { display: none; } .item.add b { width: 40px; height: 40px; display: grid; place-items: center; font-size: 22px; border: 2px dashed var(--line); border-radius: 4px; }
+  #scenes { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 6px; }
+  #scenes button { white-space: nowrap; font-size: 12px; padding: 2px 8px; }
+  #stagebox { position: relative; }
+  #stage { width: 100%; max-width: 768px; aspect-ratio: 256 / 240; image-rendering: pixelated; display: block; margin: 0 auto; background: #000; touch-action: none; border-radius: 4px; cursor: crosshair; }
+  .tools button { font-size: 12px; padding: 3px 8px; }
+  #props label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; } .tabs button { font-size: 12px; padding: 2px 8px; }
+  #code { width: 100%; min-height: 360px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; resize: vertical; }
+  #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
+  #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
+  #help code { background: #fffdf6; padding: 0 3px; border-radius: 3px; }
+  .muted { color: #776c5c; font-size: 12px; }
+  /* ダイアログ */
+  dialog { border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); padding: 12px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); }
+  dialog::backdrop { background: rgba(0,0,0,.55); }
+  #pxd .wrap { display: flex; flex-wrap: wrap; gap: 12px; }
+  #pxc { width: min(80vw, 384px); aspect-ratio: 1; image-rendering: pixelated; touch-action: none; background: #222; border-radius: 4px; cursor: crosshair; display: block; }
+  .sw { display: inline-flex; gap: 6px; } .sw button { width: 36px; height: 36px; padding: 0; border-width: 3px; box-shadow: none; position: relative; } .sw button.on { border-color: var(--red); box-shadow: 0 0 0 2px var(--acc); }
+  .sw button small { position: absolute; right: 1px; bottom: 0; font-size: 9px; color: #fff; text-shadow: 0 0 2px #000; }
+  #frames { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; } #frames canvas { width: 36px; height: 36px; image-rendering: pixelated; background: #222; border: 2px solid transparent; border-radius: 3px; cursor: pointer; } #frames canvas.cur { border-color: var(--red); }
+  #nesp { display: grid; grid-template-columns: repeat(16, 22px); gap: 2px; } #nesp button { width: 22px; height: 22px; padding: 0; border: 1px solid #0004; box-shadow: none; border-radius: 3px; }
+  #play { padding: 8px; background: #10131a; color: #ece5d3; border-color: #5a554b; }
+  #playc { width: min(92vw, 512px); aspect-ratio: 256 / 224; image-rendering: pixelated; display: block; background: #000; outline: none; }
+  #play .pad { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  #play .dp { display: grid; grid-template-columns: repeat(3, 46px); grid-template-rows: repeat(3, 46px); gap: 2px; }
+  #play .pad button { background: #3a3733; color: #ece5d3; border-color: #1b1a18; box-shadow: none; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #play .ab { display: flex; gap: 14px; } #play .ab button { width: 56px; height: 56px; border-radius: 50%; background: #a8322a; }
+  #play .ss { display: flex; flex-direction: column; gap: 6px; } #play .ss button { font-size: 11px; padding: 4px 8px; border-radius: 999px; }
+  #play .pad button.on { background: var(--acc); color: #000; }
+  html.nopad #play .pad { display: none; }
+  @media (max-width: 760px) { header { position: static; } }
+  #playerr { color: #ff8a80; font: 12px ui-monospace, monospace; white-space: pre-wrap; max-width: 512px; }
+  #jsd textarea { width: min(90vw, 720px); height: 60vh; font: 12px ui-monospace, monospace; white-space: pre; }
+  .hint { font-size: 12px; color: #a9a290; margin-top: 6px; } html:not(.nopad) .hint { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
+  <input id="pname" aria-label="ゲームの なまえ">
+  <button class="go" id="testb" data-t>▶ テスト</button>
+  <span class="sp"></span>
+  <button id="jsb" data-t>JS を 見る</button>
+  <button id="saveb" data-t>ファイルに 保存</button>
+  <button id="openb" data-t>ファイルを ひらく</button>
+  <button id="newb" data-t>新しく</button>
+  <input type="file" id="openf" accept=".json,application/json" hidden>
+</header>
+<main>
+  <section id="lib">
+    <div class="box"><h2><span data-t>キャラ</span><span class="sp"></span><button id="editsym" data-t>✎ 絵</button></h2><div class="items" id="syms"></div></div>
+    <div class="box"><h2><span data-t>背景の タイル</span><span class="sp"></span><button id="edittile" data-t>✎ 絵</button></h2><div class="items" id="tiles"></div></div>
+  </section>
+  <section>
+    <div class="box" id="stagebox">
+      <h2><span data-t>シーン (タイムライン)</span><span class="sp"></span><button id="scup" title="前へ">◀</button><button id="scdn" title="後ろへ">▶</button><button id="scdel" data-t>けす</button></h2>
+      <div id="scenes"></div>
+      <div class="row tools" style="margin-bottom:6px">
+        <button data-tool="sel" data-t>選ぶ・動かす</button>
+        <button data-tool="put" data-t>キャラを 置く</button>
+        <button data-tool="tile" data-t>タイルを ぬる</button>
+        <button data-tool="erase" data-t>タイルを けす</button>
+        <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドットに そろえる</span></label>
+      </div>
+      <canvas id="stage" width="768" height="720"></canvas>
+      <div id="props" class="row" style="margin-top:6px"></div>
+    </div>
+  </section>
+  <section id="side">
+    <div class="box">
+      <div class="tabs"><button data-tab="sym" data-t>キャラの スクリプト</button><button data-tab="scene" data-t>シーンの スクリプト</button><button data-tab="global" data-t>ゲーム全体</button></div>
+      <div class="muted" id="codewho"></div>
+      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div id="codeerr"></div>
+    </div>
+    <details class="box" id="help"><summary><b data-t>スクリプトの 書き方</b></summary>
+      <p>キャラの スクリプトは、Flash の ActionScript に にた 書き方です。</p>
+<pre>onClipEvent(load) {
+  // 出て きた とき 1 回
+  this.speed = 2;
+}
+onClipEvent(enterFrame) {
+  // 毎コマ (1 秒に 60 回)
+  if (Key.isDown(Key.RIGHT)) this.x += this.speed;
+  if (this.hitTest("コイン")) other.remove();
+}</pre>
+      <ul>
+        <li><code>this.x</code> <code>this.y</code>: 場所 (ドット)。<code>this.flip = 1</code> で 左右 反転</li>
+        <li><code>this.なまえ</code>: キャラ ごとの 変数 (いくつでも)</li>
+        <li><code>Key.isDown(Key.LEFT)</code>: おして いる 間。<code>Key.isPressed(Key.A)</code>: おした とき 1 回。キーは LEFT RIGHT UP DOWN A B START SELECT</li>
+        <li><code>this.hitTest("キャラ")</code>: その キャラと 重なって いるか。重なった 相手は <code>other</code> (<code>other.x</code>・<code>other.remove()</code>)</li>
+        <li><code>this.remove()</code>: 消える</li>
+        <li><code>spawn("キャラ", x, y)</code>: キャラを 出す</li>
+        <li><code>gotoScene("シーン")</code>: シーンを かえる</li>
+        <li><code>this.gotoAndStop(2)</code> <code>this.gotoAndPlay(1)</code> <code>this.stop()</code> <code>this.play()</code>: 絵の コマ</li>
+        <li>シーンの スクリプトでも <code>onClipEvent(load)</code> と <code>onClipEvent(enterFrame)</code> が 使えます (this は なし)</li>
+        <li>ゲーム全体: <code>let score = 0;</code> の ような 変数や <code>function</code></li>
+        <li>そのほか <code>print</code> <code>beep</code> <code>bgm</code> <code>rnd</code> など、<a href="/#make" target="_blank">作る</a> の 命令が ぜんぶ 使えます。数は 整数だけ です</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<dialog id="pxd">
+  <div class="row" style="margin-bottom:8px"><b id="pxtitle"></b><input id="pxname" style="width:9em"><span class="sp" style="flex:1"></span><button id="pxok" class="go" data-t>OK</button></div>
+  <div class="wrap">
+    <div><canvas id="pxc" width="384" height="384"></canvas>
+      <div id="frames"></div></div>
+    <div style="min-width:220px">
+      <div class="muted" data-t>色 (もう 一度 おすと 色を かえる)</div>
+      <div class="sw" id="sw"></div>
+      <div class="row" style="margin-top:8px"><button id="pxfill" data-t>ぬりつぶし</button><button id="pxclr" data-t>ぜんぶ けす</button></div>
+      <div id="symopt">
+        <div class="row" style="margin-top:8px"><span data-t>大きさ</span><button id="sz8">8×8</button><button id="sz16">16×16</button></div>
+        <div class="row" style="margin-top:8px"><span data-t>色の くみ</span><select id="pxpal"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+        <div class="row" style="margin-top:8px"><span data-t>コマ</span><button id="fadd" data-t>＋ コピー</button><button id="fdel" data-t>けす</button></div>
+        <div class="row" style="margin-top:8px"><label><span data-t>アニメ (何コマごと、0 で 止める)</span> <input type="number" id="pxanim" min="0" max="60"></label></div>
+        <div class="row" style="margin-top:8px"><canvas id="pxprev" width="16" height="16" style="width:48px;height:48px;image-rendering:pixelated;background:#222;border-radius:3px"></canvas></div>
+        <div class="row" style="margin-top:8px"><button id="symdel" data-t>この キャラを けす</button></div>
+      </div>
+      <div id="tileopt"><div class="row" style="margin-top:8px"><button id="tiledel" data-t>この タイルを けす</button></div></div>
+      <div id="nesp" hidden style="margin-top:8px"></div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="play">
+  <div class="row" style="margin-bottom:6px"><b data-t>テスト</b><span style="flex:1"></span><button id="playx" data-t>✕ とじる</button></div>
+  <canvas id="playc" width="256" height="224" tabindex="0"></canvas>
+  <div id="playerr"></div>
+  <div class="pad">
+    <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
+    <div class="ss"><button data-k="SELECT">SELECT</button><button data-k="START">START</button></div>
+    <div class="ab"><button data-k="B">B</button><button data-k="A">A</button></div>
+  </div>
+  <div class="hint" data-t>キー: 矢印 = 十字、X か スペース = A、Z = B、Enter = START、Shift = SELECT</div>
+</dialog>
+
+<dialog id="jsd">
+  <div class="row" style="margin-bottom:6px"><b data-t>作った JS</b><span style="flex:1"></span><a id="jsopen" target="_blank" data-t>「作る」で ひらく</a><button id="jsx" data-t>✕ とじる</button></div>
+  <textarea id="jst" readonly spellcheck="false"></textarea>
+</dialog>
+
+<script src="acorn.js?v=ab4da577"></script>
+<script src="jsnes.min.js?v=9fe49cf9"></script>
+<script src="font8.js?v=ba1bb1a4"></script>
+<script src="asm.js?v=ccd60ea8"></script>
+<script src="fcjs.js?v=46eb098c"></script>
+<script src="nge.js?v=10f0d8bb"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+// 英語 (サイトと 同じ 're8-lang')
+const LANG = (() => { let l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en'; try { l = localStorage.getItem('re8-lang') || l; } catch (_) {} return l; })();
+const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
+  'キャラ': 'Sprites', '背景の タイル': 'Background tiles', '✎ 絵': '✎ Draw', 'シーン (タイムライン)': 'Scenes (timeline)', 'けす': 'Delete',
+  '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '8 ドットに そろえる': 'Snap to 8 px',
+  'キャラの スクリプト': 'Sprite script', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
+  'OK': 'OK', '色 (もう 一度 おすと 色を かえる)': 'Colors (tap again to change)', 'ぬりつぶし': 'Fill', 'ぜんぶ けす': 'Clear', '大きさ': 'Size', '色の くみ': 'Palette',
+  'コマ': 'Frames', '＋ コピー': '+ Copy', 'アニメ (何コマごと、0 で 止める)': 'Animation (every N frames, 0 = stop)', 'この キャラを けす': 'Delete this sprite', 'この タイルを けす': 'Delete this tile',
+  'テスト': 'Test', '✕ とじる': '✕ Close', 'キー: 矢印 = 十字、X か スペース = A、Z = B、Enter = START、Shift = SELECT': 'Keys: arrows, X or Space = A, Z = B, Enter = START, Shift = SELECT',
+  '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make' };
+const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
+// 画面に さわれない パソコンでは、テストの 画面の ボタンを 出さない
+if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.textContent); });
+
+// ファミコンの 64 色
+const NESRGB = ['626262','001fb2','2404c8','5200b2','730076','800024','730b00','522800','244400','005700','005c00','005324','003c76','000000','000000','000000',
+  'ababab','0d57ff','4b30ff','8a13ff','bc08d6','d21269','c72e00','9d5400','607b00','209800','00a300','009942','007db4','000000','000000','000000',
+  'ffffff','53aeff','9085ff','d365ff','ff57ff','ff5dcf','ff7757','fa9e00','bdc700','7ae700','43f611','26ef7e','2cd5f6','4e4e4e','000000','000000',
+  'ffffff','b6e1ff','ced1ff','e9c3ff','ffbcff','ffbdf4','ffc6c3','ffd59a','e9e681','cef481','b6fb9a','a9fac3','a9f0f4','b8b8b8','000000','000000'].map(h => '#' + h);
+
+let P, cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' };
+const KEY = 're8-editor';
+const load = () => { try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch (_) {} return NGE.sample(); };
+let saveT = 0; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (_) {} }, 300); };
+P = load();
+
+// 絵を canvas に かく。px は '0'〜'3' の 文字列 (w×w)、cols は 4 色
+const drawPx = (ctx, px, w, cols, ox, oy, s, flip) => { for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) { const c = px[y * w + (flip ? w - 1 - x : x)] | 0; if (!c) continue; ctx.fillStyle = cols[c]; ctx.fillRect(ox + x * s, oy + y * s, s, s); } };
+const sprCols = s => P.pal.spr[s.pal & 3].map(c => NESRGB[c]);
+const bgCols = () => P.pal.bg.map(c => NESRGB[c]);
+const thumb = (px, w, cols) => { const c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'); g.fillStyle = cols[0]; g.fillRect(0, 0, w, w); drawPx(g, px, w, cols, 0, 0, 1); return c; };
+const blank = w => '0'.repeat(w * w);
+
+// ライブラリ (キャラ・タイル)
+function renderLib() {
+  const box = $('syms'); box.textContent = '';
+  P.syms.forEach((s, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.sym ? ' cur' : ''); b.appendChild(thumb(s.frames[0], s.size, sprCols(s))); b.append(s.name);
+    b.onclick = () => { if (cur.sym === i && cur.tool === 'put') return openPx('sym', i); cur.sym = i; setTool('put'); cur.tab = 'sym'; renderAll(); }; b.ondblclick = () => openPx('sym', i); box.appendChild(b); });
+  const a = document.createElement('button'); a.className = 'item add'; a.innerHTML = '<b>＋</b>'; a.append(LANG === 'en' ? 'New' : '新しい キャラ');
+  a.onclick = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'onClipEvent(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); };
+  box.appendChild(a);
+  const tb = $('tiles'); tb.textContent = '';
+  P.tiles.forEach((t, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.tile ? ' cur' : ''); b.appendChild(thumb(t.px, 8, bgCols())); b.append(t.name);
+    b.onclick = () => { if (cur.tile === i && cur.tool === 'tile') return openPx('tile', i); cur.tile = i; setTool('tile'); renderLib(); }; b.ondblclick = () => openPx('tile', i); tb.appendChild(b); });
+  const ta = document.createElement('button'); ta.className = 'item add'; ta.innerHTML = '<b>＋</b>'; ta.append(LANG === 'en' ? 'New' : '新しい タイル');
+  ta.onclick = () => { P.tiles.push({ name: (LANG === 'en' ? 'tile' : 'タイル') + (P.tiles.length + 1), px: blank(8) }); cur.tile = P.tiles.length - 1; save(); renderLib(); openPx('tile', cur.tile); };
+  tb.appendChild(ta);
+}
+// シーンの 列 (タイムライン)
+function renderScenes() {
+  const box = $('scenes'); box.textContent = '';
+  P.scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ': ' + s.name; if (i === cur.scene) b.className = 'on';
+    b.onclick = () => { if (cur.scene === i) { const n = prompt(LANG === 'en' ? 'Scene name' : 'シーンの なまえ', s.name); if (n && n.trim()) { s.name = n.trim(); save(); } } cur.scene = i; cur.obj = -1; renderAll(); }; box.appendChild(b); });
+  const a = document.createElement('button'); a.textContent = '＋'; a.title = LANG === 'en' ? 'Add scene' : 'シーンを 足す';
+  a.onclick = () => { let n = P.scenes.length + 1; while (P.scenes.some(s => s.name === (LANG === 'en' ? 'scene' : 'シーン') + n)) n++; P.scenes.push({ name: (LANG === 'en' ? 'scene' : 'シーン') + n, map: new Array(960).fill(0), objs: [], script: '' }); cur.scene = P.scenes.length - 1; cur.obj = -1; save(); renderAll(); };
+  box.appendChild(a);
+}
+$('scup').onclick = () => { const i = cur.scene; if (i < 1) return; [P.scenes[i - 1], P.scenes[i]] = [P.scenes[i], P.scenes[i - 1]]; cur.scene--; save(); renderAll(); };
+$('scdn').onclick = () => { const i = cur.scene; if (i >= P.scenes.length - 1) return; [P.scenes[i + 1], P.scenes[i]] = [P.scenes[i], P.scenes[i + 1]]; cur.scene++; save(); renderAll(); };
+$('scdel').onclick = () => { if (P.scenes.length < 2) return; if (!confirm((LANG === 'en' ? 'Delete scene ' : 'シーンを けしますか: ') + P.scenes[cur.scene].name)) return; P.scenes.splice(cur.scene, 1); cur.scene = Math.max(0, cur.scene - 1); cur.obj = -1; save(); renderAll(); };
+
+// ステージ
+const SC = 3, stg = $('stage'), sg = stg.getContext('2d');
+function renderStage() {
+  const sc = P.scenes[cur.scene], bc = bgCols();
+  sg.fillStyle = bc[0]; sg.fillRect(0, 0, 768, 720);
+  for (let y = 0; y < 30; y++) for (let x = 0; x < 32; x++) { const t = sc.map[y * 32 + x] | 0; if (t && P.tiles[t - 1]) drawPx(sg, P.tiles[t - 1].px, 8, bc, x * 8 * SC, y * 8 * SC, SC); }
+  // マス目 と 上下の 見えない 所
+  sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= 32; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(768, y * 24 + .5); } sg.stroke();
+  sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, 768, 24); sg.fillRect(0, 696, 768, 24);
+  sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (!s) return; drawPx(sg, s.frames[0], s.size, sprCols(s), o.x * SC, o.y * SC, SC);
+    if (i === cur.obj) { sg.strokeStyle = '#ffd23f'; sg.lineWidth = 3; sg.strokeRect(o.x * SC - 2, o.y * SC - 2, s.size * SC + 4, s.size * SC + 4); } });
+}
+const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * 256), Math.floor((e.clientY - r.top) / r.height * 240)]; };
+const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
+let drag = null;
+stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCapture(e.pointerId); const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
+  if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
+    cur.obj = hit; if (hit >= 0) drag = { dx: x - sc.objs[hit].x, dy: y - sc.objs[hit].y }; if (hit >= 0) { cur.sym = sc.objs[hit].s; cur.tab = 'sym'; } renderAll(); return; }
+  if (cur.tool === 'put') { const s = P.syms[cur.sym]; if (!s) return; const o = { s: cur.sym, x: snap(x - s.size / 2), y: snap(y - s.size / 2) }; sc.objs.push(o); cur.obj = sc.objs.length - 1; drag = { dx: s.size / 2, dy: s.size / 2 }; save(); renderStage(); renderProps(); return; }
+  drag = { paint: 1 }; paint(x, y); });
+stg.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
+  if (drag.paint) return paint(x, y);
+  const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(255, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
+const up = () => { if (drag) save(); drag = null; }; stg.addEventListener('pointerup', up); stg.addEventListener('pointercancel', up);
+function paint(x, y) { const sc = P.scenes[cur.scene], tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return; const v = cur.tool === 'tile' && P.tiles[cur.tile] ? cur.tile + 1 : 0; if (sc.map[ty * 32 + tx] === v) return; sc.map[ty * 32 + tx] = v; renderStage(); }
+function setTool(t) { cur.tool = t; document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === t)); }
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function renderProps() {
+  const box = $('props'), o = P.scenes[cur.scene].objs[cur.obj]; box.textContent = '';
+  if (!o) { box.innerHTML = '<span class="muted">' + (LANG === 'en' ? 'Tap a sprite to select it. Drag to move.' : 'キャラを タップで 選ぶ。ドラッグで 動かす。') + '</span>'; return; }
+  const s = P.syms[o.s]; const nm = document.createElement('b'); nm.textContent = s ? s.name : '?'; box.appendChild(nm);
+  for (const k of ['x', 'y']) { const l = document.createElement('label'); l.append(k + ' '); const i = document.createElement('input'); i.type = 'number'; i.value = o[k]; i.oninput = () => { o[k] = i.value | 0; save(); renderStage(); }; l.appendChild(i); box.appendChild(l); }
+  const d = document.createElement('button'); d.textContent = LANG === 'en' ? 'Remove' : 'ステージから けす'; d.onclick = () => { P.scenes[cur.scene].objs.splice(cur.obj, 1); cur.obj = -1; save(); renderStage(); renderProps(); }; box.appendChild(d);
+}
+
+// スクリプト
+const code = $('code');
+function renderCode() {
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === cur.tab));
+  let who = '', v = '';
+  if (cur.tab === 'sym') { const s = P.syms[cur.sym]; who = s ? (LANG === 'en' ? 'Sprite: ' : 'キャラ: ') + s.name : ''; v = s ? s.script : ''; }
+  else if (cur.tab === 'scene') { const s = P.scenes[cur.scene]; who = (LANG === 'en' ? 'Scene: ' : 'シーン: ') + s.name; v = s.script; }
+  else { who = LANG === 'en' ? 'Global variables and functions' : 'ゲーム全体の 変数と 関数'; v = P.global; }
+  $('codewho').textContent = who; if (code.value !== v) code.value = v || '';
+}
+code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); });
+code.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { cur.tab = b.dataset.tab; renderCode(); });
+
+function renderAll() { $('pname').value = P.name || ''; renderLib(); renderScenes(); renderStage(); renderProps(); renderCode(); }
+$('pname').oninput = () => { P.name = $('pname').value; save(); };
+
+// ドット絵の ダイアログ
+const pxc = $('pxc'), pg = pxc.getContext('2d');
+let PX = null; // { kind, i, f (コマ), color }
+function pxObj() { return PX.kind === 'sym' ? P.syms[PX.i] : P.tiles[PX.i]; }
+function pxW() { return PX.kind === 'sym' ? pxObj().size : 8; }
+function pxGet() { const o = pxObj(); return PX.kind === 'sym' ? o.frames[PX.f] : o.px; }
+function pxSet(v) { const o = pxObj(); if (PX.kind === 'sym') o.frames[PX.f] = v; else o.px = v; }
+function pxCols() { return PX.kind === 'sym' ? sprCols(pxObj()) : bgCols(); }
+function pxRender() {
+  const w = pxW(), s = 384 / w, cols = pxCols(), px = pxGet();
+  pg.fillStyle = cols[0]; pg.fillRect(0, 0, 384, 384); drawPx(pg, px, w, cols, 0, 0, s);
+  pg.strokeStyle = 'rgba(255,255,255,.15)'; pg.lineWidth = 1; pg.beginPath(); for (let k = 0; k <= w; k++) { pg.moveTo(k * s + .5, 0); pg.lineTo(k * s + .5, 384); pg.moveTo(0, k * s + .5); pg.lineTo(384, k * s + .5); } pg.stroke();
+  if (w === 16) { pg.strokeStyle = 'rgba(255,255,255,.35)'; pg.beginPath(); pg.moveTo(192.5, 0); pg.lineTo(192.5, 384); pg.moveTo(0, 192.5); pg.lineTo(384, 192.5); pg.stroke(); }
+  const sw = $('sw'); sw.textContent = '';
+  cols.forEach((c, k) => { const b = document.createElement('button'); b.style.background = c; b.innerHTML = '<small>' + k + '</small>'; if (k === PX.color) b.className = 'on';
+    b.onclick = () => { if (PX.color === k && k > 0) { nesPick(k); return; } PX.color = k; $('nesp').hidden = true; pxRender(); }; sw.appendChild(b); });
+  const o = pxObj(); $('pxname').value = o.name;
+  $('symopt').hidden = PX.kind !== 'sym'; $('tileopt').hidden = PX.kind === 'sym';
+  if (PX.kind === 'sym') { $('sz8').classList.toggle('on', o.size === 8); $('sz16').classList.toggle('on', o.size === 16); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0;
+    const fr = $('frames'); fr.textContent = ''; o.frames.forEach((f, k) => { const c = thumb(f, o.size, cols); if (k === PX.f) c.className = 'cur'; c.onclick = () => { PX.f = k; pxRender(); }; fr.appendChild(c); }); }
+  else $('frames').textContent = '';
+}
+function nesPick(k) { const g = $('nesp'); g.hidden = false; g.textContent = ''; NESRGB.forEach((c, n) => { if (n % 16 >= 14) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
+  b.onclick = () => { if (PX.kind === 'sym') P.pal.spr[pxObj().pal & 3][k] = n; else P.pal.bg[k] = n; save(); g.hidden = true; pxRender(); }; g.appendChild(b); });
+  g.style.gridTemplateColumns = 'repeat(14, 22px)'; }
+function openPx(kind, i) { if (kind === 'sym' ? !P.syms[i] : !P.tiles[i]) return; PX = { kind, i, f: 0, color: 1 }; $('pxtitle').textContent = kind === 'sym' ? T('キャラ') : T('背景の タイル'); $('nesp').hidden = true; pxRender(); $('pxd').showModal(); }
+let pxDraw = -1;
+const pxAt = e => { const r = pxc.getBoundingClientRect(), w = pxW(); return [Math.floor((e.clientX - r.left) / r.width * w), Math.floor((e.clientY - r.top) / r.height * w)]; };
+const pxPut = (x, y) => { const w = pxW(); if (x < 0 || y < 0 || x >= w || y >= w) return; const s = pxGet(), k = y * w + x; if (s[k] == pxDraw) return; pxSet(s.slice(0, k) + pxDraw + s.slice(k + 1)); pxRender(); };
+pxc.addEventListener('pointerdown', e => { e.preventDefault(); pxc.setPointerCapture(e.pointerId); const [x, y] = pxAt(e);
+  if (PX.fill) { PX.fill = false; $('pxfill').classList.remove('on'); const w = pxW(), a = pxGet().split(''), from = a[y * w + x], to = String(PX.color); if (from === to) return; const st = [[x, y]];
+    while (st.length) { const [i, j] = st.pop(); if (i < 0 || j < 0 || i >= w || j >= w || a[j * w + i] !== from) continue; a[j * w + i] = to; st.push([i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]); } pxSet(a.join('')); save(); pxRender(); return; }
+  const w = pxW(), cur0 = pxGet()[y * w + x] | 0; pxDraw = cur0 === PX.color && PX.color ? 0 : PX.color; pxPut(x, y); });
+pxc.addEventListener('pointermove', e => { if (pxDraw < 0) return; const [x, y] = pxAt(e); pxPut(x, y); });
+const pxUp = () => { if (pxDraw >= 0) save(); pxDraw = -1; }; pxc.addEventListener('pointerup', pxUp); pxc.addEventListener('pointercancel', pxUp);
+$('pxfill').onclick = () => { PX.fill = !PX.fill; $('pxfill').classList.toggle('on', PX.fill); };
+$('pxclr').onclick = () => { pxSet(blank(pxW())); save(); pxRender(); };
+$('pxname').oninput = () => { const v = $('pxname').value.trim(); if (v) { pxObj().name = v; save(); } };
+$('pxok').onclick = () => { $('pxd').close(); };
+$('pxd').addEventListener('close', () => { save(); renderAll(); });
+// 大きさを かえる: 8 → 16 は 左上に 置く、16 → 8 は 左上を 切り取る
+const resize = (px, from, to) => { let o = ''; for (let y = 0; y < to; y++) for (let x = 0; x < to; x++) o += x < from && y < from ? px[y * from + x] : '0'; return o; };
+$('sz8').onclick = () => { const o = pxObj(); if (o.size === 8) return; o.frames = o.frames.map(f => resize(f, 16, 8)); o.size = 8; save(); pxRender(); };
+$('sz16').onclick = () => { const o = pxObj(); if (o.size === 16) return; o.frames = o.frames.map(f => resize(f, 8, 16)); o.size = 16; save(); pxRender(); };
+$('pxpal').onchange = () => { pxObj().pal = $('pxpal').value | 0; save(); pxRender(); };
+$('pxanim').oninput = () => { pxObj().anim = Math.max(0, Math.min(60, $('pxanim').value | 0)); save(); };
+$('fadd').onclick = () => { const o = pxObj(); o.frames.splice(PX.f + 1, 0, o.frames[PX.f]); PX.f++; save(); pxRender(); };
+$('fdel').onclick = () => { const o = pxObj(); if (o.frames.length < 2) return; o.frames.splice(PX.f, 1); PX.f = Math.max(0, PX.f - 1); save(); pxRender(); };
+$('symdel').onclick = () => { const i = PX.i; if (!confirm((LANG === 'en' ? 'Delete sprite ' : 'キャラを けしますか: ') + P.syms[i].name)) return;
+  P.syms.splice(i, 1); P.scenes.forEach(sc => { sc.objs = sc.objs.filter(o => o.s !== i); sc.objs.forEach(o => { if (o.s > i) o.s--; }); }); cur.sym = 0; cur.obj = -1; save(); $('pxd').close(); };
+$('tiledel').onclick = () => { const i = PX.i; if (!confirm((LANG === 'en' ? 'Delete tile ' : 'タイルを けしますか: ') + P.tiles[i].name)) return;
+  P.tiles.splice(i, 1); P.scenes.forEach(sc => { sc.map = sc.map.map(t => t === i + 1 ? 0 : t > i + 1 ? t - 1 : t); }); cur.tile = 0; save(); $('pxd').close(); };
+// アニメの 見本
+setInterval(() => { if (!PX || PX.kind !== 'sym' || !$('pxd').open) return; const o = pxObj(), c = $('pxprev'), g = c.getContext('2d'), n = o.anim > 0 ? Math.floor(performance.now() / (o.anim * 16.7)) % o.frames.length : 0; c.width = c.height = o.size; g.fillStyle = sprCols(o)[0]; g.fillRect(0, 0, o.size, o.size); drawPx(g, o.frames[n], o.size, sprCols(o), 0, 0, 1); }, 50);
+$('editsym').onclick = () => openPx('sym', cur.sym);
+$('edittile').onclick = () => openPx('tile', cur.tile);
+
+// JS を 作って ROM に する
+function build() {
+  $('codeerr').textContent = '';
+  let g; try { g = NGE.gen(P); } catch (e) { return { err: e.message, where: e.where, line: e.line }; }
+  try { const r = fcjs.build(g.code, { acorn, asm: asm6502, font: FONT8 }); return { rom: r.rom, code: g.code }; }
+  catch (e) { const w = NGE.where(e.message, g.map); return { err: w.msg, where: w.where, line: w.line, code: g.code }; }
+}
+function showErr(r) {
+  $('codeerr').textContent = r.err;
+  // まちがいの ある スクリプトを ひらいて、その 行を 選ぶ
+  if (r.where) { const m = /^キャラ「(.*)」$/.exec(r.where), s = /^シーン「(.*)」$/.exec(r.where);
+    if (m) { const i = P.syms.findIndex(x => x.name === m[1]); if (i >= 0) { cur.sym = i; cur.tab = 'sym'; } } else if (s) { const i = P.scenes.findIndex(x => x.name === s[1]); if (i >= 0) { cur.scene = i; cur.tab = 'scene'; } } else cur.tab = 'global';
+    renderAll(); $('codeerr').textContent = r.err;
+    if (r.line) { const ls = code.value.split('\n'); let a = 0; for (let k = 0; k < r.line - 1 && k < ls.length; k++) a += ls[k].length + 1; code.focus(); code.setSelectionRange(a, a + (ls[r.line - 1] || '').length); } }
+}
+
+// テスト (この ページの 中の ゲーム機)
+let nes = null, run = 0, ac = null, sp = null; const RING = 8192, ring = new Float32Array(RING); let rw = 0, rr = 0;
+const playc = $('playc'), plg = playc.getContext('2d'), img = plg.createImageData(256, 240), px32 = new Uint32Array(img.data.buffer);
+function audio() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); sp = ac.createScriptProcessor(1024, 0, 1); sp.onaudioprocess = e => { const o = e.outputBuffer.getChannelData(0); for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; sp.connect(ac.destination); } if (ac.state !== 'running') ac.resume(); } catch (_) {} }
+function testPlay() {
+  audio();
+  const r = build(); if (r.err) { showErr(r); return; }
+  $('playerr').textContent = ''; $('play').showModal(); playc.focus();
+  const SR = ac ? ac.sampleRate : 44100;
+  nes = new jsnes.NES({ sampleRate: SR, onFrame: b => { for (let i = 0; i < 61440; i++) px32[i] = 0xFF000000 | b[i]; }, onAudioSample: l => { ring[rw] = l * 0.5; rw = (rw + 1) % RING; if (rw === rr) rr = (rr + 1) % RING; } });
+  let s = ''; for (let i = 0; i < r.rom.length; i++) s += String.fromCharCode(r.rom[i]);
+  try { nes.loadROM(s); } catch (e) { $('playerr').textContent = e.message; return; }
+  const id = ++run; let last = performance.now(), acc = 0;
+  const loop = t => { if (id !== run) return; acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; } if (n) plg.putImageData(img, 0, -8); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+const stopPlay = () => { run++; nes = null; rr = rw; };
+$('testb').onclick = testPlay;
+$('playx').onclick = () => $('play').close();
+$('play').addEventListener('close', stopPlay);
+const KMAP = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', KeyX: 'A', Space: 'A', KeyZ: 'B', Enter: 'START', ShiftLeft: 'SELECT', ShiftRight: 'SELECT' };
+const btn = (k, d) => { if (!nes) return; const c = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, c) : nes.buttonUp(1, c); };
+addEventListener('keydown', e => { if (!$('play').open) return; const k = KMAP[e.code]; if (!k) return; e.preventDefault(); btn(k, 1); });
+addEventListener('keyup', e => { if (!$('play').open) return; const k = KMAP[e.code]; if (!k) return; e.preventDefault(); btn(k, 0); });
+document.querySelectorAll('#play .pad button').forEach(b => { const k = b.dataset.k;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) {} b.classList.add('on'); btn(k, 1); });
+  const u = () => { b.classList.remove('on'); btn(k, 0); }; b.addEventListener('pointerup', u); b.addEventListener('pointercancel', u); b.addEventListener('lostpointercapture', u); });
+
+// JS を 見る・ファイル
+$('jsb').onclick = () => { let g; try { g = NGE.gen(P); } catch (e) { showErr({ err: e.message, where: e.where, line: e.line }); return; } $('jst').value = g.code; $('jsopen').href = '/#c=' + encodeURIComponent(g.code); $('jsd').showModal(); };
+$('jsx').onclick = () => $('jsd').close();
+$('saveb').onclick = () => { const b = new Blob([JSON.stringify(P)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (P.name || 'game').replace(/[\\/:*?"<>|\s]+/g, '_') + '.re8ed.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+$('openb').onclick = () => $('openf').click();
+$('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
+$('newb').onclick = () => { if (!confirm(LANG === 'en' ? 'Start over with the sample game? (Save to a file first if you want to keep this one.)' : '見本の ゲームから やり直しますか？ (今の ゲームを 残すなら、先に ファイルに 保存して ください)')) return; P = NGE.sample(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); };
+
+setTool('sel'); renderAll();
+</script>
+</body>
+</html>

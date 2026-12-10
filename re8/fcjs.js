@@ -764,7 +764,18 @@ MSTL2: JSR MSOFF
     const rowsOf = (n, a) => { if (!a || a.type !== 'ArrayExpression' || a.elements.length !== 8) err(n, '絵は 8 行の 文字列で 書きます'); return a.elements.map(e => { if (!e || e.type !== 'Literal' || typeof e.value !== 'string' || e.value.length !== 8) err(n, '絵の 1 行は 8 文字です'); return [...e.value].map(ch => { const v = parseInt(ch, 4); if (!(v >= 0)) err(n, '絵の 色は 0〜3 です'); return v; }); }); };
     const setTile = (n, table) => { const a = n.arguments; if (!a[0] || a[0].type !== 'Literal') err(n, '番号は 数で 書きます'); const id = a[0].value; if (!(id >= 0 && id < 256)) err(n, '番号は 0〜255 です'); if (table === 0 && id > maxUser) maxUser = id;
       rowsOf(n, a[1]).forEach((r, y) => { let p0 = 0, p1 = 0; r.forEach((c, x) => { if (c & 1) p0 |= 128 >> x; if (c & 2) p1 |= 128 >> x; }); chr[table + id * 16 + y] = p0; chr[table + id * 16 + 8 + y] = p1; }); };
-    const args = (n, regs, min) => { const a = n.arguments; if (a.length < min || a.length > regs.length) err(n, '( ) の 中の 数が 合いません'); a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(regs[i]); for (let i = a.length; i < regs.length; i++) { E('LDA #0'); E('STA ' + regs[i]); E('STA ' + regs[i] + '+1'); } };
+    const args = (n, regs, min) => { const a = n.arguments; if (a.length < min || a.length > regs.length) err(n, '( ) の 中の 数が 合いません');
+      if (a.every(simple)) a.forEach((x, i) => { ev(x); E('LDA R0'); E('STA ' + regs[i]); E('LDA R0+1'); E('STA ' + regs[i] + '+1'); });
+      else { a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(regs[i]); } for (let i = a.length; i < regs.length; i++) { E('LDA #0'); E('STA ' + regs[i]); E('STA ' + regs[i] + '+1'); } };
+    // 速く する ための 道具 (2026-12-11): 副作用の ない 簡単な 式は、スタックを 使わずに 直接 読む
+    const isVar = x => x && x.type === 'Identifier' && !!find(x.name);
+    const isNum = x => x && x.type === 'Literal' && (typeof x.value === 'boolean' || (typeof x.value === 'number' && Number.isInteger(x.value) && x.value >= -32768 && x.value <= 65535));
+    const simple = x => isNum(x) || isVar(x) || (x && x.type === 'MemberExpression' && x.computed && x.object.type === 'Identifier' && !!find(x.object.name) && (isNum(x.property) || isVar(x.property)));
+    const numOf = x => typeof x.value === 'boolean' ? (x.value ? 1 : 0) : x.value & 0xFFFF;
+    // 配列の 番号を X に (番号が 変数なら R0 を 通さない)
+    const idxX = p => { if (isVar(p)) { E('LDA ' + V(p, p.name)); E('ASL A'); E('TAX'); } else { ev(p); E('LDA R0'); E('ASL A'); E('TAX'); } };
+    // 右が 数か 変数の とき、その 下位・上位 バイトの 書き方 (#数 か 番地)
+    const opnd = x => { if (isNum(x)) { const v = numOf(x); return ['#' + (v & 255), '#' + (v >> 8 & 255)]; } const v = V(x, x.name); return [v, v + '+1']; };
     const BIN = { '*': 'MUL', '/': 'DIV', '%': 'MOD', '<': 'LT', '>': 'GT', '<=': 'LE', '>=': 'GE', '===': 'EQ', '==': 'EQ', '!==': 'NE', '!=': 'NE', '<<': 'SHL', '>>': 'SHR' };
     function ev(n) {
       switch (n.type) {
@@ -773,12 +784,17 @@ MSTL2: JSR MSOFF
         case 'MemberExpression': {
           if (!n.computed && n.property.name === 'length' && n.object.type === 'Identifier' && arrs[find(n.object.name)]) return lit(arrs[find(n.object.name)]);
           if (!n.computed || n.object.type !== 'Identifier') err(n, 'この 書き方は 使えません');
-          const v = V(n, n.object.name); ev(n.property); E('LDA R0'); E('ASL A'); E('TAX'); E('LDA ' + v + ',X'); E('STA R0'); E('LDA ' + v + '+1,X'); E('STA R0+1'); return; }
+          const v = V(n, n.object.name); idxX(n.property); E('LDA ' + v + ',X'); E('STA R0'); E('LDA ' + v + '+1,X'); E('STA R0+1'); return; }
         case 'UnaryExpression': ev(n.argument); if (n.operator === '-') E('JSR NEG0'); else if (n.operator === '!') E('JSR NOT'); else if (n.operator !== '+') err(n, n.operator + ' は 使えません'); return;
         case 'LogicalExpression': { const e = L(); ev(n.left); E('LDA R0'); E('ORA R0+1'); if (n.operator === '&&') { E('BNE *+5'.replace('*+5', e + 'A')); E('JMP ' + e); label(e + 'A'); } else if (n.operator === '||') { E('BEQ ' + e + 'A'); E('JMP ' + e); label(e + 'A'); } else err(n, n.operator + ' は 使えません'); ev(n.right); label(e); return; }
         case 'ConditionalExpression': { const a = L(), b = L(); ev(n.test); E('LDA R0'); E('ORA R0+1'); E('BNE ' + a + 'T'); E('JMP ' + a); label(a + 'T'); ev(n.consequent); E('JMP ' + b); label(a); ev(n.alternate); label(b); return; }
         case 'BinaryExpression': {
-          ev(n.left); push(); ev(n.right); popTo('R1'); const o = n.operator;
+          const o = n.operator;
+          // 右が 数か 変数で、+ - & | ^ なら、R0 に 直接 計算する
+          if ((isNum(n.right) || isVar(n.right)) && (o === '+' || o === '-' || o === '&' || o === '|' || o === '^')) { ev(n.left); const [lo, hi] = opnd(n.right);
+            const op = { '+': 'ADC', '-': 'SBC', '&': 'AND', '|': 'ORA', '^': 'EOR' }[o]; if (o === '+') E('CLC'); if (o === '-') E('SEC');
+            E('LDA R0'); E(op + ' ' + lo); E('STA R0'); E('LDA R0+1'); E(op + ' ' + hi); E('STA R0+1'); return; }
+          ev(n.left); if (simple(n.right)) { E('LDA R0'); E('STA R1'); E('LDA R0+1'); E('STA R1+1'); ev(n.right); } else { push(); ev(n.right); popTo('R1'); }
           if (o === '+') { E('CLC'); E('LDA R1'); E('ADC R0'); E('STA R0'); E('LDA R1+1'); E('ADC R0+1'); E('STA R0+1'); }
           else if (o === '-') { E('SEC'); E('LDA R1'); E('SBC R0'); E('STA R0'); E('LDA R1+1'); E('SBC R0+1'); E('STA R0+1'); }
           else if (o === '&' || o === '|' || o === '^') { const op = { '&': 'AND', '|': 'ORA', '^': 'EOR' }[o]; E('LDA R1'); E(op + ' R0'); E('STA R0'); E('LDA R1+1'); E(op + ' R0+1'); E('STA R0+1'); }
@@ -792,12 +808,13 @@ MSTL2: JSR MSOFF
     }
     function assign(n, t, val) {
       if (t.type === 'Identifier') { ev(val); const v = V(t, t.name); E('LDA R0'); E('STA ' + v); E('LDA R0+1'); E('STA ' + v + '+1'); return; }
-      if (t.type === 'MemberExpression' && t.computed && t.object.type === 'Identifier') { const v = V(t, t.object.name); ev(val); push(); ev(t.property); E('LDA R0'); E('ASL A'); E('TAX'); E('PLA'); E('STA ' + v + '+1,X'); E('STA R0+1'); E('PLA'); E('STA ' + v + ',X'); E('STA R0'); return; }
+      if (t.type === 'MemberExpression' && t.computed && t.object.type === 'Identifier') { const v = V(t, t.object.name); ev(val); if (isNum(t.property)) { const o = (numOf(t.property) & 255) * 2 & 255; E('LDA R0+1'); E('STA ' + v + '+' + (o + 1)); E('LDA R0'); E('STA ' + v + '+' + o); return; }
+        if (isVar(t.property)) { idxX(t.property); E('LDA R0+1'); E('STA ' + v + '+1,X'); E('LDA R0'); E('STA ' + v + ',X'); return; } push(); ev(t.property); E('LDA R0'); E('ASL A'); E('TAX'); E('PLA'); E('STA ' + v + '+1,X'); E('STA R0+1'); E('PLA'); E('STA ' + v + ',X'); E('STA R0'); return; }
       err(n, 'ここには 入れられません');
     }
     function call(n) {
       const f = name(n.callee), a = n.arguments;
-      if (funcs[f]) { const ps = funcs[f].params; if (a.length !== ps.length) err(n, f + ' の ( ) の 中の 数が 合いません'); if (fn === f) err(n, '関数の 中から 自分自身は 呼べません'); a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(ps[i]); E('JSR F_' + f); return; }
+      if (funcs[f]) { const ps = funcs[f].params; if (a.length !== ps.length) err(n, f + ' の ( ) の 中の 数が 合いません'); if (fn === f) err(n, '関数の 中から 自分自身は 呼べません'); if (a.every(simple)) a.forEach((x, i) => { ev(x); E('LDA R0'); E('STA ' + ps[i]); E('LDA R0+1'); E('STA ' + ps[i] + '+1'); }); else { a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(ps[i]); } E('JSR F_' + f); return; }
       // 2 人目 (stick(1)・strig(1)・pad(1))。( ) の 中は 0 か 1 の 数だけ
       const two = a => { if (!a.length) return false; if (a.length > 1 || a[0].type !== 'Literal' || (a[0].value !== 0 && a[0].value !== 1)) err(n, f + '(0) か ' + f + '(1) と 書きます'); return a[0].value === 1; };
       const isStr = x => x.type === 'Literal' && typeof x.value === 'string';
@@ -863,7 +880,21 @@ MSTL2: JSR MSOFF
       }
     }
     const loops = [];
-    const test = (n, no) => { ev(n); const l = L(); E('LDA R0'); E('ORA R0+1'); E('BNE ' + l); E('JMP ' + no); label(l); };
+    const CMPS = { '===': 1, '==': 1, '!==': 1, '!=': 1, '<': 1, '>': 1, '<=': 1, '>=': 1 };
+    const test = (n, no) => {
+      if (n.type === 'BinaryExpression' && CMPS[n.operator]) {
+        let o = n.operator, a = n.left, b = n.right;
+        // R1 = 左、R0 = 右 (もとの 順に 計算する)
+        ev(a); if (simple(b)) { E('LDA R0'); E('STA R1'); E('LDA R0+1'); E('STA R1+1'); ev(b); } else { push(); ev(b); popTo('R1'); }
+        const y = L();
+        if (o === '===' || o === '==') { E('LDA R1'); E('CMP R0'); E('BNE ' + y + 'N'); E('LDA R1+1'); E('CMP R0+1'); E('BEQ ' + y); label(y + 'N'); E('JMP ' + no); label(y); return; }
+        if (o === '!==' || o === '!=') { E('LDA R1'); E('CMP R0'); E('BNE ' + y); E('LDA R1+1'); E('CMP R0+1'); E('BNE ' + y); E('JMP ' + no); label(y); return; }
+        // 符号つきで くらべる: < は R1 - R0 が 負、> は R0 - R1 が 負、<= は R0 - R1 が 負で ない、>= は R1 - R0 が 負で ない
+        const [p, q] = o === '<' || o === '>=' ? ['R1', 'R0'] : ['R0', 'R1'];
+        E('SEC'); E('LDA ' + p); E('SBC ' + q); E('LDA ' + p + '+1'); E('SBC ' + q + '+1'); E('BVC ' + y + 'V'); E('EOR #$80'); label(y + 'V');
+        if (o === '<' || o === '>') { E('BMI ' + y); E('JMP ' + no); } else { E('BPL ' + y); E('JMP ' + no); }
+        label(y); return; }
+      ev(n); const l = L(); E('LDA R0'); E('ORA R0+1'); E('BNE ' + l); E('JMP ' + no); label(l); };
     function st(n) {
       switch (n.type) {
         case 'EmptyStatement': return;
