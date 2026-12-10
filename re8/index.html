@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '874440';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '874472';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -782,7 +782,7 @@ function gtitle(b) { const g = document.getElementById('gtitle'), p = document.q
   const d = (typeof HOWTO !== 'undefined' && HOWTO[b.dataset.rom.split('/').pop().replace(/\.nes$/, '')]) || {}, tt = x => (window.T ? T(x) : x);
   g.querySelector('h2').innerHTML = esc(m[1]) + (m[3] && !(d.orig && window.LANG !== 'en') ? ' <small>' + esc(m[3]) + '</small>' : '');   // 日本語の 題が ある ときは「日本語版」を 出さない
   const sub = d.sub ? tt(d.sub) : m[2];   // 題の 下の ひとこと (どんな ゲームか)。一覧の 名前には 出さない
-  g.querySelector('.gm').innerHTML = (sub ? '<span class="gg">' + esc(sub) + '</span>' : '') + (d.by ? '<span>' + esc(tt('作者:')) + ' ' + esc(tt(d.by)) + '</span>' : '');
+  g.querySelector('.gm').innerHTML = (sub ? '<span class="gg">' + esc(sub) + '</span>' : '');   // 作者・音楽などは 説明書の STAFF に (2026-12-10)
   g.hidden = false; if (p) p.hidden = true; }
 const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // 選んだ ゲームの 遊び方を、パッドの 下に 出す
