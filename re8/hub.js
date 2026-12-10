@@ -266,7 +266,7 @@
   const fw = document.createElement('div'); fw.id = 'gfavw'; fw.hidden = true;
   fw.innerHTML = '<div class="gsec" id="sec-fav"><span class="fsw" role="tablist"><a role="tab" tabindex="0" data-m="hist">▶ <span>プレイした ゲーム</span></a><a role="tab" tabindex="0" data-m="fav">★ <span>お気に入り</span></a></span><span class="scount"></span></div><div id="gfav" class="gl"></div><p class="fnone" hidden></p>';
   { const gg = document.getElementById('games'); gg.insertBefore(fw, gg.firstChild); }
-  const FM = 'h8-fsec2';   // 2026-12-10: 「プレイした ゲーム」を さいしょに (前の 選び方は 使わない) let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
+  const FM = 'h8-fsec2'; /* 2026-12-10: 「プレイした ゲーム」を さいしょに (前の 選び方は 使わない) */ let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
   fw.querySelector('.fsw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
   fw.querySelector('.fsw').addEventListener('click', e => { const t = e.target.closest('[data-m]'); if (!t) return; e.stopPropagation(); fmode = t.dataset.m; fexp = false; try { localStorage.setItem(FM, fmode); } catch (_) {} h8favSec(); }, true);
   fw.addEventListener('click', e => { const c = e.target.closest('#gfav button'); if (!c) return; e.preventDefault(); e.stopPropagation();
