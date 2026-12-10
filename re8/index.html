@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '866804';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '867159';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -899,8 +899,14 @@ async function tvNoise(cv) {
 // カセットを 選ぶと、一覧から 浮いて 画面の 上まで 飛び、上の 口に ささる (ささった ところで ゲームが 始まる)
 async function insertCart(b) {
   // トップで まだ 本体が 出て いない とき: 先に 本体 (画面と コントローラー) を 出してから、そこへ カセットを さす
-  if (document.body.classList.contains('nogame')) { const y0 = b.getBoundingClientRect().top; document.body.classList.remove('nogame');
-    px.fill(0xFF000000); g.putImageData(img, 0, 0); scrollBy(0, b.getBoundingClientRect().top - y0);
+  // 先に プレイ画面の 場所まで 上に 動いてから、本体を 出す (出てから 動くと、止まって 見える ため)
+  if (document.body.classList.contains('nogame')) { const rm = matchMedia('(prefers-reduced-motion: reduce)').matches, pl = $('player');
+    const want = Math.max(0, scrollY + pl.getBoundingClientRect().top - 8);
+    if (Math.abs(want - scrollY) > 4) { if (!rm) flying = true; scrollTo({ top: want, behavior: rm ? 'auto' : 'smooth' });
+      if (!rm) { await sleep(60); let last = -1, same = 0; const t0 = performance.now();
+        while (performance.now() - t0 < 1200) { await frame(); if (Math.abs(scrollY - want) < 2) break; if (scrollY === last) { if (++same > 4) break; } else { same = 0; last = scrollY; } } } }
+    document.body.classList.remove('nogame');
+    px.fill(0xFF000000); g.putImageData(img, 0, 0);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) [document.querySelector('#player > .bar'), $('cv'), $('pad')].forEach((el, i) => el && el.animate([{ opacity: 0, transform: 'translateY(30px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 70, easing: 'cubic-bezier(.2,.9,.25,1.1)', fill: 'backwards' })); }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   flying = true; let c, slot;
