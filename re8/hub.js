@@ -268,7 +268,7 @@
   { const gg = document.getElementById('games'); gg.insertBefore(fw, gg.firstChild); }
   const FM = 'h8-fsec'; let fmode = (() => { try { return localStorage.getItem(FM); } catch (_) { return null; } })();
   fw.querySelector('.fsw').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.click(); } });
-  fw.querySelector('.fsw').addEventListener('click', e => { const t = e.target.closest('[data-m]'); if (!t) return; e.stopPropagation(); fmode = t.dataset.m; try { localStorage.setItem(FM, fmode); } catch (_) {} h8favSec(); }, true);
+  fw.querySelector('.fsw').addEventListener('click', e => { const t = e.target.closest('[data-m]'); if (!t) return; e.stopPropagation(); fmode = t.dataset.m; fexp = false; try { localStorage.setItem(FM, fmode); } catch (_) {} h8favSec(); }, true);
   fw.addEventListener('click', e => { const c = e.target.closest('#gfav button'); if (!c) return; e.preventDefault(); e.stopPropagation();
     const o = c.dataset.slug ? document.querySelector(`#ugames button[data-slug="${c.dataset.slug}"]`) : document.querySelector(`#games > button[data-rom="${c.dataset.rom}"]`); if (o) o.click(); }, true);
   window.h8favSec = () => { const box = document.getElementById('gfav'), q = (document.getElementById('gq') || {}).value || '', hl = hist();
@@ -283,7 +283,19 @@
     const cur = document.querySelector('#games > button.cur, #ugames button.cur');
     box.replaceChildren(...src.map(b => { const c = b.cloneNode(true); c.removeAttribute('id'); c.hidden = false; c.style.visibility = ''; c.classList.toggle('cur', b === cur); return c; }));
     const none = fw.querySelector('.fnone'); none.hidden = src.length > 0; none.textContent = tt(m === 'fav' ? 'まだ ありません。遊んで いる ゲームの ☆ を 押すと 入ります。' : 'まだ ありません。');
-    fw.querySelector('.scount').textContent = ' (' + src.length + ')'; };
+    fw.querySelector('.scount').textContent = ' (' + src.length + ')'; fclamp(); };
+  // スマホでは 1 列 (1 行) だけ 出し、のこりは「すべて 見る」で ひらく (2026-12-10)
+  let fexp = false;
+  const fclamp = () => { const box = document.getElementById('gfav'); if (!box) return; let more = fw.querySelector('.fmore');
+    if (!more) { more = Object.assign(document.createElement('a'), { href: '#', className: 'fmore' }); more.onclick = e => { e.preventDefault(); fexp = !fexp; fclamp(); }; box.after(more); }
+    const cs = [...box.children]; cs.forEach(c => c.classList.remove('fhide'));
+    if (!matchMedia('(max-width: 640px)').matches || !cs.length) { more.hidden = true; return; }
+    const top = cs[0].offsetTop, extra = cs.filter(c => c.offsetTop > top + 4);
+    if (!extra.length) { more.hidden = true; return; }
+    more.hidden = false;
+    if (!fexp) extra.forEach(c => c.classList.add('fhide'));
+    more.textContent = fexp ? tt('▲ たたむ') : tt('▼ すべて 見る') + ' (+' + extra.length + ')'; };
+  let frz; addEventListener('resize', () => { clearTimeout(frz); frz = setTimeout(fclamp, 150); });
   // ≡ メニューや 通知から: 一覧で お気に入り / プレイ履歴を 出す
   window.h8go = g => { if (typeof showGenre !== 'function' || document.body.classList.contains('upage')) { location.href = '/?g=' + g; return; }
     if (typeof tab === 'function' && !document.body.classList.contains('t-play')) tab('play', true);
