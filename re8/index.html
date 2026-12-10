@@ -733,7 +733,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '878382';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '878442';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // ゲーム機を 1 台 作る: 絵は out (Uint32Array 256×240) へ、音は ページの 音 (ring) へ。本体と 入門の 小さな 画面で 使う
 const nesNew = out => { const SR = ac ? ac.sampleRate : 44100;
@@ -919,7 +919,7 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
   document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
 // 検索窓は ふだん しまって おき、虫めがねを 押すと 出す (2026-12-10)。ことばが 入って いる 間は 出した まま
-{ const w = $('gqw'), q = $('gq'), qb = document.createElement('button'); qb.type = 'button'; qb.id = 'gqbtn'; qb.setAttribute('aria-label', T2('ゲームを 探す')); qb.title = T2('ゲームを 探す');
+{ const w = $('gqw'), q = $('gq'), qb = document.createElement('button'); qb.type = 'button'; qb.id = 'gqbtn'; qb.setAttribute('aria-label', window.T ? T('ゲームを 探す') : 'ゲームを 探す'); qb.title = qb.getAttribute('aria-label');
   qb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
   $('gcatw').after(qb);
   const shut = o => { w.classList.toggle('shut', o); qb.setAttribute('aria-expanded', String(!o)); };
