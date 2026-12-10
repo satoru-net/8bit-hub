@@ -1,5 +1,5 @@
 // 8BIT-HUB の ログインと 投稿 (2026-12-10)。サーバーは hub.cgi (/hub・/auth・/p/<ID>・/u/<ID>)
-// ログインは BASIC-HUB の ID (SSO)。投稿した ゲームは サーバーで ROM に して おき、遊ぶ ときは ROM だけを ゲーム機に 入れる
+// ログインは BASIC-HUB と 共通の ID。8BIT-HUB の login.html で 入る (hub.cgi が api.cgi に 確かめを たのむ。ログインは サイトごとに 別)。投稿した ゲームは サーバーで ROM に して おき、遊ぶ ときは ROM だけを ゲーム機に 入れる
 // (ページの JavaScript と しては 動かさない)。ソース 非公開の 作品の プログラムは、作者 本人に しか 返って こない
 (() => {
   'use strict';
@@ -27,7 +27,7 @@
     const fg = ['#5555ff', '#ff5555', '#ff55ff', '#55ff55', '#55ffff', '#ffff55', '#ffaa00'][h % 7]; let rects = '';
     for (let y = 0; y < 5; y++) for (let x = 0; x < 3; x++) { h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; if (h & 1) { rects += `<rect x="${x + 1}" y="${y + 1}" width="1" height="1"/>`; if (x < 2) rects += `<rect x="${5 - x}" y="${y + 1}" width="1" height="1"/>`; } }
     return `<svg class="av" width="${size}" height="${size}" viewBox="0 0 7 7" shape-rendering="crispEdges" aria-hidden="true"><rect width="7" height="7" fill="#14130f"/><g fill="${fg}">${rects}</g></svg>`; };
-  const loginUrl = (back, isNew) => '/auth/login?' + new URLSearchParams(Object.assign({ back: back || (location.pathname + location.hash) }, isNew ? { new: '1' } : {}));
+  const loginUrl = (back, isNew) => '/login.html?' + new URLSearchParams(Object.assign({ back: back || (location.pathname + location.hash) }, isNew ? { new: '1' } : {}));
 
   // ───── ヘッダー: ログイン / 自分の アイコン ─────
   const mast = document.querySelector('.mast');
@@ -159,8 +159,8 @@
   let shot = null, shotTimer = 0;
   function close() { dlg.hidden = true; clearTimeout(shotTimer); document.body.classList.remove('pdlg-on'); }
   function needLogin() {
-    dlg.innerHTML = `<div class="pw"><h3><span>投稿する には ログイン</span></h3><p><span>BASIC-HUB の ID で ログイン します。プログラムは この 画面に 残ります。</span></p>
-      <p class="pbtns"><a class="ubtn red" href="${ea(loginUrl('/#make'))}"><span>BASIC-HUB の ID で ログイン</span></a> <a class="ubtn" href="${ea(loginUrl('/#make', true))}"><span>ID を 作る (BASIC-HUB)</span></a></p>
+    dlg.innerHTML = `<div class="pw"><h3><span>投稿する には ログイン</span></h3><p><span>BASIC-HUB と 同じ ID で ログイン できます。プログラムは この 画面に 残ります。</span></p>
+      <p class="pbtns"><a class="ubtn red" href="${ea(loginUrl('/#make'))}"><span>ログイン</span></a> <a class="ubtn" href="${ea(loginUrl('/#make', true))}"><span>ID を 作る</span></a></p>
       <p class="pbtns"><button type="button" class="pcancel"><span>やめる</span></button></p></div>`;
     dlg.querySelectorAll('a.ubtn').forEach(a => a.onclick = () => { saveDraft(); try { sessionStorage.setItem('h8-open', '1'); } catch (_) {} });
     dlg.querySelector('.pcancel').onclick = close; dlg.hidden = false;

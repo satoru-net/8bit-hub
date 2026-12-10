@@ -111,6 +111,28 @@ def hub_call(query):
         return 0, {}
 
 
+def hub_post(body):
+    """ログイン・登録を BASIC-HUB に たのむ (POST、サーバーの 中だけ)。失敗の 回数は 本当の 相手の IP で 数える"""
+    raw = json.dumps(body).encode()
+    env = {'REQUEST_METHOD': 'POST', 'QUERY_STRING': 'a=' + body['a'], 'CONTENT_TYPE': 'application/json', 'CONTENT_LENGTH': str(len(raw)),
+           'REMOTE_ADDR': os.environ.get('REMOTE_ADDR', ''), 'PATH': '/usr/bin:/bin', 'HUB_SSO_LOCAL': '1'}
+    try:
+        r = subprocess.run(['/usr/bin/python3', HUB_API], env=env, input=raw, capture_output=True, timeout=20)
+        head, _, b = r.stdout.partition(b'\r\n\r\n')
+        return int(re.match(rb'Status: (\d+)', head).group(1)), json.loads(b.decode())
+    except Exception:
+        return 0, {}
+
+
+def start_session(con, d, now):
+    with con:
+        keep_user(con, int(d['uid']), d['user'], now)
+        tok = secrets.token_urlsafe(32)
+        con.execute('INSERT INTO sessions VALUES(?,?,?,?)', (hashlib.sha256(tok.encode()).hexdigest(), int(d['uid']), now, now + SESSION_DAYS * 86400))
+        con.execute('DELETE FROM sessions WHERE expires<?', (now,))
+    cookie('h8_s', tok, SESSION_DAYS * 86400)
+
+
 def keep_user(con, uid, u, now):
     con.execute('INSERT INTO users(uid, name, display, icon, created, refreshed) VALUES(?,?,?,?,?,?) '
                 'ON CONFLICT(uid) DO UPDATE SET name=excluded.name, display=excluded.display, icon=excluded.icon, refreshed=excluded.refreshed',
@@ -173,6 +195,11 @@ def auth_login(q):
     back = base64.urlsafe_b64encode(safe_back(q.get('back')).encode()).decode().rstrip('=')
     cookie('h8_st', f'{st}.{back}', 600, '/auth')
     redirect(f'{HUB}/api.cgi?' + urllib.parse.urlencode({'a': 'sso', 'to': '8bit', 'state': st, **({'new': '1'} if q.get('new') == '1' else {})}))
+
+
+def auth_page(q):
+    # 2026-12-10 から ログインは 8BIT-HUB の 画面 (login.html) で する。BASIC-HUB には 行かない
+    redirect(SITE + '/login.html?' + urllib.parse.urlencode({'back': safe_back(q.get('back')), **({'new': '1'} if q.get('new') == '1' else {})}))
 
 
 def err_page(msg_ja, msg_en):
@@ -404,6 +431,16 @@ def api(con, method, q, now):
         fail('ほかの サイトからは 送れません', '403 Forbidden')
     q.update(form_body())
     a = q.get('a', '')
+    # 8BIT-HUB の 画面で ログイン・登録 (2026-12-10): ID は BASIC-HUB と 共通。確かめは BASIC-HUB の api.cgi が する。BASIC-HUB の ログインとは 別
+    if a in ('login', 'register'):
+        body = {'a': 'local_' + a, 'name': str(q.get('name') or '')[:40], 'password': str(q.get('password') or '')[:200]}
+        if a == 'register':
+            body.update(display=str(q.get('display') or '')[:60], website=str(q.get('website') or '')[:10])
+        st, d = hub_post(body)
+        if st != 200 or not d.get('uid') or not d.get('user'):
+            out({'error': d.get('error') or 'ログイン できませんでした'}, f'{st or 502} Error')
+        start_session(con, d, now)
+        out({'user': {'name': d['user']['name'], 'display': d['user'].get('display') or d['user']['name'], 'icon': d['user'].get('icon') or ''}})
     if a == 'logout':
         t = get_cookie('h8_s')
         if t:
@@ -537,7 +574,7 @@ def main():
     uri = os.environ.get('DOCUMENT_URI', '')
     now = int(time.time())
     if uri == '/auth/login' and method == 'GET':
-        auth_login(q)
+        auth_page(q)
     con = db()
     if uri == '/auth' and method == 'GET':
         auth_back(con, q, now)

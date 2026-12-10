@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Log in - 8BIT-HUB</title>
+<style>
+  body { margin: 0; background: #ece5d3; color: #2b2520; font: 15px/1.7 system-ui, sans-serif; }
+  header { background: #8c1d1d; border-bottom: 3px solid #e0b11c; } header .in { max-width: 460px; margin: 0 auto; padding: 12px 18px; }
+  .logo { color: #f4eedd; font: 800 22px ui-monospace, monospace; text-decoration: none; } .logo b { color: #e0b11c; }
+  main { max-width: 460px; margin: 0 auto; padding: 20px 18px 50px; box-sizing: border-box; }
+  .box { background: #f6f1e4; border: 1px solid #d8ccae; border-radius: 12px; padding: 18px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; } .tabs button { flex: 1; padding: 9px 0; border-radius: 8px; border: 1.5px solid #8c1d1d; background: #fffdf6; color: #8c1d1d; font: 700 15px system-ui; cursor: pointer; }
+  .tabs button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; }
+  label { display: block; margin: 10px 0 0; font-weight: 700; font-size: 13px; } label small { font-weight: 400; color: #6d6252; }
+  input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 10px 12px; border: 2px solid #2b2520; border-radius: 8px; background: #fffdf6; font: 16px system-ui; color: #2b2520; }
+  input:focus { outline: 3px solid #e0b11c; outline-offset: 1px; }
+  .go { display: block; width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: #8c1d1d; color: #f4eedd; font: 700 16px system-ui; cursor: pointer; box-shadow: 0 3px 0 #5e1212; }
+  .go:disabled { opacity: .6; } .err { color: #b3261e; font-weight: 700; margin: 10px 0 0; min-height: 1em; }
+  .note { font-size: 13px; color: #5d4f3f; margin: 14px 0 0; } a { color: #8c1d1d; font-weight: 700; }
+  .hp { position: absolute; left: -9999px; } [hidden] { display: none !important; }
+  [lang=ja] .en, [lang=en] .ja { display: none; }
+</style>
+<script>try { document.documentElement.lang = localStorage.getItem('re8-lang') || 'en'; } catch (_) {}</script>
+</head>
+<body>
+<header><div class="in"><a class="logo" href="/">8BIT<b>-HUB</b></a></div></header>
+<main><div class="box">
+<div class="tabs" role="tablist"><button type="button" role="tab" data-m="login" aria-selected="true"><span class="ja">ログイン</span><span class="en">Log in</span></button><button type="button" role="tab" data-m="new" aria-selected="false"><span class="ja">ID を 作る</span><span class="en">Sign up</span></button></div>
+<form id="f" autocomplete="on">
+<label>ID <small class="ja">(半角英小文字・数字・-・_、3〜20 文字)</small><small class="en">(a–z, 0–9, - and _, 3–20 chars)</small><input name="name" autocomplete="username" autocapitalize="off" spellcheck="false" required maxlength="20"></label>
+<label class="nw" hidden><span class="ja">表示名</span><span class="en">Display name</span> <small class="ja">(なくても よい)</small><small class="en">(optional)</small><input name="display" maxlength="30" autocomplete="nickname"></label>
+<label><span class="ja">パスワード</span><span class="en">Password</span> <small class="nw ja" hidden>(8 文字 以上)</small><small class="nw en" hidden>(8 characters or more)</small><input name="password" type="password" autocomplete="current-password" required maxlength="200"></label>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="err" id="err" role="alert"></p>
+<button class="go" id="go"><span class="ja lg">ログイン</span><span class="en lg">Log in</span><span class="ja nw" hidden>ID を 作って はじめる</span><span class="en nw" hidden>Create ID and start</span></button>
+</form>
+<p class="note"><span class="ja">BASIC-HUB と 同じ ID・パスワードで ログイン できます。ここで 作った ID は BASIC-HUB でも 使えます。ログインは サイトごとに 別です。</span><span class="en">You can use the same ID and password as BASIC-HUB. An ID made here also works on BASIC-HUB. Each site keeps its own login.</span></p>
+<p class="note"><a href="/"><span class="ja">← 8BIT-HUB に もどる</span><span class="en">← Back to 8BIT-HUB</span></a></p>
+</div></main>
+<script>
+const P = new URLSearchParams(location.search), back = /^\/(?![\/\\])/.test(P.get('back') || '') ? P.get('back') : '/', f = document.getElementById('f'), err = document.getElementById('err');
+const J = document.documentElement.lang !== 'en';
+let mode = 'login';
+const setMode = m => { mode = m; document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m));
+  document.querySelectorAll('.nw').forEach(x => x.hidden = m !== 'new'); document.querySelectorAll('.lg').forEach(x => x.hidden = m === 'new');
+  f.password.autocomplete = m === 'new' ? 'new-password' : 'current-password'; err.textContent = ''; };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); };
+if (P.get('new') === '1') setMode('new');
+fetch('/hub?a=me', { credentials: 'same-origin' }).then(r => r.json()).then(d => { if (d.user) location.replace(back); }).catch(() => {});
+f.onsubmit = async e => { e.preventDefault(); const go = document.getElementById('go'); go.disabled = true; err.textContent = '';
+  const body = { a: mode === 'new' ? 'register' : 'login', name: f.name.value.trim().toLowerCase(), password: f.password.value, display: f.display.value, website: f.website.value };
+  try { const r = await fetch('/hub?a=' + body.a, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json(); if (r.ok && d.user) { location.replace(back); return; }
+    const EN = { 'ID かパスワードがちがいます': 'Wrong ID or password.', '何度もまちがえたので、15 分あけてください': 'Too many tries. Please wait 15 minutes.', 'その ID はもう使われています': 'That ID is already taken.', 'その ID は使えません': 'That ID cannot be used.', 'パスワードは 8 文字以上にしてください': 'Use 8 or more characters for the password.', '今日はもう登録できません': 'No more sign-ups today from this connection.', 'ID は 3〜20 文字の半角英小文字・数字・-・_ で、英数字から始めてください': 'IDs are 3–20 characters: a–z, 0–9, - and _, starting with a letter or number.' };
+    const m = d.error || (J ? 'ログイン できませんでした' : 'Could not log in.'); err.textContent = J ? m : (EN[m] || m);
+  } catch (_) { err.textContent = J ? 'つながりません。もう いちど ためして ください' : 'Connection failed. Please try again.'; }
+  go.disabled = false; };
+</script>
+</body>
+</html>
