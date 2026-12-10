@@ -367,7 +367,10 @@ stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCap
   { const o = sc.objs[cur.obj], s = o && P.syms[o.s], ts = cur.tsel, xp = s ? xPos(o, s) : ts ? tsX(ts) : null;
     if (xp && (x - xp[0]) ** 2 + (y - xp[1]) ** 2 <= (XR + 4) ** 2) return delObj(); }
   if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
-    const tx = x >> 3, ty = y >> 3, ts = cur.tsel, grab = t => { cur.tsel = t; cur.obj = -1; drag = { grp: 1, sx: tx, sy: ty, mx: 0, my: 0 }; renderStage(); renderProps(); };
+    const tx = x >> 3, ty = y >> 3, ts = cur.tsel, grab = t => { cur.tsel = t; cur.obj = -1;
+      // 持ち上げる: 動かして いる 間は、下の タイルを 消さない (base が 持ち上げた あとの マップ)
+      const base = sc.map.slice(), vals = t.cells.map(k => base[k]); t.cells.forEach(k => { base[k] = 0; });
+      drag = { grp: 1, sx: tx, sy: ty, mx: 0, my: 0, base, vals }; renderStage(); renderProps(); };
     // 範囲の 中を さわったら、範囲ごと 動かす
     if (ts && (ts.cells.includes(ty * 32 + tx) || ts.objs.includes(hit))) return grab(ts);
     cur.tsel = null;
@@ -384,7 +387,7 @@ stg.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = sta
     // タイルが 画面から 出ない ように
     ts.cells.forEach(k => { const cx = (k & 31) - drag.mx, cy = (k >> 5) - drag.my; dx = Math.max(-cx, Math.min(31 - cx, dx)); dy = Math.max(-cy, Math.min(29 - cy, dy)); });
     const sx = dx - drag.mx, sy = dy - drag.my; if (!sx && !sy) return;
-    const vs = ts.cells.map(k => { const v = sc.map[k]; sc.map[k] = 0; return v; }); ts.cells = ts.cells.map(k => k + sy * 32 + sx); ts.cells.forEach((k, n) => { sc.map[k] = vs[n]; });
+    ts.cells = ts.cells.map(k => k + sy * 32 + sx); for (let k = 0; k < 960; k++) sc.map[k] = drag.base[k]; ts.cells.forEach((k, n) => { sc.map[k] = drag.vals[n]; });
     ts.objs.forEach(i => { const q = sc.objs[i]; if (q) { q.x += sx * 8; q.y += sy * 8; } }); drag.mx = dx; drag.my = dy; renderStage(); return; }
   const o = sc.objs[cur.obj]; if (!o) return; const nx = snap(x - drag.dx), ny = snap(y - drag.dy); if (nx === o.x && ny === o.y) return; o.x = Math.max(-8, Math.min(255, nx)); o.y = Math.max(-8, Math.min(239, ny)); renderStage(); renderProps(); });
 const up = () => { if (drag && drag.band) { const b = drag, sc = P.scenes[cur.scene], x0 = Math.min(b.x0, b.x1), x1 = Math.max(b.x0, b.x1), y0 = Math.min(b.y0, b.y1), y1 = Math.max(b.y0, b.y1);
