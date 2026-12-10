@@ -243,11 +243,15 @@
     const on = !!k && FAV.has(k), txt = on ? '★' : '☆';   // 変わる ときだけ さわる (MutationObserver が また よばれない ように)
     if (star.hidden !== !k) star.hidden = !k; if (star.textContent !== txt) star.textContent = txt;
     if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
-  const toast = msg => { let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.innerHTML = msg; t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
+  // anchor を わたすと、その ボタンの 真下に 出す (ふきだし)。ないときは 画面の 下
+  const toast = (msg, anchor) => { let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.classList.toggle('anch', !!anchor); t.style.top = t.style.left = ''; t.style.removeProperty('--ax');
+    t.innerHTML = msg;
+    if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
+      t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), 3200); };
   window.h8toast = toast;
   star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs();
-    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`);
+    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star);
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
   async function loadFavs() { FAV.clear();
