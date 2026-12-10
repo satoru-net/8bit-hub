@@ -245,10 +245,13 @@
     if (star.getAttribute('aria-pressed') !== String(on)) { star.setAttribute('aria-pressed', String(on)); star.title = tt(on ? 'お気に入りから 外す' : 'お気に入りに 入れる'); star.setAttribute('aria-label', star.title); } }
   // anchor を わたすと、その ボタンの 真下に 出す (ふきだし)。ないときは 画面の 下
   const toast = (msg, anchor, o) => { o = o || {}; let t = document.getElementById('h8toast'); if (!t) { t = document.createElement('div'); t.id = 'h8toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-    t.classList.toggle('anch', !!anchor); t.style.top = t.style.left = ''; t.style.removeProperty('--ax');
+    t.classList.toggle('anch', !!(anchor || o.over)); t.style.top = t.style.left = ''; t.style.removeProperty('--ax');
     t.innerHTML = msg + (o.x ? '<button type="button" class="tx" aria-label="' + tt('閉じる') + '">×</button>' : ''); t.classList.toggle('hasx', !!o.x);
     if (o.x) t.querySelector('.tx').onclick = e => { e.stopPropagation(); t.classList.remove('on'); clearTimeout(t._t); };
-    if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
+    const ov = o.over && o.over.offsetWidth ? o.over : null; t.classList.toggle('ovr', !!ov);   // over: その 要素 (ゲーム画面) の まんなかに 出す
+    if (ov) { const r = ov.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight;
+      t.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, innerWidth - w - 8)) + 'px'; t.style.top = Math.max(8, Math.min(r.top + r.height / 2 - h / 2, innerHeight - h - 8)) + 'px'; }
+    else if (anchor) { const r = anchor.getBoundingClientRect(), w = Math.min(t.offsetWidth || 260, innerWidth - 16), cx = r.left + r.width / 2, l = Math.max(8, Math.min(cx - w / 2, innerWidth - w - 8));
       t.style.top = (r.bottom + 10) + 'px'; t.style.left = l + 'px'; t.style.setProperty('--ax', (cx - l) + 'px'); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('on'), o.ms || 3200);
     // ページを スクロール したら 消す (ロック中は ページが 動かないので そのまま)。出た 直後の 自動の 動きは 待つ
     clearTimeout(t._s); removeEventListener('scroll', t._off || (() => {})); t._off = () => { t.classList.remove('on'); removeEventListener('scroll', t._off); };
@@ -280,7 +283,7 @@
     [0, .12, .24, .36].forEach((d, j) => { tone(4186, t0 + .23 + d, .32, .55 * Math.pow(.45, j)); tone(3136, t0 + .23 + d + .03, .28, .35 * Math.pow(.45, j)); });
   } catch (_) {} };
   star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs(); kira(on); hop(on);
-    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star);
+    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star, { over: document.getElementById('cv') });   // ゲーム画面の 上に 出す
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
   async function loadFavs() { FAV.clear();
