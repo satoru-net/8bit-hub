@@ -210,3 +210,6 @@ body.g-hist #games .gsec { display: none !important; }
 #gfavw .fmore[hidden] { display: none; }
 #gfav.gl.fscroll { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; padding-bottom: 6px; scrollbar-width: thin; padding-top: 6px; padding-left: 4px; margin-left: -4px; }
 #gfav.fscroll > * { flex: 0 0 calc((100% - 24px) / 4.3); scroll-snap-align: start; }
+/* 一覧の 名前は 1 行まで。はみ出す ときは … (開くと 題で ぜんぶ 見える) */
+#games button[data-rom] > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#games button[data-slug] > span .ut, #ugames button > span .ut { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
