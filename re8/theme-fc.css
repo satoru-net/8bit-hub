@@ -172,3 +172,7 @@ body.upage #uplay.ugone > :not(#uhead) { display: none; }
 #favb[aria-pressed=true] { background: #e0b11c !important; color: #fff !important; border-color: #b8901a !important; } #favb[hidden] { display: none; }
 #games button[data-fav] span::after, #ugames button[data-fav] > span::after { content: "★"; position: absolute; z-index: 3; top: 2px; right: -2px; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; border-radius: 50%; background: #e0b11c; color: #fff; box-shadow: 0 1px 2px #0005; }
 #gtabs button.fav { color: #8a6a00; }
+/* プレイ履歴: 新しい 順に ならべる (見出しは 出さない) */
+body.g-hist #games button[data-hist], body.g-hist #ugames button[data-hist] { order: var(--ho); }
+body.g-hist #games .gsec { display: none !important; }
+#gtabs button.hist { color: #4a5a6a; }

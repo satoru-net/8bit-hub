@@ -139,7 +139,7 @@
     g.hidden = false; if (pp) pp.hidden = true; };
   async function pickPost(id, b, fly = true) {
     const playing = !!(LAB.started && nes);
-    markGame(null); H.cur = { id }; mark(id); document.getElementById('err').textContent = '';
+    markGame(null); H.cur = { id }; mark(id); if (window.h8played) h8played('p:' + id); document.getElementById('err').textContent = '';
     try { history.replaceState(null, '', '/p/' + id); } catch (_) {}
     const ani = fly && b ? insertCart(b) : null;
     try {
@@ -232,7 +232,7 @@
 
   // ───── お気に入り (★)。ログイン して いれば サーバーに、して いなければ この 端末に。ログインした ときに 端末の ★ を 引きつぐ ─────
   const FAV = new Set(), FKEY = 'h8-favs';
-  const favKey = b => b && (b.dataset.slug ? 'p:' + b.dataset.slug : b.dataset.rom ? b.dataset.rom.split('/').pop().replace(/\.nes$/, '') : null);
+  const favKey = b => b && (b.dataset.slug ? 'p:' + b.dataset.slug : b.dataset.rom ? b.dataset.rom.split('/').pop().replace(/\.nes$/, '').replace(/_ja$/, '') : null);   // 日本語版と 元の 版は 同じ ★
   const curFavKey = () => { const b = document.querySelector('#games button.cur, #ugames button.cur'); return b ? favKey(b) : H.cur ? 'p:' + H.cur.id : null; };
   const localFavs = () => { try { return JSON.parse(localStorage.getItem(FKEY) || '[]'); } catch (_) { return []; } };
   const markFavs = () => { document.querySelectorAll('#games button, #ugames button').forEach(b => { const k = favKey(b); if (k && FAV.has(k)) b.dataset.fav = '1'; else delete b.dataset.fav; });
@@ -250,9 +250,16 @@
     if (H.me) { const loc = localFavs(); if (loc.length) { const d = await api({ a: 'fav' }, { keys: loc, on: 1 }); if (!d.error) try { localStorage.removeItem(FKEY); } catch (_) {} }
       const d = await api({ a: 'favs' }); (d.favs || []).forEach(k => FAV.add(k)); }
     else localFavs().forEach(k => FAV.add(k));
-    markFavs(); }
+    markFavs(); markHist(); }
   { const gt = document.getElementById('gtitle'); if (gt) new MutationObserver(() => drawStar()).observe(gt, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
-  window.h8fav = { mark: markFavs };
+  // ───── プレイ履歴 (この 端末だけ、新しい 順に 100 本) ─────
+  const HKEY = 'h8-hist', hist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (_) { return []; } };
+  const played = k => { if (!k) return; const a = [k, ...hist().filter(x => x !== k)].slice(0, 100); try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (_) {} markHist(); };
+  function markHist() { const a = hist(); document.querySelectorAll('#games button, #ugames button').forEach(b => { const i = a.indexOf(favKey(b)); if (i >= 0) { b.dataset.hist = '1'; b.style.setProperty('--ho', String(i - 1000)); } else { delete b.dataset.hist; b.style.removeProperty('--ho'); } });
+    if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'hist') showGenre('hist'); } }
+  if (typeof window.pickGame === 'function') { const pg = window.pickGame; window.pickGame = function (b, ...r) { played(favKey(b)); return pg.call(this, b, ...r); }; }
+  window.h8played = played;
+  window.h8fav = { mark: () => { markFavs(); markHist(); } };
 
   // ───── はじめに ─────
   (async () => {
