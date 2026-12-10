@@ -280,7 +280,7 @@
     [0, .12, .24, .36].forEach((d, j) => { tone(4186, t0 + .23 + d, .32, .55 * Math.pow(.45, j)); tone(3136, t0 + .23 + d + .03, .28, .35 * Math.pow(.45, j)); });
   } catch (_) {} };
   star.onclick = async () => { const k = curFavKey(); if (!k) return; const on = !FAV.has(k); on ? FAV.add(k) : FAV.delete(k); markFavs(); kira(on); hop(on);
-    toast(on ? `★ <span>${ea(tt('お気に入りに 入れました'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a> <small>${ea(tt('≡ メニューからも 見られます'))}</small>` : `☆ <span>${ea(tt('お気に入りから 外しました'))}</span>`, star, { x: 1, ms: 2000 });   // ロックと 同じく × で 消せる。2 秒で 消える
+    toast(on ? `★ <span>${ea(tt('お気に入り'))}</span> <a href="/?g=fav" data-go="fav">${ea(tt('見る'))}</a>` : `☆ <span>${ea(tt('外しました'))}</span>`, star, { x: 1, ms: 2000 });   // ロックと 同じく × で 消せる。2 秒で 消える
     if (H.me) { const d = await api({ a: 'fav' }, { k, on: on ? 1 : 0 }); if (d.error) { on ? FAV.delete(k) : FAV.add(k); markFavs(); alert(tt(d.error)); } }
     else { try { localStorage.setItem(FKEY, JSON.stringify([...FAV])); } catch (_) {} } };
   async function loadFavs() { FAV.clear();
