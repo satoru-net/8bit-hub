@@ -14,6 +14,7 @@
 #    元は 盤が うまるまで クリアに ならなかった ので、2048 が できたら すぐ クリアに する。
 #    手数を 数えて 盤の 上に「てすう」と 出す。
 #    列の「2048」が そろった ときも クリア。クリアした ところは スタートを 押すまで 光る。
+#    動かした とき (上・下・左・右で ちがう 音) と 合わさった とき (数が 大きいほど 高い 音) に 効果音。
 #    前の 回の NEW の しるしは、動かし はじめた ときに 消す。
 #    動いて いる カードの 前 (すき間) には、進む 向きの 白い 矢印 (スプライト) を 出す。
 #    1 列に「2・空き・4・8」(= 2048)。2・4・8 の カード 3 枚が その 場所に そろうと (2 つめが まだ 空いて いない) 盤の 外に「リーチ」と 出て、その 3 枚の まわりの 枠が 黄・白に 点めつ (2 つめの カードの 上下は 光らない)。2 つめが 空いて 4 つ そろうと 列が 光って 短い 曲 (音楽を 少し 止めて パルス 1 を 直接 鳴らす)
@@ -184,6 +185,8 @@ unsigned char __fastcall__ animate(unsigned char dir0) {
         }
     }
     if(maxd == 0) return 0;
+    // sound of the move: 0 up, 1 down, 2 left, 3 right
+    sfx_play((adir == PAD_UP) ? 0 : (adir == PAD_DOWN) ? 1 : (adir == PAD_LEFT) ? 2 : 3, 0);
     for(l=0; l<MAP_H; l++)
         for(k=0; k<MAP_W; k++)
             scr[l][k] = MAP_VAL(map[l][k]);
@@ -234,6 +237,10 @@ unsigned char __fastcall__ animate(unsigned char dir0) {
         else buf_bkg(mx[a], my[a]-2, 4, 2);
         flush_cells();
     }
+    // sound of the merge: higher for bigger numbers (4: up to 16, 5: up to 256, 6: more)
+    v = 0;
+    for(a=0; a<mn; a++) if(mval[a] > v) v = mval[a];
+    sfx_play((v < 4) ? 4 : (v < 8) ? 5 : 6, 1);
     for(a=0; a<mn; a++) buf_glow(mx[a], my[a], 3);
     flush_cells();
     waitn(6);
@@ -560,6 +567,30 @@ try:
 
     open(os.path.join(work, '2048.c'), 'w', encoding='latin-1').write(src)
     open(os.path.join(work, '2048.chr'), 'wb').write(chr_)
+    # 効果音 (FamiTone2 の 効果音を 使う。元は 切って ある): 動かした とき (上・下・左・右) と 合わさった とき
+    crt = open(os.path.join(work, 'crt0.s'), encoding='latin-1').read()
+    for a, b in (('FT_SFX_STREAMS\t\t\t= 4', 'FT_SFX_STREAMS\t\t\t= 2'), ('.define FT_SFX_ENABLE   0', '.define FT_SFX_ENABLE   1')):
+        assert crt.count(a) == 1, a
+        crt = crt.replace(a, b)
+    open(os.path.join(work, 'crt0.s'), 'w', encoding='latin-1').write(crt)
+    def pul(ch, frames, duty=2):
+        # frames: (period, volume) を 1 コマずつ。最後に 音を 止める
+        out, base = [], 3 * ch
+        for t, v in frames:
+            out += [0x80 + base, (duty << 6) | 0x30 | v, 0x81 + base, t & 255, 0x82 + base, t >> 8, 1]
+        return out + [0x80 + base, 0x30, 0]
+    SFX = [
+        pul(1, [(0x1A0, 13), (0x160, 12), (0x120, 9), (0x0F0, 5)], 1),   # 上: 上がる
+        pul(1, [(0x0F0, 13), (0x120, 12), (0x160, 9), (0x1A0, 5)], 1),   # 下: 下がる
+        pul(1, [(0x150, 13), (0x150, 11), (0x170, 8), (0x170, 4)], 0),   # 左: 低め
+        pul(1, [(0x0E0, 13), (0x0E0, 11), (0x0D0, 8), (0x0D0, 4)], 0),   # 右: 高め
+    ]
+    for lo, hi in ((0x0D5, 0x08E), (0x0A9, 0x071), (0x07F, 0x054)):  # 合わさる: キン (2 音)。数が 大きいほど 高い
+        SFX.append(pul(0, [(lo, 15), (lo, 14), (hi, 15), (hi, 13), (hi, 10), (hi, 7), (hi, 4), (hi, 2)]))
+    snd = 'sounds:\n\t.word @ntsc\n\t.word @ntsc\n@ntsc:\n'
+    snd += ''.join('\t.word @sfx%d\n' % i for i in range(len(SFX)))
+    snd += ''.join('@sfx%d:\n\t.byte %s\n' % (i, ','.join('$%02x' % b for b in d)) for i, d in enumerate(SFX))
+    open(os.path.join(work, 'sounds.s'), 'w').write(snd)
     # 足した 動きで 16K に 入らないので 32K (NROM-256) に する。DPCM の 置き場 ($C000〜) は そのまま
     cfg = open(os.path.join(work, '2048.cfg')).read()
     assert cfg.count('start = $c000, size = $3fc0') == 1
