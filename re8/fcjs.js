@@ -813,7 +813,7 @@ MSTL2: JSR MSOFF
       err(n, 'ここには 入れられません');
     }
     function call(n) {
-      const f = name(n.callee), a = n.arguments;
+      let f = name(n.callee), a = n.arguments;
       if (funcs[f]) { const ps = funcs[f].params; if (a.length !== ps.length) err(n, f + ' の ( ) の 中の 数が 合いません'); if (fn === f) err(n, '関数の 中から 自分自身は 呼べません'); if (a.every(simple)) a.forEach((x, i) => { ev(x); E('LDA R0'); E('STA ' + ps[i]); E('LDA R0+1'); E('STA ' + ps[i] + '+1'); }); else { a.forEach(x => { ev(x); push(); }); for (let i = a.length - 1; i >= 0; i--) popTo(ps[i]); } E('JSR F_' + f); return; }
       // 2 人目 (stick(1)・strig(1)・pad(1))。( ) の 中は 0 か 1 の 数だけ
       const two = a => { if (!a.length) return false; if (a.length > 1 || a[0].type !== 'Literal' || (a[0].value !== 0 && a[0].value !== 1)) err(n, f + '(0) か ' + f + '(1) と 書きます'); return a[0].value === 1; };
@@ -829,8 +829,11 @@ MSTL2: JSR MSOFF
         case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
         case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
-        case 'bgm': { if (a.length < 1 || a.length > 3 + XMAX) err(n, 'bgm は 1〜' + (3 + XMAX) + ' パートです (4 つめから 先は 拡張音源。sound.chip で えらぶ)'); E('JSR MSTOP'); if (a.length > 3) { xused = true; E('JSR XINIT'); }
-          a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, x.value, id, i >= 3); if (i >= 3) { E('LDA #0'); E('STA MWAV+' + i); }
+        case 'bgm': { let rep = null; // さいごが true (ずっと) / 数 (その 回数、0 は ずっと) なら くりかえし
+          if (a.length > 1 && a[a.length - 1].type === 'Literal' && typeof a[a.length - 1].value !== 'string') { const v = a[a.length - 1].value; a = a.slice(0, -1);
+            if (v === true) rep = 0; else if (v === false) rep = null; else if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 255) rep = v === 1 ? null : v; else err(n, 'bgm の さいごは true (ずっと くりかえす) か 回数です'); }
+          if (a.length < 1 || a.length > 3 + XMAX) err(n, 'bgm は 1〜' + (3 + XMAX) + ' パートです (4 つめから 先は 拡張音源。sound.chip で えらぶ)'); E('JSR MSTOP'); if (a.length > 3) { xused = true; E('JSR XINIT'); }
+          a.forEach((x, i) => { if (x.type !== 'Literal' || typeof x.value !== 'string') err(n, 'bgm の 中は 文字列で 書きます'); const id = tracks.length; tracks.push(null); tracks[id] = mml(n, rep === null ? x.value : '[' + x.value + ']' + rep, id, i >= 3); if (i >= 3) { E('LDA #0'); E('STA MWAV+' + i); }
             E('LDA #<M' + id); E('STA MPTR+' + i * 2); E('LDA #>M' + id); E('STA MPTR+' + (i * 2 + 1)); E('LDA #1'); E('STA MCNT+' + i); E('LDA #10'); E('STA MVOL+' + i); E('LDA #1'); E('STA MACT+' + i); }); return; }
         case 'bgm.stop': return E('JSR MSTOP');
         // MIDI 音源 (仮想の 部品、midi.js): sound.midi(1) で 曲を 楽器の 録音で 鳴らす、0 で レトロ。sound.inst(パート 0〜2, GM の 番号 1〜128)

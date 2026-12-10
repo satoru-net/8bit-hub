@@ -331,7 +331,7 @@ on(enterFrame) {
   score = 0;
   print(2, 1, "コイン");
   print(8, 1, score);
-  bgm("T150L8O5 [CEGE CEGE DFAF DFAF]0", "T150L2O3 [C C D D]0");
+  bgm("T150L8O5 CEGE CEGE DFAF DFAF", "T150L2O3 C C D D", true);
 }` }],
       global: `// ゲーム全体の 変数と 関数
 let score = 0;

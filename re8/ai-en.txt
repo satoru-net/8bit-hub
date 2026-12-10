@@ -82,6 +82,7 @@ Sound
 - MML: C D E F G A B notes, # or + sharp, - flat, R rest, number = length (C4 is a quarter note), . dotted,
   O octave (O4 is middle), < > octave down/up, L default length, T tempo, V volume (0–15), & tie,
   [ ]3 repeat 3 times, [ ]0 repeat forever. Very long tunes cause an error.
+  To repeat the whole tune, add true at the end: bgm("CDE", "C", true) (a number repeats that many times)
 - sound.midi(1)  play the music with recorded instruments (MIDI). 0 returns to retro. Sound effects stay retro
 - sound.inst(p, n)  instrument of part p (0–8; 3–8 are the vrc7 expansion parts) = General MIDI number n (1–128: 1 piano, 33 bass, 41 violin, 57 trumpet, 74 flute, ...)
 
