@@ -511,3 +511,6 @@ html body #player > .bar #lock[aria-pressed=false] { background: #ffd23f !import
 #sidenav .sd-theme [data-theme=dark] i { background: linear-gradient(135deg, #17161b 50%, #8c1d1d 50%); }
 #sidenav .sd-theme [data-theme=pink] i { background: linear-gradient(135deg, #ffe8f1 50%, #d63f80 50%); }
 #sidenav .sd-theme [data-theme=term] i { background: linear-gradient(135deg, #020802 50%, #3dff6e 50%); }
+/* 十字キーの 近くで 誤って 押さない ように、上の ボタンは 右に よせる。リセットは ≡ の 中 (持ち主の 指示 2026-12-11) */
+html body #player > .bar { justify-content: flex-end; }
+#menu #rstb[hidden] { display: none; }
