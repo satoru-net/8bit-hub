@@ -405,11 +405,33 @@ function setTool(t) { cur.tool = t; if (t !== 'sel' && cur.tsel) { cur.tsel = nu
 document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 function renderProps() {
   const box = $('props'), o = P.scenes[cur.scene].objs[cur.obj]; box.textContent = '';
-  if (!o) { box.innerHTML = '<span class="muted">' + (cur.tsel ? (LANG === 'en' ? 'Selected. Drag inside to move them together, × to delete them.' : '選んで います。中を ドラッグで まとめて 動かす、× で まとめて けす。') : (LANG === 'en' ? 'Tap a sprite or tile to select it. Drag from an empty spot to select an area.' : 'キャラか タイルを タップで 選ぶ。何も ない 所から ドラッグで 範囲を 選ぶ。')) + '</span>'; return; }
+  if (!o) { box.innerHTML = '<span class="muted">' + (cur.tsel ? (LANG === 'en' ? 'Selected. Drag inside to move them together, × to delete them.' : '選んで います。中を ドラッグで まとめて 動かす、× で まとめて けす。') : (LANG === 'en' ? 'Tap a sprite or tile to select it. Drag from an empty spot to select an area.' : 'キャラか タイルを タップで 選ぶ。何も ない 所から ドラッグで 範囲を 選ぶ。')) + '</span> '; copyBtns(box); return; }
   const s = P.syms[o.s]; const nm = document.createElement('b'); nm.textContent = s ? s.name : '?'; box.appendChild(nm);
   for (const k of ['x', 'y']) { const l = document.createElement('label'); l.append(k + ' '); const i = document.createElement('input'); i.type = 'number'; i.value = o[k]; i.oninput = () => { o[k] = i.value | 0; save(); renderStage(); }; l.appendChild(i); box.appendChild(l); }
   const d = document.createElement('button'); d.textContent = LANG === 'en' ? 'Remove' : 'ステージから けす'; d.onclick = delObj; box.appendChild(d);
+  copyBtns(box);
 }
+// コピー・はりつけ (Ctrl+C / Ctrl+X / Ctrl+V、Delete で けす)。はりつけた ものは 少し ずらして 置いて、選んだ 状態に する
+let stClip = null;
+function copyBtns(box) { const mk = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; box.appendChild(b); };
+  if (cur.tsel || cur.obj >= 0) mk(LANG === 'en' ? 'Copy' : 'コピー', stCopy);
+  if (stClip) mk(LANG === 'en' ? 'Paste' : 'はりつけ', stPaste); }
+function stCopy() { const sc = P.scenes[cur.scene], ts = cur.tsel || (cur.obj >= 0 ? { cells: [], objs: [cur.obj] } : null); if (!ts) return false;
+  const [bx, by] = tsBox(ts), ox = Math.floor(bx / 8), oy = Math.floor(by / 8);
+  stClip = { cells: ts.cells.map(k => ({ x: (k & 31) - ox, y: (k >> 5) - oy, v: sc.map[k] })), objs: ts.objs.map(i => sc.objs[i]).filter(Boolean).map(o => ({ s: o.s, x: o.x - ox * 8, y: o.y - oy * 8 })), ox, oy, n: 0 };
+  renderProps(); return true; }
+function stPaste() { if (!stClip) return; const sc = P.scenes[cur.scene], c = stClip; c.n++;
+  let w = 0, h = 0; c.cells.forEach(q => { w = Math.max(w, q.x); h = Math.max(h, q.y); });
+  const ox = Math.max(0, Math.min(31 - w, c.ox + 2 * c.n)), oy = Math.max(0, Math.min(29 - h, c.oy + 2 * c.n)), ts = { cells: [], objs: [] };
+  c.cells.forEach(q => { const k = (oy + q.y) * 32 + ox + q.x; sc.map[k] = q.v; ts.cells.push(k); });
+  c.objs.forEach(q => { if (!P.syms[q.s]) return; sc.objs.push({ s: q.s, x: Math.max(-8, Math.min(255, q.x + ox * 8)), y: Math.max(-8, Math.min(239, q.y + oy * 8)) }); ts.objs.push(sc.objs.length - 1); });
+  cur.obj = -1; cur.tsel = ts.cells.length + ts.objs.length ? ts : null; setTool('sel'); save(); renderStage(); renderProps(); }
+addEventListener('keydown', e => { const t = document.activeElement; if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || t.tagName === 'SELECT')) return; if (document.querySelector('dialog[open]')) return;
+  const k = e.key.toLowerCase(), mod = e.ctrlKey || e.metaKey;
+  if (mod && k === 'c') { if (stCopy()) e.preventDefault(); }
+  else if (mod && k === 'x') { if (stCopy()) { e.preventDefault(); delObj(); } }
+  else if (mod && k === 'v') { if (stClip) { e.preventDefault(); stPaste(); } }
+  else if (!mod && (e.key === 'Delete' || e.key === 'Backspace') && (cur.tsel || cur.obj >= 0)) { e.preventDefault(); delObj(); } });
 
 // スクリプト
 const code = $('code');
