@@ -592,3 +592,4 @@ html.fc #kgames button span { color: #2b2520; }
 .aiwarn { color: #e8796f; font-weight: 700; font-size: 13px; } html.fc .aiwarn { color: #8c1d1d; }
 #ltabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; } #ltabs .pxi { flex: none; image-rendering: pixelated; }
 #mktabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; } #mktabs .pxi { flex: none; }
+#tabs a { display: inline-flex; align-items: center; justify-content: center; gap: 5px; } #tabs .pxi { flex: none; }
