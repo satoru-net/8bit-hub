@@ -17,6 +17,7 @@
   css.textContent = 'html, body, body * { touch-action: manipulation; }' +
     '#lock { background: #ffd23f; color: #000; border-color: #ffd23f; padding: 8px 10px; line-height: 0; }' +
     '#lock[aria-pressed=true] { background: #3d3a34; color: #ffd23f; }' +
+    'html.lab-lock, html.lab-lock body { overscroll-behavior: none; }' +
     'html.lab-lock #cv, html.lab-lock #scr, html.lab-lock #scr *, html.lab-lock #pad, html.lab-lock #pad * { touch-action: none; }' +
     'html:not(.lab-lock) #pad { touch-action: pan-y; }' +
     'html:not(.lab-lock) #pad .dp, html:not(.lab-lock) #pad .dp *, html:not(.lab-lock) #pad .ab, html:not(.lab-lock) #pad .ab *, html:not(.lab-lock) #pad button { touch-action: none; }';
@@ -37,7 +38,15 @@
   // プレイ画面まで かならず 動かす (画面の 大きさに よらない)。表示が 変わった あとに 位置を はかり、なめらかに 動かなかった ときは すぐ 合わせる
   LAB.toTop = () => { const go = smooth => { const top = gap(); if (Math.abs(top) > 1) scrollTo({ top: Math.max(0, scrollY + top), behavior: smooth ? 'smooth' : 'auto' }); };
     requestAnimationFrame(() => requestAnimationFrame(() => { go(true); setTimeout(() => go(false), 700); })); };
-  LAB.setFree = on => { LAB.free = on; paint(); if (!on) scroll(); };
+  LAB.setFree = on => { LAB.free = on; paint(); if (!on) scroll(); holdAt(); };
+  // 固定 (ロック) の あいだは ページを 動かさない (2026-12-11): 画面の すきま・帯・余白を さわっても スクロールしない。
+  // ブラウザの 都合 (アドレスバーの 出入り・キーボードなど) で ずれても、固定した 位置に もどす。メニューや 説明書の 窓の 中は 動かせる
+  let lockY = null, holdT = 0;
+  const holdAt = () => { clearTimeout(holdT); lockY = null; if (!LAB.free) holdT = setTimeout(() => { lockY = scrollY; }, 800); };   // なめらかに 動き おわって から 位置を おぼえる
+  const SCROLLER = '#menu, #sharem, #sidenav, #howto.big, textarea, input, select, .ed-menu';
+  document.addEventListener('touchmove', e => { if (LAB.free) return; if (e.target.closest && e.target.closest(SCROLLER)) return; if (e.cancelable) e.preventDefault(); }, { passive: false });
+  addEventListener('scroll', () => { if (LAB.free || lockY === null || document.documentElement.classList.contains('lab-full')) return; if (Math.abs(scrollY - lockY) > .5) scrollTo(0, lockY); }, { passive: true });
+  addEventListener('resize', () => { if (!LAB.free) { lockY = null; clearTimeout(holdT); holdT = setTimeout(() => { scroll(); holdAt(); }, 300); } });
   LAB.fit = () => { LAB.started = true; goLabel(); btn.hidden = false; LAB.free = true; paint(); scroll(); };
   // 実行ボタンは 実行と リセットの 切りかえ: 動いて いる あいだは「リセット」に なる (止める ボタンは ない)
   const goLabel = () => { const b = document.getElementById('go'); if (b) b.textContent = LAB.started ? '↺ リセット' : '▶ 実行'; };
@@ -51,7 +60,7 @@
   };
   goSize(); addEventListener('load', goSize);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(goSize);
-  LAB.stop = () => { LAB.started = false; goLabel(); btn.hidden = true; LAB.free = true; paint(); };
+  LAB.stop = () => { LAB.started = false; goLabel(); btn.hidden = true; LAB.free = true; paint(); holdAt(); };
   // 十字キー: 4 つの ボタンを 1 つの 面として あつかう。指を すべらせると 向きが 切りかわる (ななめも 入る)
   LAB.dpad = (dp, press) => {
     // バーチャルスティック: 丸い 台の 上で つまみが 指に ついて 動く。向きは 8 方向 (ななめも 入る)。キーボードで 押した ときも つまみが 動く
