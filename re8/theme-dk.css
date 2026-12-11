@@ -226,3 +226,6 @@ html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓
 /* アプリ (iPhone): <html class="in-app">。初版は ログイン なし: ログイン・投稿・AI と つなぐ (MCP キー) を 出さない。★ は 端末の 中だけ (2026-12-11) */
 html.in-app #acct .who, html.in-app #umenu, html.in-app #postbtn, html.in-app .upost, html.in-app .upost2, html.in-app .upost3, html.in-app .knote,
 html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="ai"], html.in-app #pdlg { display: none !important; }
+/* 名前の 〜…〜 は 小さい 2 行目 (index.html の 終わりの script) */
+#games button > span .gsub { display: block; font-size: .82em; font-weight: 400; opacity: .8; margin-top: 1px; }
+#games button[data-rom] > span:has(.gsub) { -webkit-line-clamp: 3; line-clamp: 3; }

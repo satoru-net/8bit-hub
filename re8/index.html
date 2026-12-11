@@ -290,7 +290,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=a0712e75">
+<link rel="stylesheet" href="/theme-dk.css?v=d77da427">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '023460';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '023822';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1770,6 +1770,20 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   new MutationObserver(() => requestAnimationFrame(h8newOrder)).observe(u, { childList: true });
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   place();
+})();
+</script>
+<script>
+/* 一覧の カードの 名前: 「デプス 〜海のまんなか〜」の 〜…〜 を 小さい 2 行目に する (2026-12-12)。見た目だけ (文字は そのまま) */
+(() => {
+  const g = document.getElementById('games'); if (!g) return; let q = 0;
+  const run = () => { q = 0;
+    g.querySelectorAll(':scope > button > span').forEach(sp => {
+      for (const t of [...sp.childNodes]) {
+        if (t.nodeType !== 3) continue; const m = t.nodeValue.match(/^(.*?)\s*(〜[^〜]*〜)(.*)$/s); if (!m) continue;
+        const sm = document.createElement('small'); sm.className = 'gsub'; sm.textContent = m[2];
+        t.nodeValue = m[1]; t.after(sm); if (m[3]) sm.after(document.createTextNode(m[3])); break; } }); };
+  const later = () => { if (!q) q = requestAnimationFrame(run); };
+  new MutationObserver(later).observe(g, { childList: true, subtree: true, characterData: true }); later();
 })();
 </script>
 </body>
