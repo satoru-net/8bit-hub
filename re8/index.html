@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>8BIT-HUB | 8BIT の ゲームコードが 集まる 場所</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="icon" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <script>/* 見た目: 2026-12-11 から ダーク 1 つ (dk = fc の 部品 + th-dk の 色 + theme-dk.css の 形)。?theme=fc で 前の アイボリー、?theme=dark で もっと 前の 黒 (どちらも 試し 用) */ { const q = location.search, h = document.documentElement.classList; if (/[?&]theme=fc\b/.test(q)) h.add('fc'); else if (!/[?&]theme=dark\b/.test(q)) h.add('fc', 'th-dk', 'dk'); }</script>
 <style>
   .wrap, .wrap * { -webkit-tap-highlight-color: transparent; }
@@ -779,7 +780,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '989825';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '990005';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
