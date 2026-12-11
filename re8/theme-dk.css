@@ -231,3 +231,5 @@ html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="
 #games button[data-rom] > span:has(.gsub) { -webkit-line-clamp: 3; line-clamp: 3; }
 /* スマホ: ページが 横に ずれない ように (はみ出しは 切る。2026-12-12) */
 @media (max-width: 640px) { html, body { overflow-x: clip; } }
+/* スマホ: 遊んで いる 間の × は 消す (タップで 出る) */
+#gclose { transition: opacity .4s; } #gclose.xoff { opacity: 0; pointer-events: none; }
