@@ -335,7 +335,7 @@ _AvatarFlags_bObj_arr:
 ;;; The PPU transfer entry array for drawing the self-destruct finale "years
 ;;; later" text.
 .PROC DataA_Cutscene_YearsLaterText_sXfer_arr
-    d_xfer_text_row 14, "SEVEN YEARS LATER..."
+    d_xfer_text_row 14, "Seven years later..."
     d_xfer_terminator
 .ENDPROC
 

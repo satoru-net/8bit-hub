@@ -57,7 +57,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +sys.exit(1 if bad else 0)
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_setup.py	2026-12-10 07:26:41.035662929 +0900
++++ ja/source/build/ja_setup.py	2026-12-11 13:36:58.000626108 +0900
 @@ -0,0 +1,34 @@
 +#!/usr/bin/env python3
 +# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
@@ -70,8 +70,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    return '\n'.join(''.join('3' if (row >> (7 - x)) & 1 else '0' for x in range(8)) for row in FONT[ch])
 +import subprocess
 +def read_ahi(path):
-+    # いつも 元の (改造前の d267768 の) ファイルから 作る。git が なくても 動くように ja/orig-tiles/ に 写しを 置いた
-+    parts = open(os.path.join('ja', 'orig-tiles', os.path.basename(path)), encoding='utf-8').read().rstrip('\n').split('\n\n')
++    # いつも 元の (改造前の d267768 の) ファイルから 作る
++    parts = subprocess.run(['git', 'show', 'd267768:' + path], capture_output=True, text=True, check=True).stdout.rstrip('\n').split('\n\n')
 +    return parts[0], parts[1], parts[2:]
 +def write_ahi(path, head, pal, imgs):
 +    head = ' '.join(('i%d' % len(imgs)) if w.startswith('i') and w[1:].isdigit() else w for w in head.split(' '))
@@ -79,13 +79,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +T = 'src/tiles/'
 +# 題名の 画面: メニューは スプライト ($00-$0f)、けす 確認の 文は BG ($b0-$b6)
 +TITLE_OBJ = 'つ゛きからはしめスタッフやるけす'
-+TITLE_BG = '゛をけしますか'
++TITLE_BG = '゛をけしますかセフ'   # セーブを けしますか? (セ フ も ここに: 題名の 画面は かなの bank に しない)
 +h, p, _ = read_ahi(T + 'font_upper.ahi')
 +write_ahi(T + 'font_kana.ahi', h, p, [img(c) for c in BANK_KANA])              # $80-$bf (会話の わくの 中だけ)
 +h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
-+write_ahi(T + 'font_lower.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル
++write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
 +h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
-+write_ahi(T + 'terrain_shared_1.ahi', h, p, im[:14] + [img(c) for c in LOW_KANA[:2]])   # $1e $1f (空いて いた 2 つ)
++write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:14] + [img(c) for c in LOW_KANA[:2]])   # $1e $1f (空いて いた 2 つ)。窓の 中だけ
 +h, p, _ = read_ahi(T + 'font_upper.ahi')
 +write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
 +write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
@@ -4006,8 +4006,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/chr.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -526,6 +526,33 @@
++++ ja/source/src/chr.asm	2026-12-11 13:36:58.004154160 +0900
+@@ -526,6 +526,49 @@
  
  ;;;=========================================================================;;;
  
@@ -4019,7 +4019,23 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +.PROC Ppu_ChrBgFontPauseJa
 +    CHR1_BANK $00
 +    chr_inc "pause_ja"
-+    chr_inc "font_lower", kTileIdBgFontLowerFirst
++    chr_inc "font_lower_ja", kTileIdBgFontLowerFirst
++    END_CHR_BANK
++.ENDPROC
++
++;;;=========================================================================;;;
++
++.SEGMENT "CHR_BgFontLowerJa"
++
++;;; (Japanese version) A copy of Ppu_ChrBgFontLower with katakana in place of
++;;; the lowercase letters ($1e-$39).  Only mapped inside the window (see
++;;; Int_WindowInteriorIrq), so the lowercase letters stay everywhere else.
++.EXPORT Ppu_ChrBgFontLowerJa
++.PROC Ppu_ChrBgFontLowerJa
++    CHR1_BANK $00
++    chr_inc "terrain_shared_0",    $00
++    chr_inc "terrain_shared_1_ja", $10
++    chr_inc "font_lower_ja",       kTileIdBgFontLowerFirst
 +    END_CHR_BANK
 +.ENDPROC
 +
@@ -4041,17 +4057,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .SEGMENT "CHR_BgGarden"
  
  .EXPORT Ppu_ChrBgGarden
-@@ -1158,7 +1185,8 @@
+@@ -1158,7 +1201,8 @@
      chr_res $08
      chr_inc "font_percent",   kTileIdBgFontPercent
      chr_inc "font_copyright", kTileIdBgFontCopyrightFirst
 -    chr_res $10
 +    chr_inc "title_ja_bg"  ; (Japanese version) kana for the title screen
-+    chr_res $09
++    chr_res $07
      END_CHR_BANK
  .ENDPROC
  
-@@ -1538,7 +1566,7 @@
+@@ -1538,7 +1582,7 @@
  .EXPORT Ppu_ChrObjPause
  .PROC Ppu_ChrObjPause
      CHR2_BANK $80
@@ -4153,332 +4169,6 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  _WriteString3:
      stya T3T2
      ldy #0
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/credits.asm ja/source/src/credits.asm
---- original/src/credits.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/credits.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -138,26 +138,26 @@
-     .byte $c7, "- ANNALOG -", $c8
-     .byte $c0 | kNumCreditsCols
-     .assert kTileIdBgFontCopyrightFirst = $ae, error
--    .byte " ", $ae, $af, "2025 Matthew D. Steele "
--    .byte $c2, "https://mdsteele.games/ "
-+    .byte " ", $ae, $af, "2025 MATTHEW D. STEELE "
-+    .byte $c2, "HTTPS://MDSTEELE.GAMES/ "
-     .byte $c0 | kNumCreditsCols
-     .byte $c7, "PUBLISHED BY:", $c6
--    .byte $c6, "The Retro Room", $c6
--    .byte $c3, "TheRetroRoomGames.com", $c2
-+    .byte $c6, "THE RETRO ROOM", $c6
-+    .byte $c3, "THERETROROOMGAMES.COM", $c2
-     .byte $c0 | kNumCreditsCols
-     .byte $ca, "MUSIC:", $ca
--    .byte $c8, "Jon Moran", $c9
--    .byte $c6, "Matthew Steele", $c6
-+    .byte $c8, "JON MORAN", $c9
-+    .byte $c6, "MATTHEW STEELE", $c6
-     .byte $c0 | kNumCreditsCols
-     .byte " CREATIVE COMMONS ASSETS: "
--    .byte "Adam Saltsman", $c8, "Hyell"
--    .byte "CobraLad", $cd, "KJose"
--    .byte "Daivuk", $c7, "Luke Sharples"
--    .byte "drotzruhn", $ca, "qubodup"
--    .byte "Exuin", $c7, "SamsterBirdies"
--    .byte "gpag1", $c6, "Walter Odington"
-+    .byte "ADAM SALTSMAN", $c8, "HYELL"
-+    .byte "COBRALAD", $cd, "KJOSE"
-+    .byte "DAIVUK", $c7, "LUKE SHARPLES"
-+    .byte "DROTZRUHN", $ca, "QUBODUP"
-+    .byte "EXUIN", $c7, "SAMSTERBIRDIES"
-+    .byte "GPAG1", $c6, "WALTER ODINGTON"
-     .byte $c0 | kNumCreditsCols
--    .byte $c4, "Thanks for playing!", $c3
-+    .byte $c4, "THANKS FOR PLAYING!", $c3
-     .byte $c0 | kNumCreditsCols
- _Version:
-     ;; This last row appears just below the window border:
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/epilogue.asm ja/source/src/epilogue.asm
---- original/src/epilogue.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/epilogue.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -515,10 +515,10 @@
-     jmp MainC_Title_Menu
- _Init_sXfer:
-     d_xfer_text_row kStatsTopRow, "___________ ANNALOG ____________"
--    d_xfer_text_row kStatsPercentRow, "Completion: xxx%"
-+    d_xfer_text_row kStatsPercentRow, "COMPLETION: XXX%"
-     .assert kNumDeathDigits = 3, error
--    d_xfer_text_row kStatsDeathsRow, "Deaths: xxx"
--    d_xfer_text_row kStatsTimeRow, "Time: HHH;MM;SS"
-+    d_xfer_text_row kStatsDeathsRow, "DEATHS: XXX"
-+    d_xfer_text_row kStatsTimeRow, "TIME: HHH;MM;SS"
-     d_xfer_text_row kStatsEndRow, "_________ PRESS START __________"
-     d_xfer_attr_upper $10, 8, $50
-     d_xfer_attr_upper $28, 8, $50
-@@ -614,7 +614,7 @@
- :   .incbin "out/epilogue/boss1.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Carnivorous Overgrowth"
-+:   d_xfer_text_row kBossDescRow, "CARNIVOROUS OVERGROWTH"
-     d_xfer_text_row kBossNameRow, "POLYCLOPS"
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -718,7 +718,7 @@
- :   .incbin "out/epilogue/boss2.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Mutant Abomination"
-+:   d_xfer_text_row kBossDescRow, "MUTANT ABOMINATION"
-     d_xfer_text_row kBossNameRow, "OUTBREAK"
-     ;; Boss row 0:
-     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss2Row0Start
-@@ -807,7 +807,7 @@
- :   .incbin "out/epilogue/boss3.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Cryptic Fiend"
-+:   d_xfer_text_row kBossDescRow, "CRYPTIC FIEND"
-     d_xfer_text_row kBossNameRow, "DOOMGAZE"
-     ;; Boss row 0:
-     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss3Row0Start
-@@ -853,7 +853,7 @@
- :   .incbin "out/epilogue/boss4.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Lavaborn Spider"
-+:   d_xfer_text_row kBossDescRow, "LAVABORN SPIDER"
-     d_xfer_text_row kBossNameRow, "PYROFUGE"
-     ;; Boss row 0:
-     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss4Row0Start
-@@ -913,7 +913,7 @@
- :   .incbin "out/epilogue/boss5.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Gargantuan Annelid"
-+:   d_xfer_text_row kBossDescRow, "GARGANTUAN ANNELID"
-     d_xfer_text_row kBossNameRow, "SALTWYRM"
-     ;; Boss row 0:
-     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss5Row0Start
-@@ -976,7 +976,7 @@
- :   .incbin "out/epilogue/boss6.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Antigravity Bivalve"
-+:   d_xfer_text_row kBossDescRow, "ANTIGRAVITY BIVALVE"
-     d_xfer_text_row kBossNameRow, "BOMBSHELL"
-     ;; Boss row 0:
-     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss6Row0Start + 1
-@@ -1019,7 +1019,7 @@
- :   .incbin "out/epilogue/boss7.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Forgotten Phantom"
-+:   d_xfer_text_row kBossDescRow, "FORGOTTEN PHANTOM"
-     d_xfer_text_row kBossNameRow, "ALDA EGO"
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1065,7 +1065,7 @@
- :   .incbin "out/epilogue/boss8.epi"
-     .assert * - :- = 16 * 5, error
- _Transfer_sXfer:
--:   d_xfer_text_row kBossDescRow, "Defiant Warlord"
-+:   d_xfer_text_row kBossDescRow, "DEFIANT WARLORD"
-     d_xfer_text_row kBossNameRow, "CHIEF GRONTA"
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1133,7 +1133,7 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 14, "DESIGN/PROGRAMMING"
--    d_xfer_text_row 16, "Matthew Steele"
-+    d_xfer_text_row 16, "MATTHEW STEELE"
-     d_xfer_attr_upper $19, 6, $50
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1152,8 +1152,8 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 13, "MUSIC"
--    d_xfer_text_row 15, "Jon Moran"
--    d_xfer_text_row 16, "Matthew Steele"
-+    d_xfer_text_row 15, "JON MORAN"
-+    d_xfer_text_row 16, "MATTHEW STEELE"
-     d_xfer_attr_upper $1b, 2, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1172,11 +1172,11 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 12, "ADDITIONAL ART/DESIGN"
--    d_xfer_text_row 14, "Barbara Steele"
--    d_xfer_text_row 15, "Emily Steele"
--    d_xfer_text_row 16, "Guy Steele"
--    d_xfer_text_row 17, "Holly Steele"
--    d_xfer_text_row 18, "Stephanie Steele"
-+    d_xfer_text_row 14, "BARBARA STEELE"
-+    d_xfer_text_row 15, "EMILY STEELE"
-+    d_xfer_text_row 16, "GUY STEELE"
-+    d_xfer_text_row 17, "HOLLY STEELE"
-+    d_xfer_text_row 18, "STEPHANIE STEELE"
-     d_xfer_attr_upper $19, 6, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1195,15 +1195,15 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 10, "BETA FEEDBACK"
--    d_xfer_text_row 12, "Cam Tenny"
--    d_xfer_text_row 13, "Costas Akrivoulis"
--    d_xfer_text_row 14, "Christopher DuBois"
--    d_xfer_text_row 15, "David Couzelis"
--    d_xfer_text_row 16, "Eric Chang"
--    d_xfer_text_row 17, "Gus Prevas"
--    d_xfer_text_row 18, "Jon Moran"
--    d_xfer_text_row 19, "verylowsodium"
--    d_xfer_text_row 20, "walkingeye"
-+    d_xfer_text_row 12, "CAM TENNY"
-+    d_xfer_text_row 13, "COSTAS AKRIVOULIS"
-+    d_xfer_text_row 14, "CHRISTOPHER DUBOIS"
-+    d_xfer_text_row 15, "DAVID COUZELIS"
-+    d_xfer_text_row 16, "ERIC CHANG"
-+    d_xfer_text_row 17, "GUS PREVAS"
-+    d_xfer_text_row 18, "JON MORAN"
-+    d_xfer_text_row 19, "VERYLOWSODIUM"
-+    d_xfer_text_row 20, "WALKINGEYE"
-     d_xfer_attr_upper $12, 4, $50
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1222,16 +1222,16 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 9, "SUPER BACKERS"
--    d_xfer_text_row 11, "Aaron Schmitt"
--    d_xfer_text_row 12, "Alex Beene"
--    d_xfer_text_row 13, "alwaysdoit"
--    d_xfer_text_row 14, "Andrew Cove"
--    d_xfer_text_row 15, "Andrew Saxe"
--    d_xfer_text_row 16, "BaghiraMusic"
--    d_xfer_text_row 17, "Bogomil76"
--    d_xfer_text_row 18, "Brayden Waltz"
--    d_xfer_text_row 19, "Brayden White"
--    d_xfer_text_row 20, "Carlos Noguera"
-+    d_xfer_text_row 11, "AARON SCHMITT"
-+    d_xfer_text_row 12, "ALEX BEENE"
-+    d_xfer_text_row 13, "ALWAYSDOIT"
-+    d_xfer_text_row 14, "ANDREW COVE"
-+    d_xfer_text_row 15, "ANDREW SAXE"
-+    d_xfer_text_row 16, "BAGHIRAMUSIC"
-+    d_xfer_text_row 17, "BOGOMIL76"
-+    d_xfer_text_row 18, "BRAYDEN WALTZ"
-+    d_xfer_text_row 19, "BRAYDEN WHITE"
-+    d_xfer_text_row 20, "CARLOS NOGUERA"
-     d_xfer_attr_upper $12, 4, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1250,16 +1250,16 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 9, "SUPER BACKERS"
--    d_xfer_text_row 11, "Chris Kee"
--    d_xfer_text_row 12, "Civilian"
--    d_xfer_text_row 13, .sprintf("  Colby Haag %c", $98)
--    d_xfer_text_row 14, .sprintf("Damien Darmand%c", $99)
--    d_xfer_text_row 15, "Daniel Hui"
--    d_xfer_text_row 16, "Dave Holets"
--    d_xfer_text_row 17, "Diana L."
--    d_xfer_text_row 18, .sprintf("DPS2004 %cDaphne S%c", $9e, $9f)
--    d_xfer_text_row 19, .sprintf("Dylan `Clan' Possama%c", $9d)
--    d_xfer_text_row 20, "hcs"
-+    d_xfer_text_row 11, "CHRIS KEE"
-+    d_xfer_text_row 12, "CIVILIAN"
-+    d_xfer_text_row 13, .sprintf("  COLBY HAAG %c", $98)
-+    d_xfer_text_row 14, .sprintf("DAMIEN DARMAND%c", $99)
-+    d_xfer_text_row 15, "DANIEL HUI"
-+    d_xfer_text_row 16, "DAVE HOLETS"
-+    d_xfer_text_row 17, "DIANA L."
-+    d_xfer_text_row 18, .sprintf("DPS2004 %cDAPHNE S%c", $9e, $9f)
-+    d_xfer_text_row 19, .sprintf("DYLAN `CLAN' POSSAMA%c", $9d)
-+    d_xfer_text_row 20, "HCS"
-     d_xfer_attr_upper $12, 4, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1278,16 +1278,16 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 9, "SUPER BACKERS"
--    d_xfer_text_row 11, "HeatGuyStu"
--    d_xfer_text_row 12, "James DeLuca"
--    d_xfer_text_row 13, "James Maurice"
--    d_xfer_text_row 14, "Jesse Thorn"
--    d_xfer_text_row 15, "jgkspsx "
--    d_xfer_text_row 16, "Keenan Hecht"
--    d_xfer_text_row 17, "Lee Hathcock"
--    d_xfer_text_row 18, "Malort"
--    d_xfer_text_row 19, "Matthew Lotti"
--    d_xfer_text_row 20, "Michael H Turner"
-+    d_xfer_text_row 11, "HEATGUYSTU"
-+    d_xfer_text_row 12, "JAMES DELUCA"
-+    d_xfer_text_row 13, "JAMES MAURICE"
-+    d_xfer_text_row 14, "JESSE THORN"
-+    d_xfer_text_row 15, "JGKSPSX "
-+    d_xfer_text_row 16, "KEENAN HECHT"
-+    d_xfer_text_row 17, "LEE HATHCOCK"
-+    d_xfer_text_row 18, "MALORT"
-+    d_xfer_text_row 19, "MATTHEW LOTTI"
-+    d_xfer_text_row 20, "MICHAEL H TURNER"
-     d_xfer_attr_upper $12, 4, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1306,16 +1306,16 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 9, "SUPER BACKERS"
--    d_xfer_text_row 11, "rabideau"
--    d_xfer_text_row 12, "Robert fireturtle Oliveira"
--    d_xfer_text_row 13, "Rocco Buffalino"
--    d_xfer_text_row 14, .sprintf("Ryan %cFaub%c Fauble", $96, $97)
--    d_xfer_text_row 15, "SkinnyLegs"
--    d_xfer_text_row 16, "Steven M. Basile Jr."
--    d_xfer_text_row 17, "Tero Lahti"
--    d_xfer_text_row 18, "Terry `Doc' Jordan"
--    d_xfer_text_row 19, .sprintf("Uros %cMucky%c Colovic", $96, $97)
--    d_xfer_text_row 20, "Zac Cochran"
-+    d_xfer_text_row 11, "RABIDEAU"
-+    d_xfer_text_row 12, "ROBERT FIRETURTLE OLIVEIRA"
-+    d_xfer_text_row 13, "ROCCO BUFFALINO"
-+    d_xfer_text_row 14, .sprintf("RYAN %cFAUB%c FAUBLE", $96, $97)
-+    d_xfer_text_row 15, "SKINNYLEGS"
-+    d_xfer_text_row 16, "STEVEN M. BASILE JR."
-+    d_xfer_text_row 17, "TERO LAHTI"
-+    d_xfer_text_row 18, "TERRY `DOC' JORDAN"
-+    d_xfer_text_row 19, .sprintf("UROS %cMUCKY%c COLOVIC", $96, $97)
-+    d_xfer_text_row 20, "ZAC COCHRAN"
-     d_xfer_attr_upper $12, 4, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1351,10 +1351,10 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 12, "SPECIAL THANKS"
--    d_xfer_text_row 14, "cc65 Project"
--    d_xfer_text_row 15, "FCEUX Project"
--    d_xfer_text_row 16, "Krikzz"
--    d_xfer_text_row 17, "NesDev.org"
-+    d_xfer_text_row 14, "CC65 PROJECT"
-+    d_xfer_text_row 15, "FCEUX PROJECT"
-+    d_xfer_text_row 16, "KRIKZZ"
-+    d_xfer_text_row 17, "NESDEV.ORG"
-     d_xfer_attr_upper $1a, 4, $05
-     d_xfer_terminator
-     .assert * - :- <= $100, error
-@@ -1373,7 +1373,7 @@
-     D_END
- _Transfer_sXfer:
- :   d_xfer_text_row 14, "PUBLISHED BY"
--    d_xfer_text_row 16, "The Retro Room"
-+    d_xfer_text_row 16, "THE RETRO ROOM"
-     d_xfer_attr_upper $1a, 4, $50
-     d_xfer_terminator
-     .assert * - :- <= $100, error
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/fake.asm	2026-12-08 23:15:33.000000000 +0900
@@ -4532,27 +4222,16 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      .assert * - :- = kFakeConsoleMessageCols, error
  _IsThisEthical4_u8_arr19:
  :   .byte "IS NOT A VALID     "
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/finale.asm ja/source/src/finale.asm
---- original/src/finale.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/finale.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -335,7 +335,7 @@
- ;;; The PPU transfer entry array for drawing the self-destruct finale "years
- ;;; later" text.
- .PROC DataA_Cutscene_YearsLaterText_sXfer_arr
--    d_xfer_text_row 14, "Seven years later..."
-+    d_xfer_text_row 14, "SEVEN YEARS LATER..."
-     d_xfer_terminator
- .ENDPROC
- 
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-08 23:15:33.000000000 +0900
-@@ -269,6 +269,8 @@
++++ ja/source/src/linker.cfg	2026-12-11 13:36:58.018849156 +0900
+@@ -269,6 +269,9 @@
    CHR_BgPortrait17:  load=CHR1_17, type=ro;
    # (There's room for 7 more single banks here.)
    CHR_BgFontUpper:   load=CHR1_1F, type=ro;
 +  CHR_BgFontKana:    load=CHR1_18, type=ro;
 +  CHR_BgFontPauseJa: load=CHR1_19, type=ro;
++  CHR_BgFontLowerJa: load=CHR1_1A, type=ro;
    CHR_BgBossCity:    load=CHR1_20, type=ro;
    CHR_BgBuilding:    load=CHR1_21, type=ro;
    CHR_BgCity:        load=CHR1_22, type=ro;
@@ -4661,16 +4340,32 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      lda Ram_MenuRows_u8_arr, x
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/mmc3.inc ja/source/src/mmc3.inc
 --- original/src/mmc3.inc	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/mmc3.inc	2026-12-08 23:15:33.000000000 +0900
-@@ -168,6 +168,7 @@
++++ ja/source/src/mmc3.inc	2026-12-11 13:36:58.022812701 +0900
+@@ -168,6 +168,8 @@
  
  .GLOBAL FuncM_SwitchPrgaBank
  .GLOBALZP Zp_MainSelect_bMmc3Bank
++.GLOBALZP Zp_Chr00Bank_u8
 +.GLOBALZP Zp_Chr08Bank_u8
  
  ;;; Sets Hw_Mmc3BankSelect_wo to the given kSelect* constant from within the
  ;;; main thread.
-@@ -315,7 +316,13 @@
+@@ -283,7 +285,13 @@
+ ;;; This operation accepts the same arguments as main_prga.
+ .MACRO main_chr00 ARG1, ARG2
+     main_bank_select kSelectChr00
+-    _bank_data ARG1, ARG2
++    .if .not .blank(ARG2)
++    lda ARG1, ARG2
++    .else
++    lda ARG1
++    .endif
++    sta Zp_Chr00Bank_u8  ; (Japanese version)
++    sta Hw_Mmc3BankData_wo
+ .ENDMACRO
+ 
+ ;;; Switches CHR00 banks on the main thread, setting it to the bank number of
+@@ -315,7 +323,13 @@
  ;;; This operation accepts the same arguments as main_prga.
  .MACRO main_chr08 ARG1, ARG2
      main_bank_select kSelectChr08
@@ -4687,8 +4382,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  ;;; Switches CHR08 banks on the main thread, setting it to the bank number of
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/nmi.asm ja/source/src/nmi.asm
 --- original/src/nmi.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/nmi.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -47,6 +47,12 @@
++++ ja/source/src/nmi.asm	2026-12-11 13:36:58.026722984 +0900
+@@ -47,6 +47,18 @@
  .EXPORTZP Zp_Chr04Bank_u8
  Zp_Chr04Bank_u8: .res 1
  
@@ -4698,16 +4393,26 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +.EXPORTZP Zp_Chr08Bank_u8
 +Zp_Chr08Bank_u8: .res 1
 +
++;;; (Japanese version) The CHR00 bank number that the main thread last set.
++;;; The NMI handler restores it during VBlank (the window IRQ replaces CHR00
++;;; with the katakana copy of the lowercase font for the rest of the frame).
++.EXPORTZP Zp_Chr00Bank_u8
++Zp_Chr00Bank_u8: .res 1
++
  ;;; The NMI handler will copy this to Hw_PpuMask_wo when Zp_NmiReady_bool is
  ;;; set.
  .EXPORTZP Zp_Render_bPpuMask
-@@ -146,6 +152,12 @@
+@@ -146,6 +158,16 @@
      ;; CHR04.
      lda Zp_Chr04Bank_u8
      sta Hw_Mmc3BankData_wo
 +    lda #kSelectChr08
 +    sta Hw_Mmc3BankSelect_wo
 +    lda Zp_Chr08Bank_u8
++    sta Hw_Mmc3BankData_wo
++    lda #kSelectChr00
++    sta Hw_Mmc3BankSelect_wo
++    lda Zp_Chr00Bank_u8
 +    sta Hw_Mmc3BankData_wo
 +    lda #kSelectChr04
 +    sta Hw_Mmc3BankSelect_wo
@@ -4813,7 +4518,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .ENDPROC
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/prologue.asm ja/source/src/prologue.asm
 --- original/src/prologue.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/prologue.asm	2026-12-08 23:15:33.000000000 +0900
++++ ja/source/src/prologue.asm	2026-12-11 13:36:58.030525142 +0900
 @@ -24,6 +24,7 @@
  .INCLUDE "newgame.inc"
  .INCLUDE "ppu.inc"
@@ -4829,17 +4534,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 -    d_xfer_text_row 12, "Well..."
 -    d_xfer_text_row 14, "Maybe this time"
 -    d_xfer_text_row 16, "will be different."
-+    ;; (Japanese version) The English lines (uppercase; the lowercase tiles
-+    ;; hold katakana) each followed by the Japanese line.
-+    d_xfer_text_row 9, "WELL..."
++    ;; (Japanese version) The English lines (as in the original), each
++    ;; followed by the Japanese line.
++    d_xfer_text_row 9, "Well..."
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 10 + (kScreenWidthTiles - 5) / 2
 +    .byte 5
 +    .byte $8a, $92, ".", ".", "."
-+    d_xfer_text_row 13, "MAYBE THIS TIME"
++    d_xfer_text_row 13, "Maybe this time"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + (kScreenWidthTiles - 6) / 2
 +    .byte 6
 +    .byte $89, $ad, $93, $b2, $89, $8e
-+    d_xfer_text_row 17, "WILL BE DIFFERENT."
++    d_xfer_text_row 17, "will be different."
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 18 + (kScreenWidthTiles - 13) / 2
 +    .byte 13
 +    .byte $90, $85, $b2, $82, " ", $85, $a2, " ", $8b, $a9, $94, $81, "."
@@ -5466,20 +5171,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00033000
 +03300000
 +00000000
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower.ahi ja/source/src/tiles/font_lower.ahi
---- original/src/tiles/font_lower.ahi	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/tiles/font_lower.ahi	2026-12-10 07:26:41.080957527 +0900
-@@ -2,238 +2,238 @@
- 
- 0;FF0;54;ECEEEC;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
- 
--00000000
--00000000
--00333320
--03200320
--03200320
--03203320
--00332320
+diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
+--- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 13:36:58.037419462 +0900
+@@ -0,0 +1,291 @@
++ahi1 f0 p1 i32 w8 h8
++
++0;FF0;54;ECEEEC;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
++
 +30000030
 +03000030
 +03000300
@@ -5487,15 +5186,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00003000
 +00030000
 +00300000
- 00000000
- 
--00000000
--03200000
--03200000
--03333200
--03200320
--03200320
--03333200
++00000000
++
 +00300000
 +00333330
 +03000030
@@ -5503,15 +5195,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000300
 +00033000
 +03300000
- 00000000
- 
--00000000
--00000000
--00333200
--03200320
--03200000
--03200000
--00333320
++00000000
++
 +00003300
 +03330000
 +00030000
@@ -5519,45 +5204,26 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00030000
 +00030000
 +03300000
- 00000000
- 
- 00000000
--00000320
--00000320
--00333320
--03200320
--03200320
--00333320
++00000000
++
++00000000
 +30300030
 +03030030
 +03030030
 +00000300
 +00003000
 +00330000
- 00000000
- 
++00000000
++
 +03333300
- 00000000
--00000000
--00333200
--03200320
--03333320
--03200000
--00333320
++00000000
 +33333330
 +00030000
 +00030000
 +00030000
 +03300000
- 00000000
- 
--00000000
--00003320
--00032000
--00333200
--00032000
--00032000
--00032000
++00000000
++
 +00300000
 +00300000
 +00300000
@@ -5565,8 +5231,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00300330
 +00300000
 +00300000
- 00000000
- 
++00000000
++
 +00030000
 +00030000
 +33333330
@@ -5574,51 +5240,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00030000
 +00030000
 +03300000
- 00000000
--00000000
--00333200
--03200320
--03200320
--00333320
--00000320
--00333200
- 
- 00000000
--03200000
--03200000
--03333200
--03200320
--03200320
--03200320
--00000000
--
++00000000
++
++00000000
 +03333300
- 00000000
--00032000
- 00000000
--00332000
--00032000
--00032000
--00333200
- 00000000
--
- 00000000
--00032000
++00000000
++00000000
++00000000
++00000000
 +33333330
- 00000000
--00332000
--00032000
--00032000
--00032000
--03320000
- 
--00000000
--03200000
--03203200
--03232000
--03332000
--03203200
--03200320
++00000000
++
 +00030000
 +33333300
 +00000300
@@ -5626,15 +5258,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00330300
 +33030030
 +00030000
- 00000000
- 
--00000000
--00332000
--00032000
--00032000
--00032000
--00032000
--00333200
++00000000
++
 +00000300
 +00000300
 +00003000
@@ -5642,15 +5267,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00030000
 +00300000
 +33000000
- 00000000
- 
--00000000
--00000000
--03333200
--03232320
--03232320
--03232320
--03232320
++00000000
++
 +00303000
 +00300300
 +00300300
@@ -5658,15 +5276,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03000030
 +03000030
 +30000030
- 00000000
- 
--00000000
--00000000
--03233200
--03320320
--03200320
--03200320
--03200320
++00000000
++
 +03000000
 +03000000
 +03003330
@@ -5674,23 +5285,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03000000
 +03000000
 +00333330
- 00000000
- 
- 00000000
--00000000
--00333200
--03200320
--03200320
--03200320
--00333200
++00000000
++
++00000000
 +33333330
 +00000030
 +00000030
 +00000300
 +00033000
 +03300000
- 00000000
- 
++00000000
++
 +00030000
 +33333330
 +00030000
@@ -5698,52 +5303,26 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03030030
 +30030030
 +00330000
- 00000000
--00000000
--03333200
--03200320
--03200320
--03333200
--03200000
--03200000
- 
- 00000000
++00000000
++
++00000000
 +33333330
 +00000030
 +00000300
 +00303000
 +00030000
 +00003000
- 00000000
--00333320
--03200320
--03200320
--00333320
--00000320
--00000320
- 
++00000000
++
 +03330000
 +00003300
 +03300000
 +00033300
- 00000000
--00000000
--03233320
--03320000
--03200000
--03200000
--03200000
++00000000
 +33330000
 +00003330
- 00000000
- 
--00000000
--00000000
--00333320
--03200000
--00333200
--00000320
--03333200
++00000000
++
 +00030000
 +00030000
 +00300000
@@ -5751,15 +5330,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03003000
 +30000300
 +33333030
- 00000000
- 
--00000000
--00032000
--00032000
--00333200
--00032000
--00032000
--00003320
++00000000
++
 +00000300
 +03300300
 +00030300
@@ -5767,15 +5339,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00030300
 +00300030
 +33000000
- 00000000
- 
--00000000
--00000000
--03200320
--03200320
--03200320
--03203320
--00332320
++00000000
++
 +03333300
 +00300000
 +00300000
@@ -5783,21 +5348,16 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00300000
 +00300000
 +00033330
- 00000000
- 
++00000000
++
 +03333300
- 00000000
++00000000
 +33333330
 +00000030
 +00000030
 +00003300
 +00330000
- 00000000
--03200320
--03200320
--00323200
--00323200
--00032000
++00000000
 +
 +00003000
 +00303000
@@ -5806,8 +5366,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00303030
 +03003030
 +30003300
- 00000000
- 
++00000000
++
 +03000000
 +03000000
 +03000000
@@ -5815,67 +5375,97 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03000300
 +03033000
 +03300000
- 00000000
++00000000
 +
- 00000000
--03200320
--03232320
--03232320
--03232320
--00323200
++00000000
 +33333330
 +30000030
 +30000030
 +30000030
 +30000030
 +33333330
- 00000000
- 
- 00000000
--00000000
--03200320
--00323200
--00032000
--00323200
--03200320
++00000000
++
++00000000
 +33333330
 +30000030
 +30000030
 +00000300
 +00003000
 +00330000
- 00000000
- 
++00000000
++
 +33000000
 +00300000
- 00000000
++00000000
 +00000030
 +00000300
 +00033000
 +03300000
- 00000000
--03200320
--03200320
--03200320
--00333320
--00000320
--00333200
- 
- 00000000
- 00000000
--03333320
--00003200
--00032000
--00320000
--03333320
++00000000
++
++00000000
++00000000
 +30300300
 +03030300
 +03030300
 +00003000
 +00330000
- 00000000
- 
- 00000000
++00000000
++
++00000000
++03333333
++03000000
++03033333
++03033333
++03033000
++03033033
++03033030
++
++00000000
++33333330
++00000030
++33333030
++33333030
++00033030
++33033030
++03033030
++
++03033030
++03033033
++03033000
++03033333
++03033333
++03000000
++03333333
++00000000
++
++03033030
++33033030
++00033030
++33333030
++33333030
++00000030
++33333330
++00000000
++
++00000000
++33333333
++00000000
++33333333
++33333333
++00000000
++33333333
++00000000
++
++03033030
++03033030
++03033030
++03033030
++03033030
++03033030
++03033030
++03033030
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/pause_ja.ahi	2026-12-10 07:26:41.081922316 +0900
@@ -6171,34 +5761,149 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00300000
 +00333330
 +00000000
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1.ahi ja/source/src/tiles/terrain_shared_1.ahi
---- original/src/tiles/terrain_shared_1.ahi	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/tiles/terrain_shared_1.ahi	2026-12-10 07:26:41.081154195 +0900
-@@ -129,19 +129,19 @@
- 12200000
- 
- 00000000
--00000000
--00000000
--00000000
--00000000
--00000000
--00000000
+diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
+--- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 13:36:58.044142589 +0900
+@@ -0,0 +1,147 @@
++ahi1 f0 p1 i16 w8 h8
++
++00080;0;54;ECEEEC;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
++
++11331111
++13333133
++13333133
++11331131
++11111113
++31133311
++33133331
++33113311
++
++11333111
++13331331
++11111333
++11331333
++13333111
++13333133
++11331133
++11111111
++
++20000000
++20000000
++20000000
++02222222
++20000000
++00000000
++00000000
++00000000
++
++00000002
++00000002
++00000002
++22222220
++00000002
++00000000
++00000000
++00000000
++
++03333333
++31111111
++31333333
++31311133
++31311333
++31313333
++31333333
++31333333
++
++33333330
++11111113
++33333313
++33111313
++33311313
++33331313
++33333313
++33333313
++
++31333333
++31333333
++31313333
++31311333
++31311133
++31333333
++31111111
++03333333
++
++33333313
++33333313
++33331313
++33311313
++33111313
++33333313
++11111113
++33333330
++
++00000003
++00002023
++00002222
++00002222
++00002222
++00002222
++00002222
++00002022
++
++30000000
++32220000
++22200000
++22220000
++22220000
++22220000
++22220000
++20020000
++
++00000212
++00000022
++00000022
++00000022
++00000022
++00000022
++00000022
++00000022
++
++12200000
++12000000
++12000000
++12000000
++12000000
++12000000
++12000000
++12000000
++
++00000022
++00000022
++00000022
++00000022
++00000022
++00000022
++00000022
++00000212
++
++12000000
++12000000
++12000000
++12000000
++12000000
++12000000
++12000000
++12200000
++
++00000000
 +03333300
 +00000300
 +00000300
 +00003000
 +00330300
 +33000030
- 00000000
- 
--00000000
--00000000
--00000000
--00000000
--00000000
--00000000
--00000000
++00000000
++
 +00300000
 +00303330
 +33330030
@@ -6206,12 +5911,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00300300
 +00300000
 +00333330
- 00000000
++00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-10 07:26:41.081583979 +0900
-@@ -0,0 +1,66 @@
-+ahi1 f0 p1 i7 w8 h8
++++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 13:36:58.047575834 +0900
+@@ -0,0 +1,84 @@
++ahi1 f0 p1 i9 w8 h8
 +
 +0;FF0;54;ECEEEC;FF0;FF0;982220;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
 +
@@ -6276,6 +5981,24 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03003000
 +30003000
 +30330000
++00000000
++
++00300000
++00303330
++33330030
++00300030
++00300300
++00300000
++00333330
++00000000
++
++00000000
++33333330
++00000030
++00000030
++00000300
++00033000
++03300000
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
@@ -6430,7 +6153,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/title.asm ja/source/src/title.asm
 --- original/src/title.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/title.asm	2026-12-08 23:15:33.000000000 +0900
++++ ja/source/src/title.asm	2026-12-11 13:36:58.051425054 +0900
 @@ -120,7 +120,7 @@
  kPaletteObjCheatMenuArrows = 1
  
@@ -6470,28 +6193,30 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      d_xfer_header kPpuCtrlFlagsHorz, Ppu_TitleAreYouSureStart
      .byte kAreYouSureLength         ; transfer length
 -:   .byte "DELETE EXISTING SAVE DATA?"
-+:   .byte $1f, "-", $2c, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"
++:   .byte $b7, "-", $b8, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"  ; (Japanese version) "セーブを けしますか?"
      .assert * - :- = kAreYouSureLength, error
      d_xfer_terminator
  .ENDPROC
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/window.asm ja/source/src/window.asm
 --- original/src/window.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/window.asm	2026-12-08 23:15:33.000000000 +0900
-@@ -24,6 +24,7 @@
++++ ja/source/src/window.asm	2026-12-11 13:36:58.055149144 +0900
+@@ -24,6 +24,8 @@
  .INCLUDE "ppu.inc"
  .INCLUDE "window.inc"
  
 +.IMPORT Ppu_ChrBgFontKana
++.IMPORT Ppu_ChrBgFontLowerJa
  .IMPORT Ppu_ChrBgFontUpper
  .IMPORT Ram_PpuTransfer_arr
  .IMPORTZP Zp_Active_sIrq
-@@ -384,10 +385,21 @@
+@@ -384,10 +386,28 @@
      ;; Set the CHR04 bank (which is normally used for animated terrain) to
      ;; instead hold font tiles that are only needed within the window.  That
      ;; bank setting will be restored for the next frame during VBlank.
 -    irq_chr04_bank Ppu_ChrBgFontUpper
 +    ;; (Japanese version) Also set the CHR08 bank to hold kana tiles within the
-+    ;; window.  The NMI handler restores it from Zp_Chr08Bank_u8.
++    ;; window, and CHR00 to the copy of the lowercase font with katakana.  The
++    ;; NMI handler restores them from Zp_Chr08Bank_u8 and Zp_Chr00Bank_u8.
 +    lda #kSelectChr04
 +    sta Hw_Mmc3BankSelect_wo
 +    lda #<.bank(Ppu_ChrBgFontUpper)
@@ -6500,12 +6225,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +    sta Hw_Mmc3BankSelect_wo
 +    lda #<.bank(Ppu_ChrBgFontKana)
 +    sta Hw_Mmc3BankData_wo
++    lda #kSelectChr00
++    sta Hw_Mmc3BankSelect_wo
++    lda #<.bank(Ppu_ChrBgFontLowerJa)
++    sta Hw_Mmc3BankData_wo
 +    lda Zp_MainSelect_bMmc3Bank
 +    sta Hw_Mmc3BankSelect_wo
      ;; Busy-wait for a bit, so that our final write in this function will occur
      ;; during the next HBlank (between dots 256 and 320).
 -    lda #5  ; This value is hand-tuned to help wait for second HBlank.
-+    lda #3  ; This value is hand-tuned to help wait for second HBlank.
++    ;; (Japanese version) The original value was 3; the extra bank writes above
++    ;; take 24 more cycles, and each loop iteration takes 7.
++    lda #1  ; This value is hand-tuned to help wait for second HBlank.
      @busyLoop:
      sub #1
      bne @busyLoop

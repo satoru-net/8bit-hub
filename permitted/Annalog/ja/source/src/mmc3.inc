@@ -168,6 +168,7 @@ kSelectPrgc  = kMmc3BankFlags | eMmc3Bank::PrgBank8OrC
 
 .GLOBAL FuncM_SwitchPrgaBank
 .GLOBALZP Zp_MainSelect_bMmc3Bank
+.GLOBALZP Zp_Chr00Bank_u8
 .GLOBALZP Zp_Chr08Bank_u8
 
 ;;; Sets Hw_Mmc3BankSelect_wo to the given kSelect* constant from within the
@@ -284,7 +285,13 @@ kSelectPrgc  = kMmc3BankFlags | eMmc3Bank::PrgBank8OrC
 ;;; This operation accepts the same arguments as main_prga.
 .MACRO main_chr00 ARG1, ARG2
     main_bank_select kSelectChr00
-    _bank_data ARG1, ARG2
+    .if .not .blank(ARG2)
+    lda ARG1, ARG2
+    .else
+    lda ARG1
+    .endif
+    sta Zp_Chr00Bank_u8  ; (Japanese version)
+    sta Hw_Mmc3BankData_wo
 .ENDMACRO
 
 ;;; Switches CHR00 banks on the main thread, setting it to the bank number of

@@ -253,7 +253,7 @@ Ram_TitleLetterOffset_i8_arr: .res .sizeof(DataC_Title_Letters_u8_arr)
 .PROC DataC_Title_AreYouSure_sXfer_arr
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_TitleAreYouSureStart
     .byte kAreYouSureLength         ; transfer length
-:   .byte $1f, "-", $2c, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"
+:   .byte $b7, "-", $b8, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"  ; (Japanese version) "セーブを けしますか?"
     .assert * - :- = kAreYouSureLength, error
     d_xfer_terminator
 .ENDPROC

@@ -534,7 +534,23 @@ _chr_begin:
 .PROC Ppu_ChrBgFontPauseJa
     CHR1_BANK $00
     chr_inc "pause_ja"
-    chr_inc "font_lower", kTileIdBgFontLowerFirst
+    chr_inc "font_lower_ja", kTileIdBgFontLowerFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgFontLowerJa"
+
+;;; (Japanese version) A copy of Ppu_ChrBgFontLower with katakana in place of
+;;; the lowercase letters ($1e-$39).  Only mapped inside the window (see
+;;; Int_WindowInteriorIrq), so the lowercase letters stay everywhere else.
+.EXPORT Ppu_ChrBgFontLowerJa
+.PROC Ppu_ChrBgFontLowerJa
+    CHR1_BANK $00
+    chr_inc "terrain_shared_0",    $00
+    chr_inc "terrain_shared_1_ja", $10
+    chr_inc "font_lower_ja",       kTileIdBgFontLowerFirst
     END_CHR_BANK
 .ENDPROC
 
@@ -1186,7 +1202,7 @@ _chr_begin:
     chr_inc "font_percent",   kTileIdBgFontPercent
     chr_inc "font_copyright", kTileIdBgFontCopyrightFirst
     chr_inc "title_ja_bg"  ; (Japanese version) kana for the title screen
-    chr_res $09
+    chr_res $07
     END_CHR_BANK
 .ENDPROC
 

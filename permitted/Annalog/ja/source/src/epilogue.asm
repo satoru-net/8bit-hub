@@ -515,10 +515,10 @@ _FadeOut:
     jmp MainC_Title_Menu
 _Init_sXfer:
     d_xfer_text_row kStatsTopRow, "___________ ANNALOG ____________"
-    d_xfer_text_row kStatsPercentRow, "COMPLETION: XXX%"
+    d_xfer_text_row kStatsPercentRow, "Completion: xxx%"
     .assert kNumDeathDigits = 3, error
-    d_xfer_text_row kStatsDeathsRow, "DEATHS: XXX"
-    d_xfer_text_row kStatsTimeRow, "TIME: HHH;MM;SS"
+    d_xfer_text_row kStatsDeathsRow, "Deaths: xxx"
+    d_xfer_text_row kStatsTimeRow, "Time: HHH;MM;SS"
     d_xfer_text_row kStatsEndRow, "_________ PRESS START __________"
     d_xfer_attr_upper $10, 8, $50
     d_xfer_attr_upper $28, 8, $50
@@ -614,7 +614,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss1.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "CARNIVOROUS OVERGROWTH"
+:   d_xfer_text_row kBossDescRow, "Carnivorous Overgrowth"
     d_xfer_text_row kBossNameRow, "POLYCLOPS"
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -718,7 +718,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss2.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "MUTANT ABOMINATION"
+:   d_xfer_text_row kBossDescRow, "Mutant Abomination"
     d_xfer_text_row kBossNameRow, "OUTBREAK"
     ;; Boss row 0:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss2Row0Start
@@ -807,7 +807,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss3.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "CRYPTIC FIEND"
+:   d_xfer_text_row kBossDescRow, "Cryptic Fiend"
     d_xfer_text_row kBossNameRow, "DOOMGAZE"
     ;; Boss row 0:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss3Row0Start
@@ -853,7 +853,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss4.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "LAVABORN SPIDER"
+:   d_xfer_text_row kBossDescRow, "Lavaborn Spider"
     d_xfer_text_row kBossNameRow, "PYROFUGE"
     ;; Boss row 0:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss4Row0Start
@@ -913,7 +913,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss5.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "GARGANTUAN ANNELID"
+:   d_xfer_text_row kBossDescRow, "Gargantuan Annelid"
     d_xfer_text_row kBossNameRow, "SALTWYRM"
     ;; Boss row 0:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss5Row0Start
@@ -976,7 +976,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss6.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "ANTIGRAVITY BIVALVE"
+:   d_xfer_text_row kBossDescRow, "Antigravity Bivalve"
     d_xfer_text_row kBossNameRow, "BOMBSHELL"
     ;; Boss row 0:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Boss6Row0Start + 1
@@ -1019,7 +1019,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss7.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "FORGOTTEN PHANTOM"
+:   d_xfer_text_row kBossDescRow, "Forgotten Phantom"
     d_xfer_text_row kBossNameRow, "ALDA EGO"
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1065,7 +1065,7 @@ _TerrainData:
 :   .incbin "out/epilogue/boss8.epi"
     .assert * - :- = 16 * 5, error
 _Transfer_sXfer:
-:   d_xfer_text_row kBossDescRow, "DEFIANT WARLORD"
+:   d_xfer_text_row kBossDescRow, "Defiant Warlord"
     d_xfer_text_row kBossNameRow, "CHIEF GRONTA"
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1133,7 +1133,7 @@ _Draw_sShapeTile_arr:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 14, "DESIGN/PROGRAMMING"
-    d_xfer_text_row 16, "MATTHEW STEELE"
+    d_xfer_text_row 16, "Matthew Steele"
     d_xfer_attr_upper $19, 6, $50
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1152,8 +1152,8 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 13, "MUSIC"
-    d_xfer_text_row 15, "JON MORAN"
-    d_xfer_text_row 16, "MATTHEW STEELE"
+    d_xfer_text_row 15, "Jon Moran"
+    d_xfer_text_row 16, "Matthew Steele"
     d_xfer_attr_upper $1b, 2, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1172,11 +1172,11 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 12, "ADDITIONAL ART/DESIGN"
-    d_xfer_text_row 14, "BARBARA STEELE"
-    d_xfer_text_row 15, "EMILY STEELE"
-    d_xfer_text_row 16, "GUY STEELE"
-    d_xfer_text_row 17, "HOLLY STEELE"
-    d_xfer_text_row 18, "STEPHANIE STEELE"
+    d_xfer_text_row 14, "Barbara Steele"
+    d_xfer_text_row 15, "Emily Steele"
+    d_xfer_text_row 16, "Guy Steele"
+    d_xfer_text_row 17, "Holly Steele"
+    d_xfer_text_row 18, "Stephanie Steele"
     d_xfer_attr_upper $19, 6, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1195,15 +1195,15 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 10, "BETA FEEDBACK"
-    d_xfer_text_row 12, "CAM TENNY"
-    d_xfer_text_row 13, "COSTAS AKRIVOULIS"
-    d_xfer_text_row 14, "CHRISTOPHER DUBOIS"
-    d_xfer_text_row 15, "DAVID COUZELIS"
-    d_xfer_text_row 16, "ERIC CHANG"
-    d_xfer_text_row 17, "GUS PREVAS"
-    d_xfer_text_row 18, "JON MORAN"
-    d_xfer_text_row 19, "VERYLOWSODIUM"
-    d_xfer_text_row 20, "WALKINGEYE"
+    d_xfer_text_row 12, "Cam Tenny"
+    d_xfer_text_row 13, "Costas Akrivoulis"
+    d_xfer_text_row 14, "Christopher DuBois"
+    d_xfer_text_row 15, "David Couzelis"
+    d_xfer_text_row 16, "Eric Chang"
+    d_xfer_text_row 17, "Gus Prevas"
+    d_xfer_text_row 18, "Jon Moran"
+    d_xfer_text_row 19, "verylowsodium"
+    d_xfer_text_row 20, "walkingeye"
     d_xfer_attr_upper $12, 4, $50
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1222,16 +1222,16 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 9, "SUPER BACKERS"
-    d_xfer_text_row 11, "AARON SCHMITT"
-    d_xfer_text_row 12, "ALEX BEENE"
-    d_xfer_text_row 13, "ALWAYSDOIT"
-    d_xfer_text_row 14, "ANDREW COVE"
-    d_xfer_text_row 15, "ANDREW SAXE"
-    d_xfer_text_row 16, "BAGHIRAMUSIC"
-    d_xfer_text_row 17, "BOGOMIL76"
-    d_xfer_text_row 18, "BRAYDEN WALTZ"
-    d_xfer_text_row 19, "BRAYDEN WHITE"
-    d_xfer_text_row 20, "CARLOS NOGUERA"
+    d_xfer_text_row 11, "Aaron Schmitt"
+    d_xfer_text_row 12, "Alex Beene"
+    d_xfer_text_row 13, "alwaysdoit"
+    d_xfer_text_row 14, "Andrew Cove"
+    d_xfer_text_row 15, "Andrew Saxe"
+    d_xfer_text_row 16, "BaghiraMusic"
+    d_xfer_text_row 17, "Bogomil76"
+    d_xfer_text_row 18, "Brayden Waltz"
+    d_xfer_text_row 19, "Brayden White"
+    d_xfer_text_row 20, "Carlos Noguera"
     d_xfer_attr_upper $12, 4, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1250,16 +1250,16 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 9, "SUPER BACKERS"
-    d_xfer_text_row 11, "CHRIS KEE"
-    d_xfer_text_row 12, "CIVILIAN"
-    d_xfer_text_row 13, .sprintf("  COLBY HAAG %c", $98)
-    d_xfer_text_row 14, .sprintf("DAMIEN DARMAND%c", $99)
-    d_xfer_text_row 15, "DANIEL HUI"
-    d_xfer_text_row 16, "DAVE HOLETS"
-    d_xfer_text_row 17, "DIANA L."
-    d_xfer_text_row 18, .sprintf("DPS2004 %cDAPHNE S%c", $9e, $9f)
-    d_xfer_text_row 19, .sprintf("DYLAN `CLAN' POSSAMA%c", $9d)
-    d_xfer_text_row 20, "HCS"
+    d_xfer_text_row 11, "Chris Kee"
+    d_xfer_text_row 12, "Civilian"
+    d_xfer_text_row 13, .sprintf("  Colby Haag %c", $98)
+    d_xfer_text_row 14, .sprintf("Damien Darmand%c", $99)
+    d_xfer_text_row 15, "Daniel Hui"
+    d_xfer_text_row 16, "Dave Holets"
+    d_xfer_text_row 17, "Diana L."
+    d_xfer_text_row 18, .sprintf("DPS2004 %cDaphne S%c", $9e, $9f)
+    d_xfer_text_row 19, .sprintf("Dylan `Clan' Possama%c", $9d)
+    d_xfer_text_row 20, "hcs"
     d_xfer_attr_upper $12, 4, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1278,16 +1278,16 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 9, "SUPER BACKERS"
-    d_xfer_text_row 11, "HEATGUYSTU"
-    d_xfer_text_row 12, "JAMES DELUCA"
-    d_xfer_text_row 13, "JAMES MAURICE"
-    d_xfer_text_row 14, "JESSE THORN"
-    d_xfer_text_row 15, "JGKSPSX "
-    d_xfer_text_row 16, "KEENAN HECHT"
-    d_xfer_text_row 17, "LEE HATHCOCK"
-    d_xfer_text_row 18, "MALORT"
-    d_xfer_text_row 19, "MATTHEW LOTTI"
-    d_xfer_text_row 20, "MICHAEL H TURNER"
+    d_xfer_text_row 11, "HeatGuyStu"
+    d_xfer_text_row 12, "James DeLuca"
+    d_xfer_text_row 13, "James Maurice"
+    d_xfer_text_row 14, "Jesse Thorn"
+    d_xfer_text_row 15, "jgkspsx "
+    d_xfer_text_row 16, "Keenan Hecht"
+    d_xfer_text_row 17, "Lee Hathcock"
+    d_xfer_text_row 18, "Malort"
+    d_xfer_text_row 19, "Matthew Lotti"
+    d_xfer_text_row 20, "Michael H Turner"
     d_xfer_attr_upper $12, 4, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1306,16 +1306,16 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 9, "SUPER BACKERS"
-    d_xfer_text_row 11, "RABIDEAU"
-    d_xfer_text_row 12, "ROBERT FIRETURTLE OLIVEIRA"
-    d_xfer_text_row 13, "ROCCO BUFFALINO"
-    d_xfer_text_row 14, .sprintf("RYAN %cFAUB%c FAUBLE", $96, $97)
-    d_xfer_text_row 15, "SKINNYLEGS"
-    d_xfer_text_row 16, "STEVEN M. BASILE JR."
-    d_xfer_text_row 17, "TERO LAHTI"
-    d_xfer_text_row 18, "TERRY `DOC' JORDAN"
-    d_xfer_text_row 19, .sprintf("UROS %cMUCKY%c COLOVIC", $96, $97)
-    d_xfer_text_row 20, "ZAC COCHRAN"
+    d_xfer_text_row 11, "rabideau"
+    d_xfer_text_row 12, "Robert fireturtle Oliveira"
+    d_xfer_text_row 13, "Rocco Buffalino"
+    d_xfer_text_row 14, .sprintf("Ryan %cFaub%c Fauble", $96, $97)
+    d_xfer_text_row 15, "SkinnyLegs"
+    d_xfer_text_row 16, "Steven M. Basile Jr."
+    d_xfer_text_row 17, "Tero Lahti"
+    d_xfer_text_row 18, "Terry `Doc' Jordan"
+    d_xfer_text_row 19, .sprintf("Uros %cMucky%c Colovic", $96, $97)
+    d_xfer_text_row 20, "Zac Cochran"
     d_xfer_attr_upper $12, 4, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1351,10 +1351,10 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 12, "SPECIAL THANKS"
-    d_xfer_text_row 14, "CC65 PROJECT"
-    d_xfer_text_row 15, "FCEUX PROJECT"
-    d_xfer_text_row 16, "KRIKZZ"
-    d_xfer_text_row 17, "NESDEV.ORG"
+    d_xfer_text_row 14, "cc65 Project"
+    d_xfer_text_row 15, "FCEUX Project"
+    d_xfer_text_row 16, "Krikzz"
+    d_xfer_text_row 17, "NesDev.org"
     d_xfer_attr_upper $1a, 4, $05
     d_xfer_terminator
     .assert * - :- <= $100, error
@@ -1373,7 +1373,7 @@ _Transfer_sXfer:
     D_END
 _Transfer_sXfer:
 :   d_xfer_text_row 14, "PUBLISHED BY"
-    d_xfer_text_row 16, "THE RETRO ROOM"
+    d_xfer_text_row 16, "The Retro Room"
     d_xfer_attr_upper $1a, 4, $50
     d_xfer_terminator
     .assert * - :- <= $100, error

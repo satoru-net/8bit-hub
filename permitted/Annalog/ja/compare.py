@@ -24,7 +24,7 @@ def tile(b, ctx):
     if ctx == 'title-obj': return TITLE_OBJ[b]
     if ctx == 'pause' and 0x01 <= b <= 0x1d: return PAUSE_KANA[b - 1]
     if 0x1e <= b <= 0x39: return LOW_KANA[b - 0x1e]
-    if ctx == 'title-bg' and 0xb0 <= b <= 0xb6: return TITLE_BG[b - 0xb0]
+    if ctx == 'title-bg' and 0xb0 <= b < 0xb0 + len(TITLE_BG): return TITLE_BG[b - 0xb0]
     if 0x80 <= b <= 0xbf: return BANK_KANA[b - 0x80]
     raise ValueError(hex(b))
 
@@ -166,8 +166,9 @@ sections.append(('upgrades', 'Upgrades (items)', 'The text shown when Anna colle
 menu = []
 ti = open(os.path.join(SRC_JA, 'src', 'title.asm'), encoding='utf-8').read()
 for m in re.finditer(r'\.byte ([^;\n]+);\s*\(Japanese version\) (\w[\w ]*)', ti):
+    if m.group(1).startswith('$b7'): continue   # けす 確認の 文 (BG、下で あつかう)
     menu.append(('Title menu', m.group(2).strip(), decode(m.group(1), 'title-obj')))
-m = re.search(r'\.byte (\$1f[^\n]*)', ti)
+m = re.search(r'\.byte (\$b7[^;\n]*)', ti)
 menu.append(('Title menu', 'DELETE EXISTING SAVE DATA?', decode(m.group(1), 'title-bg')))
 pro = open(os.path.join(SRC_JA, 'src', 'prologue.asm'), encoding='utf-8').read()
 pro_en = re.findall(r'd_xfer_text_row \d+, "([^"]+)"', pro)
@@ -212,8 +213,8 @@ krows, last = [], None
 for grp, en, up in kept:
     if grp != last: krows.append(f'<tr class="g"><th colspan="2">{esc({"Fake": "Corrupted console screens", "Finale": "Ending"}.get(grp, grp))}</th></tr>'); last = grp
     krows.append(row([('en', pre(en)), ('ja', pre(up))]))
-sections.append(('kept', 'Kept in English (changed to capitals)', 'The tiles for lowercase letters now hold katakana, so English text that stays in the game uses capital letters. '
-                 'Note: on the corrupted console screens this also removes the stray lowercase letters (for example "MOzE" is now "MOZE").',
+sections.append(('kept', 'Kept in English (changed to capitals)', 'Inside text windows the lowercase letter tiles are swapped for katakana, so English text that is shown in a window uses capital letters. '
+                 'This is only the corrupted console screens: their stray lowercase letters become capitals (for example "MOzE" is now "MOZE"). Everywhere else (credits, ending, prologue) the original lowercase English is kept.',
                  ('Original', 'Japanese version'), krows))
 
 # 7. 文字の 絵 (CHR タイル): 元と 日本語版で ちがう 1K の まとまりを 並べる。ちがう タイルは 赤い 枠
@@ -241,9 +242,9 @@ def bank_png(c, b, mark=None):
                 px[(ty + y) * W + tx + x] = PAL[((lo >> (7 - x)) & 1) | (((hi >> (7 - x)) & 1) << 1)]
     return '<img class="chr" alt="" src="data:image/png;base64,' + base64.b64encode(png(W, H, px)).decode() + '">'
 CHR_NOTE = {
-    0: 'Common text tiles. The lowercase letters a–z are replaced by 26 katakana; capital letters, numbers and terrain stay the same.',
-    24: 'Was empty. The kana font for text windows (dialog, consoles, papers): all hiragana, dakuten marks, and more katakana. An IRQ switches to this bank only inside the window.',
-    25: 'Was empty. The pause screen: 29 kana used by the area names on the map, plus the same katakana as bank 0.',
+    24: 'Was empty. The kana font for text windows (dialog, consoles, papers): all hiragana, dakuten marks, and some katakana. The window IRQ maps it into CHR08 only inside the window.',
+    25: 'Was empty. The pause screen: 29 kana used by the area names on the map, plus the same katakana as bank 26.',
+    26: 'Was empty. A copy of bank 0 with 28 katakana in place of the lowercase letters (and two free tiles). The window IRQ maps it into CHR00 only inside the window, so bank 0 itself is unchanged and lowercase English still works elsewhere.',
     52: 'Free tiles in the title screen bank: the kana for the "erase save data?" question.',
     114: 'Free tiles in a sprite bank: the kana for the title menu (CONTINUE / NEW GAME / CREDITS, YES / ERASE).',
 }

@@ -25,6 +25,7 @@
 .INCLUDE "window.inc"
 
 .IMPORT Ppu_ChrBgFontKana
+.IMPORT Ppu_ChrBgFontLowerJa
 .IMPORT Ppu_ChrBgFontUpper
 .IMPORT Ram_PpuTransfer_arr
 .IMPORTZP Zp_Active_sIrq
@@ -386,7 +387,8 @@ _Disable:
     ;; instead hold font tiles that are only needed within the window.  That
     ;; bank setting will be restored for the next frame during VBlank.
     ;; (Japanese version) Also set the CHR08 bank to hold kana tiles within the
-    ;; window.  The NMI handler restores it from Zp_Chr08Bank_u8.
+    ;; window, and CHR00 to the copy of the lowercase font with katakana.  The
+    ;; NMI handler restores them from Zp_Chr08Bank_u8 and Zp_Chr00Bank_u8.
     lda #kSelectChr04
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontUpper)
@@ -395,11 +397,17 @@ _Disable:
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontKana)
     sta Hw_Mmc3BankData_wo
+    lda #kSelectChr00
+    sta Hw_Mmc3BankSelect_wo
+    lda #<.bank(Ppu_ChrBgFontLowerJa)
+    sta Hw_Mmc3BankData_wo
     lda Zp_MainSelect_bMmc3Bank
     sta Hw_Mmc3BankSelect_wo
     ;; Busy-wait for a bit, so that our final write in this function will occur
     ;; during the next HBlank (between dots 256 and 320).
-    lda #3  ; This value is hand-tuned to help wait for second HBlank.
+    ;; (Japanese version) The original value was 3; the extra bank writes above
+    ;; take 24 more cycles, and each loop iteration takes 7.
+    lda #1  ; This value is hand-tuned to help wait for second HBlank.
     @busyLoop:
     sub #1
     bne @busyLoop

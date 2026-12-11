@@ -49,17 +49,17 @@
 
 ;;; The PPU transfer entry for drawing the prologue text.
 .PROC DataC_Title_PrologueText_sXfer_arr
-    ;; (Japanese version) The English lines (uppercase; the lowercase tiles
-    ;; hold katakana) each followed by the Japanese line.
-    d_xfer_text_row 9, "WELL..."
+    ;; (Japanese version) The English lines (as in the original), each
+    ;; followed by the Japanese line.
+    d_xfer_text_row 9, "Well..."
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 10 + (kScreenWidthTiles - 5) / 2
     .byte 5
     .byte $8a, $92, ".", ".", "."
-    d_xfer_text_row 13, "MAYBE THIS TIME"
+    d_xfer_text_row 13, "Maybe this time"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + (kScreenWidthTiles - 6) / 2
     .byte 6
     .byte $89, $ad, $93, $b2, $89, $8e
-    d_xfer_text_row 17, "WILL BE DIFFERENT."
+    d_xfer_text_row 17, "will be different."
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 18 + (kScreenWidthTiles - 13) / 2
     .byte 13
     .byte $90, $85, $b2, $82, " ", $85, $a2, " ", $8b, $a9, $94, $81, "."

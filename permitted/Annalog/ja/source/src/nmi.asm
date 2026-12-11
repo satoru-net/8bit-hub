@@ -53,6 +53,12 @@ Zp_Chr04Bank_u8: .res 1
 .EXPORTZP Zp_Chr08Bank_u8
 Zp_Chr08Bank_u8: .res 1
 
+;;; (Japanese version) The CHR00 bank number that the main thread last set.
+;;; The NMI handler restores it during VBlank (the window IRQ replaces CHR00
+;;; with the katakana copy of the lowercase font for the rest of the frame).
+.EXPORTZP Zp_Chr00Bank_u8
+Zp_Chr00Bank_u8: .res 1
+
 ;;; The NMI handler will copy this to Hw_PpuMask_wo when Zp_NmiReady_bool is
 ;;; set.
 .EXPORTZP Zp_Render_bPpuMask
@@ -155,6 +161,10 @@ _UpdatePpuRegisters:
     lda #kSelectChr08
     sta Hw_Mmc3BankSelect_wo
     lda Zp_Chr08Bank_u8
+    sta Hw_Mmc3BankData_wo
+    lda #kSelectChr00
+    sta Hw_Mmc3BankSelect_wo
+    lda Zp_Chr00Bank_u8
     sta Hw_Mmc3BankData_wo
     lda #kSelectChr04
     sta Hw_Mmc3BankSelect_wo

@@ -138,26 +138,26 @@ _FadeIn:
     .byte $c7, "- ANNALOG -", $c8
     .byte $c0 | kNumCreditsCols
     .assert kTileIdBgFontCopyrightFirst = $ae, error
-    .byte " ", $ae, $af, "2025 MATTHEW D. STEELE "
-    .byte $c2, "HTTPS://MDSTEELE.GAMES/ "
+    .byte " ", $ae, $af, "2025 Matthew D. Steele "
+    .byte $c2, "https://mdsteele.games/ "
     .byte $c0 | kNumCreditsCols
     .byte $c7, "PUBLISHED BY:", $c6
-    .byte $c6, "THE RETRO ROOM", $c6
-    .byte $c3, "THERETROROOMGAMES.COM", $c2
+    .byte $c6, "The Retro Room", $c6
+    .byte $c3, "TheRetroRoomGames.com", $c2
     .byte $c0 | kNumCreditsCols
     .byte $ca, "MUSIC:", $ca
-    .byte $c8, "JON MORAN", $c9
-    .byte $c6, "MATTHEW STEELE", $c6
+    .byte $c8, "Jon Moran", $c9
+    .byte $c6, "Matthew Steele", $c6
     .byte $c0 | kNumCreditsCols
     .byte " CREATIVE COMMONS ASSETS: "
-    .byte "ADAM SALTSMAN", $c8, "HYELL"
-    .byte "COBRALAD", $cd, "KJOSE"
-    .byte "DAIVUK", $c7, "LUKE SHARPLES"
-    .byte "DROTZRUHN", $ca, "QUBODUP"
-    .byte "EXUIN", $c7, "SAMSTERBIRDIES"
-    .byte "GPAG1", $c6, "WALTER ODINGTON"
+    .byte "Adam Saltsman", $c8, "Hyell"
+    .byte "CobraLad", $cd, "KJose"
+    .byte "Daivuk", $c7, "Luke Sharples"
+    .byte "drotzruhn", $ca, "qubodup"
+    .byte "Exuin", $c7, "SamsterBirdies"
+    .byte "gpag1", $c6, "Walter Odington"
     .byte $c0 | kNumCreditsCols
-    .byte $c4, "THANKS FOR PLAYING!", $c3
+    .byte $c4, "Thanks for playing!", $c3
     .byte $c0 | kNumCreditsCols
 _Version:
     ;; This last row appears just below the window border:
