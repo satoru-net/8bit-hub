@@ -169,7 +169,6 @@ header h1 a { color: #ecebe7 !important; }
       <details id="scset"><summary data-t>⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)</summary><div id="nbrow" class="row muted"></div></details>
       <div class="row tools" style="margin-bottom:6px">
         <span class="seg"><button data-tool="sel" data-t>選ぶ</button><button data-tool="put" data-t>置く</button><button data-tool="tile" data-t>ぬる</button><button data-tool="erase" data-t>けす</button><button data-tool="text" data-t>文字</button></span>
-        <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドット</span></label>
       </div>
       <div id="stagewrap"><canvas id="stage" width="768" height="720"></canvas><canvas id="stsel" width="768" height="720"></canvas><button id="stx" hidden aria-label="けす" title="けす">×</button></div>
       <input type="range" id="stscroll" min="0" max="1000" value="0" hidden aria-label="scroll">
@@ -526,7 +525,7 @@ function tilePick(tx, ty) { const m = P.scenes[cur.scene].map, C = SCC(), v = m[
   if (!o || o.size !== 16) return { cells: [ty * C + tx], objs: [] };
   const bx = tx - (q & 1), by = ty - (q >> 1), cells = []; for (let j = 0; j < 4; j++) { const x = bx + (j & 1), y = by + (j >> 1); if (x >= 0 && y >= 0 && x < C && y < 30 && m[y * C + x] === t + 256 * j) cells.push(y * C + x); } return { cells, objs: [] }; }
 const stagePos = e => { const r = stg.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * PXW()), Math.floor((e.clientY - r.top) / r.height * 240)]; };
-const snap = v => $('snap').checked ? Math.round(v / 8) * 8 : v;
+const snap = v => Math.round(v / 8) * 8;   // キャラは いつも 8 ドットの ます目に そろえる (えらぶ チェックは なくした。2026-12-11)
 let drag = null;
 stg.addEventListener('pointerdown', e => { e.preventDefault(); stg.setPointerCapture(e.pointerId); const [x, y] = stagePos(e), sc = P.scenes[cur.scene];
   if (cur.tool === 'sel') { let hit = -1; sc.objs.forEach((o, i) => { const s = P.syms[o.s]; if (s && x >= o.x && x < o.x + s.size && y >= o.y && y < o.y + s.size) hit = i; });
