@@ -229,3 +229,5 @@ html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="
 /* 名前の 〜…〜 は 小さい 2 行目 (index.html の 終わりの script) */
 #games button > span .gsub { display: block; font-size: .82em; font-weight: 400; opacity: .8; margin-top: 1px; }
 #games button[data-rom] > span:has(.gsub) { -webkit-line-clamp: 3; line-clamp: 3; }
+/* スマホ: ページが 横に ずれない ように (はみ出しは 切る。2026-12-12) */
+@media (max-width: 640px) { html, body { overflow-x: clip; } }

@@ -290,7 +290,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=d77da427">
+<link rel="stylesheet" href="/theme-dk.css?v=a2a435f2">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '023822';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '023951';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1734,7 +1734,8 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
 { const x = $('gclose'), c = $('cv'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = async () => { if (!$('tapgo').hidden) return closeGame();   /* まだ タップで スタート する 前なら きかずに とじる */
     if (await ask('ゲームを とじますか?\nいまの とちゅうの ようすは 消えます。', '× とじる')) closeGame(); };   /* たしかめて から とじる */
-  const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; x.style.left = (c.offsetLeft + c.offsetWidth - Math.max(b, 6) / 2 - 20) + 'px'; x.style.top = (c.offsetTop + Math.max(b, 6) / 2 - 6) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
+  const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; const sp = matchMedia('(max-width: 640px)').matches;   /* スマホは 画面の 中に おさめる (はしで 横に ずれない ように。2026-12-12) */
+    x.style.left = (c.offsetLeft + c.offsetWidth - (sp ? b + 30 : Math.max(b, 6) / 2 + 20)) + 'px'; x.style.top = (c.offsetTop + (sp ? b + 4 : Math.max(b, 6) / 2 - 6)) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
 <script src="hub.js?v=a7b3fc77"></script>
