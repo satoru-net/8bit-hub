@@ -1152,8 +1152,8 @@ OP8: STA $2007
         case 'vsync': return E('JSR VSYNC');
         // color(番号, 色): 色を とちゅうで かえる (0〜15 背景、16〜31 スプライト)。0 は ぜんたいの 背景色
         case 'color': if (a.length !== 2) err(n, 'color(番号, 色) と 書きます'); ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A2'); popTo('A0'); return E('JSR COLPUT');
-        // opening(): オープニングの 絵 (env.opening) を 出して、A・B・START を おすまで まつ
-        case 'opening': if (!env.opening) err(n, 'オープニングの 絵が ありません'); opUsed = true; return E('JSR OPENING');
+        // opening(): オープニングの 絵 (env.opening) を 出して、A・B・START を おすまで まつ (絵が なければ 何も しない)
+        case 'opening': if (!env.opening) return; opUsed = true; return E('JSR OPENING');   // 絵が ない ときは 何も しない
         case 'stick': return E(two(a) ? 'JSR STICK2' : 'JSR STICK');
         case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
         case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
