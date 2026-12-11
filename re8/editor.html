@@ -245,7 +245,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=bafb8975"></script>
-<script src="nge.js?v=02038d73"></script>
+<script src="nge.js?v=5bcadb0f"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -503,15 +503,14 @@ const up = () => { if (drag && drag.band) { const b = drag, sc = P.scenes[cur.sc
 // 文字を 置く: タップした マスから 右へ。同じ 所を タップで なおす、空に すると けす
 const textHit = (sc, tx, ty) => (sc.texts || []).findIndex(t => t.y === ty && tx >= t.x && tx < t.x + [...t.t].length);
 function textAt(tx, ty) { const sc = P.scenes[cur.scene];
-  if (SCW() > 1) return alert(T('文字は 1 画面の シーンで 使えます (横に 長い シーンでは スクリプトの print を 使って ください)'));
-  if (tx < 0 || tx > 31 || ty < 0 || ty > 29) return;
+  const C = SCC(); if (tx < 0 || tx > C - 1 || ty < 0 || ty > 29) return;
   const i = textHit(sc, tx, ty), old = i >= 0 ? sc.texts[i] : null;
   const v = prompt(T('文字 (英数字・かな・記号)。空に すると けす'), old ? old.t : ''); if (v === null) return;
   const bad = [...new Set([...v].filter(ch => !(ch in FONT8)))];
   if (bad.length) return alert(T('使えない 字が あります: ') + bad.join(' '));
   sc.texts = sc.texts || [];
-  if (old) { if (v) old.t = [...v].slice(0, 32 - old.x).join(''); else sc.texts.splice(i, 1); }
-  else if (v) sc.texts.push({ x: tx, y: ty, t: [...v].slice(0, 32 - tx).join('') });
+  if (old) { if (v) old.t = [...v].slice(0, C - old.x).join(''); else sc.texts.splice(i, 1); }
+  else if (v) sc.texts.push({ x: tx, y: ty, t: [...v].slice(0, C - tx).join('') });
   if (!sc.texts.length) delete sc.texts;
   save(); renderStage(); }
 function paint(x, y) { const sc = P.scenes[cur.scene], C = SCC(), tx = x >> 3, ty = y >> 3; if (tx < 0 || tx > C - 1 || ty < 0 || ty > 29) return; const m = sc.map, o = cur.tool === 'tile' && P.tiles[cur.tile];

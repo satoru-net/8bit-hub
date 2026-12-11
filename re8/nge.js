@@ -262,12 +262,19 @@ function Q_enter() {
     });
     // シーンの load は 絵を かいた あと (print が 消されない ように)
     add('function Q_sload() {');
-    scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length) return; const w = 'シーン「' + sc.name + '」';
+    scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.w | 0) > 1 ? [] : (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length) return; const w = 'シーン「' + sc.name + '」';
       add('  if (Q_scene === ' + k + ') {');
       // エディタで 置いた 文字
       tx.forEach(t => add('    print(' + (t.x | 0) + ', ' + (t.y | 0) + ', ' + JSON.stringify(String(t.t)) + ');', w, 0));
       hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
     add('  return 0;\n}');
+    // 横に 長い シーンの 文字: 列を かく たびに、その 列の 字も かく (スクロールで 消えない ように)
+    const WT = []; scenes.forEach((sc, k) => { if ((sc.w | 0) <= 1) return; const C = Math.min(8, sc.w | 0) * 32, by = {};
+      (sc.texts || []).forEach(t => [...String(t.t || '')].forEach((ch, i) => { const x = (t.x | 0) + i; if (x < C && ch !== ' ') (by[x] = by[x] || []).push([t.y | 0, ch]); }));
+      if (Object.keys(by).length) WT.push([k, by]); });
+    if (WT.length) { add('function Q_tcol(c) {');
+      WT.forEach(([k, by]) => { add('  if (Q_scene === ' + k + ') {'); Object.keys(by).forEach(x => add('    if (c === ' + x + ') { ' + by[x].map(([y, ch]) => 'print(' + (x & 63) + ' + Q_cadd, ' + y + ', ' + JSON.stringify(ch) + ');').join(' ') + ' }')); add('  }'); });
+      add('  return 0;\n}'); }
     add('function Q_frameScene() {');
     scenes.forEach((sc, k) => { const hs = SH[k].enterFrame; if (!hs) return; const w = 'シーン「' + sc.name + '」';
       add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
@@ -291,7 +298,7 @@ ${scenes.map((s, k) => '  if (k === ' + k + ') Q_scene' + k + '();').join('\n')}
 // たて 1 列 (マップの c 列め) を 画面 (64 列の 輪) に かく
 function Q_col(c) {
   Q_cb = (Q_mo + c) << 1; Q_cb = MAPO[Q_cb] + (MAPO[Q_cb + 1] << 8); Q_cx = (c & 63) + Q_cadd; Q_cy = 0;
-  while (Q_cy < 30) { Q_cn = MAPD[Q_cb]; Q_ct = MAPD[Q_cb + 1]; Q_cb += 2; while (Q_cn > 0) { tile.put(Q_cx, Q_cy, Q_ct); Q_cy++; Q_cn--; } }
+  while (Q_cy < 30) { Q_cn = MAPD[Q_cb]; Q_ct = MAPD[Q_cb + 1]; Q_cb += 2; while (Q_cn > 0) { tile.put(Q_cx, Q_cy, Q_ct); Q_cy++; Q_cn--; } }@TCOL@
   return 0;
 }
 function Q_show() {
@@ -361,6 +368,7 @@ while (true) {
       .replace('@FINDFN@', PH ? '// キーで 動く キャラ (プレイヤー) を さがす\nfunction Q_findpl() {\n  Q_pi = -1; for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { Q_w = SM[IS[Q_k] - 1]; if (Q_w > 0) if (Q_w <= 2) { Q_pi = Q_k; return 0; } }\n  return 0;\n}\n' : '')
       .replace('@HUDSHOW@', HU ? '  if (Q_hud) for (let y = 0; y < Q_hud; y++) for (let x = 32; x < 64; x++) tile.put(x, y, 0);\n  hud(Q_hud);' : '')
       .replace('@OPEN@', p.opening && p.opening.chr ? 'opening(); ' : '')
+      .replace('@TCOL@', WT.length ? ' Q_tcol(c);' : '')
       .replace('@HUD0@', HU ? ' if (Q_hud) { Q_hud = 0; hud(0); }' : '')
       .replace('@BGSTEP@', MV ? ' if (Q_bgm) Q_bgStep();' : '')
       .replace('@FINDPL@', PH ? ' Q_findpl();' : '').replace('@FINDPL2@', PH ? 'Q_findpl(); ' : '')
@@ -1120,7 +1128,7 @@ on(load) {
   print(2, 1, "むら");
 }` },
         { name: 'そと', bgm: 'テーマ', w: 2, map: F.m, next: { l: 'むら' }, objs: [{ s: 0, x: 24, y: 88 }, { s: 1, x: 8, y: 88 }, { s: 5, x: 160, y: 64 }, { s: 5, x: 260, y: 130 }, { s: 5, x: 380, y: 70 }, { s: 5, x: 440, y: 140 }], script: '' },
-        { name: 'たたかい', bgm: '-', bgc: 0x0F, map: new Array(960).fill(0), objs: [{ s: 6, x: 112, y: 56 }], script:
+        { name: 'たたかい', bgm: '-', bgc: 0x0F, map: new Array(960).fill(0), objs: [{ s: 6, x: 112, y: 56 }], texts: [{ x: 2, y: 15, t: 'HP' }, { x: 20, y: 15, t: 'てき' }], script:
 `// menu(x, y, "えらぶ もの") で えらぶ。何番めを えらんだか (0 から) が かえる
 on(load) {
   ehp = 4 + rnd(4);
@@ -1133,10 +1141,8 @@ on(enterFrame) {
     bt = 1;
     return;
   }
-  print(2, 15, "HP");
   print(5, 15, "   ");
   print(5, 15, hp);
-  print(20, 15, "てき");
   print(25, 15, "   ");
   print(25, 15, ehp);
   sel = menu(3, 17, "たたかう,どうぐ,にげる");
@@ -1383,7 +1389,6 @@ let clr = 0;
     const T = mapper(1); for (let k = 0; k < 40; k++) T.set((k * 13 + 5) % 32, (k * 7 + 3) % 30, 5);
     const room = (name, map, look, cmd, objs) => ({ name, bgm: 'テーマ', map: map.m, objs: objs || [], script:
 `on(load) {
-  tclear();
 ${look.map((t, i) => `  print(1, ${14 + i}, "${t}");`).join('\n')}
 }
 on(enterFrame) {
@@ -1525,8 +1530,6 @@ ${ind(said(['かけらを もって いない。']), 8)}
   }`),
         { name: 'おしまい', bgm: '-', map: D.m, objs: [{ s: 1, x: 120, y: 80 }], script:
 `on(load) {
-  tclear();
-  mclear();
   print(1, 14, "かけらを たかく かかげると");
   print(1, 15, "ひかりが そらへ のぼって いった。");
   print(1, 17, "ほしは もとの ばしょに もどった。");
@@ -1574,7 +1577,7 @@ function mclear() {
       syms: [],
       scenes: [
         titleScene('タイトル', 'ブロック おとし', 'よこ 1 れつ そろえると きえる', 'ゲーム'),
-        { name: 'ゲーム', bgm: 'テーマ', map: M.m, objs: [], script:
+        { name: 'ゲーム', bgm: 'テーマ', map: M.m, objs: [], texts: [{ x: 23, y: 5, t: 'スコア' }, { x: 23, y: 7, t: '0' }, { x: 23, y: 10, t: 'ライン' }, { x: 23, y: 12, t: '0' }], script:
 `// ばんめんは B1・B2 (よこ 10 × たて 20)。0 は から、ほかは タイルの 番号
 // ← → で うごかす、A で まわす、↓ で はやく おとす
 on(load) {
@@ -1584,10 +1587,6 @@ on(load) {
   }
   score = 0;
   lines = 0;
-  print(23, 5, "スコア");
-  print(23, 7, "0");
-  print(23, 10, "ライン");
-  print(23, 12, "0");
   newPiece();
 }
 on(enterFrame) {
@@ -1727,12 +1726,12 @@ function land() {
   }
   // 見本の 決まった 文字 (on(load) の はじめに ならぶ print(数, 数, "文字")) を シーンの「文字」(エディタで 置く 文字) に うつす
   function uiTexts(P) {
-    P.scenes.forEach(sc => { if ((sc.w | 0) > 1 || !sc.script) return;
+    P.scenes.forEach(sc => { if (!sc.script) return;
       const L = sc.script.split('\n'), i = L.findIndex(l => /^on\(load\)\s*\{\s*$/.test(l)); if (i < 0) return;
       let e = i + 1; while (e < L.length && !/^\}\s*$/.test(L[e])) e++;
       const body = L.slice(i + 1, e), lit = /^  print\((\d+), (\d+), "([^"\\]*)"\);\s*$/;
       // 文字を けす かも しれない 行 (print と かんたんな 代入 いがい) が あれば うつさない
-      if (!body.every(l => /^\s*(\/\/.*)?$/.test(l) || /^  print\(.*\);\s*$/.test(l) || /^  [\w.]+ (=|\+=|-=) [^()]*;\s*$/.test(l))) return;
+      if (!body.every(l => /^\s*(\/\/.*)?$/.test(l) || /^  (print|beep)\(.*\);\s*$/.test(l) || /^  [\w.]+ (=|\+=|-=) ([^()]|rnd\([^()]*\))*;\s*$/.test(l))) return;
       const tx = body.filter(l => lit.test(l)).map(l => { const m = l.match(lit); return { x: +m[1], y: +m[2], t: m[3] }; });
       if (!tx.length) return;
       const rest = body.filter(l => !lit.test(l));
