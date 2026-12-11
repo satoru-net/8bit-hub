@@ -19,6 +19,10 @@ QLEN = $23
 SCRX = $24
 SEED = $26
 QBUSY = $28
+SCRY = $2C
+HUDR = $2D
+NT0 = $2E
+NT1 = $2F
 A0 = $30
 A1 = $32
 A2 = $34
@@ -142,14 +146,23 @@ NQ1: LDA QUE,X
   BNE NQ1
   STY QLEN
 NQ2: LDA $2002
-  LDA SCRX
-  STA $2005
+  LDA HUDR
+  BEQ NS0
   LDA #0
+  STA $2005
+  STA $2005
+  LDA #$89
+  STA $2000
+  JMP NS1
+NS0: LDA SCRX
+  STA $2005
+  LDA SCRY
   STA $2005
   LDA SCRX+1
   AND #1
   ORA #$88
   STA $2000
+NS1:
   LDA #1
   STA $4016
   LDA #0
@@ -167,7 +180,10 @@ PD2: LDA $4017
   DEX
   BNE PD2
   JSR MUSIC
-  INC FRAME
+  LDA HUDR
+  BEQ NS9
+  JSR SPLIT
+NS9: INC FRAME
   LDA #1
   STA VFLAG
   PLA
@@ -305,7 +321,99 @@ S16H: LDA #$FF
   STA OAM+8,X
   STA OAM+12,X
   RTS
+; hud(行): 上の 行は となりの 画面 (NT1) を 止めて 見せる。スプライト 0 が あたった ところから 下を scroll(x, y) に する
+SPLIT: LDX #8
+  LDY #0
+SW1: BIT $2002
+  BVC SW2
+  DEY
+  BNE SW1
+  DEX
+  BNE SW1
+  RTS
+SW2: LDX #3
+  LDY #0
+SW3: BIT $2002
+  BVS SW4
+  DEY
+  BNE SW3
+  DEX
+  BNE SW3
+  RTS
+SW4: LDA HUDR
+  ASL A
+  ASL A
+  ASL A
+  CLC
+  ADC SCRY
+  BCS SY1
+  CMP #240
+  BCC SY2
+SY1: SEC
+  SBC #240
+SY2: STA NT0
+  LDA SCRX+1
+  AND #1
+  ASL A
+  ASL A
+  STA NT1
+  LDA NT0
+  ROL A
+  ROL A
+  ROL A
+  AND #3
+  ORA NT1
+  STA $2006
+  LDA NT0
+  STA $2005
+  LDA SCRX
+  STA $2005
+  LDA NT0
+  AND #$38
+  ASL A
+  ASL A
+  STA NT1
+  LDA SCRX
+  LSR A
+  LSR A
+  LSR A
+  ORA NT1
+  STA $2006
+  RTS
+HUDSET: LDA HUDR
+  BEQ HS9
+  ASL A
+  ASL A
+  ASL A
+  SEC
+  SBC #2
+  STA OAM
+  LDA #$FF
+  STA OAM+1
+  LDA #$20
+  STA OAM+2
+  LDA #248
+  STA OAM+3
+  LDA #63
+  STA A0
+  LDA HUDR
+  SEC
+  SBC #1
+  STA A1
+  LDA #$FF
+  STA A2
+  JMP TILEPUT
+HS9: RTS
+; print の 行が hud の 行なら となりの 画面 (x + 32) に かく
+HUDX: LDA A1
+  CMP HUDR
+  BCS HX9
+  LDA A0
+  ORA #32
+  STA A0
+HX9: RTS
 PUTSTR:
+  JSR HUDX
   LDY #0
 PS1: LDA (PTR),Y
   BEQ PS9
@@ -342,6 +450,7 @@ NEG2: SEC
   STA R2+1
   RTS
 PUTNUM:
+  JSR HUDX
   LDA R0+1
   BPL PN0
   JSR NEG0
@@ -774,7 +883,7 @@ MSTL2: JSR MSOFF
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false;
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false, hudUsed = false;
     // 拡張音源 (カセットの 中の 音の 部品): sound.chip("n163" | "vrc6" | "vrc7" | "none")。書かなければ n163
     const XCH = { n163: 4, vrc6: 3, vrc7: 6, fds: 1, none: 0 }, XID = { n163: 0, vrc6: 2, vrc7: 3, none: 4, fds: 5 }, chips = new Set();
     for (const m of src.matchAll(/sound\.chip\(\s*["'](\w+)["']/g)) if (m[1] in XCH) chips.add(m[1]);
@@ -923,7 +1032,10 @@ MSTL2: JSR MSOFF
           if (isNum(a[0]) && numOf(a[0]) >= 2 && numOf(a[0]) <= 256 && (numOf(a[0]) & (numOf(a[0]) - 1)) === 0) { E('JSR RAND'); E('LDA SEED'); E('AND #' + (numOf(a[0]) - 1)); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
           ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
-        case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
+        case 'scroll': if (a.length !== 1 && a.length !== 2) err(n, 'scroll(x) か scroll(x, y) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1');
+          if (a.length === 2) { ev(a[1]); E('LDA R0'); E('STA SCRY'); } return;
+        // hud(行): 上の 行を 止める (スコア など)。スプライト 0 を 使う。hud(0) で やめる
+        case 'hud': { if (a.length !== 1) err(n, 'hud(行の 数) と 書きます (0〜20)'); hudUsed = true; ev(a[0]); E('LDA R0'); E('STA HUDR'); E('JSR HUDSET'); return; }
         case 'bgm': { let rep = null; // さいごが true (ずっと) / 数 (その 回数、0 は ずっと) なら くりかえし
           if (a.length > 1 && a[a.length - 1].type === 'Literal' && typeof a[a.length - 1].value !== 'string') { const v = a[a.length - 1].value; a = a.slice(0, -1);
             if (v === true) rep = 0; else if (v === false) rep = null; else if (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 255) rep = v === 1 ? null : v; else err(n, 'bgm の さいごは true (ずっと くりかえす) か 回数です'); }
@@ -1134,6 +1246,8 @@ MSTL2: JSR MSOFF
     const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16)).concat('NTOP = ' + (xused ? 2 + XMAX : 2));
     peep(out);
     const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
+    // hud: 区切りの 線 (背景 $FF の 下の 行) と、スプライト 0 用の 絵 ($FF の 上の 行)
+    if (hudUsed) { chr[0xFF * 16 + 7] = 0xFF; chr[0x1000 + 0xFF * 16] = 0xFF; chr[0x1000 + 0xFF * 16 + 8] = 0xFF; }
     const r = asm(text, { chr });
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
     if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
