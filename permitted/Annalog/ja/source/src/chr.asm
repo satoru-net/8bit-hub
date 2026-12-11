@@ -540,6 +540,20 @@ _chr_begin:
 
 ;;;=========================================================================;;;
 
+.SEGMENT "CHR_BgFontUpperJa"
+
+;;; (Japanese version) A copy of Ppu_ChrBgFontUpper with the katakana small
+;;; "yu" in place of '`' ($40).  Mapped inside the window (Int_WindowInteriorIrq)
+;;; and on the pause screen, so '`' stays everywhere else.
+.EXPORT Ppu_ChrBgFontUpperJa
+.PROC Ppu_ChrBgFontUpperJa
+    CHR1_BANK $40
+    chr_inc "font_upper_ja",    kTileIdBgFontUpperFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
 .SEGMENT "CHR_BgFontLowerJa"
 
 ;;; (Japanese version) A copy of Ppu_ChrBgFontLower with katakana in place of

@@ -69,6 +69,7 @@
 .IMPORT MainA_Pause_RereadPaper
 .IMPORT Main_Explore_FadeIn
 .IMPORT Ppu_ChrBgFontUpper
+.IMPORT Ppu_ChrBgFontUpperJa
 .IMPORT Ppu_ChrBgMinimap
 .IMPORT Ppu_ChrBgPause
 .IMPORT Ppu_ChrObjPause
@@ -133,7 +134,7 @@ Zp_ActivatedBreakers_byte: .res 1
 ;;; Mode for fading in the pause screen after pausing the game in explore mode.
 ;;; @prereq Rendering is disabled.
 .PROC MainA_Pause_FadeIn
-    lda #<.bank(Ppu_ChrBgFontUpper)
+    lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
     sta Zp_Chr04Bank_u8
     main_chr08_bank Ppu_ChrBgPause
     main_chr00_bank Ppu_ChrBgFontPauseJa  ; (Japanese version)

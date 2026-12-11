@@ -396,7 +396,7 @@
 @FactoryVaultAlex2_Part1
 ん, ラベルが ある.
 えーと..
-`にんげん かいぞう タンク
+'にんげん かいぞう タンク
  せいぞう No. 94209382'#
 
 @FactoryVaultAlex2_Part2

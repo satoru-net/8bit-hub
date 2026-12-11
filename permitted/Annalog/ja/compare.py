@@ -245,6 +245,7 @@ CHR_NOTE = {
     24: 'Was empty. The kana font for text windows (dialog, consoles, papers): all hiragana, dakuten marks, and some katakana. The window IRQ maps it into CHR08 only inside the window.',
     25: 'Was empty. The pause screen: 29 kana used by the area names on the map, plus the same katakana as bank 26.',
     26: 'Was empty. A copy of bank 0 with 28 katakana in place of the lowercase letters (and two free tiles). The window IRQ maps it into CHR00 only inside the window, so bank 0 itself is unchanged and lowercase English still works elsewhere.',
+    27: 'Was empty. A copy of the uppercase font (bank 0x40 tiles) with the katakana small yu (ュ) in place of the backtick. Mapped into CHR04 inside the window and on the pause screen.',
     52: 'Free tiles in the title screen bank: the kana for the "erase save data?" question.',
     114: 'Free tiles in a sprite bank: the kana for the title menu (CONTINUE / NEW GAME / CREDITS, YES / ERASE).',
 }

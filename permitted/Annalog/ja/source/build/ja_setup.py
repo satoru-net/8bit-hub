@@ -19,7 +19,8 @@ T = 'src/tiles/'
 # 題名の 画面: メニューは スプライト ($00-$0f)、けす 確認の 文は BG ($b0-$b6)
 TITLE_OBJ = 'つ゛きからはしめスタッフやるけす'
 TITLE_BG = '゛をけしますかセフ'   # セーブを けしますか? (セ フ も ここに: 題名の 画面は かなの bank に しない)
-h, p, _ = read_ahi(T + 'font_upper.ahi')
+h, p, im = read_ahi(T + 'font_upper.ahi'); assert len(im) == 64
+write_ahi(T + 'font_upper_ja.ahi', h, p, [img('ュ')] + im[1:])   # $40 '`' -> ュ (窓の 中と 地図の 画面だけ)
 write_ahi(T + 'font_kana.ahi', h, p, [img(c) for c in BANK_KANA])              # $80-$bf (会話の わくの 中だけ)
 h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)

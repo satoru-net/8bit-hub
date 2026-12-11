@@ -91,8 +91,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    print(k, NAME[k.split('_')[0]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_setup.py	2026-12-11 13:34:28.795131928 +0900
-@@ -0,0 +1,34 @@
++++ ja/source/build/ja_setup.py	2026-12-11 16:50:22.343457386 +0900
+@@ -0,0 +1,35 @@
 +#!/usr/bin/env python3
 +# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
 +# かなの 字形は 美咲ゴシック第2 (門真なむ氏、自由に 使える フォント) の 8x8。
@@ -114,7 +114,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +# 題名の 画面: メニューは スプライト ($00-$0f)、けす 確認の 文は BG ($b0-$b6)
 +TITLE_OBJ = 'つ゛きからはしめスタッフやるけす'
 +TITLE_BG = '゛をけしますかセフ'   # セーブを けしますか? (セ フ も ここに: 題名の 画面は かなの bank に しない)
-+h, p, _ = read_ahi(T + 'font_upper.ahi')
++h, p, im = read_ahi(T + 'font_upper.ahi'); assert len(im) == 64
++write_ahi(T + 'font_upper_ja.ahi', h, p, [img('ュ')] + im[1:])   # $40 '`' -> ュ (窓の 中と 地図の 画面だけ)
 +write_ahi(T + 'font_kana.ahi', h, p, [img(c) for c in BANK_KANA])              # $80-$bf (会話の わくの 中だけ)
 +h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 +write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
@@ -129,8 +130,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/kana.py ja/source/build/kana.py
 --- original/build/kana.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/kana.py	2026-12-08 20:00:16.717101507 +0900
-@@ -0,0 +1,18 @@
++++ ja/source/build/kana.py	2026-12-11 16:50:22.343330860 +0900
+@@ -0,0 +1,19 @@
 +# かなと タイル番号の 表 (日本語版)。text2asm.py と ja_setup.py が 使う。
 +import unicodedata
 +BANK_KANA = list('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ゛゜アイウエオカキクケコサシ')
@@ -138,7 +139,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +assert len(BANK_KANA) == 64 and len(LOW_KANA) == 28
 +TILE = {c: 0x80 + i for i, c in enumerate(BANK_KANA)}
 +TILE.update({c: 0x1e + i for i, c in enumerate(LOW_KANA)})
-+ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ャ': 'ゃ', 'ュ': 'ゅ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '。': '.', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
++TILE['ュ'] = 0x40   # 窓の 中と 地図の 画面だけ: font_upper_ja の '`' の 場所
++ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ャ': 'ゃ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '。': '.', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
 +         'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ', 'ヴ': 'ウ゛'}
 +def norm(ch):
 +    """1 文字を、ゲームで 出せる 文字の ならびに 直す (だく点は 1 文字ぶん 使う)。"""
@@ -1365,7 +1367,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text0.txt ja/source/ja/text0.txt
 --- original/ja/text0.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text0.txt	2026-12-11 13:01:42.464823775 +0900
++++ ja/source/ja/text0.txt	2026-12-11 16:50:28.264868582 +0900
 @@ -0,0 +1,924 @@
 +@TownHouse1Nora
 +いもうとが また
@@ -1765,7 +1767,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@FactoryVaultAlex2_Part1
 +ん, ラベルが ある.
 +えーと..
-+`にんげん かいぞう タンク
++'にんげん かいぞう タンク
 + せいぞう No. 94209382'#
 +
 +@FactoryVaultAlex2_Part2
@@ -4019,8 +4021,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/chr.asm	2026-12-11 13:34:28.796282281 +0900
-@@ -526,6 +526,49 @@
++++ ja/source/src/chr.asm	2026-12-11 16:50:22.342635410 +0900
+@@ -526,6 +526,63 @@
  
  ;;;=========================================================================;;;
  
@@ -4033,6 +4035,20 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +    CHR1_BANK $00
 +    chr_inc "pause_ja"
 +    chr_inc "font_lower_ja", kTileIdBgFontLowerFirst
++    END_CHR_BANK
++.ENDPROC
++
++;;;=========================================================================;;;
++
++.SEGMENT "CHR_BgFontUpperJa"
++
++;;; (Japanese version) A copy of Ppu_ChrBgFontUpper with the katakana small
++;;; "yu" in place of '`' ($40).  Mapped inside the window (Int_WindowInteriorIrq)
++;;; and on the pause screen, so '`' stays everywhere else.
++.EXPORT Ppu_ChrBgFontUpperJa
++.PROC Ppu_ChrBgFontUpperJa
++    CHR1_BANK $40
++    chr_inc "font_upper_ja",    kTileIdBgFontUpperFirst
 +    END_CHR_BANK
 +.ENDPROC
 +
@@ -4070,7 +4086,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .SEGMENT "CHR_BgGarden"
  
  .EXPORT Ppu_ChrBgGarden
-@@ -1158,7 +1201,8 @@
+@@ -1158,7 +1215,8 @@
      chr_res $08
      chr_inc "font_percent",   kTileIdBgFontPercent
      chr_inc "font_copyright", kTileIdBgFontCopyrightFirst
@@ -4080,7 +4096,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      END_CHR_BANK
  .ENDPROC
  
-@@ -1538,7 +1582,7 @@
+@@ -1538,7 +1596,7 @@
  .EXPORT Ppu_ChrObjPause
  .PROC Ppu_ChrObjPause
      CHR2_BANK $80
@@ -4184,7 +4200,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      ldy #0
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/fake.asm	2026-12-11 16:17:06.183724882 +0900
++++ ja/source/src/fake.asm	2026-12-11 16:50:28.267903869 +0900
 @@ -368,10 +368,10 @@
  :   .byte "2:       ", kTileIdBgWindowVert, '0' + 10, ":       "
      .assert * - :- = kFakeConsoleMessageCols, error
@@ -4277,20 +4293,21 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      .assert * - :- = kFakeConsoleMessageCols, error
  _IsThisEthical3_u8_arr19:
 -:   .byte " `Is this ethical?'"
-+:   .byte " `IS THIS ETHICAL?'"
++:   .byte " 'IS THIS ETHICAL?'"  ; (Japanese version) "`" is the katakana yu in the window
      .assert * - :- = kFakeConsoleMessageCols, error
  _IsThisEthical4_u8_arr19:
  :   .byte "IS NOT A VALID     "
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-11 13:34:28.796443314 +0900
-@@ -269,6 +269,9 @@
++++ ja/source/src/linker.cfg	2026-12-11 16:50:22.342845918 +0900
+@@ -269,6 +269,10 @@
    CHR_BgPortrait17:  load=CHR1_17, type=ro;
    # (There's room for 7 more single banks here.)
    CHR_BgFontUpper:   load=CHR1_1F, type=ro;
 +  CHR_BgFontKana:    load=CHR1_18, type=ro;
 +  CHR_BgFontPauseJa: load=CHR1_19, type=ro;
 +  CHR_BgFontLowerJa: load=CHR1_1A, type=ro;
++  CHR_BgFontUpperJa: load=CHR1_1B, type=ro;
    CHR_BgBossCity:    load=CHR1_20, type=ro;
    CHR_BgBuilding:    load=CHR1_21, type=ro;
    CHR_BgCity:        load=CHR1_22, type=ro;
@@ -4492,7 +4509,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/pause.asm ja/source/src/pause.asm
 --- original/src/pause.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/pause.asm	2026-12-11 12:18:23.063090460 +0900
++++ ja/source/src/pause.asm	2026-12-11 16:50:22.343168253 +0900
 @@ -33,6 +33,9 @@
  .INCLUDE "room.inc"
  .INCLUDE "window.inc"
@@ -4503,15 +4520,27 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_0_arr
  .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_1_arr
  .IMPORT DataA_Pause_PaperLocation_eArea_arr
-@@ -133,6 +136,7 @@
-     lda #<.bank(Ppu_ChrBgFontUpper)
+@@ -66,6 +69,7 @@
+ .IMPORT MainA_Pause_RereadPaper
+ .IMPORT Main_Explore_FadeIn
+ .IMPORT Ppu_ChrBgFontUpper
++.IMPORT Ppu_ChrBgFontUpperJa
+ .IMPORT Ppu_ChrBgMinimap
+ .IMPORT Ppu_ChrBgPause
+ .IMPORT Ppu_ChrObjPause
+@@ -130,9 +134,10 @@
+ ;;; Mode for fading in the pause screen after pausing the game in explore mode.
+ ;;; @prereq Rendering is disabled.
+ .PROC MainA_Pause_FadeIn
+-    lda #<.bank(Ppu_ChrBgFontUpper)
++    lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
      sta Zp_Chr04Bank_u8
      main_chr08_bank Ppu_ChrBgPause
 +    main_chr00_bank Ppu_ChrBgFontPauseJa  ; (Japanese version)
      main_chr0c_bank Ppu_ChrBgMinimap
      main_chr18_bank Ppu_ChrObjPause
      jsr FuncA_Pause_InitAndFadeIn
-@@ -159,6 +163,7 @@
+@@ -159,6 +164,7 @@
  ;;; @prereq Rendering is enabled.
  .PROC MainA_Pause_FadeOut
      jsr Func_FadeOutToBlack
@@ -4519,7 +4548,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jsr Func_SetMusicVolumeForCurrentRoom
      jmp Main_Explore_FadeIn
  .ENDPROC
-@@ -229,12 +234,12 @@
+@@ -229,12 +235,12 @@
  
  ;;; The "current area" label that is drawn on the pause screen minimap window.
  .PROC DataA_Pause_CurrentAreaLabel_u8_arr
@@ -4534,7 +4563,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .ENDPROC
  
  ;;; Initializes pause mode, then fades in the screen.
-@@ -855,11 +860,39 @@
+@@ -855,11 +861,39 @@
      pha
      lda #bPpuMask::BgMain | bPpuMask::ObjMain
      sta Hw_PpuMask_wo
@@ -5449,7 +5478,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  00000000000300000000000030000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_kana.ahi	2026-12-11 13:34:38.209835810 +0900
++++ ja/source/src/tiles/font_kana.ahi	2026-12-11 16:50:28.302794177 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6032,7 +6061,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
 --- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 13:34:38.212922929 +0900
++++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 16:50:28.305385608 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -6325,9 +6354,592 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03033030
 +03033030
 +03033030
+diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
+--- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 16:50:28.302143163 +0900
+@@ -0,0 +1,579 @@
++ahi1 f0 p1 i64 w8 h8
++
++0;FF0;54;ECEEEC;FF0;FF0;982220;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
++
++00000000
++00000000
++00000000
++03333000
++00003000
++00003000
++33333300
++00000000
++
++00000000
++00033200
++00033200
++00332000
++00332000
++00000000
++03320000
++00000000
++
++00000000
++03333200
++00000320
++00033200
++00332000
++00000000
++00332000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++03320000
++03320000
++00000000
++
++00000000
++00000000
++03320000
++03320000
++00000000
++03320000
++03320000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++03320000
++00320000
++03200000
++
++00332000
++00032000
++00320000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000320
++00003200
++00032000
++00320000
++03200000
++00000000
++
++00000000
++00000000
++00000000
++03333320
++00000000
++03333320
++00000000
++00000000
++
++00000000
++00000000
++00003200
++03333320
++00032000
++03333320
++00320000
++00000000
++
++00000000
++00000000
++00000320
++00033200
++03320000
++00033200
++00000320
++00000000
++
++00000000
++00000000
++00003320
++03332000
++00003320
++00000000
++03333320
++00000000
++
++00000000
++00000000
++03200000
++00332000
++00003320
++00332000
++03200000
++00000000
++
++00000000
++00000000
++03320000
++00033320
++03320000
++00000000
++03333320
++00000000
++
++00000000
++00000000
++00032000
++00032000
++03333320
++00032000
++00032000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++03333320
++00000000
++00000000
++00000000
++
++00000000
++00333200
++03203320
++03232320
++03232320
++03320320
++00333200
++00000000
++
++00000000
++00032000
++00332000
++00032000
++00032000
++00032000
++00333200
++00000000
++
++00000000
++00333200
++03200320
++00003200
++00032000
++00320000
++03333320
++00000000
++
++00000000
++03333320
++00000320
++00033200
++00000320
++03200320
++00333200
++00000000
++
++00000000
++00033200
++00323200
++03203200
++03333320
++00003200
++00003200
++00000000
++
++00000000
++03333320
++03200000
++03333200
++00000320
++00000320
++03333200
++00000000
++
++00000000
++00333200
++03200000
++03333200
++03200320
++03200320
++00333200
++00000000
++
++00000000
++03333320
++00000320
++00003200
++00032000
++00032000
++00032000
++00000000
++
++00000000
++00333200
++03200320
++00333200
++03200320
++03200320
++00333200
++00000000
++
++00000000
++00333200
++03200320
++03200320
++00333320
++00000320
++00333200
++00000000
++
++00000000
++00300300
++03303030
++00303030
++00303030
++00303030
++00300300
++00000000
++
++00000000
++00300300
++03303300
++00300300
++00300300
++00300300
++00300300
++00000000
++
++00000000
++00300300
++03303030
++00300030
++00300300
++00303000
++00303330
++00000000
++
++00000000
++00303330
++03300030
++00300300
++00300030
++00303030
++00300300
++00000000
++
++00000000
++00303030
++03303030
++00303030
++00303330
++00300030
++00300030
++00000000
++
++00000000
++00303330
++03303000
++00303300
++00300030
++00300030
++00303300
++00000000
++
++00000000
++00032000
++00032000
++00323200
++00333200
++03200320
++03200320
++00000000
++
++00000000
++03333200
++03200320
++03333200
++03200320
++03200320
++03333200
++00000000
++
++00000000
++00333200
++03200320
++03200000
++03200000
++03200320
++00333200
++00000000
++
++00000000
++03332000
++03203200
++03200320
++03200320
++03203200
++03332000
++00000000
++
++00000000
++03333320
++03200000
++03333200
++03200000
++03200000
++03333320
++00000000
++
++00000000
++03333320
++03200000
++03333200
++03200000
++03200000
++03200000
++00000000
++
++00000000
++00333320
++03200000
++03203320
++03200320
++03200320
++00333200
++00000000
++
++00000000
++03200320
++03200320
++03333320
++03200320
++03200320
++03200320
++00000000
++
++00000000
++00333200
++00032000
++00032000
++00032000
++00032000
++00333200
++00000000
++
++00000000
++00033320
++00003200
++00003200
++00003200
++03203200
++00332000
++00000000
++
++00000000
++03200320
++03203200
++03232000
++03332000
++03203200
++03200320
++00000000
++
++00000000
++03200000
++03200000
++03200000
++03200000
++03200000
++03333320
++00000000
++
++00000000
++03200320
++03323320
++03232320
++03200320
++03200320
++03200320
++00000000
++
++00000000
++03200320
++03320320
++03232320
++03203320
++03200320
++03200320
++00000000
++
++00000000
++00333200
++03200320
++03200320
++03200320
++03200320
++00333200
++00000000
++
++00000000
++03333200
++03200320
++03200320
++03333200
++03200000
++03200000
++00000000
++
++00000000
++00333200
++03200320
++03200320
++03200320
++03203200
++00332320
++00000000
++
++00000000
++03333200
++03200320
++03200320
++03333200
++03203200
++03200320
++00000000
++
++00000000
++00333320
++03200000
++00333200
++00000320
++00000320
++03333200
++00000000
++
++00000000
++03333320
++00032000
++00032000
++00032000
++00032000
++00032000
++00000000
++
++00000000
++03200320
++03200320
++03200320
++03200320
++03200320
++00333200
++00000000
++
++00000000
++03200320
++03200320
++00323200
++00323200
++00032000
++00032000
++00000000
++
++00000000
++03200320
++03200320
++03200320
++03232320
++03323320
++03200320
++00000000
++
++00000000
++03200320
++00323200
++00032000
++00032000
++00323200
++03200320
++00000000
++
++00000000
++03200320
++00323200
++00032000
++00032000
++00032000
++00032000
++00000000
++
++00000000
++03333320
++00003200
++00032000
++00320000
++03200000
++03333320
++00000000
++
++00000000
++00000000
++00332000
++00332000
++00000000
++00332000
++00332000
++00000000
++
++00000000
++00000000
++00000000
++66666666
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00033000
++00333300
++03333330
++00033000
++00033000
++00033000
++00000000
++
++00000000
++00003000
++00003300
++03333330
++03333330
++00003300
++00003000
++00000000
++
++00000000
++00033000
++00033000
++00033000
++03333330
++00333300
++00033000
++00000000
++
++00000000
++00030000
++00330000
++03333330
++03333330
++00330000
++00030000
++00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 13:34:38.219066504 +0900
++++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 16:50:28.311384521 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -6622,7 +7234,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 13:34:38.215707989 +0900
++++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 16:50:28.307742101 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +
@@ -6773,7 +7385,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 13:34:38.218714151 +0900
++++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 16:50:28.310957662 +0900
 @@ -0,0 +1,84 @@
 +ahi1 f0 p1 i9 w8 h8
 +
@@ -6861,7 +7473,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 13:34:38.218494012 +0900
++++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 16:50:28.310768380 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +
@@ -7058,17 +7670,19 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .ENDPROC
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/window.asm ja/source/src/window.asm
 --- original/src/window.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/window.asm	2026-12-11 13:34:38.177872411 +0900
-@@ -24,6 +24,8 @@
++++ ja/source/src/window.asm	2026-12-11 16:50:22.343002460 +0900
+@@ -24,7 +24,10 @@
  .INCLUDE "ppu.inc"
  .INCLUDE "window.inc"
  
 +.IMPORT Ppu_ChrBgFontKana
 +.IMPORT Ppu_ChrBgFontLowerJa
  .IMPORT Ppu_ChrBgFontUpper
++.IMPORT Ppu_ChrBgFontUpperJa
  .IMPORT Ram_PpuTransfer_arr
  .IMPORTZP Zp_Active_sIrq
-@@ -384,10 +386,28 @@
+ .IMPORTZP Zp_Buffered_sIrq
+@@ -384,10 +387,28 @@
      ;; Set the CHR04 bank (which is normally used for animated terrain) to
      ;; instead hold font tiles that are only needed within the window.  That
      ;; bank setting will be restored for the next frame during VBlank.
@@ -7078,7 +7692,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +    ;; NMI handler restores them from Zp_Chr08Bank_u8 and Zp_Chr00Bank_u8.
 +    lda #kSelectChr04
 +    sta Hw_Mmc3BankSelect_wo
-+    lda #<.bank(Ppu_ChrBgFontUpper)
++    lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
 +    sta Hw_Mmc3BankData_wo
 +    lda #kSelectChr08
 +    sta Hw_Mmc3BankSelect_wo

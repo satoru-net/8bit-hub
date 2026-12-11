@@ -27,6 +27,7 @@
 .IMPORT Ppu_ChrBgFontKana
 .IMPORT Ppu_ChrBgFontLowerJa
 .IMPORT Ppu_ChrBgFontUpper
+.IMPORT Ppu_ChrBgFontUpperJa
 .IMPORT Ram_PpuTransfer_arr
 .IMPORTZP Zp_Active_sIrq
 .IMPORTZP Zp_Buffered_sIrq
@@ -391,7 +392,7 @@ _Disable:
     ;; NMI handler restores them from Zp_Chr08Bank_u8 and Zp_Chr00Bank_u8.
     lda #kSelectChr04
     sta Hw_Mmc3BankSelect_wo
-    lda #<.bank(Ppu_ChrBgFontUpper)
+    lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
     sta Hw_Mmc3BankData_wo
     lda #kSelectChr08
     sta Hw_Mmc3BankSelect_wo

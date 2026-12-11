@@ -451,7 +451,7 @@ _IsThisEthical2_u8_arr19:
 :   .byte "SYNTAX ERROR:      "
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical3_u8_arr19:
-:   .byte " `IS THIS ETHICAL?'"
+:   .byte " 'IS THIS ETHICAL?'"  ; (Japanese version) "`" is the katakana yu in the window
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical4_u8_arr19:
 :   .byte "IS NOT A VALID     "
