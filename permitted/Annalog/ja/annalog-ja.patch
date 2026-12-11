@@ -4144,13 +4144,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      ldy #0
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/fake.asm	2026-12-11 16:15:35.356923294 +0900
++++ ja/source/src/fake.asm	2026-12-11 16:17:22.287981735 +0900
 @@ -368,10 +368,10 @@
  :   .byte "2:       ", kTileIdBgWindowVert, '0' + 10, ":       "
      .assert * - :- = kFakeConsoleMessageCols, error
  _CoreDump3_u8_arr19:
 -:   .byte "3: FATAL ", kTileIdBgWindowVert, '0' + 11, ": CORE  "
-+:   .byte "3: ", $90, $a1, $81, $92, $86, $94, kTileIdBgWindowVert, '0' + 11, ": CORE  "  ; (Japanese version) "FATAL"
++:   .byte "3: ", $90, $a1, $81, $92, $86, " ", kTileIdBgWindowVert, '0' + 11, ": CORE  "  ; (Japanese version) "FATAL"
      .assert * - :- = kFakeConsoleMessageCols, error
  _CoreDump4_u8_arr19:
 -:   .byte "4: ERROR ", kTileIdBgWindowVert, '0' + 12, ": DUMP  "

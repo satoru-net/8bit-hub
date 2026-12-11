@@ -368,7 +368,7 @@ _CoreDump2_u8_arr19:
 :   .byte "2:       ", kTileIdBgWindowVert, '0' + 10, ":       "
     .assert * - :- = kFakeConsoleMessageCols, error
 _CoreDump3_u8_arr19:
-:   .byte "3: ", $90, $a1, $81, $92, $86, $94, kTileIdBgWindowVert, '0' + 11, ": CORE  "  ; (Japanese version) "FATAL"
+:   .byte "3: ", $90, $a1, $81, $92, $86, " ", kTileIdBgWindowVert, '0' + 11, ": CORE  "  ; (Japanese version) "FATAL"
     .assert * - :- = kFakeConsoleMessageCols, error
 _CoreDump4_u8_arr19:
 :   .byte "4: ", $b7, $33, "-   ", kTileIdBgWindowVert, '0' + 12, ": DUMP  "  ; (Japanese version) "ERROR"
