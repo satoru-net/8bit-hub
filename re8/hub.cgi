@@ -432,15 +432,17 @@ def og_card(shot, title, sub='', desc='', ai='', ja=False):
         return out + [cur] if cur.strip() else out
     x, mw, y = 684, 480, 62
     title = re.sub(r'\s*(日本語版|Japanese ver\.)$', '', title or '')
-    main, _, rest = title.partition(' ― ')   # 「アナログ ― 地下の…」は 2 段に (― は 字形が ない ことが ある)
+    main, _, rest = title.partition(' ― ')
+    if not rest and ' 〜' in title: main, _, rest = title.partition(' 〜'); rest = '〜' + rest   # 「グルニオ2 〜地下室大冒険〜」も 2 段に   # 「アナログ ― 地下の…」は 2 段に (― は 字形が ない ことが ある)
     for ln in wrap(main, F(52), mw)[:3]: d.text((x, y), ln, font=F(52), fill=INK); y += 66
     for ln in wrap(rest, F(32), mw)[:2]: d.text((x, y), ln, font=F(32), fill=INK); y += 44
     d.rounded_rectangle((x, y + 8, x + 56, y + 14), radius=3, fill=ACC); y += 36
     sx = x
     for tx, bg, fg in ((('AI', '#3b5fc0', '#ffffff'),) if ai else ()) + ((('日本語版', '#ffd23f', '#1b1a18'),) if ja else ()):
         tw = d.textlength(tx, font=F(22)); d.rounded_rectangle((sx, y + 1, sx + tw + 20, y + 33), radius=6, fill=bg); d.text((sx + 10, y + 3), tx, font=F(22), fill=fg); sx += tw + 32
-    for ln in wrap(sub, F(28), mw - (sx - x))[:1]: d.text((sx, y), ln, font=F(28), fill=INK2)
-    y += 54 if sub or ai else 0
+    sl = wrap(sub, F(28), mw - (sx - x))[:2]
+    for i, ln in enumerate(sl): d.text((sx, y + i * 38), ln, font=F(28), fill=INK2)
+    y += (54 + 38 * (len(sl) - 1)) if sl else (54 if ai else 0)
     for ln in wrap(desc, F(28), mw)[:6]: d.text((x, y), ln, font=F(28), fill='#cfccc5'); y += 42
     # 下: ロゴの しるし (左上の マークと 同じ 形) と サイト名
     u, lx, ly = 6, x, 548
