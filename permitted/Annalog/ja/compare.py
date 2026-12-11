@@ -134,7 +134,7 @@ for en, ja in gl:
     if (en.lower(), ja) in seen: continue
     seen.add((en.lower(), ja)); glr.append((en, ja))
 sections.append(('names', 'Names and terms', 'How names and recurring words are translated (from the translation glossary, ja/GLOSSARY.md).',
-                 ('English', 'Japanese', 'Reading'), [row([('en', esc(en)), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]) for en, ja in glr]))
+                 ('English', 'Japanese'), [row([('en', esc(en)), ('ja', ja_cell(ja))]) for en, ja in glr]))
 
 # 2. 場所の 名前 (ソースの 中の 訳)
 def src_rows(fname, ctx):
@@ -148,8 +148,8 @@ def src_rows(fname, ctx):
         rows.append((m.group(1).strip(), decode(args, ctx).strip()))
     return rows
 areas = src_rows('area.asm', 'pause')
-sections.append(('places', 'Area names', 'Shown on the pause screen map.', ('English', 'Japanese', 'Reading'),
-                 [row([('en', esc(en.title())), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]) for en, ja in areas]))
+sections.append(('places', 'Area names', 'Shown on the pause screen map.', ('English', 'Japanese'),
+                 [row([('en', esc(en.title())), ('ja', ja_cell(ja))]) for en, ja in areas]))
 
 # 3. アップグレード (アイテム)
 ups = [n for n in ORDER if n.startswith('Upgrade')]
@@ -158,9 +158,9 @@ def dlg_rows(names):
     for n in names:
         en, q = show_lines(EN[n]); ja, _ = show_lines(JA[n])
         yn = '<span class="yn">Yes / No</span>' if q else ''
-        out.append(row([('id', esc(n)), ('en', pre(en) + yn), ('ja', ja_cell(ja) + yn), ('ro', ro_cell(ja))]))
+        out.append(row([('id', esc(n)), ('en', pre(en) + yn), ('ja', ja_cell(ja) + yn)]))
     return out
-sections.append(('upgrades', 'Upgrades (items)', 'The text shown when Anna collects an upgrade.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(ups)))
+sections.append(('upgrades', 'Upgrades (items)', 'The text shown when Anna collects an upgrade.', ('ID', 'English', 'Japanese'), dlg_rows(ups)))
 
 # 4. 題名・メニュー・画面
 menu = []
@@ -181,10 +181,10 @@ for en, ja in src_rows('menus/erase.asm', 'window'): menu.append(('Erase program
 for en, ja in src_rows('menus/debug.asm', 'window'): menu.append(('Debug menu', en.strip(), ja))
 mrows, last = [], None
 for grp, en, ja in menu:
-    if grp != last: mrows.append(f'<tr class="g"><th colspan="3">{esc(grp)}</th></tr>'); last = grp
-    mrows.append(row([('en', pre(en)), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]))
-sections.append(('menus', 'Title, menus and screens', 'Text that is written in the assembly source instead of the text files. Instruction names in the program listing itself stay in English capitals.',
-                 ('English', 'Japanese', 'Reading'), mrows))
+    if grp != last: mrows.append(f'<tr class="g"><th colspan="2">{esc(grp)}</th></tr>'); last = grp
+    mrows.append(row([('en', pre(en)), ('ja', ja_cell(ja))]))
+sections.append(('menus', 'Title, menus and screens', 'Text that is written in the assembly source instead of the text files.',
+                 ('English', 'Japanese'), mrows))
 
 # 5. 会話 (場所ごと)
 AREA = [('Town', 'Bartik Town'), ('Prison', 'Prison Caves'), ('Mermaid', 'Mermaid Vale'), ('Garden', 'Vine Garden'), ('Temple', 'Lost Temple'),
@@ -194,9 +194,9 @@ used = set(ups)
 for pre_, title in AREA:
     names = [n for n in ORDER if n.startswith(pre_) and n not in used]
     used.update(names)
-    if names: sections.append(('d-' + pre_.lower(), title, f'{len(names)} messages.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(names)))
+    if names: sections.append(('d-' + pre_.lower(), title, f'{len(names)} messages.', ('ID', 'English', 'Japanese'), dlg_rows(names)))
 rest = [n for n in ORDER if n not in used]
-if rest: sections.append(('d-other', 'Other messages', f'{len(rest)} messages.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(rest)))
+if rest: sections.append(('d-other', 'Other messages', f'{len(rest)} messages.', ('ID', 'English', 'Japanese'), dlg_rows(rest)))
 
 # 6. 英語の まま (大文字に した) もの
 kept = []
@@ -271,8 +271,8 @@ footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--
 <p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation, made with the original author's permission
 (<a href="https://8bit-hub.satoru.net/run/annalog_ja">play it</a>, <a href="https://git.satoru.net/8bit-hub/source/tree/permitted/Annalog/">source</a>).
 All {n_dlg} messages from the text files, plus names, places, upgrades and menus.</p>
-<p class="lead">The translation uses only kana (no kanji), with spaces between phrases. The <b>Reading</b> column is a rough romaji
-reading generated automatically from the kana, so you can hear how it sounds. Line breaks are the same as on screen.</p>
+<p class="lead">The translation uses only kana (no kanji), with spaces between phrases.
+Line breaks are the same as on screen.</p>
 </header>
 <nav><div class="in"><select id="toc" aria-label="Jump to section">{toc}</select><input id="q" type="search" placeholder="Search English, Japanese or ID…" aria-label="Search"></div></nav>
 <main>{body}</main>
