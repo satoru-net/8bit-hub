@@ -1,12 +1,12 @@
-name: "日本語版: グルニオのニンジンキャッチ / Gruniożerca"
-description: "「グルニオのニンジンキャッチ」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Gruniożerca"
+name: "日本語版: グルニオ 〜ニンジンキャッチ〜 / Gruniożerca"
+description: "「グルニオ 〜ニンジンキャッチ〜」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Gruniożerca"
 title: "[gruniozerca_ja] "
 labels: ["日本語版"]
 body:
   - type: markdown
     attributes:
       value: |
-        **グルニオのニンジンキャッチ 日本語版** (Gruniożerca) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/gruniozerca_ja
+        **グルニオ 〜ニンジンキャッチ〜 日本語版** (Gruniożerca) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/gruniozerca_ja
         8BIT-HUB の 非公式の 日本語版に ついての 報告を 受けつけます。元の ゲーム そのものの ことは、元の 作者へ お願いします。
         Reports about the unofficial Japanese version on 8BIT-HUB. For the original game, please contact its author.
   - type: dropdown
