@@ -157,7 +157,7 @@ def do_post(a, kind):
     cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,created,updated,iphash,ai,listed,project,kth,pubat) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?)',
                       (u['uid'] if bound else 0, title, about, genre, code, rom, nb, lic, now, now, H.iphash(), ai, listed, proj, u['th'], now if listed == 1 else 0))
     con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
-    sl = H.set_slug(con, cur.lastrowid); H.save_thumb(sl, png); con.commit()
+    sl = H.set_slug(con, cur.lastrowid); H.save_thumb(sl, png, {'title': title, 'about': about, 'genre': genre, 'by': (u['display'] or u['name']) if bound and u['name'] else ai, 'ai': ai}); con.commit()
     k = str(a.get('api_key') or '')
     rule = (f' It is anonymous: anonymous public games are removed after {H.ANON_DAYS} days unless they get {H.ANON_KEEP_FAVS}+ stars or {H.ANON_KEEP_PLAYS}+ plays. '
             'Give the user claim_url: if they log in there, the games become theirs and are kept.') if not bound else ''

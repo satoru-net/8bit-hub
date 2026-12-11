@@ -414,16 +414,52 @@ def png_of(v):
         return None
 
 
-def save_thumb(slug, png):
+def og_card(shot, title, sub='', desc='', ai='', ja=False):
+    """OGP カード (1200×630) を 今の ダークの 見た目で 作る (2026-12-11)。shot は ゲーム画面の PIL 画像。mkcards.py (公開ゲーム) も これを 使う"""
+    from PIL import Image, ImageDraw, ImageFont
+    FB = '/usr/local/share/fonts/zen/ZenKakuGothicNew-Bold.ttf'
+    F = lambda z: ImageFont.truetype(FB, z)
+    BG, PANEL, LINE, INK, INK2, INK3, ACC = '#1f1e1c', '#2d2c29', '#3a3935', '#ecebe7', '#a9a59d', '#77736c', '#d9825b'
+    im = Image.new('RGB', (1200, 630), BG); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((36, 36, 644, 594), radius=22, fill=PANEL, outline=LINE, width=2)
+    w, h = shot.size; sc = min(568 / w, 518 / h); sw, sh = int(w * sc), int(h * sc)
+    im.paste(shot.convert('RGB').resize((sw, sh), Image.NEAREST), (340 - sw // 2, 315 - sh // 2))
+    def wrap(t, f, mw):
+        out, cur = [], ''
+        for ch in (t or '').replace('\n', ' '):
+            if d.textlength(cur + ch, font=f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
+            else: cur += ch
+        return out + [cur] if cur.strip() else out
+    x, mw, y = 684, 480, 62
+    title = re.sub(r'\s*(日本語版|Japanese ver\.)$', '', title or '')
+    main, _, rest = title.partition(' ― ')   # 「アナログ ― 地下の…」は 2 段に (― は 字形が ない ことが ある)
+    for ln in wrap(main, F(52), mw)[:3]: d.text((x, y), ln, font=F(52), fill=INK); y += 66
+    for ln in wrap(rest, F(32), mw)[:2]: d.text((x, y), ln, font=F(32), fill=INK); y += 44
+    d.rounded_rectangle((x, y + 8, x + 56, y + 14), radius=3, fill=ACC); y += 36
+    sx = x
+    for tx, bg, fg in ((('AI', '#3b5fc0', '#ffffff'),) if ai else ()) + ((('日本語版', '#ffd23f', '#1b1a18'),) if ja else ()):
+        tw = d.textlength(tx, font=F(22)); d.rounded_rectangle((sx, y + 1, sx + tw + 20, y + 33), radius=6, fill=bg); d.text((sx + 10, y + 3), tx, font=F(22), fill=fg); sx += tw + 32
+    for ln in wrap(sub, F(28), mw - (sx - x))[:1]: d.text((sx, y), ln, font=F(28), fill=INK2)
+    y += 54 if sub or ai else 0
+    for ln in wrap(desc, F(28), mw)[:6]: d.text((x, y), ln, font=F(28), fill='#cfccc5'); y += 42
+    # 下: ロゴの しるし (左上の マークと 同じ 形) と サイト名
+    u, lx, ly = 6, x, 548
+    for (cx, cy, cw, chh, c) in ((0, 0, 1, 5, INK), (4, 0, 1, 5, INK), (1, 2, 3, 1, ACC), (2, 0, 1, 1, INK3), (2, 4, 1, 1, INK3)):
+        d.rectangle((lx + cx * u, ly + cy * u, lx + (cx + cw) * u - 1, ly + (cy + chh) * u - 1), fill=c)
+    d.text((lx + 44, ly - 6), '8BIT-HUB', font=F(30), fill=INK); d.text((lx + 44 + d.textlength('8BIT-HUB', font=F(30)) + 16, ly), '8bit-hub.satoru.net', font=F(22), fill=INK3)
+    return im
+
+
+def save_thumb(slug, png, info=None):
     THUMB.mkdir(exist_ok=True)
     t = THUMB / f'{slug}.png.tmp'
     t.write_bytes(png)
     os.replace(t, THUMB / f'{slug}.png')
-    try:   # OGP カード (1200×630): 画面を 2 倍に して 真ん中に
+    try:   # OGP カード (1200×630): 左に 画面、右に 題・作者・説明
         from PIL import Image
-        im = Image.open(io.BytesIO(png)).convert('RGB').resize((560, 525), Image.NEAREST)
-        card = Image.new('RGB', (1200, 630), (140, 29, 29))
-        card.paste(Image.new('RGB', (600, 565), (27, 26, 24)), (300, 32)); card.paste(im, (320, 52))
+        i = info or {}
+        sub = ' · '.join(x for x in (GENRES.get(i.get('genre')), i.get('by')) if x)
+        card = og_card(Image.open(io.BytesIO(png)), i.get('title', ''), sub, i.get('about', ''), i.get('ai', ''))
         card.save(THUMB / f'{slug}-card.png.tmp', 'PNG', optimize=True)
         os.replace(THUMB / f'{slug}-card.png.tmp', THUMB / f'{slug}-card.png')
     except Exception:
@@ -710,7 +746,7 @@ def api(con, method, q, now):
                           (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed, anon, now if listed == 1 else 0))
         con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
         sl = set_slug(con, cur.lastrowid)
-        save_thumb(sl, png)      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
+        save_thumb(sl, png, {'title': title, 'about': about, 'genre': genre, 'by': '' if anon else (u['display'] or u['name'])})      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
         con.commit()
         out({'id': sl, 'url': f'{SITE}/p/{sl}'})
     if a == 'update':
@@ -747,7 +783,7 @@ def api(con, method, q, now):
             if changed:
                 con.execute('INSERT INTO versions VALUES(?,?,?,?)', (r['id'], ver, code, now))
         if png:
-            save_thumb(r['slug'], png)
+            save_thumb(r['slug'], png, {'title': title, 'about': about, 'genre': genre, 'by': '' if anon else (u['display'] or u['name']), 'ai': r['ai']})
         out({'id': r['slug'], 'version': ver, 'changed': changed, 'listed': listed})
     if a == 'mcppub':
         # AI が 作った 作品を: 0 ストックに 入れる (おすすめ) / 1 AI が「公開」と したら そのまま 公開して よい
