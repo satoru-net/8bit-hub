@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '985271';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '986054';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1054,7 +1054,10 @@ function manMini(box, b) { const c = box.querySelector('.mcover'); if (!c) retur
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
 document.querySelectorAll('#games > button').forEach(colorCart);
 let curGenre = 'all';
-const countTabs = () => { const all = [...document.querySelectorAll('#games > button'), ...document.querySelectorAll('#ugames button')]; $('gcount').textContent = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : g === 'mod' ? 'mod' in x.dataset : g === 'fav' ? 'fav' in x.dataset : g === 'hist' ? 'hist' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; }); };
+const countTabs = () => { const all = [...document.querySelectorAll('#games > button'), ...document.querySelectorAll('#ugames button')]; $('gcount').textContent = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : g === 'mod' ? 'mod' in x.dataset : g === 'fav' ? 'fav' in x.dataset : g === 'hist' ? 'hist' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; });
+  // ジャンルは 本数の 多い 順 (ぜんぶ は 先頭、タグ (サンプル・日本語版 など) は うしろ。2026-12-11)
+  { const gt = $('gtabs'), bs = [...gt.querySelectorAll(':scope > button')], key = b => b.dataset.g === 'all' ? -1e9 : b.classList.contains('tag') ? 1e9 + bs.indexOf(b) : -(+b.querySelector('small').textContent || 0) * 100 + (+b.dataset.g || 0);
+    const sorted = [...bs].sort((a, b) => key(a) - key(b)); if (sorted.some((b, i) => b !== bs[i])) gt.append(...sorted); } };
 // 日本語版の タブは ジャンルに かかわらず、この サイトで 訳した もの (data-ja) を まとめて 出す
 // 英語版と 日本語版の 両方が ある ゲームは、日本語の ページでは 日本語版だけ、英語の ページでは 元の 版だけ 一覧に 出す
 const dupHidden = x => { if (!x.dataset.rom) return false; const id = gameId(x.dataset.rom), ja = /_ja$/.test(id), other = ja ? id.replace(/_ja$/, '') : id + '_ja';
