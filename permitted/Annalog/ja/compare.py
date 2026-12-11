@@ -251,10 +251,11 @@ try:
     co = chr_of(os.path.join(TOP, 'original', 'annalog.nes')); cj = chr_of(os.path.join(HERE, 'annalog_ja.nes'))
     trows = []
     for b in range(len(cj) // 1024):
+        if co[b * 1024:(b + 1) * 1024] == cj[b * 1024:(b + 1) * 1024]: continue
         mark = [co[b * 1024 + t * 16:b * 1024 + t * 16 + 16] != cj[b * 1024 + t * 16:b * 1024 + t * 16 + 16] for t in range(64)]
-        note = (esc(CHR_NOTE.get(b, '')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>') if any(mark) else '<span class="same">same</span>'
+        note = esc(CHR_NOTE.get(b, '')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>'
         trows.append(row([('id', f'CHR bank {b} (1 KB)<br>' + note), ('en', bank_png(co, b)), ('ja', bank_png(cj, b, mark))]))
-    sections.append(('tiles', 'Tiles (CHR)', f'The whole CHR ROM ({len(cj) // 1024} banks of 1 KB), original and Japanese version side by side. Tiles that changed have a red frame. Colors are only for viewing. Search for "changed" to show only the changed banks.',
+    sections.append(('tiles', 'Tiles (CHR)', 'Every 1 KB CHR bank that differs from the original. Tiles that changed have a red frame. Colors are only for viewing.',
                      ('Bank', 'Original', 'Japanese version'), trows))
 except FileNotFoundError:
     pass
@@ -300,7 +301,6 @@ td.id {{ font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--d
 td.ja .t {{ font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; }}
 .t.r {{ color: #4d473d; font-size: 13px; }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
-.same {{ color: var(--dim); font-size: 12px; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
 table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
