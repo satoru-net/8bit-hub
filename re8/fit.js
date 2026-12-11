@@ -184,10 +184,10 @@
   }
   // ≡ は 全画面ボタンの すぐ 右に 置く
   { const fb = document.getElementById('full'); if (fb && fb.parentNode === bar) fb.insertAdjacentElement('afterend', menub); else bar.insertBefore(menub, document.getElementById('st')); }
-  // セーブと ロードは メニューの 一番 上に 置く (2026-12-11)。下の 項目とは 線で 分ける
+  // ロードと セーブは メニューの 一番 上に 置く (ロード → セーブ の 順、2026-12-11)。下の 項目とは 線で 分ける
   const mhead = mk('div', 'smh', 'つづき'); mhead.className = 'mh mh0'; mhead.hidden = false;
-  if (own) menu.append(mhead, svb, ldb, qsb);
-  else { const sep = mk('div', 'smsep'); sep.style.cssText = 'border-top:1px solid #5a554b;margin:4px 0'; sep.setAttribute('aria-hidden', 'true'); menu.prepend(mhead, svb, ldb, qsb, sep); }
+  if (own) menu.append(mhead, ldb, svb, qsb);
+  else { const sep = mk('div', 'smsep'); sep.style.cssText = 'border-top:1px solid #5a554b;margin:4px 0'; sep.setAttribute('aria-hidden', 'true'); menu.prepend(mhead, ldb, svb, qsb, sep); }
   const menuShow = on => {
     menu.hidden = !on; menub.setAttribute('aria-expanded', on);
     if (on && own) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; }
@@ -203,7 +203,7 @@
   const css = document.createElement('style');
   css.textContent = '#slotback { position: fixed; inset: 0; z-index: 2147483000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; } #slotback[hidden] { display: none; }' +
     '#slots { width: min(320px, 100%); background: #2b2924; border: 1px solid #ffd23f; border-radius: 12px; padding: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.7); font-size: 14px; display: flex; flex-direction: column; gap: 6px; box-sizing: border-box; }' +
-    '#slots .pic { width: 64px; height: 60px; flex: none; border-radius: 4px; background: #000; object-fit: contain; image-rendering: pixelated; border: 1px solid #5a554b; box-sizing: border-box; } #slots button { padding: 6px 12px 6px 6px !important; } #resume img { width: 48px; height: 45px; border-radius: 4px; background: #000; object-fit: contain; image-rendering: pixelated; } #resume img[hidden] { display: none; }' +
+    '#slots .pic { width: 64px; height: 60px; flex: none; border-radius: 4px; background: #000; object-fit: contain; image-rendering: pixelated; border: 1px solid #5a554b; box-sizing: border-box; } #slots span.pic { background: none; border-color: transparent; } #slots button { padding: 6px 12px 6px 6px !important; } #resume img { width: 48px; height: 45px; border-radius: 4px; background: #000; object-fit: contain; image-rendering: pixelated; } #resume img[hidden] { display: none; }' +
     '#slots .none { color: #cfc8b8; font-size: 13px; line-height: 1.6; } #slots b { color: #ffd23f; margin-bottom: 2px; } #slots button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 12px; font-weight: 700; } #slots button small { color: #cfc8b8; font-weight: 400; margin-left: auto; } #slots button:disabled { opacity: .45; } #slots #slotx { justify-content: center; font-weight: 400; margin-top: 4px; }' +
     '#smsg { position: fixed; left: 50%; top: 14px; transform: translateX(-50%); z-index: 2147483001; background: #2b2924; color: #f1ecdf; border: 1px solid #ffd23f; border-radius: 999px; padding: 8px 16px; font-size: 13px; box-shadow: 0 6px 18px rgba(0,0,0,.6); white-space: nowrap; pointer-events: none; }' +
     '#resume { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); z-index: 2147482999; width: min(360px, calc(100vw - 16px)); box-sizing: border-box; background: #2b2924; color: #f1ecdf; border: 1px solid #ffd23f; border-radius: 12px; padding: 8px 10px; font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.7); }' +
