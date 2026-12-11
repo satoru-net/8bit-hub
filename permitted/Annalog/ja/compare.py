@@ -5,6 +5,7 @@
 # 読み方の ローマ字は この スクリプトが かなから 機械的に 作る。
 # usage: python3 ja/compare.py [out.html]
 import os, re, sys, html, unicodedata
+sys.dont_write_bytecode = True   # build/ に __pycache__ を 作らない (公開 フォルダが よごれる)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'compare.html')
