@@ -285,7 +285,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=8346dd27">
+<link rel="stylesheet" href="/theme-dk.css?v=e2f8205d">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -633,7 +633,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
-<script src="en.js?v=aec174b1"></script>
+<script src="en.js?v=2d2ef1cb"></script>
 <script src="lang.js?v=0801474e"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=9fe49cf9"></script>
@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '986157';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '986345';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1038,6 +1038,13 @@ function manSnd(open) { try { manAc = manAc || new (window.AudioContext || windo
 } catch (_) {} }
 function manMini(box, b) { const c = box.querySelector('.mcover'); if (!c) return; const K = 're8-man-mini:' + (b && b.dataset.rom ? gameId(b.dataset.rom) : '?'), tt = x => (window.T ? T(x) : x);
   const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mmin'; bt.innerHTML = '<i aria-hidden="true"></i>'; c.appendChild(bt);
+  // × の 下の 拡大ボタン: 説明書を 画面 いっぱいに 出す。もう いちど 押すか Esc で もどす (2026-12-11)
+  const bg = document.createElement('button'); bg.type = 'button'; bg.className = 'mbig'; c.appendChild(bg);
+  const setBig = on => { box.classList.toggle('big', on); document.documentElement.classList.toggle('man-big', on); bg.classList.toggle('p', on);
+    bg.innerHTML = on ? '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4"/></svg>' : '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"/></svg>';
+    bg.title = tt(on ? '元の 大きさに もどす' : '説明書を 大きく する'); bg.setAttribute('aria-label', bg.title); bg.setAttribute('aria-pressed', String(on)); if (on) box.scrollTop = 0; };
+  setBig(false); bg.onclick = () => setBig(!box.classList.contains('big'));
+  if (!window.manBigEsc) { window.manBigEsc = 1; addEventListener('keydown', e => { const h = document.querySelector('#howto.big .mbig'); if (e.key === 'Escape' && h) h.click(); });  addEventListener('pointerdown', e => { const hb = document.querySelector('#howto.big'); if (hb && !hb.contains(e.target)) { e.preventDefault(); hb.querySelector('.mbig').click(); } }, true); }
   const set = m => { box.classList.toggle('mini', m); bt.classList.toggle('p', m); bt.title = tt(m ? '説明書を ひらく' : '説明書を 小さく する'); bt.setAttribute('aria-label', bt.title); bt.setAttribute('aria-expanded', String(!m)); };
   let m = false; try { m = localStorage.getItem(K) === '1'; } catch (_) {} set(m);
   // スライドで ちぢむ・のびる (高さを 動かす)
