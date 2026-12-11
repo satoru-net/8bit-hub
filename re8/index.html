@@ -784,7 +784,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '992025';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '992120';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1720,7 +1720,8 @@ function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.setFull
   $('howto').hidden = true; $('howto').classList.remove('big'); document.documentElement.classList.remove('man-big');
   setHash(''); document.body.classList.add('nogame');
   scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-{ const x = $('gclose'), c = $('cv'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = async () => { if (await ask('ゲームを とじますか?\nいまの とちゅうの ようすは 消えます。', '× とじる')) closeGame(); };   /* たしかめて から とじる */
+{ const x = $('gclose'), c = $('cv'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = async () => { if (!$('tapgo').hidden) return closeGame();   /* まだ タップで スタート する 前なら きかずに とじる */
+    if (await ask('ゲームを とじますか?\nいまの とちゅうの ようすは 消えます。', '× とじる')) closeGame(); };   /* たしかめて から とじる */
   const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; x.style.left = (c.offsetLeft + c.offsetWidth - Math.max(b, 6) / 2 - 20) + 'px'; x.style.top = (c.offsetTop + Math.max(b, 6) / 2 - 6) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
