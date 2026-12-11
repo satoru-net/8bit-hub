@@ -1,12 +1,12 @@
-name: "日本語版: 夢みる犬の大冒険 / Dream Dog Dilemma"
-description: "「夢みる犬の大冒険」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Dream Dog Dilemma"
+name: "日本語版: ドリームドッグ 〜夢みる犬の大冒険〜 / Dream Dog Dilemma"
+description: "「ドリームドッグ 〜夢みる犬の大冒険〜」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Dream Dog Dilemma"
 title: "[dreamdog_ja] "
 labels: ["日本語版"]
 body:
   - type: markdown
     attributes:
       value: |
-        **夢みる犬の大冒険 日本語版** (Dream Dog Dilemma) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/dreamdog_ja
+        **ドリームドッグ 〜夢みる犬の大冒険〜 日本語版** (Dream Dog Dilemma) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/dreamdog_ja
         8BIT-HUB の 非公式の 日本語版に ついての 報告を 受けつけます。元の ゲーム そのものの ことは、元の 作者へ お願いします。
         Reports about the unofficial Japanese version on 8BIT-HUB. For the original game, please contact its author.
   - type: dropdown
