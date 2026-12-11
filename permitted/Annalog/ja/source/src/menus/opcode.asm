@@ -59,7 +59,7 @@ kOpcodeMenuRightCol = 5
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 1, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2  ; (Japanese version) only "delete" is translated
+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
@@ -85,21 +85,21 @@ kOpcodeMenuRightCol = 5
     d_addr OnRight_func_ptr, _OnRight
     D_END
 _LabelEmpty: .byte $88, $8c  ; (Japanese version) "DELETE"
-_LabelCopy:  .byte "COPY"
-_LabelSync:  .byte "SYNC"
-_LabelAdd:   .byte "ADD"
-_LabelSub:   .byte "SUB"
-_LabelMul:   .byte "MUL"
-_LabelGoto:  .byte "GOTO"
-_LabelSkip:  .byte "SKIP"
-_LabelIf:    .byte "IF"
-_LabelTil:   .byte "TIL"
-_LabelAct:   .byte "ACT"
-_LabelMove:  .byte "MOVE"
-_LabelRest:  .byte "REST"
-_LabelBeep:  .byte "BEEP"
-_LabelEnd:   .byte "END"
-_LabelNop:   .byte "NOP"
+_LabelCopy:  .byte $82, $91, $8c  ; (Japanese version) "COPY"
+_LabelSync:  .byte $80, $ab, $8d, $a8  ; (Japanese version) "SYNC"
+_LabelAdd:   .byte $8f, $8c  ; (Japanese version) "ADD"
+_LabelSub:   .byte $9a, $87  ; (Japanese version) "SUB"
+_LabelMul:   .byte $85, $88, $a8  ; (Japanese version) "MUL"
+_LabelGoto:  .byte $93, $9b, $b2  ; (Japanese version) "GOTO"
+_LabelSkip:  .byte $93, $99, $b2, $8c  ; (Japanese version) "SKIP"
+_LabelIf:    .byte $a2, $8b  ; (Japanese version) "IF"
+_LabelTil:   .byte $9e, $92, $b2  ; (Japanese version) "TIL"
+_LabelAct:   .byte $91, $85, $82  ; (Japanese version) "ACT"
+_LabelMove:  .byte $82, $89, $b2, $87  ; (Japanese version) "MOVE"
+_LabelRest:  .byte $a3, $8c, $a0  ; (Japanese version) "REST"
+_LabelBeep:  .byte $94, $a6, $8c  ; (Japanese version) "BEEP"
+_LabelEnd:   .byte $84, $ab, $a7  ; (Japanese version) "END"
+_LabelNop:   .byte $94, $8b  ; (Japanese version) "NOP"
 _OnRight:
     ldx Zp_MenuItem_u8
     lda Ram_MenuRows_u8_arr, x

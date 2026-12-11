@@ -438,18 +438,18 @@ CPU マニュアル P.2:
 
 @PaperManual3_Page1
 CPU マニュアル P.3:
-プログラムは 'END' か
+プログラムは 'おわり' か
 エラーまで くりかえす.#
 
 @PaperManual3_Page2
-きかいが 'MOVE' や
-'ACT' を できないと
+きかいが 'うごく' や
+'つかう' を できないと
 エラーに なる.#
 
 @PaperManual4_Page1
 CPU マニュアル P.4:
 どの きかいにも 'A'
-レジスタが あり, 'COPY'
+レジスタが あり, 'うつす'
 で あたいを いれられる.#
 
 @PaperManual4_Page2
@@ -481,45 +481,45 @@ CPU マニュアル P.6:
 
 @PaperManual6_Page2
 たとえば:
-  :IF Y>L
-  :MOVE {kTileIdBgArrowDown}
+  :もし Y>L
+  :うごく {kTileIdBgArrowDown}
 または その ぎゃく.#
 
 @PaperManual7_Page1
 CPU マニュアル P.7:
-'IF' を 2つ ならべると
+'もし' を 2つ ならべると
 どちらかが なりたつかを
 しらべられる.#
 
 @PaperManual7_Page2
 れい: A=3 OR A=7:
- :IF A{kTileIdBgCmpNe}3
- :IF A=7
+ :もし A{kTileIdBgCmpNe}3
+ :もし A=7
  :ここを する#
 
 @PaperManual8_Page1
 CPU マニュアル P.8:
-'IF' を 3つ ならべると
+'もし' を 3つ ならべると
 りょうほう なりたつかを
 しらべられる.#
 
 @PaperManual8_Page2
 れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
- :IF A{kTileIdBgCmpGe}3
- :IF A>7
- :IF 0=1#
+ :もし A{kTileIdBgCmpGe}3
+ :もし A>7
+ :もし 0=1#
 
 @PaperManual9_Page1
 CPU マニュアル P.9:
-'IF' を まえに おくと,
+'もし' を まえに おくと,
 もう なりたって いる
-'TIL' の ループを ぬかせる.#
+'まで' の ループを ぬかせる.#
 
 @PaperManual9_Page2
 たとえば:
-  :IF X<5
-  :MOVE {kTileIdBgArrowRight}
-  :TIL X{kTileIdBgCmpGe}5#
+  :もし X<5
+  :うごく {kTileIdBgArrowRight}
+  :まで X{kTileIdBgCmpGe}5#
 
 @TownOutdoorsFinaleYearsLater1_Part1
 やっぱり..まだ しんじ
@@ -723,51 +723,51 @@ B ボタンで B レジスタを
 そうさ できる.#
 
 @UpgradeOpIf
-      'IF' めいれい
+     'もし' めいれい
 じょうけんが あわないと
 つぎの めいれいを とばす.#
 
 @UpgradeOpTil
-      'TIL' めいれい
+     'まで' めいれい
 じょうけんが あうまで
 まえの めいれいを くりかえす.#
 
 @UpgradeOpCopy
-     'COPY' めいれい
+    'うつす' めいれい
 あたいを レジスタに
 うつす.#
 
 @UpgradeOpAddSub
-   'ADD' 'SUB' めいれい
+  'たす' 'ひく' めいれい
 あたいを たしたり
 ひいたり する.#
 
 @UpgradeOpMul
-      'MUL' めいれい
+    'かける' めいれい
 あたいと あたいを
 かけあわせる.#
 
 @UpgradeOpGoto
-     'GOTO' めいれい
+     'とぶ' めいれい
 すきな めいれいへ
 じかに とぶ.#
 
 @UpgradeOpSkip
-     'SKIP' めいれい
+    'とばす' めいれい
 きめた かずだけ
 めいれいを とばす.#
 
 @UpgradeOpRest
-     'REST' めいれい
+    'やすむ' めいれい
 すこしの あいだ
 うごきを とめる.#
 
 @UpgradeOpSync
-     'SYNC' めいれい
+   'あわせる' めいれい
 きかいが ぜんぶ そろうまで
 うごきを とめる.#
 
 @UpgradeOpBeep
-     'BEEP' めいれい
+    'ならす' めいれい
 10 しゅるいの おとの
 どれかを ならす.#

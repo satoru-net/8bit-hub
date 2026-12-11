@@ -835,7 +835,7 @@ _OpSync:
     ldya #@string
     jsr _WriteString5
     jmp _Write2Spaces
-    @string: .byte "SYNC "
+    @string: .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
 _OpAdd:
     lda #'+'
     jmp _WriteBinop
@@ -855,14 +855,14 @@ _OpGoto:
     sta Ram_PpuTransfer_arr, x
     inx
     jmp _Write1Space
-    @string: .byte "GOTO "
+    @string: .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
 _OpSkip:
     ldya #@string
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte "SKIP "
+    @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
 _OpIf:
     ldya #@string
     jsr _WriteString3
@@ -872,7 +872,7 @@ _OpIf:
     lda T1  ; Arg_byte
     jsr _WriteHighRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte "IF "
+    @string: .byte $a2, $8b, " "  ; (Japanese version) "IF "
 _OpTil:
     ldya #@string
     jsr _WriteString3
@@ -882,12 +882,12 @@ _OpTil:
     jsr _WriteComparisonOperator
     lda T1  ; Arg_byte
     jmp _WriteHighRegisterOrImmediate
-    @string: .byte "TIL"
+    @string: .byte $9e, $92, $b2  ; (Japanese version) "TIL"
 _OpAct:
     ldya #@string
     jsr _WriteString3
     jmp _Write4Spaces
-    @string: .byte "ACT"
+    @string: .byte $91, $85, $82  ; (Japanese version) "ACT"
 _OpMove:
     ldya #@string
     jsr _WriteString5
@@ -903,26 +903,26 @@ _OpMove:
     sta Ram_PpuTransfer_arr, x
     inx
     jmp _Write1Space
-    @string: .byte "MOVE "
+    @string: .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
 _OpRest:
     ldya #@string
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte "REST "
+    @string: .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
 _OpBeep:
     ldya #@string
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte "BEEP "
+    @string: .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
 _OpEnd:
     ldya #@string
     jsr _WriteString3
     jmp _Write4Spaces
-    @string: .byte "END"
+    @string: .byte $84, $ab, $a7  ; (Japanese version) "END"
 _WriteString3:
     stya T3T2
     ldy #0
