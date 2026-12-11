@@ -290,7 +290,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=75ba4598">
+<link rel="stylesheet" href="/theme-dk.css?v=70b10e6c">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '997938';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '998469';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1136,7 +1136,7 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
 // 公開日順: 原作の 公開日 (GitHub) が 新しい 順。日付の ない ものは うしろ (2026-12-11)
 const gd = b => ((typeof HOWTO !== 'undefined' && HOWTO[gameId(b.dataset.rom)]) || {}).date || '';
 $('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.s; document.querySelectorAll('#gsort button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  [...document.querySelectorAll('#games > button')].sort((p, q) => (('own' in p.dataset) - ('own' in q.dataset)) || (k === 'n' ? q.dataset.n - p.dataset.n : k === 'd' ? (gd(q) > gd(p) ? 1 : gd(q) < gd(p) ? -1 : p.dataset.i - q.dataset.i) : p.dataset.i - q.dataset.i)).forEach(x => $('games').appendChild(x)); secHeads();
+  [...document.querySelectorAll('#games > button')].sort((p, q) => (('own' in p.dataset) - ('own' in q.dataset)) || (k === 'n' ? q.dataset.n - p.dataset.n : k === 'd' ? (gd(q) > gd(p) ? 1 : gd(q) < gd(p) ? -1 : p.dataset.i - q.dataset.i) : p.dataset.i - q.dataset.i)).forEach(x => $('games').appendChild(x)); secHeads(); $('games').classList.toggle('bynew', k === 'n'); if (window.h8newOrder) h8newOrder();
   // 公開日順の ときは、名前の 下に 公開日を 出す
   document.querySelectorAll('#games > button').forEach(x => { let e = x.querySelector('.gdate'); const d = k === 'd' && gd(x);
     if (!d) { if (e) e.remove(); return; } if (!e) { e = document.createElement('small'); e.className = 'gdate'; x.appendChild(e); }
@@ -1737,7 +1737,7 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; x.style.left = (c.offsetLeft + c.offsetWidth - Math.max(b, 6) / 2 - 20) + 'px'; x.style.top = (c.offsetTop + Math.max(b, 6) / 2 - 6) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
-<script src="hub.js?v=fe78830b"></script>
+<script src="hub.js?v=a7b3fc77"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
 (() => { const h = document.documentElement; let t = 0;
   let held = false;
@@ -1763,7 +1763,11 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
     if (!u.classList.contains('inmain')) u.classList.add('inmain');
   };
   const later = () => { if (!q) q = requestAnimationFrame(place); };
-  new MutationObserver(later).observe(g, { childList: true });
+  /* 新着順: サイトの ゲームと みんなの ゲームを まぜて、足した 日時 (data-t) の 新しい 順 (2026-12-11) */
+  window.h8newOrder = () => { if (!g.classList.contains('bynew')) return;
+    [...g.querySelectorAll(':scope > button, #ugames > button')].sort((a, b) => (b.dataset.t - a.dataset.t) || ((+b.dataset.n || 0) - (+a.dataset.n || 0))).forEach((x, i) => x.style.setProperty('--no', i + 1)); };
+  new MutationObserver(() => { later(); if (window.h8newOrder) requestAnimationFrame(h8newOrder); }).observe(g, { childList: true });
+  new MutationObserver(() => requestAnimationFrame(h8newOrder)).observe(u, { childList: true });
   new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   place();
 })();

@@ -60,7 +60,7 @@
   const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
   up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
   const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
-  const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
+  const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.t = p.pubat || p.created || 0; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
     b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
       /* ソース公開・ライセンスの リボンは 出さない (説明に 書く。2026-12-11) */
       `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>` +

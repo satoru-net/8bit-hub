@@ -219,3 +219,6 @@ html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓
 :is(#ugames, #kgames, #gfav) button .aib { display: block !important; position: absolute; z-index: 3; top: 2px; left: -4px; right: auto; padding: 0 5px; border-radius: 3px; background: #3b5fc0; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px #0008; }
 /* みんなの ゲームは 上の 一覧と 同じ 格子 (#games の 中、index.html の 終わりの script) */
 #games > #ugames.inmain { display: contents !important; margin: 0 !important; }
+/* 新着順: サイトの ゲームと みんなの ゲームを まぜて 1 つの 新しい 順 (見出しは 出さない) */
+#games.bynew > button, #games.bynew > #ugames > button { order: var(--no, 0); }
+#games.bynew > .gsec:not(#gfavw):not(:has(#gfav)) { display: none !important; }

@@ -340,7 +340,7 @@ def summary(r, viewer=None):
             'icon': '' if hide else (r['icon'] or ''), 'anon': bool(r['anon'] or not r['uid']), 'plays': r['plays'],
             'source_public': bool(r['source_public']), 'license': r['license'] if r['source_public'] else '', 'created': r['created'], 'updated': r['updated'],
             'version': r['version'], 'bytes': r['bytes'], 'thumb': thumb_ver(r['slug']), 'desc': ' '.join((r['about'] or '').split())[:90],
-            'ai': r['ai'] or '', 'listed': r['listed'], 'editor': bool(r['project'])}
+            'ai': r['ai'] or '', 'listed': r['listed'], 'editor': bool(r['project']), 'pubat': r['pubat'] or r['created']}
 
 
 def key_post(con, q):
