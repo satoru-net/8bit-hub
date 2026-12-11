@@ -434,10 +434,10 @@ function renderStage() {
     for (let r = 0; r < 8; r++) for (let b = 0; b < 8; b++) if (gl[r] & (128 >> b)) sg.fillRect((t.x + k) * 24 + b * SC, t.y * 24 + r * SC, SC, SC); });
     // 変数の ところは ふつうの 字の 札 (ゲームでは 数が 出る)
     tags.forEach(([a, n, nm]) => { const x0 = (t.x + a) * 24, maxw = n * 24 - 2;
-      sg.font = '600 13px system-ui, sans-serif'; let f = nm; const lab = q => '{' + q + '}';
+      sg.font = '600 18px system-ui, sans-serif'; let f = nm; const lab = q => '{' + q + '}';
       while (f.length > 1 && sg.measureText(lab(f)).width > maxw - 6) f = f.slice(0, -1); const L = f === nm ? lab(nm) : lab(f.slice(0, -1) + '…');
-      const w = Math.min(maxw, Math.ceil(sg.measureText(L).width) + 6), h = 15, x = x0 + 1, y = t.y * 24 + 5;
-      sg.fillStyle = '#ffd23f'; sg.beginPath(); sg.roundRect ? sg.roundRect(x, y, w, h, 4) : sg.rect(x, y, w, h); sg.fill();
+      const w = Math.min(maxw, Math.ceil(sg.measureText(L).width) + 8), h = 22, x = x0 + 1, y = t.y * 24 + 1;
+      sg.fillStyle = '#ffd23f'; sg.beginPath(); sg.roundRect ? sg.roundRect(x, y, w, h, 5) : sg.rect(x, y, w, h); sg.fill();
       sg.fillStyle = '#222'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
       sg.fillText(L, x + w / 2, y + h / 2 + 1); sg.textAlign = 'start'; sg.textBaseline = 'alphabetic'; }); });
   // マス目 と 上下の 見えない 所
