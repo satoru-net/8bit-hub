@@ -4144,7 +4144,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      ldy #0
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/fake.asm	2026-12-11 16:10:51.739321707 +0900
++++ ja/source/src/fake.asm	2026-12-11 16:12:44.016069125 +0900
 @@ -383,7 +383,7 @@
  :   .byte "7:       ", kTileIdBgWindowVert, '0' + 15, ":       "
      .assert * - :- = kFakeConsoleMessageCols, error
@@ -4211,7 +4211,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      .assert * - :- = kFakeConsoleMessageCols, error
  _EndThis6_u8_arr19:
 -:   .byte "6:END    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
-+:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $a2, $82, "     "  ; (Japanese version) "END", "THIS,"
++:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $93, $b2, $82, $85, ",, "  ; (Japanese version) "END", "THIS,"
      .assert * - :- = kFakeConsoleMessageCols, error
  _EndThis7_u8_arr19:
 -:   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
