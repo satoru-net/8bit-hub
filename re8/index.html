@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '988327';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '988351';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1096,7 +1096,13 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
 // 左メニュー (PC) に ジャンルの 一覧を 出す (2026-12-11)。中身は #gtabs と 同じ (数・えらんだ もの・かくす を うつす)
 { const gt = $('gtabs'), box = document.createElement('div'); box.id = 'sgen'; $('tabs').after(box);
   const draw = () => { const h = '<div class="sgh">' + (window.T ? T('ジャンル') : 'ジャンル') + '</div>' + [...gt.querySelectorAll('button')].map(b => '<button type="button" data-g="' + b.dataset.g + '"' + (b.classList.contains('tag') ? ' class="tag"' : '') + (b.hidden ? ' hidden' : '') + (b.getAttribute('aria-selected') === 'true' && document.body.classList.contains('t-play') ? ' aria-current="true"' : '') + '>' + b.innerHTML + '</button>').join('');
-    if (box.innerHTML !== h) box.innerHTML = h; };
+    if (busy) return; if (box.innerHTML !== h) box.innerHTML = h; if (!counted) countUp(); };
+  // 本数は 0 から カウントアップで ふえる (はじめて 出た とき 1 回。2026-12-11)
+  let busy = false, counted = false;
+  const countUp = () => { const ss = [...box.querySelectorAll('button small')], tg = ss.map(x => +x.textContent || 0); if (!tg.some(Boolean)) return; counted = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; busy = true; const t0 = performance.now(), D = 1100;
+    const f = t => { const x = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - x, 3); ss.forEach((q, i) => { q.textContent = Math.round(tg[i] * e); }); if (x < 1) requestAnimationFrame(f); else { busy = false; draw(); } };
+    ss.forEach(q => { q.textContent = '0'; }); requestAnimationFrame(f); };
   new MutationObserver(draw).observe(gt, { attributes: true, subtree: true, childList: true, characterData: true });
   new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['class'] }); draw();
   box.onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; if (!document.body.classList.contains('t-play')) tab('play', true); showGenre(b.dataset.g); const gh = document.querySelector('.gh'); if (gh) gh.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
