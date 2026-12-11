@@ -4144,7 +4144,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      ldy #0
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/fake.asm	2026-12-08 23:15:33.000000000 +0900
++++ ja/source/src/fake.asm	2026-12-11 16:10:51.739321707 +0900
 @@ -383,7 +383,7 @@
  :   .byte "7:       ", kTileIdBgWindowVert, '0' + 15, ":       "
      .assert * - :- = kFakeConsoleMessageCols, error
@@ -4169,7 +4169,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      .assert * - :- = kFakeConsoleMessageCols, error
  _Corrupted4_u8_arr19:
  :   .byte "4:FI L", kTileIdBgCmpNe, "00", kTileIdBgWindowVert
-@@ -404,14 +404,14 @@
+@@ -404,39 +404,39 @@
      .assert * - :- = kFakeConsoleMessageCols, error
  _Corrupted5_u8_arr19:
  :   .byte "5:GOGO 9 ", kTileIdBgWindowVert
@@ -4186,6 +4186,39 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      .byte kTileIdBgWindowVert, '0' + 15, ":KILL   "
      .assert * - :- = kFakeConsoleMessageCols, error
  _EndThis0_u8_arr19:
+-:   .byte "0:END    ", kTileIdBgWindowVert, "8:END    "
++:   .byte "0:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, "8:", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis1_u8_arr19:
+-:   .byte "1:END    ", kTileIdBgWindowVert, "9:END    "
++:   .byte "1:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, "9:", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis2_u8_arr19:
+-:   .byte "2:END    ", kTileIdBgWindowVert, '0' + 10, ":END    "
++:   .byte "2:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 10, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis3_u8_arr19:
+-:   .byte "3:END    ", kTileIdBgWindowVert, '0' + 11, ":END    "
++:   .byte "3:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 11, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis4_u8_arr19:
+-:   .byte "4:END    ", kTileIdBgWindowVert, '0' + 12, ":END    "
++:   .byte "4:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 12, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis5_u8_arr19:
+-:   .byte "5:END    ", kTileIdBgWindowVert, '0' + 13, ":END    "
++:   .byte "5:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 13, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis6_u8_arr19:
+-:   .byte "6:END    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
++:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $a2, $82, "     "  ; (Japanese version) "END", "THIS,"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _EndThis7_u8_arr19:
+-:   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
++:   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":", $84, $97, $85, $b2, $81, "  "  ; (Japanese version) "END", "PLEASE"
+     .assert * - :- = kFakeConsoleMessageCols, error
+ _InsufficientData3_u8_arr19:
+ :   .byte "ERROR: INSUFFICIENT"
 @@ -451,7 +451,7 @@
  :   .byte "SYNTAX ERROR:      "
      .assert * - :- = kFakeConsoleMessageCols, error

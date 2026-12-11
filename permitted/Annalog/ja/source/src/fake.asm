@@ -415,28 +415,28 @@ _Corrupted7_u8_arr19:
     .byte kTileIdBgWindowVert, '0' + 15, ":KILL   "
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis0_u8_arr19:
-:   .byte "0:END    ", kTileIdBgWindowVert, "8:END    "
+:   .byte "0:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, "8:", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis1_u8_arr19:
-:   .byte "1:END    ", kTileIdBgWindowVert, "9:END    "
+:   .byte "1:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, "9:", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis2_u8_arr19:
-:   .byte "2:END    ", kTileIdBgWindowVert, '0' + 10, ":END    "
+:   .byte "2:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 10, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis3_u8_arr19:
-:   .byte "3:END    ", kTileIdBgWindowVert, '0' + 11, ":END    "
+:   .byte "3:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 11, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis4_u8_arr19:
-:   .byte "4:END    ", kTileIdBgWindowVert, '0' + 12, ":END    "
+:   .byte "4:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 12, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis5_u8_arr19:
-:   .byte "5:END    ", kTileIdBgWindowVert, '0' + 13, ":END    "
+:   .byte "5:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 13, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis6_u8_arr19:
-:   .byte "6:END    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
+:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $a2, $82, "     "  ; (Japanese version) "END", "THIS,"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis7_u8_arr19:
-:   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
+:   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":", $84, $97, $85, $b2, $81, "  "  ; (Japanese version) "END", "PLEASE"
     .assert * - :- = kFakeConsoleMessageCols, error
 _InsufficientData3_u8_arr19:
 :   .byte "ERROR: INSUFFICIENT"

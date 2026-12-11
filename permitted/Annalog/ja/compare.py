@@ -268,7 +268,7 @@ SHOTS = [('01_title', 'Title screen'), ('02_prologue', 'Prologue (English is als
          ('08_erase', 'Title screen: erase save data'), ('09_credits', 'Credits (lowercase English kept)'),
          ('10_alex', 'Dialog: Alex in the temple nave'), ('11_mermaid', 'Dialog: Mermaid Vale'), ('12_sign', 'Sign'), ('13_screen', 'Screen message'),
          ('14_program', 'Console: a short program'), ('15_opcodes', 'Console: instruction menu'),
-         ('16_fake1', 'Corrupted console screen (stays in English capitals)'), ('17_fake2', 'Corrupted console screen')]
+         ('16_fake1', 'Corrupted console screen (stays in English capitals)'), ('17_fake2', 'Corrupted console screen: END THIS, PLEASE (now in Japanese)')]
 srows = []
 for key, label in SHOTS:
     fe, fj = (os.path.join(HERE, 'shots', f'{key}_{l}.png') for l in ('en', 'ja'))
