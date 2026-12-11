@@ -95,7 +95,7 @@
   const mark = id => document.querySelectorAll('#ugames button').forEach(x => x.classList.toggle('cur', x.dataset.slug === id));
   document.getElementById('ugames').onclick = e => { const b = e.target.closest('button[data-slug]'); if (b) pickPost(b.dataset.slug, b).then(() => LAB.toTop && LAB.toTop()); };
   // 公開ゲームを えらんだら、こちらの 印は 消す
-  document.getElementById('games').addEventListener('click', () => { H.cur = null; mark(null); }, true);
+  document.getElementById('games').addEventListener('click', e => { if (e.target.closest('#ugames')) return; H.cur = null; mark(null); }, true);   /* #ugames は #games の 中に 入る (2026-12-11) */
   document.getElementById('menu').addEventListener('click', () => { H.cur = null; mark(null); }, true);
 
   // ───── 名無しの AI ストック (ログイン なし: Cookie の API キー) ─────

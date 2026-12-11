@@ -290,7 +290,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=fc9990dd">
+<link rel="stylesheet" href="/theme-dk.css?v=75ba4598">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '997768';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '997938';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1156,7 +1156,7 @@ window.secHeads = () => {
   hO.hidden = !bs.some(x => !('own' in x.dataset) && !x.hidden); hS.hidden = !bs.some(x => 'own' in x.dataset && !x.hidden) && !document.querySelector('#ugames button:not([hidden])'); if (hS.hidden && document.querySelector('#ugames button:not([hidden])')) g.appendChild(hS); };
 const markGame = b => { document.querySelectorAll('#games > button').forEach(x => x.classList.toggle('cur', x === b)); if (b && !inGenre(b)) showGenre('all'); showHowto(b); };   // えらんだ ゲームが 今の 一覧に ない ときは、その ジャンルでは なく「ぜんぶ」に もどす
 let flying = false;
-$('games').onclick = e => { const b = e.target.closest('button'); if (b && !flying) pickGame(b, true).then(() => LAB.toTop()); };
+$('games').onclick = e => { const b = e.target.closest('button'); if (b && b.closest('#ugames')) return; if (b && !flying) pickGame(b, true).then(() => LAB.toTop()); };
 const sleep = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
 // ささる 音「ガチャ!」: プラスチックが こすれる「ガ」と、奥で 止まる「チャ」を その場で 作って 鳴らす (音の ファイルは 使わない)
 function gachaSE(delay) { if (!ac) return; try {
@@ -1737,7 +1737,7 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; x.style.left = (c.offsetLeft + c.offsetWidth - Math.max(b, 6) / 2 - 20) + 'px'; x.style.top = (c.offsetTop + Math.max(b, 6) / 2 - 6) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
-<script src="hub.js?v=2022db38"></script>
+<script src="hub.js?v=fe78830b"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
 (() => { const h = document.documentElement; let t = 0;
   let held = false;
@@ -1749,34 +1749,23 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   addEventListener('load', show);
 })();</script>
 <script>
-/* みんなの ゲーム (#ugames) を 上の 一覧 (#games) の つづきに ならべる。上の 最後の 行の あきに 入れて、すきまを 作らない (2026-12-11)。
-   DOM は 動かさず、#ugames を 上に ずらして 1 枚目の 列を ずらすだけ */
+/* みんなの ゲーム (#ugames) を 上の 一覧 (#games) と 同じ 1 つの 格子に 入れる (2026-12-11)。
+   #ugames を #games の 最後に 入れて display: contents に する ので、カードは そのまま 同じ 並びの つづきに なる。
+   人の ページ (body.upage) では 元の 場所 (#uplay の #unone の 前) に もどす */
 (() => {
   const g = document.getElementById('games'), u = document.getElementById('ugames'); if (!g || !u) return;
+  const home = u.parentElement, after = u.nextElementSibling;
   let q = 0;
-  const knit = () => {
+  const place = () => {
     q = 0;
-    const ub = [...u.children].filter(b => b.offsetParent), first = ub[0];
-    [...u.children].forEach(b => { if (b.style.gridColumnStart) b.style.gridColumnStart = ''; }); u.style.marginTop = ''; let on = false;
-    const vs = [...g.children].filter(b => b.tagName === 'BUTTON' && b.offsetParent);
-    const h2 = document.querySelector('#uplay > h2.gh'), sub = document.querySelector('#uplay > .usub');
-    const sep = (h2 && h2.offsetHeight) || (sub && sub.offsetHeight) || (document.getElementById('ufilt') || {}).offsetHeight;
-    if (first && vs.length && !sep && g.offsetParent) {
-      const cs = getComputedStyle(g), cols = cs.gridTemplateColumns.split(' ').length, last = vs.reduce((m, b) => { const k = b.getBoundingClientRect(); return !m || k.top > m.top + 1 || (Math.abs(k.top - m.top) <= 1 && k.left > m.left) ? k : m; }, null);
-      const cw = parseFloat(cs.gridTemplateColumns) + (parseFloat(cs.columnGap) || 0), col = Math.round((last.left - g.getBoundingClientRect().left - parseFloat(cs.paddingLeft || 0)) / cw) + 1, r = col >= cols ? 0 : col;   /* 最後の カードの 列 (数で なく 位置で) */
-      const gap = parseFloat(getComputedStyle(g).rowGap) || 0;
-      if (r) first.style.gridColumnStart = r + 1;
-      const top = first.getBoundingClientRect().top;
-      u.style.marginTop = Math.round((r ? last.top : last.bottom + gap) - top) + 'px'; on = true;
-    }
-    if (u.classList.contains('knit') !== on) u.classList.toggle('knit', on);   /* 変わる ときだけ (見張りが ぐるぐる しない ように) */
+    if (document.body.classList.contains('upage')) { if (u.parentElement !== home) home.insertBefore(u, after && after.parentElement === home ? after : null); u.classList.remove('inmain'); return; }
+    if (g.lastElementChild !== u) g.appendChild(u);
+    if (!u.classList.contains('inmain')) u.classList.add('inmain');
   };
-  const later = () => { if (!q) q = requestAnimationFrame(knit); };
-  const mo = new MutationObserver(later);
-  [g, u, document.getElementById('uplay')].forEach(e => e && mo.observe(e, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] }));
-  /* 自分の knit の つけはずしは 見張りから 外す */
-  mo.takeRecords();
-  new ResizeObserver(later).observe(g); addEventListener('resize', later); later();
+  const later = () => { if (!q) q = requestAnimationFrame(place); };
+  new MutationObserver(later).observe(g, { childList: true });
+  new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  place();
 })();
 </script>
 </body>
