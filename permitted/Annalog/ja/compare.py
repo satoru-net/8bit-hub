@@ -286,12 +286,22 @@ def ahi_png(path, k=3):
     w, h = len(L[0]), len(L)
     px = [DPAL[int(L[y // k][x // k], 16) & 3] for y in range(h * k) for x in range(w * k)]
     return '<img class="dg" alt="" src="data:image/png;base64,' + base64.b64encode(png(w * k, h * k, px)).decode() + '">'
+DNAME = {   # 絵の 中の 名前と、日本語に する なら (案)
+    'ammo': ('AMMORACK', 'たまの たな (弾薬棚)'), 'blaster': ('BLASTER', 'ブラスター (光線を うつ)'), 'boiler': ('BOILER', 'ボイラー'),
+    'bridge': ('BRIDGE', 'はし (橋)'), 'cannon': ('CANNON', 'たいほう (大砲)'), 'carriage': ('CARRIAGE', 'だいしゃ (台車)'),
+    'conveyor': ('CONVEYOR', 'コンベア'), 'crane': ('CRANE', 'クレーン'), 'debugger': ('DEBUGGER', 'デバッガ'), 'drums': ('DRUMS', 'ドラム (たいこ)'),
+    'emitter': ('EMITTER', 'はっしゃき (発射器)'), 'field': ('FIELD', 'フィールド (ば)'), 'hoist': ('HOIST', 'まきあげき (巻き上げ機)'),
+    'jet': ('JET', 'ジェット'), 'laser': ('LASER', 'レーザー'), 'launcher': ('LAUNCHER', 'はっしゃだい (発射台)'), 'lift': ('LIFT', 'リフト'),
+    'minigun': ('MINIGUN', 'ミニガン'), 'multiplexer': ('MULTIPLEX', 'きりかえき (切りかえ機)'), 'organ': ('ORGAN', 'オルガン'), 'pump': ('PUMP', 'ポンプ'),
+    'reloader': ('RELOADER', 'たまこめき (たまを こめる 機械)'), 'rotor': ('ROTOR', 'かいてんき (回転機)'), 'semaphore': ('SEMAPHORE', 'しんごうき (信号機)'),
+    'trolley': ('TROLLEY', 'トロッコ'), 'trombone': ('TROMBONE', 'トロンボーン'), 'winch': ('WINCH', 'ウインチ (まきあげ)')}
 drows = []
 for f in sorted(glob.glob(os.path.join(SRC_JA, 'src', 'tiles', 'diagram_*.ahi'))):
-    drows.append(row([('id', esc(os.path.basename(f)[8:-4])), ('ja', ahi_png(f))]))
+    k = os.path.basename(f)[8:-4]; en, ja = DNAME[k.split('_')[0]]
+    drows.append(row([('id', esc(k)), ('en', ahi_png(f)), ('ja', pre(f'{en}\n{ja}'))]))
 if drows:
     sections.insert(1, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name (CARRIAGE, LIFT, ...) is drawn inside this 32x32 picture in a tiny font, not written as text, so it is the same in both versions. Shown 3x.',
-                        ('File', 'Picture (same in the original and the Japanese version)'), drows))
+                        ('File', 'Picture (same in both versions)', 'Name in the picture / in Japanese (idea, not in the game)'), drows))
 
 # ---- HTML ----
 n_dlg = len(ORDER)
@@ -337,7 +347,7 @@ img.shot {{ width: 100%; max-width: 512px; image-rendering: pixelated; display: 
 table#t-shots th:nth-child(1) {{ width: 20%; }} table#t-shots th:nth-child(2), table#t-shots th:nth-child(3) {{ width: 40%; }}
 table#t-shots td.id {{ font: 14px/1.5 system-ui, sans-serif; color: var(--ink); }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
-img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 30%; }}
+img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 24%; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
 table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
