@@ -45,7 +45,7 @@ html.fc #gsort, html.fc #gsort span { color: #5a5045; } html.fc #gtabs button sm
 html.fc .tour-hole { border-color: #c9a227; box-shadow: 0 0 0 3px #8c1d1d, 0 0 0 200vmax #0009; }
 html.fc .tour-box canvas { background: #c9a227; }
 html.fc .ed-tool .run, html.fc #mktabs button[aria-selected=true], html.fc .mtabs button[aria-selected=true] { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
-html.fc .mtabs { border-bottom-color: #8c1d1d; }
+html.fc .mtabs { border-bottom-color: #8c1d1d; } html.fc #ltabs { background: #ece5d3; }
 html.fc .exrun canvas, html.fc #learn canvas { border-color: #c9a227; }
 html.fc .edc textarea { caret-color: #f4eedd; }
 html.fc #pausemsg span { border-color: #c9a227; color: #f4eedd; }
@@ -522,3 +522,22 @@ html body #player > .bar { justify-content: flex-end; }
 #menu #rstb[hidden] { display: none; }
 /* セレクト・スタートは まん中から 少し 右に。十字キーの すぐ となりだと 指が ふれて セレクトが 押される (2026-12-11) */
 html body #pad .ss { left: calc(50% + 40px); } html body #pad .ss button { white-space: nowrap; }
+/* 2026-12-11 AI の 作品・ストック・しぼりこみ・AI と つなぐ */
+#ugames button .aib { position: absolute; z-index: 2; top: 2px; right: -4px; padding: 0 5px; border-radius: 3px; background: #3b5fc0; color: #fff; font-size: 10px; font-style: normal; font-weight: 700; line-height: 1.5; box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+#ugames button .stk { position: absolute; z-index: 2; bottom: 34%; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(43,37,32,.82); color: #ffd23f; font-size: 11px; font-style: normal; font-weight: 700; }
+#ugames button .stk span { color: inherit !important; margin: 0; padding: 0; display: inline; }
+#ugames button.fout { display: none !important; }
+#gtitle .gm .aib { display: inline-block; padding: 0 8px; border-radius: 999px; background: #3b5fc0; color: #fff; font-size: 12px; font-weight: 700; }
+#gtitle .gm .stk { display: inline-block; padding: 0 8px; border-radius: 999px; background: #2b2520; color: #ffd23f; font-size: 12px; font-weight: 700; }
+#ufilt { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; } #ufilt[hidden] { display: none; }
+#ufilt button { border: 1.5px solid #b8ab90; background: #f6f1e4; color: #2b2520; border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+#ufilt button[aria-selected=true] { background: #8c1d1d; border-color: #5e1212; color: #f4eedd; }
+#howto .aiw { color: #3b5fc0; } #howto .pubb { font-size: 15px; }
+#uhead .aiconn { background: #eef2fb; border: 2px solid #3b5fc0; border-radius: 8px; padding: 12px 14px; margin: -8px 0 18px; font-size: 14px; color: #2b2520; }
+#uhead .aiconn h3 { margin: 0 0 6px; font-size: 16px; color: #23407f; } #uhead .aiconn p { margin: 6px 0; }
+#uhead .aiconn .aiurl { background: #fff; border: 1px dashed #3b5fc0; border-radius: 6px; padding: 8px; margin: 8px 0; }
+#uhead .aiconn .aiurl code { display: block; word-break: break-all; font-size: 13px; color: #1b1a18; user-select: all; -webkit-user-select: all; }
+#uhead .aiconn .aiurl small { display: block; color: #8c1d1d; margin-top: 4px; }
+#uhead .aiconn .aist { color: #5d4f3f; font-size: 13px; } #uhead .aiconn .aipub { display: block; font-size: 13px; margin-top: 6px; }
+#uhead .aiconn button { border-radius: 6px; padding: 5px 12px; font-weight: 700; }
+html.fc #learn .lead { color: #2b2520; }

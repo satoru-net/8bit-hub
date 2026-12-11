@@ -56,15 +56,26 @@
   const up = document.createElement('div'); up.id = 'uplay';
   up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなのゲーム</span> <small class="ucount"></small></h2>' +
     '<p class="usub"><span>RE-8 で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
-    '<div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
+    '<p id="ufilt" role="tablist"></p><div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
   const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
   up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
   const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
   const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
     b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
       (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
-      `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>`;
+      `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>` +
+      (p.ai ? `<i class="aib" title="${ea(tt('AI が 作りました') + ': ' + p.ai)}">🤖 AI</i>` : '') + (p.listed === false ? '<i class="stk"><span>ストック</span></i>' : '');
+    if (p.ai) b.dataset.ai = '1'; if (p.listed === false) b.dataset.stock = '1';
     b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.display || p.name; return b; };
+  // しぼりこみ: all すべて・human 人・ai AI・pub 公開・stock ストック (自分の ページだけ)
+  let ufilt = 'all';
+  function drawFilt() { const f = document.getElementById('ufilt'), mine = !!(listUser && H.me && H.me.name === listUser);
+    const items = [['all', 'すべて'], ['human', '👤 人の 作品'], ['ai', '🤖 AI の 作品']].concat(mine ? [['pub', '公開'], ['stock', 'ストック']] : []);
+    f.innerHTML = items.map(([k, t]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${k === ufilt}"><span>${ea(tt(t))}</span></button>`).join('');
+    f.hidden = !H.list.length; applyFilt(); }
+  function applyFilt() { document.querySelectorAll('#ugames button[data-slug]').forEach(b => { const ai = 'ai' in b.dataset, st = 'stock' in b.dataset;
+      b.classList.toggle('fout', ufilt === 'human' ? ai : ufilt === 'ai' ? !ai : ufilt === 'pub' ? st : ufilt === 'stock' ? !st : false); }); }
+  document.getElementById('ufilt').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; ufilt = b.dataset.f; drawFilt(); };
   let listUser = null;
   async function loadList(more) {
     const q = { a: 'list', offset: more ? H.list.length : 0 }; if (listUser) q.user = listUser;
@@ -75,6 +86,7 @@
     up.querySelector('.ucount').textContent = '(' + H.list.length + (H.more ? '+' : '') + ')';
     document.getElementById('unone').hidden = H.list.length > 0; up.querySelector('.umore').hidden = !H.more;
     if (H.cur) mark(H.cur.id);
+    drawFilt();
     if (window.h8fav) h8fav.mark();
     if (!listUser && typeof showGenre === 'function') { countTabs(); showGenre(curGenre); }   // 一覧の ジャンル・検索に 入れる
   }
@@ -93,17 +105,39 @@
     const day = d.joined ? new Date(d.joined * 1000).toISOString().slice(0, 10) : '';
     h.innerHTML = `<div class="uprof big">${avatar(d.name, 72, d.icon)}<div class="ui"><h1 class="ud"></h1><small class="uid">@${ea(d.name)}</small>` +
       '<p class="ubio" hidden></p>' +
-      `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span>` + (d.basic_posts ? `<span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` : '') + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
+      `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span>` + (d.basic_posts ? `<span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` : '') + (d.me && d.stock ? `<span><b>${d.stock}</b> <span>ストック (自分だけ)</span></span>` : '') + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
       '<p class="ulinks">' + (d.basic_posts ? `<a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` : '') +   // BASIC-HUB で 作品を 出して いる 人だけ
 
       (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなのゲーム</span></a></p></div></div>';
     h.querySelector('.ud').textContent = d.display;
     if (d.bio) { const b = h.querySelector('.ubio'); b.textContent = d.bio; b.hidden = false; }
     const pp = h.querySelector('.upost3'); if (pp) pp.onclick = e => { e.preventDefault(); tab('make', true); };
+    if (d.me) aiPanel(h);
     h.hidden = false;
     document.getElementById('utitle').textContent = (window.LANG === 'en' ? 'Games by ' + d.display : d.display + ' さんの ゲーム');
     const none = document.getElementById('unone'); none.firstChild.textContent = tt(d.me ? 'まだ 投稿した ゲームは ありません。「作る」で 作って 投稿 できます。' : 'まだ 8BIT-HUB に 投稿した ゲームは ありません。');
     document.title = d.display + ' (@' + d.name + ') | 8BIT-HUB';
+  }
+
+  // 自分の ページ: AI (Meta の Muse など) と つなぐ。かぎ つきの MCP の URL を 作る。AI の 作品は ストックに 入り、ここで 遊んで 公開を えらぶ
+  async function aiPanel(h) {
+    const box = document.createElement('div'); box.className = 'aiconn'; h.appendChild(box);
+    const draw = async (url) => { const k = await api({ a: 'mcpkey' }); if (k.error) return;
+      box.innerHTML = `<h3>🤖 <span>AI と つなぐ (Muse など)</span></h3>
+        <p><span>AI が 作った ゲームは、あなたの ストック (自分だけ 見える) に 入ります。下の 一覧で 遊んで、「公開する」を えらべます。AI の 作品には 🤖 AI の しるしが つきます。</span></p>
+        <div class="aiurl" hidden><code></code> <button type="button" class="cp"><span>コピー</span></button><small><span>この URL は 今だけ 出ます。Muse の カスタム コネクタ (MCP) に 入れて ください。ほかの 人には 見せないで ください。</span></small></div>
+        <p class="aist"></p>
+        <p class="aibtns"><button type="button" class="red mk"></button> <button type="button" class="off" hidden><span>つなぐのを やめる</span></button></p>
+        <label class="aipub"><input type="checkbox"> <span>AI に「公開して」と たのんだ ときは、そのまま 公開して よい</span></label>`;
+      box.querySelector('.mk').innerHTML = '<span></span>'; box.querySelector('.mk span').textContent = tt(k.has ? 'かぎを 作りなおす' : 'かぎを 作る (つなぐ URL)');
+      box.querySelector('.off').hidden = !k.has; const cb = box.querySelector('.aipub input'); cb.checked = !!k.pub; cb.disabled = !k.has;
+      box.querySelector('.aist').textContent = k.has ? tt('つながる かぎが あります') + (k.used ? ' (' + tt('さいごに 使った 日') + ' ' + new Date(k.used * 1000).toISOString().slice(0, 10) + ')' : '') : tt('まだ つないで いません');
+      if (url) { const u = box.querySelector('.aiurl'); u.hidden = false; u.querySelector('code').textContent = url;
+        u.querySelector('.cp').onclick = () => navigator.clipboard.writeText(url).then(() => { u.querySelector('.cp span').textContent = '✓'; }, () => {}); }
+      box.querySelector('.mk').onclick = async () => { if (k.has && !confirm(tt('前の かぎは 使えなく なります。作りなおしますか?'))) return; const r = await api({ a: 'mcpkey' }, { pub: cb.checked ? 1 : 0 }); if (r.error) return alert(tt(r.error)); draw(r.url); };
+      box.querySelector('.off').onclick = async () => { if (!confirm(tt('AI と つなぐのを やめますか? (かぎが 使えなく なります)'))) return; await api({ a: 'mcpkey' }, { off: 1 }); draw(); };
+      cb.onchange = async () => { await api({ a: 'mcppub' }, { pub: cb.checked ? 1 : 0 }); }; };
+    draw();
   }
 
   // ───── 作品を 遊ぶ ─────
@@ -111,16 +145,22 @@
     const box = document.getElementById('howto'); box.classList.remove('man'); const lic = p.source_public ? (LIC[p.license] || p.license) : '';
     const by = `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>`;
     box.innerHTML = '<h3 class="uh"></h3><p class="ua"></p>' +
-      `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` +
+      `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` + (p.ai ? '<span class="ln aiw">🤖 <span>AI が 作りました:</span> <b class="ain"></b></span>' : '') +
+      (p.mine ? `<span class="ln"><span>見える 人:</span> <b>${p.listed ? '<span>公開 (だれでも 遊べる)</span>' : '<span>ストック (自分だけ)</span>'}</b></span>` : '') +
       (p.from ? (p.from.deleted ? '<span class="ln"><span>元の 作品:</span> <span>(消されました)</span></span>' : `<span class="ln"><span>元の 作品:</span> <a href="/p/${ea(p.from.id)}" class="ufrom"></a> <small>@${ea(p.from.name)}</small></span>`) : '') +
       (p.source_public ? `<span class="ln"><span>ライセンス:</span> <a href="${LICURL[p.license] || '#'}" target="_blank" rel="noopener noreferrer">${ea(lic)}</a></span>` : '<span class="ln"><span>ソースは 非公開です (ROM だけ 遊べます)</span></span>') + '</p>' +
       '<div class="uact"></div><pre class="usrc" hidden></pre>' +
       (p.kids && p.kids.length ? '<p class="s ukids"><span>この 作品を 改造した ゲーム:</span> ' + p.kids.map(k => `<a href="/p/${ea(k.id)}"></a>`).join(' · ') + '</p>' : '');
     box.querySelector('.uh').textContent = p.title; box.querySelector('.ua').textContent = p.about || '';
     box.querySelector('.ua').hidden = !p.about; box.querySelector('.bn').textContent = (p.display || p.name) + ' @' + p.name;
+    if (p.ai) box.querySelector('.ain').textContent = p.ai;
     if (p.from && !p.from.deleted) box.querySelector('.ufrom').textContent = p.from.title;
     if (p.kids) box.querySelectorAll('.ukids a').forEach((a, i) => { a.textContent = p.kids[i].title; });
     const act = box.querySelector('.uact'), btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
+    // 自分の 作品: 公開 / ストックを 1 回で 切りかえ
+    if (p.mine) { const pb2 = btn(p.listed ? 'ストックに もどす (自分だけ)' : '⇪ 公開する', async () => { if (!p.listed && !confirm(tt('だれでも 遊べる ように 公開します。よろしいですか?'))) return;
+      pb2.disabled = true; const d = await api({ a: 'update' }, { id: p.id, listed: p.listed ? 0 : 1 }); pb2.disabled = false; if (d.error) return alert(tt(d.error)); location.reload(); }, p.listed ? '' : 'red pubb'); }
+    if (p.project) { const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/editor.html#p=' + p.id; a.innerHTML = '<span>🎨 エディタで ひらく</span>'; act.appendChild(a); }
     if (p.code !== undefined && (p.source_public || p.mine)) {
       if (window.qsrc) qsrc(p.code, p.mine ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'edit'), openLabel: '作る で 開いて 編集' } : p.source_public ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'remix'), openLabel: '作る で 開いて 改造' } : {});
       const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/hub?a=src&id=' + p.id; a.setAttribute('download', 're8-' + p.id + '.js'); a.innerHTML = '<span>ダウンロード (.js)</span>'; act.appendChild(a);
@@ -134,7 +174,8 @@
   };
   const showTitle = p => { const g = document.getElementById('gtitle'), pp = document.querySelector('#player > p'); if (!g) return;
     g.querySelector('h2').textContent = p.title;
-    g.querySelector('.gm').innerHTML = `<span class="gg"></span><span class="ub">${avatar(p.name, 14, p.icon)} <span class="bn"></span></span>` + (p.source_public ? `<span class="oss"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</span>` : '');
+    g.querySelector('.gm').innerHTML = `<span class="gg"></span><span class="ub">${avatar(p.name, 14, p.icon)} <span class="bn"></span></span>` + (p.source_public ? `<span class="oss"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</span>` : '') +
+      (p.ai ? ' <span class="aib">🤖 AI</span>' : '') + (p.listed === false ? ' <span class="stk"><span>ストック</span></span>' : '');
     g.querySelector('.gg').textContent = tt(GEN[p.genre] || ''); g.querySelector('.bn').textContent = p.display || p.name;
     g.hidden = false; if (pp) pp.hidden = true; };
   async function pickPost(id, b, fly = true) {
@@ -165,7 +206,7 @@
     ebar.querySelector('.x').onclick = () => setEdit(null); }
   function openEditor(p, mode) {
     tab('make', true); document.getElementById('src').value = p.code.replace(/\r\n/g, '\n'); showErr(''); srcN();
-    setEdit(mode === 'edit' ? { mode, id: p.id, title: p.title, about: p.about, genre: p.genre, pub: p.source_public, license: p.license } : { mode, from: p.id, title: p.title, license: p.license, genre: p.genre });
+    setEdit(mode === 'edit' ? { mode, id: p.id, title: p.title, about: p.about, genre: p.genre, pub: p.source_public, license: p.license, listed: p.listed } : { mode, from: p.id, title: p.title, license: p.license, genre: p.genre });
   }
   function saveDraft() { try { if (document.body.classList.contains('t-make')) sessionStorage.setItem(DRAFT, document.getElementById('src').value); } catch (_) {} }
   // 投稿の 窓 (body に 置く: iPhone の Safari で 切れない ように)
@@ -197,6 +238,10 @@
         <label class="rad"><input type="radio" name="pub" value="0"> <span>公開しない。ほかの 人は 遊ぶ だけ (ROM だけ 送ります)</span></label>
         ${e.mode === 'remix' ? `<p class="pnote"><span>${sa ? '元の 作品が CC BY-SA 4.0 なので、ソースを 公開して 同じ CC BY-SA 4.0 に します。' : '元の 作品への リンクが つきます。'}</span></p>` : ''}
       </fieldset>
+      <fieldset><legend><span>見せる 人</span></legend>
+        <label class="rad"><input type="radio" name="lst" value="1"> <span>公開する。みんなの ゲームに ならびます</span></label>
+        <label class="rad"><input type="radio" name="lst" value="0"> <span>ストックに 入れる。自分だけ 見える (あとで 公開 できます)</span></label>
+      </fieldset>
       <div class="pshot"><img alt=""><div><span class="pst">画面を 撮って います…</span><br><button type="button" class="retake"><span>いまの 画面で 撮りなおす</span></button></div></div>
       ${ed ? '<label class="rad"><input type="checkbox" name="newshot" checked> <span>サムネイルも 新しく する</span></label>' : ''}
       <p class="perr" role="alert"></p>
@@ -204,6 +249,7 @@
     const f = dlg.querySelector('form');
     f.title.value = ed ? e.title : ''; f.about.value = ed ? (e.about || '') : ''; f.genre.value = String(G5[e.genre] ?? (e.genre || 0));
     f.license.value = lic; f.querySelector(`input[name=pub][value="${pub ? 1 : 0}"]`).checked = true;
+    f.querySelector(`input[name=lst][value="${ed && e.listed === false ? 0 : 1}"]`).checked = true;
     if (sa) { f.license.disabled = true; f.querySelector('input[name=pub][value="0"]').disabled = true; }
     const sync = () => { f.license.closest('.lic').classList.toggle('off', f.pub.value !== '1'); }; f.addEventListener('change', sync); sync();
     const im = dlg.querySelector('.pshot img'), st = dlg.querySelector('.pst');
@@ -213,7 +259,7 @@
     f.onsubmit = async ev => { ev.preventDefault(); const er = dlg.querySelector('.perr'); er.textContent = '';
       if (!f.title.value.trim()) { er.textContent = tt('題名を 入れて ください'); f.title.focus(); return; }
       if (!shot) snap(); if (!shot) { er.textContent = tt('画面の 絵が 撮れません'); return; }
-      const body = { title: f.title.value, about: f.about.value, genre: +f.genre.value, public: f.pub.value === '1' ? 1 : 0, license: f.license.value, code: document.getElementById('src').value };
+      const body = { title: f.title.value, about: f.about.value, genre: +f.genre.value, public: f.pub.value === '1' ? 1 : 0, listed: f.lst.value === '0' ? 0 : 1, license: f.license.value, code: document.getElementById('src').value };
       if (!ed || (f.newshot && f.newshot.checked)) body.thumb = shot;
       if (ed) body.id = e.id; else if (e.mode === 'remix') body.from = e.from;
       const sb = dlg.querySelector('.psend'); sb.disabled = true; st.textContent = tt('送って います…');

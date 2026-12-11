@@ -80,7 +80,13 @@ def db():
       CREATE TABLE IF NOT EXISTS versions(post_id INTEGER, n INTEGER, code TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(post_id, n));
       CREATE TABLE IF NOT EXISTS edits(uid INTEGER, t INTEGER);
       CREATE TABLE IF NOT EXISTS builds(uid INTEGER, t INTEGER);
-      CREATE TABLE IF NOT EXISTS favs(uid INTEGER NOT NULL, k TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(uid, k));''')
+      CREATE TABLE IF NOT EXISTS favs(uid INTEGER NOT NULL, k TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(uid, k));
+      CREATE TABLE IF NOT EXISTS mcp_keys(th TEXT PRIMARY KEY, uid INTEGER NOT NULL, created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, pub INTEGER NOT NULL DEFAULT 0);''')
+    # 2026-12-11: ai = 作った AI の 名前 ('' は 人)。listed = 1 公開 / 0 ストック (自分だけ 見える)。project = エディタの データ (エディタで 作った とき)
+    cols = {r[1] for r in con.execute('PRAGMA table_info(posts)')}
+    for c, d in (('ai', "TEXT NOT NULL DEFAULT ''"), ('listed', 'INTEGER NOT NULL DEFAULT 1'), ('project', 'TEXT')):
+        if c not in cols:
+            con.execute(f'ALTER TABLE posts ADD COLUMN {c} {d}')
     return con
 
 
@@ -257,13 +263,19 @@ def thumb_ver(slug):
 def summary(r):
     return {'id': r['slug'], 'title': r['title'], 'genre': r['genre'], 'name': r['name'], 'display': r['display'] or r['name'], 'icon': r['icon'],
             'source_public': bool(r['source_public']), 'license': r['license'] if r['source_public'] else '', 'created': r['created'], 'updated': r['updated'],
-            'version': r['version'], 'bytes': r['bytes'], 'thumb': thumb_ver(r['slug']), 'desc': ' '.join((r['about'] or '').split())[:90]}
+            'version': r['version'], 'bytes': r['bytes'], 'thumb': thumb_ver(r['slug']), 'desc': ' '.join((r['about'] or '').split())[:90],
+            'ai': r['ai'] or '', 'listed': bool(r['listed']), 'editor': bool(r['project'])}
 
 
 def post_of(con, slug):
     if not re.fullmatch(r'[0-9a-f]{10}', slug or ''):
         return None
-    return con.execute(f'{POST_SQL} WHERE p.slug=? AND p.deleted=0', (slug,)).fetchone()
+    r = con.execute(f'{POST_SQL} WHERE p.slug=? AND p.deleted=0', (slug,)).fetchone()
+    if r and not r['listed']:      # ストックは 作者 本人に だけ 見せる
+        u = me(con)
+        if not (u and u['uid'] == r['uid']):
+            return None
+    return r
 
 
 def build(con, u, code, now):
@@ -379,8 +391,15 @@ def api(con, method, q, now):
             off = max(0, int(q.get('offset') or 0) if (q.get('offset') or '0').isdigit() else 0)
             lim = 60
             where, args = 'p.deleted=0', []
+            m = me(con)
             if q.get('user'):
                 where += ' AND u.name=?'; args.append(q['user'].lower()[:20])
+            if not (m and q.get('user') and q['user'].lower()[:20] == m['name']):
+                where += ' AND p.listed=1'      # ストックは 自分の ページだけ
+            if q.get('ai') == '1':
+                where += " AND p.ai<>''"
+            if q.get('ai') == '0':
+                where += " AND p.ai=''"
             rows = con.execute(f'{POST_SQL} WHERE {where} ORDER BY p.created DESC LIMIT ? OFFSET ?', (*args, lim + 1, off)).fetchall()
             out({'posts': [summary(r) for r in rows[:lim]], 'more': len(rows) > lim})
         if a == 'get':
@@ -392,15 +411,20 @@ def api(con, method, q, now):
             d = dict(summary(r), about=r['about'], mine=mine)
             if r['source_public'] or mine:      # ソース 非公開の プログラムは 作者 本人に だけ
                 d['code'] = r['code']
+                if r['project']:
+                    d['project'] = json.loads(r['project'])
             if r['from_id']:
                 f = con.execute('SELECT p.slug, p.title, p.deleted, u.name FROM posts p JOIN users u ON u.uid=p.uid WHERE p.id=?', (r['from_id'],)).fetchone()
                 if f:
                     d['from'] = {'id': f['slug'], 'title': f['title'], 'name': f['name']} if not f['deleted'] else {'deleted': True}
             d['kids'] = [{'id': k['slug'], 'title': k['title'], 'name': k['name']} for k in con.execute(
-                'SELECT p.slug, p.title, u.name FROM posts p JOIN users u ON u.uid=p.uid WHERE p.from_id=? AND p.deleted=0 ORDER BY p.id DESC LIMIT 30', (r['id'],))]
+                'SELECT p.slug, p.title, u.name FROM posts p JOIN users u ON u.uid=p.uid WHERE p.from_id=? AND p.deleted=0 AND p.listed=1 ORDER BY p.id DESC LIMIT 30', (r['id'],))]
             out(d)
         if a == 'rom':
-            r = con.execute('SELECT rom, updated FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()
+            r = con.execute('SELECT rom, updated, listed, uid FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()
+            if r and not r['listed']:
+                m = me(con)
+                r = r if m and m['uid'] == r['uid'] else None
             if not r:
                 fail('見つかりません', '404 Not Found')
             send(bytes(r['rom']), ctype='application/octet-stream', extra='Cache-Control: ' + ('public, max-age=31536000, immutable' if q.get('v') == str(r['updated']) else 'no-cache') + '\r\n')
@@ -424,13 +448,18 @@ def api(con, method, q, now):
                 with con:
                     keep_user(con, u['uid'], d, now)
             m = me(con)
-            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0', (u['uid'],)).fetchone()[0] if u else 0
+            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0 AND listed=1', (u['uid'],)).fetchone()[0] if u else 0
+            st = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0 AND listed=0', (u['uid'],)).fetchone()[0] if u and m and m['uid'] == u['uid'] else 0
             out({'name': name, 'display': d.get('display') or name, 'icon': d.get('icon') or '', 'bio': (d.get('bio') or '')[:500],
                  'joined': int(d.get('created') or 0), 'basic_posts': int(d.get('posts') or 0), 'posts': n,
-                 'me': bool(m and u and m['uid'] == u['uid']), 'hub': f"{HUB}/u/{name}/" if d.get('posts') else ''})   # BASIC-HUB で 作品を 出して いない 人には BASIC-HUB を 出さない
+                 'me': bool(m and u and m['uid'] == u['uid']), 'stock': st, 'hub': f"{HUB}/u/{name}/" if d.get('posts') else ''})   # BASIC-HUB で 作品を 出して いない 人には BASIC-HUB を 出さない
         if a == 'favs':      # お気に入り (自分だけ 見える)
             u = need(con)
             out({'favs': [r[0] for r in con.execute('SELECT k FROM favs WHERE uid=? ORDER BY created DESC', (u['uid'],))]})
+        if a == 'mcpkey':
+            u = need(con)
+            r = con.execute('SELECT created, used, pub FROM mcp_keys WHERE uid=?', (u['uid'],)).fetchone()
+            out({'has': bool(r), 'created': r['created'] if r else 0, 'used': r['used'] if r else 0, 'pub': bool(r and r['pub'])})
         if a == 'quota':
             u = need(con)
             c = lambda sec: con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND created>?', (u['uid'], now - sec)).fetchone()[0]
@@ -513,8 +542,9 @@ def api(con, method, q, now):
             too_many('この 回線からの 投稿が 多すぎます。あした また 投稿 して ください', first + 86400 - now)
         rom, nb = build(con, u, code, now)
         con.execute('BEGIN IMMEDIATE')
-        cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,from_id,created,updated,iphash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih))
+        listed = 0 if q.get('listed') == '0' else 1      # 0 は ストック (自分だけ 見える)
+        cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,from_id,created,updated,iphash,listed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed))
         con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
         sl = set_slug(con, cur.lastrowid)
         save_thumb(sl, png)      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
@@ -542,17 +572,33 @@ def api(con, method, q, now):
         if n >= UPDATE_PER_DAY:
             too_many(f'かえるのは 1 日に {UPDATE_PER_DAY} 回までです', first + 86400 - now)
         changed = code != r['code']
+        listed = (q['listed'] == '1') if q.get('listed') in ('0', '1') else bool(r['listed'])      # 公開 / ストック は 人が サイトで えらぶ
         rom, nb = build(con, u, code, now) if changed else (r['rom'], r['bytes'])
         ver = r['version'] + (1 if changed else 0)
         with con:
             con.execute('INSERT INTO edits VALUES(?,?)', (u['uid'], now))
-            con.execute('UPDATE posts SET title=?, about=?, genre=?, code=?, rom=?, bytes=?, source_public=?, license=?, version=?, updated=? WHERE id=?',
-                        (title, about, genre, code, rom, nb, int(public), lic, ver, now, r['id']))
+            con.execute('UPDATE posts SET title=?, about=?, genre=?, code=?, rom=?, bytes=?, source_public=?, license=?, version=?, updated=?, listed=?, project=? WHERE id=?',
+                        (title, about, genre, code, rom, nb, int(public), lic, ver, now, int(listed), None if changed else r['project'], r['id']))
             if changed:
                 con.execute('INSERT INTO versions VALUES(?,?,?,?)', (r['id'], ver, code, now))
         if png:
             save_thumb(r['slug'], png)
-        out({'id': r['slug'], 'version': ver, 'changed': changed})
+        out({'id': r['slug'], 'version': ver, 'changed': changed, 'listed': listed})
+    if a == 'mcppub':
+        # AI が 作った 作品を: 0 ストックに 入れる (おすすめ) / 1 AI が「公開」と したら そのまま 公開して よい
+        with con:
+            con.execute('UPDATE mcp_keys SET pub=? WHERE uid=?', (1 if q.get('pub') == '1' else 0, u['uid']))
+        out({'ok': True})
+    if a == 'mcpkey':
+        # AI (Muse など) と つなぐ かぎ。作りなおすと 前の かぎは 使えなく なる。かぎは この とき 1 回だけ 見せる (保存は ハッシュ)
+        with con:
+            con.execute('DELETE FROM mcp_keys WHERE uid=?', (u['uid'],))
+        if q.get('off') == '1':
+            out({'ok': True, 'url': ''})
+        k = 'h8k_' + secrets.token_urlsafe(24)
+        with con:
+            con.execute('INSERT INTO mcp_keys VALUES(?,?,?,0,?)', (hashlib.sha256(k.encode()).hexdigest(), u['uid'], now, 1 if q.get('pub') == '1' else 0))
+        out({'ok': True, 'url': f'{SITE}/mcp?k={k}'})
     if a == 'delete':
         r = con.execute('SELECT * FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()
         if not r:

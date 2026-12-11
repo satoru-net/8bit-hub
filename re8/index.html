@@ -229,6 +229,14 @@
   .pbox { position: relative; margin: 8px 0 16px; } .pbox pre { white-space: pre-wrap !important; overflow-wrap: anywhere !important; max-height: 300px; overflow: auto; font-family: system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.7; } .pbox .pcopy { display: block; margin: 6px 0 0 auto; font-size: 12px; padding: 6px 14px; }
   .aimsg { color: #9fe870; font-size: 13px; }
   /* 入門の「エディタで 作る」「Muse と 作る」 (2026-12-11) */
+  .lgal { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0 18px; } .lgal .lg { display: block; text-decoration: none; color: inherit; font-size: 13px; font-weight: 700; text-align: center; }
+  .lgal .lg img { width: 100%; height: auto; image-rendering: pixelated; border-radius: 6px; border: 2px solid #5a554b; display: block; margin-bottom: 4px; } .lgal .lg:hover img { border-color: #ffd23f; }
+  .lgai { grid-template-columns: repeat(3, 1fr); } .lai .lq { font-size: 13px; margin: 0 0 6px; min-height: 3.2em; }
+  .lhero img, .lshot1 { width: 100%; height: auto; border-radius: 10px; border: 2px solid #5a554b; display: block; } .lshot1 { max-width: 562px; margin: 8px 0; }
+  .lcta { text-align: center; margin: 10px 0 4px; } #learn .lcta .lbtn { font-size: 17px; padding: 10px 22px; }
+  .lsteps img.lshot { aspect-ratio: 960 / 570; object-fit: cover; object-position: top left; width: 100%; height: auto; border-radius: 6px; border: 1px solid #5a554b; display: block; margin-bottom: 6px; }
+  @media (max-width: 640px) { .lgal { grid-template-columns: repeat(2, 1fr); } .lgai { grid-template-columns: 1fr 1fr; } #ltabs button { font-size: 13px; padding: 8px 4px; } }
+  #ltabs { position: sticky; top: 0; z-index: 20; background: #1d1b17; padding-top: 8px; margin-top: 6px; }
   .lcard { background: #2b2924; border: 1px solid #5a554b; border-radius: 12px; padding: 12px 14px; margin: 14px 0; } .lcard h2 { margin-top: 0 !important; } .lcard p { margin: 6px 0; }
   #learn a.lbtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: #ffd23f; color: #000; text-decoration: none; font-weight: 700; }
   .mcpurl { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .mcpurl code { flex: 1; background: #10131a; border: 1px solid #5a554b; border-radius: 8px; padding: 8px 10px; color: #9fe870; font-size: 14px; -webkit-user-select: all; user-select: all; }
@@ -275,8 +283,8 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=d127c90f">
-<link rel="stylesheet" href="/themes.css?v=5a91b8f6">
+<link rel="stylesheet" href="/theme-fc.css?v=6d4d591c">
+<link rel="stylesheet" href="/themes.css?v=90c51356">
 <script>try { const t = localStorage.getItem('re8-theme'); if (t && t !== 'white') document.documentElement.classList.add('th-' + t); } catch (_) {}</script>
 </head>
 <body>
@@ -358,6 +366,9 @@
 <div id="learn">
   <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="code" aria-selected="true" data-en="⌨ Write code">⌨ コードで 書く</button><button type="button" role="tab" data-p="editor" aria-selected="false" data-en="🎨 Use the editor">🎨 エディタで 作る</button><button type="button" role="tab" data-p="ai" aria-selected="false" data-en="🤖 Join with AI">🤖 AI で 参加</button></div>
   <div class="lpane" data-p="code">
+  <h2 data-en="What you can make">どんな 作品が できる?</h2>
+  <p data-en="All of these are written in JavaScript on this site. Tap one to play; the source is under How to play.">ぜんぶ この サイトで JavaScript で 書いた ゲームです。タップで 遊べます。ソースは 遊び方の 下に あります。</p>
+  <div class="lgal"><a class="lg" href="/run/re8_catch"><img src="/thumb/re8_catch.png" alt="" loading="lazy" width="256" height="240"><span data-en="Star Catch">ほし キャッチ</span></a><a class="lg" href="/run/re8_breakout"><img src="/thumb/re8_breakout.png" alt="" loading="lazy" width="256" height="240"><span data-en="Breakout">ブロック くずし</span></a><a class="lg" href="/run/re8_invader"><img src="/thumb/re8_invader.png" alt="" loading="lazy" width="256" height="240"><span data-en="Space Invasion">うちゅうじん しんりゃく</span></a><a class="lg" href="/run/re8_jumpcoin"><img src="/thumb/re8_jumpcoin.png" alt="" loading="lazy" width="256" height="240"><span data-en="Jump Coin">ジャンプ コイン</span></a><a class="lg" href="/run/re8_snake"><img src="/thumb/re8_snake.png" alt="" loading="lazy" width="256" height="240"><span data-en="Snake">へび ゲーム</span></a><a class="lg" href="/run/re8_reversi"><img src="/thumb/re8_reversi.png" alt="" loading="lazy" width="256" height="240"><span data-en="Reversi">リバーシ</span></a><a class="lg" href="/run/re8_mole"><img src="/thumb/re8_mole.png" alt="" loading="lazy" width="256" height="240"><span data-en="Whack-a-mole">もぐら たたき</span></a><a class="lg" href="/run/re8_chick"><img src="/thumb/re8_chick.png" alt="" loading="lazy" width="256" height="240"><span data-en="Chick Crossing">ひよこの かわわたり</span></a></div>
   <div class="tourcall"><span class="tc-face" aria-hidden="true">🔰</span><div><b data-en="Want to try it first? Take a tour">まずは さわって みたい 人は、ツアーで</b><small data-en="On the Make screen, a character guides you one step at a time. Faster than reading.">「＋ 作る」の 画面で、キャラクターが 1 歩ずつ 案内します。読むより はやい。</small>
     <p><button type="button" class="tbtn red" data-tour="basic" data-en="Beginner (3 min)">初級 (3 分)</button> <button type="button" class="tbtn" data-tour="mid" data-en="Intermediate (5 min)">中級 (5 分)</button> <button type="button" class="tbtn" data-tour="adv" data-en="Advanced (5 min)">上級 (5 分)</button></p></div></div>
   <h2 data-en="Make a game in 3 steps">3 つの 手順で ゲームを 作る</h2>
@@ -588,21 +599,27 @@ while (true) {
   <a class="go" href="/#make" data-en="＋ Start making">＋ 作って みる</a>
   </div>
   <div class="lpane" data-p="editor" hidden>
-  <div class="lcard">
-    <h2 data-en="Make it with the 8BIT-HUB editor">8BIT-HUB エディタで 作る</h2>
-    <p data-en="Place characters and backgrounds on a stage, draw pixel art and pick how they move: like the old Flash builder. Short scripts add the rules. Start from a sample (action, shooter, RPG, puzzle …).">ステージに キャラや 背景を 置いて、ドット絵を かき、動き方を えらぶ。Flash の ような 作り方です。こまかい きまりは 短い スクリプトで。見本 (アクション・シューティング・RPG・パズル など) から はじめられます。</p>
-    <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Pick a sample&lt;/b&gt;&lt;span&gt;≡ → New, then choose action, shooter, RPG, puzzle and more.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Draw and place&lt;/b&gt;&lt;span&gt;Draw sprites and tiles, then place them on the scene (stage).&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Choose movement&lt;/b&gt;&lt;span&gt;Walk, jump, chase … Short scripts add the rules (hit a coin → score).&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Test&lt;/b&gt;&lt;span&gt;Play it right away. ≡ → Save file keeps a copy.&lt;/span&gt;&lt;/li&gt;"><li><b>見本を えらぶ</b><span>≡ → 新しく で、アクション・シューティング・RPG・パズル などから。</span></li><li><b>絵を かいて 置く</b><span>キャラと 背景の タイルを かいて、シーン (ステージ) に 置きます。</span></li><li><b>動き方を えらぶ</b><span>歩く・ジャンプ・おいかける など。きまりは 短い スクリプトで (コインに さわったら 点 など)。</span></li><li><b>▶ テスト</b><span>すぐ 遊べます。≡ → ファイルに 保存 で 手元に のこせます。</span></li></ol>
-    <a class="lbtn" href="/editor.html" data-en="Open the editor ▶">エディタを ひらく ▶</a>
-  </div>
+  <a class="lhero" href="/editor.html"><img src="/learn/ed-main-ja.jpg?v=142426" data-en-src="/learn/ed-main-en.jpg?v=142426" alt="" width="960" height="570"></a>
+  <p class="lcta"><a class="lbtn" href="/editor.html" data-en="Open the editor ▶">エディタを ひらく ▶</a></p>
+  <p data-en="Place characters and backgrounds on a stage, draw pixel art and pick how they move: like the old Flash builder. Short scripts add the rules.">ステージに キャラや 背景を 置いて、ドット絵を かき、動き方を えらぶ。Flash の ような 作り方です。こまかい きまりは 短い スクリプトで。</p>
+  <h2 data-en="Steps">手順</h2>
+  <ol class="steps lsteps"><li><img class="lshot" src="/learn/ed-new-ja.jpg?v=142426" data-en-src="/learn/ed-new-en.jpg?v=142426" alt="" loading="lazy" width="960" height="570"><b data-en="Pick a sample">見本を えらぶ</b><span data-en="≡ → New: action, shooter, RPG, puzzle and more.">≡ → 新しく で、アクション・シューティング・RPG・パズル などから。</span></li><li><img class="lshot" src="/learn/ed-draw-ja.jpg?v=142426" data-en-src="/learn/ed-draw-en.jpg?v=142426" alt="" loading="lazy" width="960" height="570"><b data-en="Draw">絵を かく</b><span data-en="✎ Draw sprites and tiles. Add frames to animate.">✎ 絵 で キャラや タイルの ドット絵を かきます。コマを ふやすと アニメに なります。</span></li><li><img class="lshot" src="/learn/ed-move-ja.jpg?v=142426" data-en-src="/learn/ed-move-en.jpg?v=142426" alt="" loading="lazy" width="960" height="570"><b data-en="Choose movement">動き方を えらぶ</b><span data-en="Walk, jump, chase … Short scripts add the rules (touch a coin → score).">歩く・ジャンプ・おいかける など。きまりは 短い スクリプトで (コインに さわったら 点 など)。</span></li><li><img class="lshot" src="/learn/ed-test-ja.jpg?v=142426" data-en-src="/learn/ed-test-en.jpg?v=142426" alt="" loading="lazy" width="960" height="570"><b data-en="▶ Test play">▶ テストプレイ</b><span data-en="The red button at the top or Ctrl+Enter plays it right away. ≡ → Save file keeps a copy.">上の 赤い ボタン か Ctrl+Enter で すぐ 遊べます。≡ → ファイルに 保存 で 手元に のこせます。</span></li></ol>
+  <h2 data-en="Samples you can start from">見本から はじめる</h2>
+  <p data-en="Tap one to open it in the editor, then change it any way you like.">タップすると エディタで ひらきます。すきに かえて みましょう。</p>
+  <div class="lgal"><a class="lg" href="/editor.html#s=first"><img src="/learn/smp-first.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="First steps">はじめて (ネコと コイン)</span></a><a class="lg" href="/editor.html#s=action"><img src="/learn/smp-action.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Action">アクション</span></a><a class="lg" href="/editor.html#s=shooter"><img src="/learn/smp-shooter.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Vertical shooter">たてシューティング</span></a><a class="lg" href="/editor.html#s=side"><img src="/learn/smp-side.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Side shooter">よこシューティング</span></a><a class="lg" href="/editor.html#s=rpg"><img src="/learn/smp-rpg.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="RPG">RPG</span></a><a class="lg" href="/editor.html#s=puzzle"><img src="/learn/smp-puzzle.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Box pushing">パズル (ハコ おし)</span></a><a class="lg" href="/editor.html#s=fall"><img src="/learn/smp-fall.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Falling blocks">おちもの パズル</span></a><a class="lg" href="/editor.html#s=adv"><img src="/learn/smp-adv.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Adventure">アドベンチャー</span></a></div>
   </div>
   <div class="lpane" data-p="ai" hidden>
-  <div class="lcard" id="muse">
-    <h2 data-en="Make it with AI (Meta Muse)">AI (Meta の Muse) と 作る</h2>
-    <p data-en="Connect 8BIT-HUB to Muse and just say what game you want. Muse makes it in the editor format and gives you a link.">Muse に 8BIT-HUB を つなぐと、「こんな ゲームを 作って」と 言うだけで、エディタの 形で ゲームを 作って リンクを くれます。</p>
-    <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Add a connector&lt;/b&gt;&lt;span&gt;In Muse, add a custom connector (MCP) with the URL below. Or ask Muse in chat: “add this MCP server”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ask for a game&lt;/b&gt;&lt;span&gt;e.g. “Use 8BIT-HUB to make a side-scrolling game where a cat collects fish”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Open the link&lt;/b&gt;&lt;span&gt;The game opens in the editor. Press ▶ Test to play.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Make it yours&lt;/b&gt;&lt;span&gt;Change the pictures and scripts, or ask Muse for more. ≡ → Save file keeps a copy.&lt;/span&gt;&lt;/li&gt;"><li><b>コネクタを 足す</b><span>Muse で カスタム コネクタ (MCP) を 足して、下の URL を 入れます。チャットで「この MCP サーバーを 足して」と たのんでも できます。</span></li><li><b>ゲームを たのむ</b><span>たとえば「8BIT-HUB で、ネコが 魚を あつめる 横スクロールの ゲームを 作って」。</span></li><li><b>リンクを ひらく</b><span>エディタで ゲームが ひらきます。▶ テスト で 遊べます。</span></li><li><b>じぶんの ゲームに する</b><span>絵や スクリプトを 直したり、Muse に もっと たのんだり。≡ → ファイルに 保存 で 手元に のこせます。</span></li></ol>
+  <p class="lead" data-en="Connect 8BIT-HUB to Meta Muse (or another AI that supports MCP) and just say what game you want. The AI writes the game in RE-8 JavaScript and gives you a link.">Meta の Muse (MCP が 使える AI) に 8BIT-HUB を つなぐと、「こんな ゲームを 作って」と 言うだけで、AI が RE-8 の JavaScript で ゲームを 作って リンクを くれます。</p>
+  <h2 data-en="Examples: what we asked, what the AI made">例: たのんだ こと → AI が 作った ゲーム</h2>
+  <p class="aimsg" data-en="These three were made through this connector by an AI (Claude) as a test, from the requests shown.">この 3 本は、ためしに AI (Claude) が この 窓口を 使って、上の たのみ方で 作った ものです。</p>
+  <div class="lgal lgai"><div class="lai"><p class="lq">💬 <span data-en="“Make a side-scrolling game where a cat collects fish”">「ネコが 魚を あつめる 横スクロールの ゲームを 作って」</span></p><a class="lg" href="/editor.html#f=ai-cat"><img src="/learn/ai-cat.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Cat Fishing (open in editor)">ネコの さかなとり (エディタで ひらく)</span></a></div><div class="lai"><p class="lq">💬 <span data-en="“A game where a rocket dodges meteors in space, getting harder”">「宇宙で いん石を よける ゲーム。だんだん むずかしく」</span></p><a class="lg" href="/editor.html#f=ai-meteor"><img src="/learn/ai-meteor.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Meteor Dodge (open in editor)">いんせき よけ (エディタで ひらく)</span></a></div><div class="lai"><p class="lq">💬 <span data-en="“A maze with ghosts: find the key and reach the door”">「オバケが いる めいろで カギを さがして 出口へ」</span></p><a class="lg" href="/editor.html#f=ai-maze"><img src="/learn/ai-maze.png?v=142426" alt="" loading="lazy" width="256" height="224"><span data-en="Lost Maze (open in editor)">まよいの めいろ (エディタで ひらく)</span></a></div></div>
+  <h2 data-en="Way 1: just try (no sign-in)">つなぎ方 1: まず ためす (ログイン なし)</h2>
+  <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Add a connector&lt;/b&gt;&lt;span&gt;In Muse, add a custom connector (MCP) with the URL below. Or ask in chat: “add this MCP server”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ask for a game&lt;/b&gt;&lt;span&gt;e.g. “Use 8BIT-HUB to make a game where a cat collects fish”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Open the link&lt;/b&gt;&lt;span&gt;It runs right away. Links last 24 hours (editor links 7 days).&lt;/span&gt;&lt;/li&gt;"><li><b>コネクタを 足す</b><span>Muse で カスタム コネクタ (MCP) を 足して、下の URL を 入れます。チャットで「この MCP サーバーを 足して」と たのんでも できます。</span></li><li><b>ゲームを たのむ</b><span>たとえば「8BIT-HUB で、ネコが 魚を あつめる ゲームを 作って」。</span></li><li><b>リンクを ひらく</b><span>すぐ 遊べます。リンクは 24 時間 (エディタの リンクは 7 日) のこります。</span></li></ol>
     <div class="mcpurl"><code id="mcpu">https://8bit-hub.satoru.net/mcp</code><button type="button" class="tbtn" id="mcpcopy" data-en="Copy">コピー</button></div>
-    <p class="aimsg" data-en="No sign-in needed. Games made by AI are kept for 7 days; open the link before then. Other AI tools that support MCP (Claude etc.) can use the same URL.">ログインは いりません。AI が 作った ゲームは 7 日 のこります。その 間に リンクを ひらいて ください。MCP が 使える ほかの AI (Claude など) でも 同じ URL で つなげます。</p>
-  </div>
+  <h2 data-en="Way 2: keep the games on your page (sign in)">つなぎ方 2: 自分の ページに ためる (ログイン)</h2>
+  <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Make your key&lt;/b&gt;&lt;span&gt;Log in, open My games (your name at the top right) and press “Make a key” under Connect AI. You get your own connector URL.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Give it to Muse&lt;/b&gt;&lt;span&gt;Use that URL as the custom connector instead of the one above. Do not share it.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Games go to your stock&lt;/b&gt;&lt;span&gt;What the AI posts appears on your page as stock (only you can see it), marked 🤖 AI.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Play and decide&lt;/b&gt;&lt;span&gt;Play it, edit it, then press “Publish” — or keep it in stock. You can also let the AI publish when you ask it to.&lt;/span&gt;&lt;/li&gt;"><li><b>かぎを 作る</b><span>ログインして、右上の 名前 → 自分の ゲーム の「AI と つなぐ」で「かぎを 作る」。自分だけの URL が 出ます。</span></li><li><b>Muse に わたす</b><span>上の URL の かわりに、その URL を カスタム コネクタに 入れます。ほかの 人には 見せないで ください。</span></li><li><b>ストックに たまる</b><span>AI が 投稿した ゲームは、あなたの ページに ストック (自分だけ 見える) として ならびます。🤖 AI の しるしが つきます。</span></li><li><b>遊んで えらぶ</b><span>遊んだり 直したり して、「公開する」を おすと みんなの ゲームに ならびます。AI に「公開して」と たのんだら そのまま 公開、にも できます。</span></li></ol>
+  <img class="lshot1" src="/learn/ai-stock-ja.jpg?v=142426" alt="" loading="lazy" width="562" height="256">
+  <p class="aimsg" data-en="Games made by AI always carry the 🤖 AI mark, so you can tell them from games made by people. In Everyone's games you can filter: People / AI.">AI が 作った ゲームには いつも 🤖 AI の しるしが つくので、人の 作品と 見分けられます。みんなの ゲームでは「人の 作品 / AI の 作品」で しぼりこめます。</p>
   </div>
 </div>
 </div>
@@ -613,7 +630,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
-<script src="en.js?v=ab5eaa3b"></script>
+<script src="en.js?v=0f73ed3a"></script>
 <script src="lang.js?v=240f70c1"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=9fe49cf9"></script>
@@ -759,7 +776,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '965563';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '966679';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1271,8 +1288,9 @@ let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
 // 入門の 3 つの 作り方: コードで 書く・エディタで 作る・AI で 参加 (えらんだ ものを おぼえる。#learn-editor・#learn-ai でも ひらける)
 const lpane = k => { document.querySelectorAll('#ltabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === k))); document.querySelectorAll('#learn .lpane').forEach(d => { d.hidden = d.dataset.p !== k; }); try { localStorage.setItem('re8-lpane', k); } catch (_) {} };
-document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => lpane(b.dataset.p));
+document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => { lpane(b.dataset.p); const t = $('ltabs'); if (t.getBoundingClientRect().top <= 0) t.parentNode.scrollIntoView(); });
 { const h = /^#learn-(code|editor|ai)$/.exec(location.hash); let k = h ? h[1] : ''; try { k = k || localStorage.getItem('re8-lpane') || ''; } catch (_) {} if (/^(code|editor|ai)$/.test(k)) lpane(k); }
+if (window.LANG === 'en') document.querySelectorAll('#learn img[data-en-src]').forEach(i => { i.src = i.dataset.enSrc; });
 $('mcpcopy').onclick = () => { const b = $('mcpcopy'), t = b.textContent; navigator.clipboard.writeText($('mcpu').textContent).then(() => { b.textContent = '✓'; setTimeout(() => { b.textContent = t; }, 1500); }, () => {}); };
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
 // 検索の ページ (/search?q=…): 一覧を その ことばで しぼって 出す
@@ -1623,6 +1641,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=f4a93df7"></script>
+<script src="hub.js?v=b4e86bf5"></script>
 </body>
 </html>

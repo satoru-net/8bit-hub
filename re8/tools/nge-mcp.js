@@ -53,4 +53,9 @@ function check(p) {
 if (cmd === 'check') { let p; try { p = JSON.parse(fs.readFileSync(0, 'utf8')); } catch (e) { out({ ok: false, error: 'JSON が 読めません' }); process.exit(0); } out(check(p)); }
 else if (cmd === 'samples') out(NGE.samples.map(s => ({ id: s.id, name: s.name, en: s.en })));
 else if (cmd === 'sample') { const s = NGE.samples.find(x => x.id === process.argv[3]); if (!s) out({ error: 'その 見本は ありません' }); else { const p = s.make(); delete p.opening; p.scenes.forEach(sc => { delete sc.op; delete sc.opNext; delete sc.opTime; delete sc.opSlide; delete sc.opKeys; }); out(p); } }
-else out({ error: 'check・samples・sample ID' });
+else if (cmd !== 'build') out({ error: 'check・build・samples・sample ID' });
+// build: check と 同じ。うまく いけば fcjs の JS と ROM (base64) も 返す (投稿 用)
+if (cmd === 'build') { let p; try { p = JSON.parse(fs.readFileSync(0, 'utf8')); } catch (e) { out({ ok: false, error: 'JSON が 読めません' }); process.exit(0); }
+  const r = check(p); if (!r.ok) { out(r); process.exit(0); }
+  const g = NGE.gen(r.project), b = fcjs.build(g.code, { acorn, asm, font, opening: g.opening });
+  out({ ok: true, bytes: b.code, project: r.project, code: g.code, rom: Buffer.from(b.rom).toString('base64') }); }

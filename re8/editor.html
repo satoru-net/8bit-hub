@@ -13,6 +13,11 @@
   button:active { transform: translateY(2px); box-shadow: none; }
   button.on { background: var(--acc); border-color: #b08f10; box-shadow: 0 2px 0 #b08f10; }
   button.go { background: var(--red); color: #fff; border-color: #5e1212; box-shadow: 0 2px 0 #5e1212; font-weight: bold; }
+  /* テストプレイを 目立たせる (2026-12-11): 上の ボタンを 大きく、右下にも いつも 出す。Ctrl+Enter でも */
+  #testb { font-size: 16px; padding: 8px 18px; border-radius: 10px; animation: tpglow 2.4s ease-in-out infinite; }
+  @keyframes tpglow { 0%, 100% { box-shadow: 0 2px 0 #5e1212, 0 0 0 0 rgba(255, 210, 63, 0); } 50% { box-shadow: 0 2px 0 #5e1212, 0 0 0 5px rgba(255, 210, 63, .55); } }
+  #testfab { position: fixed; left: 18px; bottom: 18px; z-index: 50; font-size: 18px; padding: 14px 22px; border-radius: 999px; box-shadow: 0 4px 14px rgba(0, 0, 0, .35), 0 3px 0 #5e1212; }
+  @media (prefers-reduced-motion: reduce) { #testb { animation: none; } }
   input, select, textarea { font: inherit; border: 2px solid var(--line); border-radius: 6px; background: #fffdf6; color: var(--ink); padding: 3px 6px; }
   input[type=number] { width: 5.5em; }
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; background: var(--dark); color: #ece5d3; position: sticky; top: 0; z-index: 5; }
@@ -123,7 +128,7 @@
   </div></details>
   <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
   <input id="pname" aria-label="ゲームの なまえ">
-  <button class="go" id="testb" data-t>▶ テスト</button>
+  <button class="go" id="testb" title="Ctrl+Enter" data-t>▶ テストプレイ</button>
   <button id="musb" data-t>♪ 作曲</button>
   <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
   <span class="sp"></span>
@@ -274,7 +279,7 @@ on(enterFrame) {
 const $ = id => document.getElementById(id);
 // 英語 (サイトと 同じ 're8-lang')
 const LANG = (() => { let l = /^ja\b/i.test(navigator.language || '') ? 'ja' : 'en'; try { l = localStorage.getItem('re8-lang') || l; } catch (_) {} return l; })();
-const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
+const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', '▶ テストプレイ': '▶ Test play', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
   'キャラ': 'Sprites', '背景の タイル': 'Background tiles', '✎ 絵': '✎ Draw', 'シーン (タイムライン)': 'Scenes (timeline)', 'けす': 'Delete',
   '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '↶ もどす': '↶ Undo', '8 ドットに そろえる': 'Snap to 8 px',
   'キャラの スクリプト': 'Sprite script', 'きほんの 色': 'Base color', 'きほんの 色を かえる': 'Change base color', 'ぶつかる': 'Solid', '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。「ぶつかる」の キャラ どうしは かさなりません (村人や 宝箱に。ぶつからせたい 敵には つけない)。': 'Stops at wall tiles. A D-pad character can walk off the screen edge into the next scene. Solid characters do not overlap each other (use it for villagers and chests, not for enemies you want to touch).', 'うごかない': 'Still', '上から ゆっくり': 'From the top, slow', '上から ふつう': 'From the top, normal', '上から はやく': 'From the top, fast', '出かた': 'Entrance', '🖼 オープニングの せってい': '🖼 Opening settings', '絵を かえる': 'Change picture', 'ふつうの シーンに もどす': 'Make it a normal scene', '絵': 'Picture', 'すすむ ボタン': 'Buttons to go on', 'つぎの シーン': 'Next scene', '行く 先': 'Goes to', 'ボタンを まつ': 'Wait for a button', '秒': 'sec', '自動で すすむ': 'Auto advance', '曲': 'Song', '🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)': '🖼 Show the opening picture (a button goes to the next scene)', 'この シーンは オープニングの 絵です。ボタンを おすと つぎの シーンへ 行きます。絵は ≡ → オープニングの 絵 で かえます (⚙ シーンの せってい で やめられます)': 'This scene is the opening picture. A button goes to the next scene. Change the picture in ≡ → Opening picture (turn it off in ⚙ scene settings)', '🎨 色 (パレット)': '🎨 Colors (palette)', '🎨 色': '🎨 Colors', 'ゲーム機の 色の くみ です。四角を タップして 色を かえると、その 色を 使う 絵が ぜんぶ かわります。キャラの 左の 色は とうめい です': 'These are the console color sets. Tap a square to change a color; every picture using it changes. The first sprite color is transparent', '(ここで おわり)': '(no exit)', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
@@ -798,6 +803,8 @@ function testPlay() {
 }
 const stopPlay = () => { run++; nes = null; rr = rw; };
 $('testb').onclick = testPlay;
+{ const fab = document.createElement('button'); fab.id = 'testfab'; fab.className = 'go'; fab.type = 'button'; fab.title = 'Ctrl+Enter'; fab.textContent = T('▶ テストプレイ'); fab.onclick = testPlay; document.body.appendChild(fab); }
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !document.querySelector('dialog[open]')) { e.preventDefault(); testPlay(); } });
 $('playx').onclick = () => $('play').close();
 $('play').addEventListener('close', stopPlay);
 const KMAP = { ArrowUp: 'UP', ArrowDown: 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT', KeyX: 'A', Space: 'A', KeyZ: 'B', Enter: 'START', ShiftLeft: 'SELECT', ShiftRight: 'SELECT' };
@@ -926,15 +933,19 @@ document.addEventListener('click', e => { if ($('menu').open && !$('menu').conta
 
 $('undob').onclick = () => undo(true);
 setTool('sel'); renderAll();
-// MCP (AI) が 作った ゲームを ひらく: editor.html#t=ID。今の 作品は Ctrl+Z で もどせる
-(async () => { const m = /^#t=([A-Za-z0-9_-]{6,20})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search);
-  const en = LANG === 'en';
-  try { const r = await fetch('/api?a=etmp&id=' + m[1]), j = await r.json(), p = j.project;
+// リンクで ひらく: #t=ID (MCP の AI が 作った、7 日)・#s=見本 (NGE.samples の id)・#f=名前 (入門の 作品の 例 /ex/名前.re8ed.json)。今の 作品は Ctrl+Z で もどせる
+(async () => { const m = /^#([tsfp])=([A-Za-z0-9_-]{1,20})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search);
+  const en = LANG === 'en', [, k, id] = m;
+  try { let p;
+    if (k === 's') { const sm = NGE.samples.find(x => x.id === id); if (!sm) throw 0; p = sm.make(); }
+    else { const r = await fetch(k === 't' ? '/api?a=etmp&id=' + id : k === 'p' ? '/hub?a=get&id=' + id : '/ex/' + id + '.re8ed.json', { credentials: 'same-origin' }), j = await r.json(); p = k === 't' || k === 'p' ? j.project : j; }
     if (!p || p.v !== 1 || !Array.isArray(p.syms) || !Array.isArray(p.scenes)) throw 0;
-    if (!confirm(en ? 'Open the game "' + (p.name || '') + '" made by AI? (Ctrl+Z brings back what you had)' : 'AI が 作った「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)')) return;
+    const q = k === 't' ? (en ? 'Open the game "' + (p.name || '') + '" made by AI? (Ctrl+Z brings back what you had)' : 'AI が 作った「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)')
+      : (en ? 'Open "' + (p.name || '') + '"? (Ctrl+Z brings back what you had)' : '「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)');
+    if (!confirm(q)) return;
     hist.push(hNow); fut = []; P = p; hNow = JSON.stringify(P); try { localStorage.setItem(KEY, hNow); } catch (_) {}
     cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; setTool('sel'); renderAll();
-  } catch (_) { alert(en ? 'This game was not found (it is kept for 7 days).' : 'この ゲームは 見つかりません (7 日で 消えます)'); } })();
+  } catch (_) { alert(k === 't' ? (en ? 'This game was not found (it is kept for 7 days).' : 'この ゲームは 見つかりません (7 日で 消えます)') : (en ? 'This game was not found.' : 'この ゲームは 見つかりません')); } })();
 </script>
 </body>
 </html>

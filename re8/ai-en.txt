@@ -161,3 +161,10 @@ Store (24 hours, not listed, up to 40 per hour, no login):
 
 - Give the user the url from the reply as is. Do not build the url yourself.
 - If sending fails, make the #c= link above instead.
+
+### Another way: MCP (for AI apps with connectors, such as Meta Muse or Claude)
+
+Connector URL: https://8bit-hub.satoru.net/mcp  (streamable HTTP, no sign-in)
+Tools: get_guide, list_examples / get_example (full example games), check_program, create_program (a 24-hour link).
+With the user's own key (https://8bit-hub.satoru.net/mcp?k=…, made on their My games page) you can also post_program:
+the game goes to the user's stock marked "made by AI", and the user decides whether to publish it.
