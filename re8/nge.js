@@ -7,7 +7,7 @@
   const KEYS = { RIGHT: 1, LEFT: 2, DOWN: 4, UP: 8, START: 16, SELECT: 32, B: 64, A: 128, SPACE: 128, ENTER: 16 };
   const BUILT = { x: 'IX', _x: 'IX', y: 'IY', _y: 'IY', flip: 'IFL', vy: 'IVY', ground: 'IG' };
   // 動き方 (キャラごとに えらぶ): 0 なし (スクリプトだけ)・1 十字キー (上から 見た 形)・2 アクション (左右と A で ジャンプ)・3 落ちる だけ・4 行ったり 来たり
-  const MOVES = 5, DIRS = ['l', 'r', 'u', 'd'];
+  const MOVES = 13, DIRS = ['l', 'r', 'u', 'd'];
   const METHODS = ['hitTest', 'remove', 'removeMovieClip', 'gotoAndStop', 'gotoAndPlay', 'stop', 'play'];
 
   // on(名前) { ... } (onClipEvent でも よい) を 取り出す。なければ ぜんぶ enterFrame
@@ -109,11 +109,15 @@
     // 変わらない 表は ROM の バイト表 (メモリを 使わない)。0〜255 だけ
     const arr = (n, a) => add('const ' + n + ' = bytes([' + (a.length ? a : [0]).map(v => Math.max(0, Math.min(255, v | 0))).join(', ') + ']);');
     arr('SB', base); arr('SQ', per); arr('SW', syms.map(sz)); arr('SP', syms.map(s => s.pal & 3));
+    arr('HE', syms.map(s => /\b(?:onClipEvent|on)\s*\(\s*enterFrame\s*\)/.test(s.script || '') ? 1 : 0)); arr('SXL', syms.map(s => 256 - sz(s)));
     arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
     // 動き方・かべ・となりの シーンを 使う ときだけ、その ための 配列を 作る (メモリが 1024 バイトしか ない)
     const mv = s => { const m = s.move | 0; return m > 0 && m < MOVES ? m : 0; };
-    const PH = syms.some(mv), PG = syms.some(s => mv(s) >= 2); // PG: 重力を 使う キャラが いる
-    const IA = ['IX', 'IY', 'IS', 'IF', 'IT', 'IL', 'IPL', 'IFL'].concat(PG ? ['IVY', 'IYS', 'IG'] : []);
+    const useWall = /\bisWall\s*\(/.test([p.global || ''].concat(syms.map(s => s.script || ''), scenes.map(s => s.script || '')).join('\n'));
+    const PH = syms.some(mv) || useWall, PG = syms.some(s => mv(s) >= 2 && mv(s) <= 4); // PG: 重力を 使う キャラが いる
+    // AI: 5 おいかける 6 にげる 7 ついてくる 8 まねする 9 うろうろ 10 下へ 11 上へ 12 向きへ (10〜12 は かべや 画面の はしで きえる)
+    const PA = syms.some(s => mv(s) >= 5), PW = syms.some(s => mv(s) === 9);
+    const IA = ['IX', 'IY', 'IS', 'IF', 'IT', 'IL', 'IPL', 'IFL'].concat(PG ? ['IVY', 'IYS', 'IG'] : [], PW ? ['IAI'] : []);
     for (const a of IA) add('const ' + a + ' = new Array(' + N + ').fill(0);');
     if (PH) {
       arr('SM', syms.map(mv)); arr('SS', syms.map(s => Math.max(1, Math.min(4, s.speed || 2)))); if (PG) arr('SJ', syms.map(s => Math.max(1, Math.min(5, s.jump || 3)) + 3));
@@ -134,7 +138,10 @@
     const hex = a => a.map(v => v.toString(16).padStart(2, '0')).join('');
     add('const MAPD = bytes("' + hex(md) + '");'); add('const MAPO = bytes("' + hex(mo) + '");'); if (PH) add('const WALLD = bytes("' + hex(wd) + '");');
     add('let Q_cam = 0, Q_cols = 32, Q_xmax = 255, Q_mo = 0, Q_cl = 0, Q_cr = 0, Q_fol = 1, Q_defer = 0, Q_cx = 0, Q_cy = 0, Q_cn = 0, Q_ct = 0, Q_cb = 0;');
+    if (PA) add('let Q_mvx = 0, Q_mvy = 0;');
+    if (PH) add('let Q_pi = -1, Q_ox = 0;');
     if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0, Q_te = 0;');
+    add('let Q_d1 = 0, Q_d2 = 0;');
     add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0, Q_a2 = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
     if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
@@ -183,11 +190,11 @@ function Q_my(i) {
 }
 function Q_phys(i) {
   Q_m = SM[Q_w - 1]; Q_wd = SW[Q_w - 1]; Q_sp = SS[Q_w - 1]; Q_e = 0; Q_dx = 0; Q_dy = 0;
-  if (Q_m <= 2) { if (Q_pad & 2) { Q_dx = -Q_sp; IFL[i] = 1; } else if (Q_pad & 1) { Q_dx = Q_sp; IFL[i] = 0; } }
+  if (Q_m <= 2) { if (Q_pad & 2) { Q_dx = -Q_sp; IFL[i] = 1; } else if (Q_pad & 1) { Q_dx = Q_sp; IFL[i] = 0; }@MV1@ }
   if (Q_m === 1) {
-    if (Q_pad & 8) Q_dy = -Q_sp; else if (Q_pad & 4) Q_dy = Q_sp;
+    if (Q_pad & 8) Q_dy = -Q_sp; else if (Q_pad & 4) Q_dy = Q_sp;@MV2@
     Q_mx(i); Q_my(i);
-  }@G1@ else {
+  }@AI@@G1@ else {
     if (Q_m === 4) { if (IFL[i]) Q_dx = -Q_sp; else Q_dx = Q_sp; }
     if (Q_m === 2) {
       if (IG[i]) if (Q_kp(128)) { IVY[i] = 0 - (SJ[Q_w - 1] << 4); IYS[i] = 0; }
@@ -264,7 +271,7 @@ ${scenes.map((s, k) => '  if (k === ' + k + ') Q_scene' + k + '();').join('\n')}
   return 0;
 }
 // カメラ: 横に 長い シーンでは キーで 動く キャラを 追いかける
-function Q_camera() {
+@FINDFN@function Q_camera() {
   if (Q_cols <= 32) { Q_cam = 0; return 0; }
   if (Q_fol) {@CAMFOL@ }
   if (Q_cam < 0) Q_cam = 0; if (Q_cam > Q_xmax - 255) Q_cam = Q_xmax - 255;
@@ -277,7 +284,7 @@ function Q_col(c) {
   return 0;
 }
 function Q_show() {
-  Q_camera(); Q_cl = Q_cam >> 3; Q_cr = Q_cl + 32; if (Q_cr > Q_cols - 1) Q_cr = Q_cols - 1;
+  @FINDPL2@Q_camera(); Q_cl = Q_cam >> 3; Q_cr = Q_cl + 32; if (Q_cr > Q_cols - 1) Q_cr = Q_cols - 1;
   for (let c = Q_cl; c <= Q_cr; c++) Q_col(c);
   scroll(Q_cam); Q_sload();
   return 0;
@@ -294,11 +301,12 @@ function Q_scrollStep() {
 function Q_draw() {
   Q_n = 0;
   for (let j = 0; j < Q_top; j++) { Q_s = IS[j]; if (Q_s) {
-    Q_s--; Q_t = IF[j];
-    if (SA[Q_s]) if (IPL[j]) { IT[j]++; if (IT[j] >= SA[Q_s]) { IT[j] = 0; Q_t++; if (Q_t >= NF[Q_s]) Q_t = 0; IF[j] = Q_t; } }
-    if (Q_t >= NF[Q_s]) { Q_t = 0; IF[j] = 0; }
-    Q_x = IX[j] - Q_cam; Q_y = IY[j]; Q_c = SP[Q_s];
-    if (Q_x < 0) continue; if (Q_x > 256 - SW[Q_s]) continue;
+    Q_s--; Q_x = IX[j] - Q_cam;
+    if (Q_x < 0) continue; if (SXL[Q_s] < Q_x) continue;
+    Q_t = IF[j]; Q_y = IY[j]; Q_c = SP[Q_s];
+    // うごく 絵: SA コマごとに 次の 絵へ
+    if (IPL[j]) { Q_d1 = SA[Q_s]; if (Q_d1) { Q_d2 = IT[j] + 1; if (Q_d2 >= Q_d1) { Q_d2 = 0; Q_t++; if (NF[Q_s] <= Q_t) Q_t = 0; IF[j] = Q_t; } IT[j] = Q_d2; } }
+    if (NF[Q_s] <= Q_t) { Q_t = 0; IF[j] = 0; }
     if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
 @BIGDRAW@    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
       if (IFL[j]) Q_c += 64; sprite.put16(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n += 4;
@@ -310,8 +318,8 @@ function Q_draw() {
 }
 Q_goto(0);
 while (true) {
-  Q_padw = Q_pad; Q_pad = pad();
-  for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ Q_enterFrame(Q_k); } }
+  Q_padw = Q_pad; Q_pad = pad();@FINDPL@
+  for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ if (HE[Q_w - 1]) Q_enterFrame(Q_k); } }
   Q_frameScene();
   Q_scrollStep();
   Q_draw();
@@ -323,13 +331,34 @@ while (true) {
     L.splice(propAt, 0, ...pl.map(k => 'const P_' + k + ' = new Array(' + N + ').fill(0);')); map.splice(propAt, 0, ...pl.map(() => null));
     let code = L.join('\n').replace('@PROPCLR@', pl.map(k => ' P_' + k + '[j] = 0;').join(''))
       .replace('@BIGDRAW@', syms.some(x => sz(x) > 16) ? '    else if (SQ[Q_s] > 4) { Q_w = SW[Q_s] >> 3; Q_t = SB[Q_s] + Q_t * SQ[Q_s]; if (IFL[j]) { Q_c += 64; Q_x += SW[Q_s] - 8; }\n      for (let r = 0; r < Q_w; r++) { Q_k2 = Q_x; for (let q = 0; q < Q_w; q++) { if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_k2, Q_y, Q_c); Q_n++; } Q_t++; if (IFL[j]) Q_k2 -= 8; else Q_k2 += 8; } Q_y += 8; } }\n' : '')
-      .replace('@PHCLR@', PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '')
-      .replace('@CAMFOL@', PH ? ' Q_a2 = -1; for (let j = 0; j < Q_top; j++) if (Q_a2 < 0) if (IS[j]) if (SM[IS[j] - 1] > 0) if (SM[IS[j] - 1] <= 2) Q_a2 = j; if (Q_a2 >= 0) Q_cam = IX[Q_a2] + (SW[IS[Q_a2] - 1] >> 1) - 128;' : '')
-      .replace('@PHCALL@', PH ? ' if (SM[Q_w - 1]) Q_phys(Q_k);' : '')
+      .replace('@PHCLR@', (PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '') + (PW ? ' IAI[j] = rnd(5);' : ''))
+      .replace('@FINDFN@', PH ? '// キーで 動く キャラ (プレイヤー) を さがす\nfunction Q_findpl() {\n  Q_pi = -1; for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { Q_w = SM[IS[Q_k] - 1]; if (Q_w > 0) if (Q_w <= 2) { Q_pi = Q_k; return 0; } }\n  return 0;\n}\n' : '')
+      .replace('@FINDPL@', PH ? ' Q_findpl();' : '').replace('@FINDPL2@', PH ? 'Q_findpl(); ' : '')
+      .replace('@CAMFOL@', PH ? ' if (Q_pi >= 0) Q_cam = IX[Q_pi] + (SW[IS[Q_pi] - 1] >> 1) - 128;' : '')
+      .replace('@PHCALL@', PH ? ' Q_m = SM[Q_w - 1]; if (Q_m) { if (Q_m <= 2) Q_phys(Q_k); else if (Q_m >= 10) Q_phys(Q_k); else { Q_ox = IX[Q_k] - Q_cam; if (Q_ox > -64) if (Q_ox < 320) Q_phys(Q_k); } }' : '')
       .replace('@PHENTER@', PH ? '\n  else if (Q_tn >= 0) Q_enter();' : '')
       .replace('@PROPSAVE@', pl.map(k => ' Q_tp_' + k + ' = P_' + k + '[i];').join(''))
       .replace('@PROPLOAD@', pl.map(k => ' P_' + k + '[Q_a] = Q_tp_' + k + ';').join(''));
     if (PH) { code = code.replace('@G3@', PG ? ' Q_tv = IVY[i];' : '').replace('@G4@', PG ? ' IVY[Q_a] = Q_tv;' : '');
+      const AI = `
+  else if (Q_m >= 5) {
+    if (Q_m <= 8) { if (Q_pi >= 0) {
+      if (Q_m === 8) { Q_dx = Q_mvx; Q_dy = Q_mvy; }
+      else { Q_a = IX[Q_pi] - IX[i]; Q_b = IY[Q_pi] - IY[i];
+        if (Q_m === 7) if (Q_a > -24) if (Q_a < 24) if (Q_b > -24) if (Q_b < 24) { Q_a = 0; Q_b = 0; }
+        if (Q_a > Q_sp) Q_dx = Q_sp; else if (Q_a < 0 - Q_sp) Q_dx = 0 - Q_sp; else Q_dx = Q_a;
+        if (Q_b > Q_sp) Q_dy = Q_sp; else if (Q_b < 0 - Q_sp) Q_dy = 0 - Q_sp; else Q_dy = Q_b;
+        if (Q_m === 6) { Q_dx = 0 - Q_dx; Q_dy = 0 - Q_dy; } } } }@WANDER@
+    else if (Q_m === 10) Q_dy = Q_sp; else if (Q_m === 11) Q_dy = 0 - Q_sp; else if (Q_m === 12) { if (IFL[i]) Q_dx = 0 - Q_sp; else Q_dx = Q_sp; }
+    if (Q_m < 12) { if (Q_dx < 0) IFL[i] = 1; else if (Q_dx > 0) IFL[i] = 0; }
+    Q_mx(i); Q_my(i);@WANDER2@
+    if (Q_m >= 10) { if (Q_hx) IS[i] = 0; if (Q_hy) IS[i] = 0; }
+  }`, WANDER = `
+    else if (Q_m === 9) { if (rnd(64) === 0) IAI[i] = rnd(5); Q_a = IAI[i];
+      if (Q_a === 1) Q_dx = Q_sp; else if (Q_a === 2) Q_dx = 0 - Q_sp; else if (Q_a === 3) Q_dy = Q_sp; else if (Q_a === 4) Q_dy = 0 - Q_sp; }`, WANDER2 = `
+    if (Q_m === 9) { if (Q_hx) IAI[i] = rnd(5); if (Q_hy) IAI[i] = rnd(5); }`;
+      code = code.replace('@AI@', PA ? AI.replace('@WANDER@', PW ? WANDER : '').replace('@WANDER2@', PW ? WANDER2 : '') : '')
+        .replace('@MV1@', PA ? ' Q_mvx = Q_dx; Q_mvy = 0;' : '').replace('@MV2@', PA ? ' Q_mvy = Q_dy;' : '');
       if (!PG) code = code.slice(0, code.indexOf('@G1@')) + code.slice(code.indexOf('@G2@') + 4); else code = code.replace('@G1@', '').replace('@G2@', ''); }
     if (PH && pl.length) code = code.replace('let Q_tn = -1,', 'let ' + pl.map(k => 'Q_tp_' + k + ' = 0').join(', ') + ';\nlet Q_tn = -1,');
     return { code, map };
@@ -349,26 +378,27 @@ while (true) {
     'C C D D E E C C'.split(' ').forEach((c, k) => bass.push({ s: k * 8, p: 36 + P[c], l: 8 }));
     return { name: 'テーマ', tempo: 150, bars: 4, parts: [mel, bass, []] };
   }
+  // 見本の 絵 (どの 見本でも 使う)
+  const g = rows => rows.join('');
+  const cat0 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
+    "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0001100000011000","0011100000011100","0000000000000000"]);
+  const cat1 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
+    "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0000110000110000","0001110000111000","0000000000000000"]);
+  const coin0 = g(["00111100","01122110","11233211","11233211","11233211","11233211","01122110","00111100"]);
+  const coin1 = g(["00011000","00122100","00133100","00133100","00133100","00133100","00122100","00011000"]);
+  const ghost = g(["0000011111100000","0001111111111000","0011111111111100","0111111111111110","0113311111331110","0113311111331110","1111111111111111","1111111111111111",
+    "1111122222211111","1111111111111111","1111111111111111","1111111111111111","1111111111111111","1101110110111011","1000100100010001","0000000000000000"]);
+  // ドア: 1 コマめ しまって いる、2 コマめ あいて いる
+  const door0 = g(["0002222222222000","0022222222222200","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0221222222221220",
+    "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"]);
+  const door1 = g(["0002222222222000","0022222222222200","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220",
+    "0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0222222222222220"]);
+  const star = g(["0000000110000000","0000001221000000","0000001221000000","0000012332100000","1111112332111111","1222222332222221","0122223333222210","0012223333222100",
+    "0001223333221000","0001222332221000","0012222112222100","0012221001222100","0122210000122210","0122100000012210","0111000000001110","0000000000000000"]);
+  const shot = g(["00111100","01233210","12333321","13333331","13333331","12333321","01233210","00111100"]);
+  const block = g(["33333332","31111112","31111112","31111112","31111112","31111112","31111112","22222222"]);
+  const grass = g(["11111111","11111111","22122212","22222222","22222222","22222222","22222222","22222222"]);
   function sample() {
-    const g = rows => rows.join('');
-    const cat0 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
-      "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0001100000011000","0011100000011100","0000000000000000"]);
-    const cat1 = g(["0000000000000000","0010000000000100","0011000000001100","0011100000011100","0011111111111100","0011111111111100","0113311111133110","0113311111133110",
-      "0111111221111110","0111112222111110","0011111111111100","0001111111111000","0001111111111000","0000110000110000","0001110000111000","0000000000000000"]);
-    const coin0 = g(["00111100","01122110","11233211","11233211","11233211","11233211","01122110","00111100"]);
-    const coin1 = g(["00011000","00122100","00133100","00133100","00133100","00133100","00122100","00011000"]);
-    const ghost = g(["0000011111100000","0001111111111000","0011111111111100","0111111111111110","0113311111331110","0113311111331110","1111111111111111","1111111111111111",
-      "1111122222211111","1111111111111111","1111111111111111","1111111111111111","1111111111111111","1101110110111011","1000100100010001","0000000000000000"]);
-    // ドア: 1 コマめ しまって いる、2 コマめ あいて いる
-    const door0 = g(["0002222222222000","0022222222222200","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0221222222221220",
-      "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"]);
-    const door1 = g(["0002222222222000","0022222222222200","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220",
-      "0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0222222222222220"]);
-    const star = g(["0000000110000000","0000001221000000","0000001221000000","0000012332100000","1111112332111111","1222222332222221","0122223333222210","0012223333222100",
-      "0001223333221000","0001222332221000","0012222112222100","0012221001222100","0122210000122210","0122100000012210","0111000000001110","0000000000000000"]);
-    const shot = g(["00111100","01233210","12333321","13333331","13333331","12333321","01233210","00111100"]);
-    const block = g(["33333332","31111112","31111112","31111112","31111112","31111112","31111112","22222222"]);
-    const grass = g(["11111111","11111111","22122212","22222222","22222222","22222222","22222222","22222222"]);
     const map = new Array(960).fill(0);
     for (let x = 0; x < 32; x++) { map[3 * 32 + x] = 1; map[27 * 32 + x] = 2; map[28 * 32 + x] = 2; }
     for (let y = 3; y < 28; y++) { map[y * 32] = 1; map[y * 32 + 31] = 1; }
@@ -509,6 +539,640 @@ let power = 0;  // 1 に なると タマが うてる
 let dir = 1;    // ネコの 向き (-1 左、1 右)
 ` };
   }
-  const NGE = { gen, where, handlers, sample, songMML };
+  // ---- ジャンル別の 見本 ----
+  // 16×16 の 絵を 2 倍 (32×32) に
+  const big2 = px => { let o = ''; for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) o += px[(y >> 1) * 16 + (x >> 1)]; return o; };
+  // 人の 形 (色を かえて 使う): 1 ふく、2 はだ、3 目・くつ
+  const human = g(["0000001111000000","0000011111100000","0000111111110000","0000222222220000","0000232222320000","0000222222220000","0000022222200000","0001111111111000",
+    "0011111111111100","0021111111111200","0021111111111200","0001111111111000","0000333003330000","0000333003330000","0000330000330000","0000000000000000"]);
+  const human1 = g(["0000001111000000","0000011111100000","0000111111110000","0000222222220000","0000232222320000","0000222222220000","0000022222200000","0001111111111000",
+    "0011111111111100","0021111111111200","0021111111111200","0001111111111000","0000333003330000","0000333000000000","0000330000000000","0000000000000000"]);
+  const titleScene = (name, title, sub, next, objs) => ({ name, bgm: '-', map: new Array(960).fill(0), objs: objs || [], script:
+`on(load) {
+  print(${Math.max(1, 16 - Math.ceil(title.length))}, 9, "${title}");
+  print(${Math.max(1, 16 - Math.ceil(sub.length / 2))}, 13, "${sub}");
+  print(8, 18, "A ボタンで スタート");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("${next}");
+}` });
+  // マップを 作る 道具 (w は 横の 画面の 数)
+  const mapper = (w = 1) => { const C = 32 * w, m = new Array(30 * C).fill(0);
+    return { m, set: (x, y, v) => { if (x >= 0 && x < C && y >= 0 && y < 30) m[y * C + x] = v; },
+      rect(x0, y0, x1, y1, v) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) this.set(x, y, v); } }; };
+  const WAIT = `
+// メッセージ: 下の まどを けす
+function mclear() {
+  for (let y = 22; y < 28; y++) print(1, y, "                              ");
+  return 0;
+}
+// A を おして はなすまで まつ (その あいだ ゲームは 止まる)
+function waitA() {
+  while ((pad() & 128) != 0) vsync();
+  while ((pad() & 128) == 0) vsync();
+  while ((pad() & 128) != 0) vsync();
+  return 0;
+}
+`;
+
+  // アクション: 横スクロール、ふんで たおす、ゴールの 旗
+  function sampleAction() {
+    const crab = g(["0000000000000000","0000300000030000","0000200000020000","0110100000010110","1001111111111001","1001111111111001","0111111111111110","0001111111111000",
+      "0011111111111100","0111111111111110","0111111111111110","0011111111111100","0101000000001010","1001000000001001","1000100000010001","0000000000000000"]);
+    const crab1 = g(["0000000000000000","0000300000030000","0000200000020000","0110100000010110","1001111111111001","1001111111111001","0111111111111110","0001111111111000",
+      "0011111111111100","0111111111111110","0111111111111110","0011111111111100","0010100000010100","0100100000010010","0100010000100010","0000000000000000"]);
+    const flag = g(["0003000000000000","0003222222000000","0003222222220000","0003222222222200","0003222222220000","0003222222000000","0003000000000000","0003000000000000",
+      "0003000000000000","0003000000000000","0003000000000000","0003000000000000","0003000000000000","0003000000000000","0033300000000000","0333330000000000"]);
+    const M = mapper(3);
+    M.rect(0, 27, 95, 28, 2); M.rect(30, 27, 32, 28, 0); M.rect(58, 27, 60, 28, 0);
+    for (const [x0, x1, y] of [[8, 13, 21], [18, 23, 16], [36, 41, 20], [44, 47, 15], [52, 56, 20], [64, 69, 18], [74, 77, 13], [80, 85, 21]]) M.rect(x0, y, x1, y, 1);
+    M.rect(26, 23, 27, 26, 1); M.rect(70, 22, 71, 26, 1);
+    const coins = [[80, 150], [100, 150], [160, 110], [176, 110], [300, 140], [360, 100], [440, 140], [530, 130], [600, 120], [616, 120], [700, 150]].map(([x, y]) => ({ s: 1, x, y }));
+    return {
+      v: 1, name: 'ネコの ぼうけん', max: 24,
+      pal: { bg: [0x21, 0x2A, 0x17, 0x30], spr: [[0x21, 0x27, 0x16, 0x30], [0x21, 0x28, 0x18, 0x30], [0x21, 0x16, 0x0F, 0x30], [0x21, 0x30, 0x1A, 0x0F]] },
+      tiles: [{ name: 'ブロック', px: block, wall: true }, { name: 'じめん', px: grass, wall: true }],
+      syms: [
+        { name: 'ネコ', size: 16, pal: 0, anim: 8, frames: [cat0, cat1], move: 2, speed: 2, jump: 4, script:
+`// 動き方は「アクション」(左右と A で ジャンプ)
+on(enterFrame) {
+  if (this.hitTest("コイン")) {
+    other.remove();
+    score += 1;
+    beep(80);
+  }
+  // カニに 上から のると たおせる (this.vy が + なら 落ちて いる)
+  if (this.hitTest("カニ")) {
+    if (this.vy > 0) {
+      other.remove();
+      this.vy = -60;
+      score += 5;
+      beep(400);
+    } else {
+      beep(900);
+      gotoScene("ミス");
+    }
+  }
+  if (this.hitTest("ゴール")) gotoScene("クリア");
+  // あなに 落ちた
+  if (this.y > 204) {
+    beep(900);
+    gotoScene("ミス");
+  }
+}` },
+        { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
+        { name: 'カニ', size: 16, pal: 2, anim: 12, frames: [crab, crab1], move: 4, speed: 1, script: '' },
+        { name: 'ゴール', size: 16, pal: 3, anim: 0, frames: [flag], script: '' }],
+      scenes: [
+        titleScene('タイトル', 'ネコの ぼうけん', 'じゅうじキーと A で ジャンプ', 'ステージ'),
+        { name: 'ステージ', bgm: 'テーマ', w: 3, map: M.m, objs: [{ s: 0, x: 24, y: 200 }].concat(coins, [{ s: 2, x: 200, y: 200 }, { s: 2, x: 400, y: 200 }, { s: 2, x: 540, y: 200 }, { s: 2, x: 640, y: 200 }, { s: 3, x: 740, y: 200 }]), script:
+`// 3 画面 ぶんの 長い ステージ (シーンの「広さ」)。画面は ネコを 追いかける
+on(load) {
+  score = 0;
+}` },
+        { name: 'ミス', bgm: '-', map: new Array(960).fill(0), objs: [], script:
+`on(load) {
+  print(13, 11, "ミス!");
+  print(7, 16, "A ボタンで もう いちど");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("ステージ");
+}` },
+        { name: 'クリア', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 0, x: 120, y: 120 }], script:
+`on(load) {
+  print(12, 8, "ゴール!");
+  print(10, 12, "てんすう");
+  print(19, 12, score);
+  print(6, 20, "A ボタンで タイトルへ");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("タイトル");
+}` }],
+      songs: [theme()],
+      global: `// ゲーム全体の 変数と 関数
+let score = 0;
+` };
+  }
+
+  // シューティング: 上へ うつ、下へ くる 敵、おいかけて くる 敵
+  function sampleShooter() {
+    const ship = g(["0000000110000000","0000000110000000","0000001111000000","0000001221000000","0000011221100000","0000011111100000","0030111111110300","0031111111111300",
+      "0311111111111130","3111112112111113","3111111111111113","3110011111100113","3100001111000013","0000003333000000","0000000330000000","0000000000000000"]);
+    const shot = g(["00011000","00122100","00122100","00122100","00122100","00011000","00000000","00000000"]);
+    const ufo = g(["0000000000000000","0000011111100000","0001111111111000","0011133113311100","0111133113311110","1111111111111111","1222222222222221","1111111111111111",
+      "0110110110110110","0100100000010010","0000000000000000","0000000000000000","0000000000000000","0000000000000000","0000000000000000","0000000000000000"]);
+    const eye = g(["0000000110000000","0001000110001000","0000111111110000","0001111111111000","0011113333111100","1111133223311111","1111133223311111","0011113333111100",
+      "0001111111111000","0000111111110000","0001000110001000","0000000110000000","0000000000000000","0000000000000000","0000000000000000","0000000000000000"]);
+    const star1 = g(["00000000","00000000","00000000","00030000","00000000","00000000","00000000","00000000"]);
+    const star2 = g(["00000000","00000000","00000000","00000000","00000000","00000100","00000000","00000000"]);
+    const M = mapper(1); let r = 7;
+    for (let k = 0; k < 70; k++) { r = (r * 73 + 41) % 1021; M.set(r % 32, 3 + (r >> 5) % 26, 1 + (k & 1)); }
+    return {
+      v: 1, name: 'スター シューター', max: 24,
+      pal: { bg: [0x0F, 0x10, 0x00, 0x30], spr: [[0x0F, 0x30, 0x21, 0x16], [0x0F, 0x28, 0x27, 0x30], [0x0F, 0x2A, 0x1A, 0x30], [0x0F, 0x24, 0x14, 0x30]] },
+      tiles: [{ name: 'ほし', px: star1 }, { name: 'ほし2', px: star2 }],
+      syms: [
+        { name: 'ジキ', size: 16, pal: 0, anim: 0, frames: [ship], move: 1, speed: 2, script:
+`// A か B で タマを うつ (画面に 3 こ まで)
+on(enterFrame) {
+  if (Key.isPressed(Key.A) || Key.isPressed(Key.B)) {
+    if (count("タマ") < 3) {
+      spawn("タマ", this.x + 4, this.y - 6);
+      beep(60);
+    }
+  }
+  if (muteki > 0) muteki -= 1;
+  if (muteki == 0) {
+    if (this.hitTest("テキ")) hit = 1;
+    if (this.hitTest("ホーミング")) hit = 1;
+    if (hit == 1) {
+      hit = 0;
+      other.remove();
+      life -= 1;
+      muteki = 90;
+      print(27, 1, life);
+      beep(900);
+      if (life == 0) gotoScene("ゲームオーバー");
+    }
+  }
+}` },
+        { name: 'タマ', size: 8, pal: 1, anim: 0, frames: [shot], move: 11, speed: 4, script:
+`// 動き方「まっすぐ 上へ」: 画面の はしで きえる
+on(enterFrame) {
+  if (this.hitTest("テキ")) {
+    other.remove();
+    this.remove();
+    score += 10;
+    print(8, 1, score);
+    beep(300);
+  } else if (this.hitTest("ホーミング")) {
+    other.remove();
+    this.remove();
+    score += 30;
+    print(8, 1, score);
+    beep(200);
+  }
+}` },
+        { name: 'テキ', size: 16, pal: 2, anim: 0, frames: [ufo], move: 10, speed: 1, script: '' },
+        { name: 'ホーミング', size: 16, pal: 3, anim: 0, frames: [eye], move: 5, speed: 1, script: '' }],
+      scenes: [
+        Object.assign(titleScene('タイトル', 'スター シューター', 'じゅうじキーで うごく、A で うつ', 'ゲーム'), { map: M.m.slice() }),
+        { name: 'ゲーム', bgm: 'テーマ', map: M.m, objs: [{ s: 0, x: 120, y: 190 }], script:
+`// 敵を じゅんばんに 出す (spawn)
+on(load) {
+  score = 0;
+  life = 3;
+  muteki = 0;
+  print(2, 1, "スコア");
+  print(8, 1, score);
+  print(22, 1, "のこり");
+  print(27, 1, life);
+}
+on(enterFrame) {
+  t1 += 1;
+  if (t1 >= 45) {
+    t1 = 0;
+    spawn("テキ", 16 + rnd(208), 16);
+  }
+  t2 += 1;
+  if (t2 >= 200) {
+    t2 = 0;
+    spawn("ホーミング", 16 + rnd(208), 16);
+  }
+}` },
+        { name: 'ゲームオーバー', bgm: '-', map: new Array(960).fill(0), objs: [], script:
+`on(load) {
+  print(11, 10, "ゲームオーバー");
+  print(10, 13, "スコア");
+  print(17, 13, score);
+  print(6, 19, "A ボタンで もう いちど");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("ゲーム");
+}` }],
+      songs: [theme()],
+      global: `// ゲーム全体の 変数と 関数
+let score = 0;
+let life = 3;
+let muteki = 0;  // ぶつかった あと しばらく 平気
+let hit = 0;
+let t1 = 0;
+let t2 = 0;
+` };
+  }
+
+  // RPG: むら と そと、ついてくる なかま、うろうろ する 人、たたかい (menu)
+  function sampleRPG() {
+    const slime = g(["0000000000000000","0000000000000000","0000000000000000","0000000000000000","0000000000000000","0000000000000000","0000001111000000","0000111111110000",
+      "0001111111111000","0012211111111100","0011113113111100","0111113113111110","0111111111111110","0111111111111110","0011111111111100","0000000000000000"]);
+    const tree = g(["00111100","01111110","11111111","11111111","01111110","00122100","00022000","00022000"]);
+    const path = g(["22222222","22222222","22222122","22222222","22222222","21222222","22222222","22222222"]);
+    const brick = g(["22212221","22212221","11111111","21222122","21222122","11111111","22212221","22212221"]);
+    const V = mapper(1);
+    V.rect(0, 2, 31, 3, 1); V.rect(0, 2, 1, 21, 1); V.rect(0, 20, 31, 21, 1); V.rect(30, 2, 31, 21, 1); V.rect(30, 10, 31, 13, 0);
+    V.rect(4, 5, 9, 8, 3); V.rect(20, 5, 26, 8, 3); V.rect(4, 14, 9, 17, 3); V.rect(2, 11, 31, 12, 2); V.rect(14, 4, 15, 19, 2);
+    const F = mapper(2);
+    F.rect(0, 2, 63, 3, 1); F.rect(0, 20, 63, 21, 1); F.rect(62, 2, 63, 21, 1); F.rect(0, 2, 1, 9, 1); F.rect(0, 14, 1, 21, 1);
+    let r = 3; for (let k = 0; k < 40; k++) { r = (r * 97 + 13) % 997; const x = 6 + r % 54, y = 5 + (r >> 4) % 13; if (y < 10 || y > 13) F.rect(x, y, x + 1, y, 1); }
+    F.rect(2, 11, 20, 12, 2);
+    const bigSlime = big2(slime);
+    return {
+      v: 1, name: 'ちいさな ぼうけん', max: 16,
+      pal: { bg: [0x2A, 0x0A, 0x17, 0x30], spr: [[0x2A, 0x16, 0x36, 0x0F], [0x2A, 0x12, 0x36, 0x0F], [0x2A, 0x21, 0x36, 0x0F], [0x2A, 0x30, 0x36, 0x0F]] },
+      tiles: [{ name: 'き', px: tree, wall: true }, { name: 'みち', px: path }, { name: 'かべ', px: brick, wall: true }],
+      syms: [
+        { name: 'ユウシャ', size: 16, pal: 0, anim: 10, frames: [human, human1], move: 1, speed: 2, script:
+`// スライムに ぶつかると たたかい
+on(load) {
+  // たたかいから もどった ときは、もとの 場所へ
+  if (back == 1) {
+    this.x = rx;
+    this.y = ry;
+    back = 0;
+    muteki = 90;
+  }
+}
+on(enterFrame) {
+  if (muteki > 0) muteki -= 1;
+  if (muteki == 0) if (this.hitTest("スライム")) {
+    rx = this.x;
+    ry = this.y;
+    beep(500);
+    gotoScene("たたかい");
+  }
+}` },
+        { name: 'なかま', size: 16, pal: 1, anim: 10, frames: [human, human1], move: 7, speed: 2, script: '' },
+        { name: 'むらびと', size: 16, pal: 2, anim: 12, frames: [human, human1], move: 9, speed: 1, script:
+`// となりで A を おすと 話す
+on(enterFrame) {
+  if (this.hitTest("ユウシャ")) if (Key.isPressed(Key.A)) {
+    mclear();
+    print(2, 23, "みぎの そとには");
+    print(2, 25, "スライムが いるよ。");
+    waitA();
+    mclear();
+  }
+}` },
+        { name: 'ちょうろう', size: 16, pal: 3, anim: 0, frames: [human], script:
+`on(enterFrame) {
+  if (this.hitTest("ユウシャ")) if (Key.isPressed(Key.A)) {
+    mclear();
+    if (win >= 3) {
+      print(2, 23, "スライムを 3 びき たおしたか!");
+      print(2, 25, "おまえこそ ゆうしゃじゃ!");
+      waitA();
+      gotoScene("おわり");
+    } else {
+      hp = 20;
+      print(2, 23, "HP を かいふく したぞ。");
+      print(2, 25, "スライムを 3 びき たおすのじゃ。");
+      print(2, 27, "いま");
+      print(5, 27, win);
+      waitA();
+      mclear();
+    }
+  }
+}` },
+        { name: 'スライム', size: 16, pal: 2, anim: 0, frames: [slime], move: 9, speed: 1, script: '' },
+        { name: 'おおスライム', size: 32, pal: 2, anim: 0, frames: [bigSlime], script: '' }],
+      scenes: [
+        titleScene('タイトル', 'ちいさな ぼうけん', 'じゅうじキーで あるく、A で はなす', 'むら'),
+        { name: 'むら', bgm: 'テーマ', map: V.m, next: { r: 'そと' }, objs: [{ s: 0, x: 120, y: 120 }, { s: 1, x: 96, y: 120 }, { s: 2, x: 40, y: 80 }, { s: 2, x: 200, y: 140 }, { s: 3, x: 176, y: 72 }], script:
+`// 右の はしから「そと」へ (となりの シーン)
+on(load) {
+  print(2, 1, "むら");
+}` },
+        { name: 'そと', bgm: 'テーマ', w: 2, map: F.m, next: { l: 'むら' }, objs: [{ s: 0, x: 24, y: 88 }, { s: 1, x: 8, y: 88 }, { s: 4, x: 160, y: 64 }, { s: 4, x: 260, y: 130 }, { s: 4, x: 380, y: 70 }, { s: 4, x: 440, y: 140 }], script: '' },
+        { name: 'たたかい', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 5, x: 112, y: 56 }], script:
+`// menu(x, y, "えらぶ もの") で えらぶ。何番めを えらんだか (0 から) が かえる
+on(load) {
+  ehp = 4 + rnd(4);
+  bt = 0;
+  print(9, 3, "スライムが あらわれた!");
+}
+on(enterFrame) {
+  // さいしょの 1 コマは キャラを かく だけ (menu の あいだは 画面が 止まる)
+  if (bt == 0) {
+    bt = 1;
+    return;
+  }
+  print(2, 17, "HP");
+  print(5, 17, "   ");
+  print(5, 17, hp);
+  print(20, 17, "てき");
+  print(25, 17, "   ");
+  print(25, 17, ehp);
+  sel = menu(3, 19, "たたかう,にげる");
+  mclear();
+  if (sel == 0) {
+    d = 1 + rnd(3);
+    ehp -= d;
+    beep(300);
+    print(2, 23, "こうげき!");
+    print(2, 25, d);
+    print(4, 25, "の ダメージ");
+    waitA();
+    mclear();
+    if (ehp <= 0) {
+      win += 1;
+      print(2, 23, "スライムを たおした!");
+      waitA();
+      back = 1;
+      gotoScene("そと");
+    } else {
+      d = rnd(4);
+      hp -= d;
+      beep(800);
+      print(2, 23, "スライムの こうげき!");
+      print(2, 25, d);
+      print(4, 25, "の ダメージ");
+      waitA();
+      mclear();
+      if (hp <= 0) gotoScene("ゲームオーバー");
+    }
+  } else {
+    print(2, 23, "うまく にげた!");
+    waitA();
+    back = 1;
+    gotoScene("そと");
+  }
+}` },
+        { name: 'ゲームオーバー', bgm: '-', map: new Array(960).fill(0), objs: [], script:
+`on(load) {
+  print(11, 11, "ゲームオーバー");
+  print(6, 17, "A ボタンで タイトルへ");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("タイトル");
+}` },
+        { name: 'おわり', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 0, x: 104, y: 120 }, { s: 1, x: 128, y: 120 }], script:
+`on(load) {
+  print(11, 8, "おしまい");
+  print(6, 20, "A ボタンで タイトルへ");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("タイトル");
+}` }],
+      songs: [theme()],
+      global: `// ゲーム全体の 変数と 関数
+let hp = 20;     // HP
+let win = 0;     // たおした 数
+let back = 0;    // たたかいから もどる とき 1
+let rx = 0;
+let ry = 0;
+let muteki = 0;
+let ehp = 0;     // てきの HP
+let d = 0;
+let sel = 0;
+let bt = 0;
+` + WAIT };
+  }
+
+  // パズル: ハコを おして ゴールへ (1 マス 16 ドット)
+  function samplePuzzle() {
+    const box = g(["2222222222222222","2111111111111112","2121111111111212","2112111111112112","2111211111121112","2111121111211112","2111112112111112","2111111221111112",
+      "2111111221111112","2111112112111112","2111121111211112","2111211111121112","2112111111112112","2121111111111212","2111111111111112","2222222222222222"]);
+    const goal = g(["0000000000000000","0000000000000000","0000011111100000","0001100000011000","0010000000000100","0010000000000100","0100000000000010","0100000000000010",
+      "0100000000000010","0100000000000010","0010000000000100","0010000000000100","0001100000011000","0000011111100000","0000000000000000","0000000000000000"]);
+    const wall = g(["11111112","11111112","11111112","22222222","11121111","11121111","11121111","22222222"]);
+    // # かべ、$ ハコ、. ゴール、@ ヒト
+    const level = rows => { const M = mapper(1), you = [], boxes = [], goals = [];
+      rows.forEach((row, r) => [...row].forEach((c, k) => { const x = k * 16, y = (r + 1) * 16;
+        if (c === '#') M.rect(k * 2, (r + 1) * 2, k * 2 + 1, (r + 1) * 2 + 1, 1);
+        if (c === '@') you.push({ s: 0, x, y }); if (c === '$') boxes.push({ s: 1, x, y }); if (c === '.') goals.push({ s: 2, x, y }); }));
+      return { map: M.m, objs: you.concat(boxes, goals) }; };
+    const L1 = level(["################", "################", "###          ###", "###  .   $   ###", "###          ###", "###  .   $   ###", "###      @   ###", "###  .   $   ###", "###          ###", "################"]);
+    const L2 = level(["################", "################", "#####.    ######", "#####   # ######", "#####.$   ######", "#####  $  ######", "#####   @ ######", "################"]);
+    const stage = (name) => `// ハコが ぜんぶ ゴールに のったら クリア。ゴールが ok を ふやす
+on(load) {
+  steps = 0;
+  clr = 0;
+  print(2, 1, "ほすう");
+  print(8, 1, steps);
+  print(2, 25, "B で やりなおし");
+}
+on(enterFrame) {
+  // ぜんぶ のって 1 コマ たってから (ハコが 画面に かかれて から)
+  if (ok == count("ゴール")) clr += 1; else clr = 0;
+  if (clr == 2) {
+    beep(200);
+    print(11, 22, "クリア!");
+    waitA();
+    nextScene();
+  }
+  ok = 0;
+  if (Key.isPressed(Key.B)) gotoScene("${name}");
+}`;
+    return {
+      v: 1, name: 'ハコ おし', max: 12,
+      pal: { bg: [0x0F, 0x00, 0x10, 0x30], spr: [[0x0F, 0x16, 0x36, 0x30], [0x0F, 0x27, 0x17, 0x37], [0x0F, 0x2A, 0x1A, 0x30], [0x0F, 0x30, 0x10, 0x00]] },
+      tiles: [{ name: 'かべ', px: wall, wall: true }],
+      syms: [
+        { name: 'ヒト', size: 16, pal: 0, anim: 0, frames: [human], script:
+`// 1 マス (16 ドット) ずつ 動く。動き方は「なし」で、ここで 動かす
+on(enterFrame) {
+  // ハコが うごけなかったら もどる
+  if (back == 1) {
+    this.x -= mx;
+    this.y -= my;
+    back = 0;
+    steps -= 1;
+    print(8, 1, "   ");
+    print(8, 1, steps);
+  }
+  mx = 0;
+  my = 0;
+  if (Key.isPressed(Key.LEFT)) mx = -16;
+  else if (Key.isPressed(Key.RIGHT)) mx = 16;
+  else if (Key.isPressed(Key.UP)) my = -16;
+  else if (Key.isPressed(Key.DOWN)) my = 16;
+  if (mx != 0 || my != 0) {
+    if (isWall(this.x + mx, this.y + my) == 0) {
+      this.x += mx;
+      this.y += my;
+      steps += 1;
+      print(8, 1, steps);
+      beep(100);
+    } else {
+      mx = 0;
+      my = 0;
+    }
+  }
+}` },
+        { name: 'ハコ', size: 16, pal: 1, anim: 0, frames: [box], script:
+`// ヒトが 重なったら、同じ ほうへ おされる。かべか ハコが あれば もどす
+on(enterFrame) {
+  if (this.hitTest("ヒト")) {
+    this.x += mx;
+    this.y += my;
+    if (isWall(this.x, this.y) || this.hitTest("ハコ")) {
+      this.x -= mx;
+      this.y -= my;
+      back = 1;
+    }
+  }
+}` },
+        { name: 'ゴール', size: 16, pal: 2, anim: 0, frames: [goal], script:
+`on(enterFrame) {
+  if (this.hitTest("ハコ")) ok += 1;
+}` }],
+      scenes: [
+        titleScene('タイトル', 'ハコ おし', 'ハコを おして ○ に のせる', 'パズル1'),
+        { name: 'パズル1', bgm: 'テーマ', map: L1.map, objs: L1.objs, script: stage('パズル1') },
+        { name: 'パズル2', bgm: 'テーマ', map: L2.map, objs: L2.objs, script: stage('パズル2') },
+        { name: 'クリア', bgm: '-', map: new Array(960).fill(0), objs: [], script:
+`on(load) {
+  print(8, 10, "ぜんぶ クリア!");
+  print(6, 18, "A ボタンで タイトルへ");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) gotoScene("タイトル");
+}` }],
+      songs: [theme()],
+      global: `// ゲーム全体の 変数と 関数
+let mx = 0;     // 今 動いた ぶん
+let my = 0;
+let back = 0;   // 1 なら ヒトが もどる
+let ok = 0;     // ハコが のって いる ゴールの 数
+let steps = 0;
+let clr = 0;
+` + WAIT };
+  }
+
+  // アドベンチャー: 話して すすむ。フラグ (ask・fish・found) と えらぶ (menu)
+  function sampleAdventure() {
+    const fish = g(["00000000","00111001","01311111","11111110","01111111","00111001","00000000","00000000"]);
+    const brick = g(["11111113","11111113","11111113","33333333","11131111","11131111","11131111","33333333"]);
+    const tree = g(["00222200","02222220","22222222","22222222","02222220","00211200","00011000","00011000"]);
+    const weed = g(["00000000","00000000","00200000","02020000","00000000","00000200","00002020","00000000"]);
+    const room = (open) => { const M = mapper(1); M.rect(0, 2, 31, 3, 1); M.rect(0, 2, 1, 19, 1); M.rect(30, 2, 31, 19, 1); M.rect(0, 18, 31, 19, 1);
+      if (open.includes('l')) M.rect(0, 9, 1, 12, 0); if (open.includes('r')) M.rect(30, 9, 31, 12, 0); return M; };
+    const H = room('r'); H.rect(4, 5, 7, 7, 1);
+    const G = room('lr'); for (let k = 0; k < 30; k++) G.set(3 + (k * 7) % 26, 5 + (k * 5) % 12, 3); G.rect(10, 5, 11, 6, 2); G.rect(20, 14, 21, 15, 2);
+    const W = room('l'); for (const [x, y] of [[6, 5], [12, 7], [20, 5], [25, 9], [8, 14], [16, 13], [24, 15]]) W.rect(x, y, x + 1, y + 1, 2);
+    return {
+      v: 1, name: 'まいごの ミケ', max: 10,
+      pal: { bg: [0x38, 0x17, 0x1A, 0x0F], spr: [[0x38, 0x15, 0x36, 0x0F], [0x38, 0x00, 0x36, 0x0F], [0x38, 0x27, 0x16, 0x30], [0x38, 0x21, 0x30, 0x0F]] },
+      tiles: [{ name: 'かべ', px: brick, wall: true }, { name: 'き', px: tree, wall: true }, { name: 'くさ', px: weed }],
+      syms: [
+        { name: 'わたし', size: 16, pal: 0, anim: 10, frames: [human, human1], move: 1, speed: 2, script:
+`on(load) {
+  // ミケを みつけたら、どの シーンでも ついてくる
+  if (found == 1) spawn("つれミケ", this.x - 20, this.y);
+}` },
+        { name: 'おばあさん', size: 16, pal: 1, anim: 0, frames: [human], script:
+`// となりで A を おすと 話す。フラグで 話が かわる
+on(enterFrame) {
+  if (this.hitTest("わたし")) if (Key.isPressed(Key.A)) {
+    mclear();
+    if (found == 1) {
+      print(2, 23, "ミケ! かえって きたのね!");
+      print(2, 25, "ほんとうに ありがとう。");
+      waitA();
+      gotoScene("おしまい");
+    } else if (ask == 1) {
+      print(2, 23, "ミケは もりの ほうへ");
+      print(2, 25, "いったと おもうの。");
+      waitA();
+      mclear();
+    } else {
+      print(2, 23, "ネコの ミケが いないの。");
+      print(2, 25, "さがして くれる?");
+      sel = menu(20, 22, "はい,いいえ");
+      mclear();
+      if (sel == 0) {
+        ask = 1;
+        print(2, 23, "ありがとう! もりの ほうへ");
+        print(2, 25, "いったと おもうの。");
+      } else {
+        print(2, 23, "そう... こまったわ。");
+      }
+      waitA();
+      mclear();
+    }
+  }
+}` },
+        { name: 'さかな', size: 8, pal: 3, anim: 0, frames: [fish], script:
+`on(load) {
+  if (fish == 1) this.remove();
+}
+on(enterFrame) {
+  if (this.hitTest("わたし")) {
+    this.remove();
+    fish = 1;
+    beep(150);
+    mclear();
+    print(2, 23, "さかなを ひろった。");
+    waitA();
+    mclear();
+  }
+}` },
+        { name: 'ミケ', size: 16, pal: 2, anim: 8, frames: [cat0, cat1], move: 9, speed: 1, script:
+`on(load) {
+  if (found == 1) this.remove();
+}
+on(enterFrame) {
+  if (this.hitTest("わたし")) if (Key.isPressed(Key.A)) {
+    mclear();
+    if (fish == 1) {
+      print(2, 23, "さかなを あげた。");
+      print(2, 25, "ミケが ついて きた!");
+      found = 1;
+      spawn("つれミケ", this.x, this.y);
+      this.remove();
+    } else {
+      print(2, 23, "ニャー! (にげられた)");
+      print(2, 25, "すきな ものが あれば...");
+      this.x = 40 + rnd(160);
+    }
+    waitA();
+    mclear();
+  }
+}` },
+        { name: 'つれミケ', size: 16, pal: 2, anim: 8, frames: [cat0, cat1], move: 7, speed: 2, script: '' }],
+      scenes: [
+        titleScene('タイトル', 'まいごの ミケ', 'じゅうじキーで あるく、A で はなす', 'いえ'),
+        { name: 'いえ', bgm: 'テーマ', map: H.m, next: { r: 'にわ' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 1, x: 72, y: 72 }], script:
+`on(load) {
+  print(2, 1, "おばあさんの いえ");
+}` },
+        { name: 'にわ', bgm: 'テーマ', map: G.m, next: { l: 'いえ', r: 'もり' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 2, x: 200, y: 64 }], script:
+`on(load) {
+  print(2, 1, "にわ");
+}` },
+        { name: 'もり', bgm: 'テーマ', map: W.m, next: { l: 'にわ' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 3, x: 180, y: 110 }], script:
+`on(load) {
+  print(2, 1, "もり");
+}` },
+        { name: 'おしまい', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 1, x: 104, y: 110 }, { s: 4, x: 128, y: 110 }], script:
+`on(load) {
+  print(11, 7, "おしまい");
+  print(6, 20, "A ボタンで タイトルへ");
+}
+on(enterFrame) {
+  if (Key.isPressed(Key.A)) {
+    ask = 0;
+    fish = 0;
+    found = 0;
+    gotoScene("タイトル");
+  }
+}` }],
+      songs: [theme()],
+      global: `// ゲーム全体の 変数と 関数 (フラグ)
+let ask = 0;    // たのまれた
+let fish = 0;   // さかなを もって いる
+let found = 0;  // ミケを みつけた
+let sel = 0;
+` + WAIT };
+  }
+  // 見本の 一覧 (エディタの「新しく」で えらぶ)
+  const samples = [
+    { id: 'first', name: 'はじめて (ネコと コイン)', en: 'First steps (cat and coins)', make: () => sample() },
+    { id: 'action', name: 'アクション (横スクロール)', en: 'Action (side scroll)', make: sampleAction },
+    { id: 'shooter', name: 'シューティング', en: 'Shooter', make: sampleShooter },
+    { id: 'rpg', name: 'RPG (たたかい・なかま)', en: 'RPG (battles, party)', make: sampleRPG },
+    { id: 'puzzle', name: 'パズル (ハコ おし)', en: 'Puzzle (box pushing)', make: samplePuzzle },
+    { id: 'adv', name: 'アドベンチャー (話して すすむ)', en: 'Adventure (talk to progress)', make: sampleAdventure }];
+  const NGE = { gen, where, handlers, sample, songMML, samples };
   if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
 })(typeof self !== 'undefined' ? self : this);

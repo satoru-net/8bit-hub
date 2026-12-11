@@ -835,14 +835,20 @@ MSTL2: JSR MSOFF
     // 速く する ための 道具 (2026-12-11): 副作用の ない 簡単な 式は、スタックを 使わずに 直接 読む
     const isVar = x => x && x.type === 'Identifier' && !!find(x.name);
     const isNum = x => x && x.type === 'Literal' && (typeof x.value === 'boolean' || (typeof x.value === 'number' && Number.isInteger(x.value) && x.value >= -32768 && x.value <= 65535));
-    const isRomt = x => x && x.type === 'MemberExpression' && x.computed && x.object.type === 'Identifier' && romt[x.object.name] && !find(x.object.name) && (isNum(x.property) || isVar(x.property));
+    // 256 バイトまでの 表を Y で 読む: Y を 用意して「D1+k,Y」を かえす。番号が 変数±数 なら 足し算を 表の 場所に まぜる
+    const romY = x => { const r = romt[x.object.name], p = x.property;
+      if (isVar(p)) { E('LDY ' + V(p, p.name)); return 'D' + r.id + ',Y'; }
+      if (p.type === 'BinaryExpression' && (p.operator === '+' || p.operator === '-') && isVar(p.left) && isNum(p.right) && numOf(p.right) < 256) { const k = numOf(p.right); E('LDY ' + V(p.left, p.left.name)); return 'D' + r.id + (p.operator === '+' ? '+' : '-') + k + ',Y'; }
+      ev(p); E('LDY R0'); return 'D' + r.id + ',Y'; };
+    const isRomt = x => x && x.type === 'MemberExpression' && x.computed && x.object.type === 'Identifier' && romt[x.object.name] && !find(x.object.name) && (isNum(x.property) || isVar(x.property) ||
+      (romt[x.object.name].data.length <= 256 && x.property.type === 'BinaryExpression' && (x.property.operator === '+' || x.property.operator === '-') && isVar(x.property.left) && isNum(x.property.right) && numOf(x.property.right) < 256));
     const simple = x => isNum(x) || isVar(x) || isRomt(x) || (x && x.type === 'MemberExpression' && x.computed && x.object.type === 'Identifier' && !!find(x.object.name) && (isNum(x.property) || isVar(x.property)));
     // R0 だけを 使う 式 (R1・A0〜 を こわさない): simple か「simple + 数/変数」
     const flat = x => simple(x) || (x && x.type === 'BinaryExpression' && ['+', '-', '&', '|', '^'].includes(x.operator) && simple(x.left) && (isNum(x.right) || isVar(x.right)));
     // simple な 式を そのまま d (R0・R1・A0 など) へ
     const evTo = (x, d) => {
       if (isNum(x) || isVar(x)) { const [lo, hi] = opnd(x); E('LDA ' + lo); E('STA ' + d); E('LDA ' + hi); E('STA ' + d + '+1'); return; }
-      if (isRomt(x) && isVar(x.property) && romt[x.object.name].data.length <= 256) { E('LDY ' + V(x.property, x.property.name)); E('LDA D' + romt[x.object.name].id + ',Y'); E('STA ' + d); E('LDA #0'); E('STA ' + d + '+1'); return; }
+      if (isRomt(x) && !isNum(x.property) && romt[x.object.name].data.length <= 256) { E('LDA ' + romY(x)); E('STA ' + d); E('LDA #0'); E('STA ' + d + '+1'); return; }
       if (x.type === 'MemberExpression' && !isRomt(x) && isVar(x.property)) { const v = V(x, x.object.name); idxX(x.property); E('LDA ' + v + ',X'); E('STA ' + d); E('LDA ' + v + '+1,X'); E('STA ' + d + '+1'); return; }
       ev(x); if (d !== 'R0') { E('LDA R0'); E('STA ' + d); E('LDA R0+1'); E('STA ' + d + '+1'); } };
     const numOf = x => typeof x.value === 'boolean' ? (x.value ? 1 : 0) : x.value & 0xFFFF;
@@ -859,7 +865,7 @@ MSTL2: JSR MSOFF
           if (!n.computed && n.property.name === 'length' && n.object.type === 'Identifier' && arrs[find(n.object.name)]) return lit(arrs[find(n.object.name)]);
           if (n.object.type === 'Identifier' && romt[n.object.name] && !find(n.object.name)) { const r = romt[n.object.name]; if (!n.computed) { if (n.property.name === 'length') return lit(r.data.length); err(n, 'この 書き方は 使えません'); }
             // 256 バイトまでの 表は Y で 直接 読む (速い)
-            if (r.data.length <= 256 && isVar(n.property)) { E('LDY ' + V(n.property, n.property.name)); E('LDA D' + r.id + ',Y'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
+            if (r.data.length <= 256) { E('LDA ' + romY(n)); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
             if (isNum(n.property) && numOf(n.property) < r.data.length) { E('LDA D' + r.id + '+' + numOf(n.property)); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
             ev(n.property); E('CLC'); E('LDA R0'); E('ADC #<D' + r.id); E('STA T0'); E('LDA R0+1'); E('ADC #>D' + r.id); E('STA T1'); E('LDY #0'); E('LDA (T0),Y'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
           if (!n.computed || n.object.type !== 'Identifier') err(n, 'この 書き方は 使えません');
@@ -875,6 +881,11 @@ MSTL2: JSR MSOFF
             if (isVar(n.left)) { const v = V(n.left, n.left.name); if (o === '+') E('CLC'); if (o === '-') E('SEC'); E('LDA ' + v); E(op + ' ' + lo); E('STA R0'); E('LDA ' + v + '+1'); E(op + ' ' + hi); E('STA R0+1'); return; }
             ev(n.left); if (o === '+') E('CLC'); if (o === '-') E('SEC');
             E('LDA R0'); E(op + ' ' + lo); E('STA R0'); E('LDA R0+1'); E(op + ' ' + hi); E('STA R0+1'); return; }
+          // 数で ずらす (<< 3 など) は その 場で (ループしない)
+          if ((o === '<<' || o === '>>') && isNum(n.right) && numOf(n.right) >= 1 && numOf(n.right) <= 15) { let k = numOf(n.right); ev(n.left);
+            if (k >= 8) { k -= 8; if (o === '<<') { E('LDA R0'); E('STA R0+1'); E('LDA #0'); E('STA R0'); } else { const l = L(); E('LDA R0+1'); E('STA R0'); E('AND #$80'); E('BEQ ' + l); E('LDA #$FF'); label(l); E('STA R0+1'); } }
+            for (let i = 0; i < k; i++) { if (o === '<<') { E('ASL R0'); E('ROL R0+1'); } else { E('LDA R0+1'); E('ASL A'); E('ROR R0+1'); E('ROR R0'); } }
+            return; }
           ev(n.left); if (simple(n.right)) { E('LDA R0'); E('STA R1'); E('LDA R0+1'); E('STA R1+1'); ev(n.right); } else { push(); ev(n.right); popTo('R1'); }
           if (o === '+') { E('CLC'); E('LDA R1'); E('ADC R0'); E('STA R0'); E('LDA R1+1'); E('ADC R0+1'); E('STA R0+1'); }
           else if (o === '-') { E('SEC'); E('LDA R1'); E('SBC R0'); E('STA R0'); E('LDA R1+1'); E('SBC R0+1'); E('STA R0+1'); }
@@ -907,7 +918,10 @@ MSTL2: JSR MSOFF
         case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
         case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
         case 'frame': E('LDA FRAME'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
-        case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます'); ev(a[0]); return E('JSR RND');
+        case 'rnd': if (a.length !== 1) err(n, 'rnd(n) と 書きます');
+          // 2 の べき (2・4・…・256) なら わり算 しない (同じ 数が 出る)
+          if (isNum(a[0]) && numOf(a[0]) >= 2 && numOf(a[0]) <= 256 && (numOf(a[0]) & (numOf(a[0]) - 1)) === 0) { E('JSR RAND'); E('LDA SEED'); E('AND #' + (numOf(a[0]) - 1)); E('STA R0'); E('LDA #0'); E('STA R0+1'); return; }
+          ev(a[0]); return E('JSR RND');
         case 'beep': if (a.length) ev(a[0]); else lit(200); return E('JSR BEEP');
         case 'scroll': if (a.length !== 1) err(n, 'scroll(x) と 書きます'); ev(a[0]); E('LDA R0'); E('STA SCRX'); E('LDA R0+1'); E('STA SCRX+1'); return;
         case 'bgm': { let rep = null; // さいごが true (ずっと) / 数 (その 回数、0 は ずっと) なら くりかえし
@@ -972,10 +986,15 @@ MSTL2: JSR MSOFF
         let o = n.operator, a = n.left, b = n.right;
         // 右が 数か ふつうの 変数: 左を R0 に して、右と 直接 くらべる (速い)
         if (isNum(b) && numOf(b) === 0 && (o === '<' || o === '>=')) { const y = L(); if (isVar(a)) E('LDA ' + V(a, a.name) + '+1'); else { ev(a); E('LDA R0+1'); } E((o === '<' ? 'BMI ' : 'BPL ') + y); E('JMP ' + no); label(y); return; }
-        if (isNum(b) || isVar(b)) { if (isVar(a)) evTo(a, 'R0'); else ev(a); const [lo, hi] = opnd(b), y = L();
-          if (o === '===' || o === '==') { E('LDA R0'); E('CMP ' + lo); E('BNE ' + y + 'N'); E('LDA R0+1'); E('CMP ' + hi); E('BEQ ' + y); label(y + 'N'); E('JMP ' + no); label(y); return; }
-          if (o === '!==' || o === '!=') { E('LDA R0'); E('CMP ' + lo); E('BNE ' + y); E('LDA R0+1'); E('CMP ' + hi); E('BNE ' + y); E('JMP ' + no); label(y); return; }
-          const [p0, p1, q0, q1] = o === '<' || o === '>=' ? ['R0', 'R0+1', lo, hi] : [lo, hi, 'R0', 'R0+1'];
+        if (isNum(b) || isVar(b)) { let A0 = 'R0', A1 = 'R0+1';
+          if (isVar(a) || isNum(a)) [A0, A1] = opnd(a);
+          else if (isRomt(a) && !isNum(a.property) && romt[a.object.name].data.length <= 256) { A0 = romY(a); A1 = '#0'; }
+          else if (a.type === 'MemberExpression' && simple(a) && !isRomt(a) && isVar(a.property)) { const v = V(a, a.object.name); idxX(a.property); A0 = v + ',X'; A1 = v + '+1,X'; }
+          else ev(a);
+          const [lo, hi] = opnd(b), y = L();
+          if (o === '===' || o === '==') { E('LDA ' + A0); E('CMP ' + lo); E('BNE ' + y + 'N'); E('LDA ' + A1); E('CMP ' + hi); E('BEQ ' + y); label(y + 'N'); E('JMP ' + no); label(y); return; }
+          if (o === '!==' || o === '!=') { E('LDA ' + A0); E('CMP ' + lo); E('BNE ' + y); E('LDA ' + A1); E('CMP ' + hi); E('BNE ' + y); E('JMP ' + no); label(y); return; }
+          const [p0, p1, q0, q1] = o === '<' || o === '>=' ? [A0, A1, lo, hi] : [lo, hi, A0, A1];
           E('SEC'); E('LDA ' + p0); E('SBC ' + q0); E('LDA ' + p1); E('SBC ' + q1); E('BVC ' + y + 'V'); E('EOR #$80'); label(y + 'V');
           if (o === '<' || o === '>') { E('BMI ' + y); E('JMP ' + no); } else { E('BPL ' + y); E('JMP ' + no); }
           label(y); return; }
@@ -991,7 +1010,7 @@ MSTL2: JSR MSOFF
         if (o === '<' || o === '>') { E('BMI ' + y); E('JMP ' + no); } else { E('BPL ' + y); E('JMP ' + no); }
         label(y); return; }
       if (isVar(n)) { const v = V(n, n.name), l = L(); E('LDA ' + v); E('ORA ' + v + '+1'); E('BNE ' + l); E('JMP ' + no); label(l); return; }
-      if (isRomt(n) && isVar(n.property) && romt[n.object.name].data.length <= 256) { const l = L(); E('LDY ' + V(n.property, n.property.name)); E('LDA D' + romt[n.object.name].id + ',Y'); E('BNE ' + l); E('JMP ' + no); label(l); return; }
+      if (isRomt(n) && !isNum(n.property) && romt[n.object.name].data.length <= 256) { const l = L(); E('LDA ' + romY(n)); E('BNE ' + l); E('JMP ' + no); label(l); return; }
       if (n.type === 'MemberExpression' && simple(n) && isVar(n.property)) { const v = V(n, n.object.name), l = L(); idxX(n.property); E('LDA ' + v + ',X'); E('ORA ' + v + '+1,X'); E('BNE ' + l); E('JMP ' + no); label(l); return; }
       ev(n); const l = L(); E('LDA R0'); E('ORA R0+1'); E('BNE ' + l); E('JMP ' + no); label(l); };
     function st(n) {

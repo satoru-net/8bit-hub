@@ -42,6 +42,12 @@
   #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
   #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; } .mvwarn { font-size: 12px; margin-top: 4px; color: #b3261e; }
   #nbrow select { font: inherit; max-width: 7.5em; }
+  #scset { margin-bottom: 6px; font-size: 12px; } #scset summary { cursor: pointer; color: #776c5c; } #scset #nbrow { padding: 4px 0 2px; }
+  .seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -2px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .seg button:last-child { border-radius: 0 6px 6px 0; }
+  #menu { position: relative; } #menu summary { list-style: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 4px 10px; border: 2px solid #5a554b; border-radius: 6px; }
+  #menu summary::-webkit-details-marker { display: none; }
+  #menu .mpanel { position: absolute; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; z-index: 20; min-width: 13em; box-shadow: 0 6px 18px #0006; }
+  #newd .smp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; } #newd .smp button { text-align: left; padding: 8px 10px; } #newd .smp small { display: block; color: #776c5c; font-size: 11px; }
   #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
   #help code { background: #fffdf6; padding: 0 3px; border-radius: 3px; }
   .muted { color: #776c5c; font-size: 12px; }
@@ -80,13 +86,17 @@
   <input id="pname" aria-label="ゲームの なまえ">
   <button class="go" id="testb" data-t>▶ テスト</button>
   <button id="musb" data-t>♪ 作曲</button>
+  <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
   <span class="sp"></span>
-  <button id="jsb" data-t>JS を 見る</button>
-  <button id="saveb" data-t>ファイルに 保存</button>
-  <button id="openb" data-t>ファイルを ひらく</button>
-  <button id="newb" data-t>新しく</button>
+  <details id="menu"><summary aria-label="menu">≡</summary><div class="mpanel">
+    <button id="newb" data-t>＋ 新しく (見本から)</button>
+    <button id="openb" data-t>ファイルを ひらく</button>
+    <button id="saveb" data-t>ファイルに 保存</button>
+    <button id="jsb" data-t>JS を 見る</button>
+  </div></details>
   <input type="file" id="openf" accept=".json,application/json" hidden>
 </header>
+<dialog id="newd"><b data-t>新しく 作る: 見本を えらぶ</b><div class="muted" data-t>今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存</div><div class="smp" id="smpl"></div><div class="row"><span class="sp" style="flex:1"></span><button id="newx" data-t>やめる</button></div></dialog>
 <main>
   <section id="lib">
     <div class="box"><h2><span data-t>キャラ</span><span class="sp"></span><button id="editsym" data-t>✎ 絵</button></h2><div class="items" id="syms"></div></div>
@@ -96,14 +106,10 @@
     <div class="box" id="stagebox">
       <h2><span data-t>シーン (タイムライン)</span><span class="sp"></span><button id="scup" title="前へ">◀</button><button id="scdn" title="後ろへ">▶</button><button id="scdel" data-t>けす</button></h2>
       <div id="scenes"></div>
-      <div id="nbrow" class="row muted" style="margin-bottom:6px"></div>
+      <details id="scset"><summary data-t>⚙ シーンの せってい (広さ・となり・曲)</summary><div id="nbrow" class="row muted"></div></details>
       <div class="row tools" style="margin-bottom:6px">
-        <button data-tool="sel" data-t>選ぶ・動かす</button>
-        <button data-tool="put" data-t>キャラを 置く</button>
-        <button data-tool="tile" data-t>タイルを ぬる</button>
-        <button data-tool="erase" data-t>タイルを けす</button>
-        <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
-        <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドットに そろえる</span></label>
+        <span class="seg"><button data-tool="sel" data-t>選ぶ</button><button data-tool="put" data-t>置く</button><button data-tool="tile" data-t>ぬる</button><button data-tool="erase" data-t>けす</button></span>
+        <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドット</span></label>
       </div>
       <div id="stagewrap"><canvas id="stage" width="768" height="720"></canvas></div>
       <input type="range" id="stscroll" min="0" max="1000" value="0" hidden aria-label="scroll">
@@ -146,7 +152,7 @@ on(enterFrame) {
         <li><code>this.gotoAndStop(2)</code> <code>this.gotoAndPlay(1)</code> <code>this.stop()</code> <code>this.play()</code>: 絵の コマ</li>
         <li>Flash と 同じ <code>onClipEvent(enterFrame)</code> と 書いても 動きます</li>
         <li>シーンの スクリプトでも <code>on(load)</code> と <code>on(enterFrame)</code> が 使えます (this は なし)</li>
-        <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
+        <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。CPU (おいかける・にげる・ついてくる・まねする・うろうろ) は キーで 動く キャラ (プレイヤー) を 見て 動きます。「まっすぐ 上へ」などは タマに 使えます (かべや はしで きえる)。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
         <li><b>となりの シーン</b> (シーンの 列の 下): キーで 動く キャラが 画面の はしに 行くと、その シーンに 切りかわります。キャラの 変数は そのまま です</li>
         <li><code>this.ground</code>: 地面に 立って いれば 1。<code>this.vy</code>: 上下の 速さ (16 で 1 ドット、マイナスが 上)。たとえば 敵を ふんで はねる: <code>this.vy = -64;</code></li>
         <li><b>広さ</b> (シーンの 列の 下): 2 画面 から 横に 長い ステージに なり、キーで 動く キャラを 画面が 追いかけます (横スクロール)。<code>camera(x)</code> で 画面の 場所を きめる (自動で 追うのを やめる)。print の 字は 背景と いっしょに 流れます</li>
@@ -216,8 +222,8 @@ on(enterFrame) {
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=ada2213c"></script>
-<script src="nge.js?v=40f8ca78"></script>
+<script src="fcjs.js?v=2b49cd61"></script>
+<script src="nge.js?v=a86ea77e"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -233,12 +239,17 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
+  'となりの シーン:': 'Next scenes:', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
+  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', '⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。': '⚠ The script also moves this sprite (this.x = / this.y = / Key.isDown lines). If it does not move right, delete those lines.', 'なし': 'none' };
-const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth']
-  : ['なし (スクリプトで 動かす)', '十字キーで 歩く (上から 見た 形)', 'アクション (左右と A で ジャンプ)', '落ちる だけ (重力)', '行ったり 来たり (敵 など)'];
+const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth',
+    'CPU: chases the player', 'CPU: runs away from the player', 'CPU: follows the player (keeps a little apart)', 'CPU: copies the player\'s moves', 'CPU: wanders around',
+    'Goes straight down (gone at a wall or edge)', 'Goes straight up (gone at a wall or edge)', 'Goes the way it faces (gone at a wall or edge)']
+  : ['なし (スクリプトで 動かす)', '十字キーで 歩く (上から 見た 形)', 'アクション (左右と A で ジャンプ)', '落ちる だけ (重力)', '行ったり 来たり (敵 など)',
+    'CPU: プレイヤーを おいかける', 'CPU: プレイヤーから にげる', 'CPU: プレイヤーに ついてくる (少し はなれて)', 'CPU: プレイヤーの 動きを まねする', 'CPU: うろうろ 歩く',
+    'まっすぐ 下へ (かべや はしで きえる)', 'まっすぐ 上へ (かべや はしで きえる)', '向いて いる ほうへ まっすぐ (かべや はしで きえる)'];
 const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
 // 画面に さわれない パソコンでは、テストの 画面の ボタンを 出さない
 if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
@@ -672,7 +683,18 @@ $('jsx').onclick = () => $('jsd').close();
 $('saveb').onclick = () => { const b = new Blob([JSON.stringify(P)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (P.name || 'game').replace(/[\\/:*?"<>|\s]+/g, '_') + '.re8ed.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 $('openb').onclick = () => $('openf').click();
 $('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
-$('newb').onclick = () => { if (!confirm(LANG === 'en' ? 'Start over with the sample game? (Save to a file first if you want to keep this one.)' : '見本の ゲームから やり直しますか？ (今の ゲームを 残すなら、先に ファイルに 保存して ください)')) return; P = NGE.sample(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); };
+// 見本を えらんで 新しく
+const SMPD = { first: ['ネコと コインを あつめる。ドア・カギドア・敵を たおす タマ', 'Collect coins. Doors, a locked door, shooting'], action: ['横スクロール。ジャンプで カニを ふむ、ゴールの 旗', 'Side scroll. Jump on crabs, reach the flag'],
+  shooter: ['上へ うつ。下へ くる 敵と おいかけて くる 敵', 'Shoot up. Enemies fall and chase you'], rpg: ['むらと そと、ついてくる なかま、menu で たたかう', 'Town and field, a follower, menu battles'],
+  puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], adv: ['話して すすむ。はい/いいえ と アイテム (フラグ)', 'Talk to progress. Yes/no choices and items (flags)'] };
+$('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.textContent = '';
+  NGE.samples.forEach(sm => { const b = document.createElement('button'), d = SMPD[sm.id] || ['', ''];
+    b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = LANG === 'en' ? sm.en : sm.name; b.lastChild.textContent = LANG === 'en' ? d[1] : d[0];
+    b.onclick = () => { $('newd').close(); P = sm.make(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); }; box.appendChild(b); });
+  $('newd').showModal(); };
+$('newx').onclick = () => $('newd').close();
+$('saveb').addEventListener('click', () => { $('menu').open = false; }); $('openb').addEventListener('click', () => { $('menu').open = false; }); $('jsb').addEventListener('click', () => { $('menu').open = false; });
+document.addEventListener('click', e => { if ($('menu').open && !$('menu').contains(e.target)) $('menu').open = false; });
 
 $('undob').onclick = () => undo(true);
 setTool('sel'); renderAll();
