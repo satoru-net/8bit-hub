@@ -188,3 +188,7 @@ html.fc.th-dk.dk #howto.man.big .mbig { top: 8px; }
 /* 説明書の 表紙の サムネイルは 出さない (ゲーム画面と 同じなので。2026-12-11) */
 html.fc.th-dk.dk #howto.man .mcover > img { display: none !important; }
 html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
+/* PC: セレクト・スタートは 十字キーと A・B の 間の まん中、少し 下 (スマホとは 別。2026-12-11) */
+@media (min-width: 960px) {
+  html.fc.th-dk.dk body.t-play #player > #pad .ss { left: calc((168px + 100% - 166px) / 2) !important; top: 104px !important; bottom: auto !important; transform: translateX(-50%) !important; gap: 14px; }
+}
