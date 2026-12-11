@@ -784,7 +784,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '992120';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '992252';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1728,8 +1728,12 @@ function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.setFull
 <script src="hub.js?v=779240f9"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
 (() => { const h = document.documentElement; let t = 0;
-  const show = () => { h.classList.add('navon'); clearTimeout(t); t = setTimeout(() => { if (!(document.activeElement && document.activeElement.closest('.mast nav'))) h.classList.remove('navon'); }, 2500); };
-  addEventListener('scroll', show, { passive: true });
+  let held = false;
+  const show = (ms = 2500) => { h.classList.add('navon'); clearTimeout(t); t = setTimeout(() => { if (held || (document.activeElement && document.activeElement.closest('.mast nav'))) return show(ms); h.classList.remove('navon'); }, ms); };
+  addEventListener('scroll', () => show(), { passive: true });
+  // 出て いる あいだに さわったら 長めに (5 秒)。下タブを 押して いる あいだは しまわない (2026-12-11)
+  addEventListener('pointerdown', e => { const onNav = !!(e.target.closest && e.target.closest('.mast nav')); if (onNav) held = true; if (onNav || h.classList.contains('navon')) show(5000); }, { passive: true, capture: true });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { if (held) { held = false; show(5000); } }, { passive: true, capture: true });
   addEventListener('load', show);
 })();</script>
 </body>
