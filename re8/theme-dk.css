@@ -156,3 +156,5 @@ html.fc.th-dk.dk #sec-fav .fsw a span { color: inherit !important; }
 @media (min-width: 960px) {
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #howto { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 180px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #4a4843 transparent; }
 }
+/* PC の 左メニュー: ロゴの 下の 説明は アイコンの 下から 始めて 1 行に (2026-12-11) */
+@media (min-width: 960px) { html.fc.th-dk.dk .logo small { margin: 6px 0 0 -29px !important; white-space: nowrap; } }
