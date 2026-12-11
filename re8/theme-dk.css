@@ -212,3 +212,4 @@ html.fc.th-dk.dk.lab-full .wrap { left: 0 !important; right: 0 !important; top: 
 /* 入門の ボタン (エディタを ひらく など): 昔の 黄色を やめて、ダークの オレンジに (2026-12-11) */
 html.fc.th-dk.dk #learn a.lbtn { background: var(--acc); color: var(--accink); border-radius: 10px; box-shadow: none; transition: background .15s; }
 html.fc.th-dk.dk #learn a.lbtn:hover { background: var(--acc2); }
+html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓の わくも オレンジ (2026-12-11) */

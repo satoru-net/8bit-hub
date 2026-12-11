@@ -36,6 +36,7 @@
   #gtabs[hidden], #gsort[hidden] { display: none; } #gsort { font-size: 12px; color: #cfc8b8; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; } #gsort button { font-size: 12px; padding: 4px 10px; border-radius: 999px; background: #2b2924; font-weight: 400; } #gsort button[aria-pressed=true] { background: #5a554b; color: #fff; font-weight: 700; }
   #gtabs button.tag { border-style: dashed; }
   #gqw { display: flex; align-items: center; gap: 6px; margin: 6px 0 4px; padding: 4px 12px 4px 38px; border-radius: 999px; border: 2px solid #5a554b; background: #2b2924 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5 21 21'/%3E%3C/svg%3E") 13px 50% no-repeat; }
+  #gqw { display: inline-flex; vertical-align: top; box-sizing: border-box; height: 34px; margin: 6px 0 10px 6px; width: min(420px, calc(100% - 12px)); } #gcatw:not([hidden]) ~ #gqw { width: min(360px, calc(100% - 140px)); } #gqbtn[hidden] { display: none !important; }
   #gqw:focus-within { outline: 3px solid #e0b11c; outline-offset: 1px; }
   #gq { flex: 1; min-width: 0; border: 0; outline: 0; background: none; padding: 6px 0; color: inherit; font: 15px system-ui, sans-serif; }
   #gqchip { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: #8c1d1d; color: #f4eedd; border: 0; cursor: pointer; white-space: nowrap; }
@@ -287,7 +288,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=37fc8aea">
+<link rel="stylesheet" href="/theme-dk.css?v=1a501677">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -781,7 +782,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '991325';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '991536';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1120,8 +1121,9 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
 // 検索窓は ふだん しまって おき、虫めがねを 押すと 出す (2026-12-10)。ことばが 入って いる 間は 出した まま
 { const w = $('gqw'), q = $('gq'), qb = document.createElement('button'); qb.type = 'button'; qb.id = 'gqbtn'; qb.setAttribute('aria-label', window.T ? T('ゲームを 探す') : 'ゲームを 探す'); qb.title = qb.getAttribute('aria-label');
   qb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
-  $('gcatw').after(qb);
-  const shut = o => { w.classList.toggle('shut', o); qb.setAttribute('aria-expanded', String(!o)); };
+  $('gcatw').after(qb); qb.after(w);   // 押すと ボタンの 場所が そのまま 検索窓に なる (2026-12-11)
+  const shut = o => { const was = w.classList.contains('shut'); w.classList.toggle('shut', o); qb.hidden = !o; qb.setAttribute('aria-expanded', String(!o));
+    if (was && !o && w.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) w.animate([{ width: '38px', opacity: .6 }, { width: w.offsetWidth + 'px', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' }); };
   window.gqSync = () => shut(!q.value.trim() && document.activeElement !== q);
   qb.onclick = () => { if (w.classList.contains('shut')) { shut(false); q.focus(); } else { q.value = ''; q.oninput(); shut(true); } };
   q.addEventListener('blur', () => setTimeout(() => { if (!q.value.trim() && document.activeElement !== q) shut(true); }, 150));
