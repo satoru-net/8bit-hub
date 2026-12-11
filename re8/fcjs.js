@@ -881,19 +881,42 @@ OP1: LDA OPPAL,X
   STA $2006
   LDA #0
   STA $2006
-  LDA #<OPNT
-  STA PTR
-  LDA #>OPNT
-  STA PTR+1
-  LDX #4
+  LDA T0
+  BEQ OPN
+  LDA #OPB
+  LDX #3
   LDY #0
-OP2: LDA (PTR),Y
+OPZ1: STA $2007
+  INY
+  BNE OPZ1
+  DEX
+  BNE OPZ1
+  LDY #192
+OPZ2: STA $2007
+  DEY
+  BNE OPZ2
+  LDY #0
+OPZ3: LDA OPAT,Y
   STA $2007
   INY
+  CPY #64
+  BNE OPZ3
+  JMP OP2E
+OPN: LDA #0
+  STA R0+1
+OP2: LDA R0+1
+  JSR OPROW
+  INC R0+1
+  LDA R0+1
+  CMP #30
   BNE OP2
-  INC PTR+1
-  DEX
-  BNE OP2
+  LDY #0
+OP2A: LDA OPAT,Y
+  STA $2007
+  INY
+  CPY #64
+  BNE OP2A
+OP2E:
   LDX #0
   LDA #$FF
 OP3: STA OAM,X
@@ -912,6 +935,72 @@ OP3: STA OAM,X
   JSR VSYNC
   LDA #$1E
   STA $2001
+  LDA T0
+  BNE OPS0
+  JMP OP4
+OPS0: LDA #0
+  STA R0
+  LDA #30
+  STA R0+1
+OPS1: JSR VSYNC
+  LDA PADS
+  AND R1
+  BEQ OPS7
+  LDA #8
+  STA T0
+OPS7: LDA R0
+  CLC
+  ADC T0
+  CMP #240
+  BCC OPS2
+  LDA #240
+OPS2: STA R0
+  LDA #240
+  SEC
+  SBC R0
+  CLC
+  ADC #7
+  LSR A
+  LSR A
+  LSR A
+  CMP R0+1
+  BCS OPS3
+  DEC R0+1
+  BIT $2002
+  LDA R0+1
+  LSR A
+  LSR A
+  LSR A
+  CLC
+  ADC #$20
+  STA $2006
+  LDA R0+1
+  ASL A
+  ASL A
+  ASL A
+  ASL A
+  ASL A
+  STA $2006
+  LDA R0+1
+  JSR OPROW
+OPS3: LDA #240
+  SEC
+  SBC R0
+  CMP #240
+  BNE OPS5
+  LDA #0
+OPS5: STA SCRY
+  BIT $2002
+  LDA #0
+  STA $2005
+  LDA SCRY
+  STA $2005
+  LDA #$88
+  STA $2000
+  LDA R0
+  CMP #240
+  BEQ OP4
+  JMP OPS1
 OP4: JSR VSYNC
   LDA PADS
   BNE OP4
@@ -966,7 +1055,25 @@ OP8: STA $2007
   JSR VSYNC
   LDA #$1E
   STA $2001
-  RTS`;
+  RTS
+OPROW: ASL A
+  TAX
+  LDA OPRO,X
+  STA PTR
+  LDA OPRO+1,X
+  STA PTR+1
+  LDY #0
+ORL: LDA (PTR),Y
+  BEQ ORX
+  TAX
+  INY
+  LDA (PTR),Y
+  INY
+ORL2: STA $2007
+  DEX
+  BNE ORL2
+  JMP ORL
+ORX: RTS`;
   // menu(よこ, たて, "A,B,C"): カーソル (十字キーと A、タッチ) で えらぶ メニュー → 0 から 数えた 番号。
   // ゲーム機の 中で 動く ふつうの 関数を 作って 足す (ページの 側は 何も しない)
   function menus(src, env) {
@@ -1020,7 +1127,12 @@ OP8: STA $2007
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false, hudUsed = false, opUsed = false;
+    // オープニングの 絵で ぜんぶ 色 0 の タイル (上から 流す ときの 空白)。なければ -1
+    let opB = null; const opBlank = () => { if (opB !== null) return opB; opB = -1; const o = env.opening; if (!o || !o.chr) return opB;
+      const c = typeof o.chr === 'string' ? (typeof atob === 'function' ? Uint8Array.from(atob(o.chr), q => q.charCodeAt(0)) : new Uint8Array(Buffer.from(o.chr, 'base64'))) : o.chr;
+      for (let t = 0; t * 16 < c.length && t < 256; t++) { let z = true; for (let k = 0; k < 16; k++) if (c[t * 16 + k]) { z = false; break; } if (z) { opB = t; break; } }
+      return opB; };
+    const out = [], strs = [], pcs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false, hudUsed = false, opUsed = false;
     // 拡張音源 (カセットの 中の 音の 部品): sound.chip("n163" | "vrc6" | "vrc7" | "none")。書かなければ n163
     const XCH = { n163: 4, vrc6: 3, vrc7: 6, fds: 1, none: 0 }, XID = { n163: 0, vrc6: 2, vrc7: 3, none: 4, fds: 5 }, chips = new Set();
     for (const m of src.matchAll(/sound\.chip\(\s*["'](\w+)["']/g)) if (m[1] in XCH) chips.add(m[1]);
@@ -1166,8 +1278,8 @@ OP8: STA $2007
         // opening(ボタン, コマ): ボタン (A 128・B 64・START 16・SELECT 32 の 和、なしは A・B・START) で すすむ。コマ (60 で 1 秒) たつと 自動で すすむ (0 は まつ)
         case 'opening': { if (!env.opening) return; opUsed = true;   // 絵が ない ときは 何も しない
           const lit = (x, d) => x == null ? d : x.type === 'Literal' && typeof x.value === 'number' ? x.value | 0 : err(n, 'opening(ボタン, コマ) は 数で 書きます');
-          const m = lit(a[0], 0xD0) & 255 || 0xD0, fr = Math.max(0, Math.min(65535, lit(a[1], 0)));
-          E('LDA #' + m); E('STA R1'); E('LDA #' + (fr & 255)); E('STA R2'); E('LDA #' + (fr >> 8)); E('STA R2+1'); return E('JSR OPENING'); }
+          const m = lit(a[0], 0xD0) & 255 || 0xD0, fr = Math.max(0, Math.min(65535, lit(a[1], 0))), sl = opBlank() < 0 ? 0 : Math.max(0, Math.min(8, lit(a[2], 0)));
+          E('LDA #' + sl); E('STA T0'); E('LDA #' + m); E('STA R1'); E('LDA #' + (fr & 255)); E('STA R2'); E('LDA #' + (fr >> 8)); E('STA R2+1'); return E('JSR OPENING'); }
         case 'stick': return E(two(a) ? 'JSR STICK2' : 'JSR STICK');
         case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
         case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
@@ -1225,6 +1337,10 @@ OP8: STA $2007
         case 'sprite.put16': args(n, ['A0', 'A1', 'A2', 'A3', 'A4'], 4); return E('JSR SPR16');
         case 'sprite.hide': args(n, ['A0'], 1); return E('JSR SPRHIDE');
         case 'tile.put': args(n, ['A0', 'A1', 'A2'], 3); return E('JSR TILEPUT');
+        // putch(よこ, たて, "文字の ならび", 番号): ならびの 番号 (0 から) の 字を 1 つ 出す (名前を えらぶ 画面など)
+        case 'putch': { if (a.length !== 4 || a[2].type !== 'Literal' || typeof a[2].value !== 'string') err(n, 'putch(よこ, たて, "文字の ならび", 番号) と 書きます');
+          const tl = [...a[2].value].map(ch => tileOf(n, ch)), tk = tl.join(','); let id = pcs.findIndex(x => x.join(',') === tk); if (id < 0) id = pcs.push(tl) - 1;
+          ev(a[0]); push(); ev(a[1]); push(); ev(a[3]); E('LDX R0'); E('LDA PC' + id + ',X'); E('STA A2'); E('LDA #0'); E('STA A2+1'); popTo('A1'); popTo('A0'); return E('JSR TILEPUT'); }
         case 'print': {
           if (a.length !== 3) err(n, 'print(よこ, たて, 文字か 数) と 書きます');
           if (a[2].type === 'Literal' && typeof a[2].value === 'string') { const tl = [...a[2].value].map(ch => tileOf(n, ch)), tk = tl.join(','); let id = strs.findIndex(x => x.join(',') === tk); if (id < 0) id = strs.push(tl) - 1; ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A1'); popTo('A0'); E('LDA #<S' + id); E('STA PTR'); E('LDA #>S' + id); E('STA PTR+1'); return E('JSR PUTSTR'); }
@@ -1328,7 +1444,7 @@ OP8: STA $2007
     // $3F10・$3F14・$3F18・$3F1C は $3F00・$3F04・$3F08・$3F0C と 同じ 場所 (ハードの きまり)。あとから 書く スプライト側で 背景の 色を 上書き しない ように そろえる
     for (let k = 0; k < 16; k += 4) pal[16 + k] = pal[k];
     const tail = [].concat(chunk('PERL', p16.map(v => v & 255)), chunk('PERH', p16.map(v => v >> 8 | 8)), chunk('TRL', p32.map(v => v & 255)), chunk('TRH', p32.map(v => v >> 8 | 8)),
-      ...tracks.map((t, k) => chunk('M' + k, t)), ...Object.values(romt).map(r => chunk('D' + r.id, r.data)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))));
+      ...tracks.map((t, k) => chunk('M' + k, t)), ...Object.values(romt).map(r => chunk('D' + r.id, r.data)), ['PALDATA: .byte ' + pal.join(',')]).concat(strs.map((s, i) => 'S' + i + ': .byte ' + s.concat(0).join(','))).concat(...utexts.map((u, i) => chunk('U' + i, u.concat(0))), pcs.map((t, i) => 'PC' + i + ': .byte ' + t.join(',')));
     // 拡張音源の ドライバ。使う 部品の 分だけ 入れる。MCHIP: 0 n163・2 vrc6・3 vrc7・4 none
     const A = (lab, ...ls) => [lab + ': ' + ls[0], ...ls.slice(1).map(x => '  ' + x)], hz = k => 440 * Math.pow(2, (k - 57) / 12), K96 = f => Array.from({ length: 96 }, (_, k) => f(k));
     const X = [];
@@ -1392,13 +1508,15 @@ OP8: STA $2007
     peep(out);
     if (opUsed) { const o = env.opening, b = s => typeof s === 'string' ? (typeof atob === 'function' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : new Uint8Array(Buffer.from(s, 'base64'))) : s;
       const nt = [...b(o.nt)], pal = o.pal.slice(0, 16); while (pal.length < 16) pal.push(0x0F);
-      tail.push(...chunk('OPNT', nt), 'OPPAL: .byte ' + pal.concat(pal).join(','), 'CNTB: .byte 0,1', ...OPENING_ASM.split('\n')); }
-    const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
+      // 1 行 ずつ「何こ・タイル」の くりかえし (0 で おわり)。OPRO は 行の 始まり
+      const rows = []; for (let y = 0; y < 30; y++) { const r = []; for (let x = 0; x < 32;) { const t = nt[y * 32 + x]; let k = 1; while (x + k < 32 && nt[y * 32 + x + k] === t) k++; r.push(k, t); x += k; } r.push(0); rows.push(r); }
+      tail.push('OPB = ' + Math.max(0, opBlank()), 'OPRO: .word ' + rows.map((_, y) => 'OPR' + y).join(','), ...rows.map((r, y) => 'OPR' + y + ': .byte ' + r.join(',')), ...chunk('OPAT', nt.slice(960, 1024)), 'OPPAL: .byte ' + pal.concat(pal).join(','), 'CNTB: .byte 0,1', ...OPENING_ASM.split('\n')); }
+    const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\nPEND:\n.org $FFFA\n.word NMI, RESET, IRQ\n';
     // hud: 区切りの 線 (背景 $FF の 下の 行) と、スプライト 0 用の 絵 ($FF の 上の 行)
     if (hudUsed) { chr[0xFF * 16 + 7] = 0xFF; chr[0x1000 + 0xFF * 16] = 0xFF; chr[0x1000 + 0xFF * 16 + 8] = 0xFF; }
     const r = asm(text, { chr });
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
-    if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
+    if (r.sym.PEND > 0xFFFA || r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
     // 絵 (CHR) は CHR-ROM (8 KB) に。プログラムは $8000〜 の 32 KB ぜんぶ 使える (2026-12-11 から。前は CHR-RAM で $A000〜)
     // オープニングが ある ときは CNROM (mapper 3): CHR の 2 ばんめ (オープニング中だけ) の 背景側に その 絵
     const nb = opUsed ? 2 : 1, rom = new Uint8Array(16 + 32768 + 8192 * nb); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, nb, opUsed ? 0x31 : 1, 0]); rom.set(r.mem.subarray(0x8000, 0x10000), 16); rom.set(chr, 16 + 32768);

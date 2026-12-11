@@ -166,8 +166,9 @@
       <div id="moverow">
         <div class="row"><label><span data-t>動き方</span> <select id="mvsel"></select></label>
           <label id="mvspl"><span data-t>速さ</span> <select id="mvsp"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label id="mvbk" title="ぶつかる キャラ どうしは かさならない"><input type="checkbox" id="mvblock"> <span data-t>ぶつかる</span></label>
           <label id="mvjl"><span data-t>ジャンプ</span> <select id="mvj"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
-        <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。</div>
+        <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。「ぶつかる」の キャラ どうしは かさなりません (村人や 宝箱に。ぶつからせたい 敵には つけない)。</div>
       </div>
       <div id="codewrap"><div id="cgut" aria-hidden="true"></div><div id="cbox"><pre id="cback" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
       <div id="codeerr"></div>
@@ -266,8 +267,8 @@ on(enterFrame) {
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=b974254b"></script>
-<script src="nge.js?v=fc999349"></script>
+<script src="fcjs.js?v=99cdf3ea"></script>
+<script src="nge.js?v=62c58097"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -276,7 +277,7 @@ const LANG = (() => { let l = /^ja\b/i.test(navigator.language || '') ? 'ja' : '
 const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
   'キャラ': 'Sprites', '背景の タイル': 'Background tiles', '✎ 絵': '✎ Draw', 'シーン (タイムライン)': 'Scenes (timeline)', 'けす': 'Delete',
   '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '↶ もどす': '↶ Undo', '8 ドットに そろえる': 'Snap to 8 px',
-  'キャラの スクリプト': 'Sprite script', '🖼 オープニングの せってい': '🖼 Opening settings', '絵を かえる': 'Change picture', 'ふつうの シーンに もどす': 'Make it a normal scene', '絵': 'Picture', 'すすむ ボタン': 'Buttons to go on', 'つぎの シーン': 'Next scene', '行く 先': 'Goes to', 'ボタンを まつ': 'Wait for a button', '秒': 'sec', '自動で すすむ': 'Auto advance', '曲': 'Song', '🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)': '🖼 Show the opening picture (a button goes to the next scene)', 'この シーンは オープニングの 絵です。ボタンを おすと つぎの シーンへ 行きます。絵は ≡ → オープニングの 絵 で かえます (⚙ シーンの せってい で やめられます)': 'This scene is the opening picture. A button goes to the next scene. Change the picture in ≡ → Opening picture (turn it off in ⚙ scene settings)', '🎨 色 (パレット)': '🎨 Colors (palette)', '🎨 色': '🎨 Colors', 'ゲーム機の 色の くみ です。四角を タップして 色を かえると、その 色を 使う 絵が ぜんぶ かわります。キャラの 左の 色は とうめい です': 'These are the console color sets. Tap a square to change a color; every picture using it changes. The first sprite color is transparent', '(ここで おわり)': '(no exit)', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
+  'キャラの スクリプト': 'Sprite script', 'きほんの 色': 'Base color', 'きほんの 色を かえる': 'Change base color', 'ぶつかる': 'Solid', '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。「ぶつかる」の キャラ どうしは かさなりません (村人や 宝箱に。ぶつからせたい 敵には つけない)。': 'Stops at wall tiles. A D-pad character can walk off the screen edge into the next scene. Solid characters do not overlap each other (use it for villagers and chests, not for enemies you want to touch).', 'うごかない': 'Still', '上から ゆっくり': 'From the top, slow', '上から ふつう': 'From the top, normal', '上から はやく': 'From the top, fast', '出かた': 'Entrance', '🖼 オープニングの せってい': '🖼 Opening settings', '絵を かえる': 'Change picture', 'ふつうの シーンに もどす': 'Make it a normal scene', '絵': 'Picture', 'すすむ ボタン': 'Buttons to go on', 'つぎの シーン': 'Next scene', '行く 先': 'Goes to', 'ボタンを まつ': 'Wait for a button', '秒': 'sec', '自動で すすむ': 'Auto advance', '曲': 'Song', '🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)': '🖼 Show the opening picture (a button goes to the next scene)', 'この シーンは オープニングの 絵です。ボタンを おすと つぎの シーンへ 行きます。絵は ≡ → オープニングの 絵 で かえます (⚙ シーンの せってい で やめられます)': 'This scene is the opening picture. A button goes to the next scene. Change the picture in ≡ → Opening picture (turn it off in ⚙ scene settings)', '🎨 色 (パレット)': '🎨 Colors (palette)', '🎨 色': '🎨 Colors', 'ゲーム機の 色の くみ です。四角を タップして 色を かえると、その 色を 使う 絵が ぜんぶ かわります。キャラの 左の 色は とうめい です': 'These are the console color sets. Tap a square to change a color; every picture using it changes. The first sprite color is transparent', '(ここで おわり)': '(no exit)', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
   'OK': 'OK', '色 (もう 一度 おすと 色を かえる)': 'Colors (tap again to change)', 'ぬりつぶし': 'Fill', 'ぜんぶ けす': 'Clear', '大きさ': 'Size', '色の くみ': 'Palette',
   'コマ': 'Frames', '＋ コピー': '+ Copy', 'アニメ (何コマごと、0 で 止める)': 'Animation (every N frames, 0 = stop)', 'この キャラを けす': 'Delete this sprite', 'この タイルを けす': 'Delete this tile',
   'テスト': 'Test', '✕ とじる': '✕ Close', 'キー: 矢印 = 十字、X か スペース = A、Z = B、Enter = START、Shift = SELECT': 'Keys: arrows, X or Space = A, Z = B, Enter = START, Shift = SELECT',
@@ -290,10 +291,10 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', 'なし': 'none' };
 const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth',
     'CPU: chases the player', 'CPU: runs away from the player', 'CPU: follows the player (keeps a little apart)', 'CPU: copies the player\'s moves', 'CPU: wanders around',
-    'Goes straight down (gone at a wall or edge)', 'Goes straight up (gone at a wall or edge)', 'Goes the way it faces (gone at a wall or edge)']
+    'Goes straight down (gone at a wall or edge)', 'Goes straight up (gone at a wall or edge)', 'Goes the way it faces (gone at a wall or edge)', 'CPU: wanders slowly (villager)']
   : ['なし (スクリプトで 動かす)', '十字キーで 歩く (上から 見た 形)', 'アクション (左右と A で ジャンプ)', '落ちる だけ (重力)', '行ったり 来たり (敵 など)',
     'CPU: プレイヤーを おいかける', 'CPU: プレイヤーから にげる', 'CPU: プレイヤーに ついてくる (少し はなれて)', 'CPU: プレイヤーの 動きを まねする', 'CPU: うろうろ 歩く',
-    'まっすぐ 下へ (かべや はしで きえる)', 'まっすぐ 上へ (かべや はしで きえる)', '向いて いる ほうへ まっすぐ (かべや はしで きえる)'];
+    'まっすぐ 下へ (かべや はしで きえる)', 'まっすぐ 上へ (かべや はしで きえる)', '向いて いる ほうへ まっすぐ (かべや はしで きえる)', 'CPU: のんびり うろうろ (村人)'];
 const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
 // 画面に さわれない パソコンでは、テストの 画面の ボタンを 出さない
 if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
@@ -412,9 +413,12 @@ function renderScenes() {
     l.append(c, ' ' + T('🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)')); nb.appendChild(l); }
   // シーンの 背景色 (たたかいの 画面を 黒く する など)
   { const l = document.createElement('label'), sl = document.createElement('select'); l.append(T('背景の 色') + ' ');
-    [['', T('いつもの 色')], [0x0F, T('くろ')], [0x30, T('しろ')], [0x01, T('こん')], [0x11, T('あお')], [0x21, T('みずいろ')], [0x1A, T('みどり')], [0x16, T('あか')], [0x07, T('ちゃいろ')], [0x00, T('はいいろ')]]
+    [['', T('きほんの 色')], [0x0F, T('くろ')], [0x30, T('しろ')], [0x01, T('こん')], [0x11, T('あお')], [0x21, T('みずいろ')], [0x1A, T('みどり')], [0x16, T('あか')], [0x07, T('ちゃいろ')], [0x00, T('はいいろ')]]
       .forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sl.appendChild(o); });
-    sl.value = me.bgc != null && me.bgc !== '' ? String(me.bgc) : ''; sl.onchange = () => { if (sl.value === '') delete me.bgc; else me.bgc = +sl.value; save(); renderStage(); }; l.appendChild(sl); nb.appendChild(l); }
+    sl.value = me.bgc != null && me.bgc !== '' ? String(me.bgc) : ''; if (sl.value !== String(me.bgc ?? '')) { const o = document.createElement('option'); o.value = me.bgc; o.textContent = '$' + (+me.bgc).toString(16); sl.appendChild(o); sl.value = String(me.bgc); }
+    sl.onchange = () => { if (sl.value === '') delete me.bgc; else me.bgc = +sl.value; save(); renderStage(); }; l.appendChild(sl);
+    // きほんの 背景色 (シーンで えらばない ときの 色) は 色 (パレット) で
+    const bb = document.createElement('button'); bb.textContent = T('きほんの 色を かえる'); bb.onclick = () => { palOpen(); palSel = ['bg', 0, 0]; palShow(); palNes(); }; l.appendChild(bb); nb.appendChild(l); }
   // シーンの 曲
   const bl = document.createElement('label'), bs = document.createElement('select'); bl.append('♪ ');
   [['', T('そのまま')], ['-', T('止める')]].concat((P.songs || []).map(sg => [sg.name, sg.name])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; bs.appendChild(o); });
@@ -579,6 +583,9 @@ function opPanel(box) { const sc = P.scenes[cur.scene], en = LANG === 'en'; box.
   const tm = document.createElement('select'); [[0, T('ボタンを まつ')], [3, '3 ' + T('秒')], [5, '5 ' + T('秒')], [10, '10 ' + T('秒')], [20, '20 ' + T('秒')], [30, '30 ' + T('秒')]].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; tm.appendChild(o); });
   tm.value = String(sc.opTime | 0); tm.onchange = () => { if (+tm.value) sc.opTime = +tm.value; else delete sc.opTime; save(); };
   line(T('自動で すすむ'), tm);
+  const sl = document.createElement('select'); [[0, T('うごかない')], [1, T('上から ゆっくり')], [2, T('上から ふつう')], [4, T('上から はやく')]].forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sl.appendChild(o); });
+  sl.value = String(sc.opSlide | 0); sl.onchange = () => { if (+sl.value) sc.opSlide = +sl.value; else delete sc.opSlide; save(); };
+  line(T('出かた'), sl);
   const bs = document.createElement('select'); [['', T('そのまま')], ['-', T('止める')]].concat((P.songs || []).map(sg => [sg.name, sg.name])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; bs.appendChild(o); });
   bs.value = sc.bgm && (sc.bgm === '-' || (P.songs || []).some(sg => sg.name === sc.bgm)) ? sc.bgm : ''; bs.onchange = () => { if (bs.value) sc.bgm = bs.value; else delete sc.bgm; save(); };
   line('♪ ' + T('曲'), bs); }
@@ -638,7 +645,7 @@ function renderCode() {
   $('codewho').textContent = who; if (code.value !== v) code.value = v || ''; codeSync();
   $('flow').hidden = cur.tab !== 'global'; if (cur.tab === 'global') renderFlow();
   const sy = cur.tab === 'sym' && P.syms[cur.sym]; $('moverow').hidden = !sy;
-  if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
+  if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvblock').checked = !!sy.block; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
   mvWarn();
 }
 function mvWarn() { }
@@ -662,6 +669,7 @@ function renderFlow() { const f = $('flow'); f.textContent = ''; const en = LANG
     f.appendChild(row); });
   if (gl.size) { const r = document.createElement('div'); r.className = 'fl'; r.append((en ? 'Global → ' : 'ゲーム全体 → ') + [...gl].join(', ')); f.appendChild(r); } }
 MOVES.forEach((t, k) => { const o = document.createElement('option'); o.value = k; o.textContent = t; $('mvsel').appendChild(o); });
+$('mvblock').onchange = () => { const sy = P.syms[cur.sym]; if (!sy) return; if ($('mvblock').checked) sy.block = true; else delete sy.block; save(); };
 for (const [id, k] of [['mvsel', 'move'], ['mvsp', 'speed'], ['mvj', 'jump']]) $(id).onchange = () => { const sy = P.syms[cur.sym]; if (!sy) return; sy[k] = $(id).value | 0; save(); renderCode(); };
 code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); mvWarn(); });
 code.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
@@ -888,7 +896,7 @@ function palShow() { const L = $('pall'); L.textContent = ''; const en = LANG ==
       else { if (palSel && palSel[0] === kind && palSel[1] === k && palSel[2] === j) b.classList.add('on'); b.onclick = () => { palSel = [kind, k, j]; palShow(); palNes(); }; }
       r.appendChild(b); });
     const u = document.createElement('span'); u.className = 'palus'; users.forEach(x => u.appendChild(x)); r.appendChild(u); L.appendChild(r); };
-  row(en ? 'Background' : '背景', P.pal.bg, 'bg', 0, P.tiles.slice(0, 12).map(t => thumb(t.px, t.size || 8, bgCols())));
+  row(en ? 'Background (1st = base color)' : '背景 (左が きほんの 背景色)', P.pal.bg, 'bg', 0, P.tiles.slice(0, 12).map(t => thumb(t.px, t.size || 8, bgCols())));
   P.pal.spr.forEach((cols, k) => row((en ? 'Sprites ' : 'キャラ ') + k, cols, 'spr', k, P.syms.filter(s => (s.pal & 3) === k).slice(0, 10).map(s => { const c = thumb(s.frames[0], s.size, sprCols(s)); c.title = s.name; return c; }))); }
 function palNes() { const g = $('palnes'); g.hidden = false; g.textContent = '';
   NESRGB.forEach((c, n) => { if (n % 16 >= 14 || n === 0x0D) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
