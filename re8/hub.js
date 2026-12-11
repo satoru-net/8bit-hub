@@ -65,7 +65,7 @@
       (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
       `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>` +
       (p.ai ? `<i class="aib" title="${ea(tt('AI が 作りました') + ': ' + p.ai)}">🤖 AI</i>` : '') + (p.listed === 0 ? '<i class="stk"><span>非公開</span></i>' : p.listed === 2 ? '<i class="stk lim"><span>限定公開</span></i>' : '');
-    if (p.ai) b.dataset.ai = '1'; if (p.listed === 0) b.dataset.stock = '1'; if (p.listed === 2) b.dataset.lim = '1';
+    if (p.ai) { b.dataset.ai = '1'; const w = p.ai.toLowerCase().split(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+/).filter(Boolean); b.dataset.tags = ['#ai', ...w.map(x => '#' + x), w.length > 1 ? '#' + w.join('') : ''].join(' '); }   /* #AI #muse で さがせる (2026-12-11) */ if (p.listed === 0) b.dataset.stock = '1'; if (p.listed === 2) b.dataset.lim = '1';
     b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.name ? (p.display || p.name) : p.ai ? p.ai : tt(p.display || '名無し'); return b; };   /* AI の 作品は AI の 名前 (名無し に しない) */
   // しぼりこみ: all すべて・human 人・ai AI・pub 公開・stock ストック (自分の ページだけ)
   let ufilt = 'all';

@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '996821';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '996961';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1083,8 +1083,8 @@ const G5 = { 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja)\.
 const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; if (!x.querySelector(':scope > .gi')) x.insertAdjacentHTML('beforeend', '<i class="gi" aria-hidden="true"></i>'); if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1'; });
 // さがす: 題名・作者・説明 (遊び方の goal) に ふくまれて いれば 出す。かな/カナ・大文字/小文字は 同じ あつかい
 const fold = v => (v || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
-const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 'undefined' ? HOWTO : {})[gameId(x.dataset.rom || '')] || {}; return x._q = fold([x.textContent, h.orig, h.by, h.goal, h.lic, window.T ? T(h.goal || '') : ''].join(' ')); };
-const qok = x => { const q = fold($('gq').value); return !q || q.split(/[,、]/).every(w => !w || gtext(x).includes(w)); };
+const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 'undefined' ? HOWTO : {})[gameId(x.dataset.rom || '')] || {}; return x._q = fold([x.textContent, x.dataset.tags, h.orig, h.by, h.goal, h.lic, window.T ? T(h.goal || '') : ''].join(' ')); };
+const qok = x => { const q = fold($('gq').value.replace(/[＃#]\s*/g, ' #')); return !q || q.split(/[,、]/).every(w => !w || w.split(/(?=#)/).every(t => !t || gtext(x).includes(t))); };   /* 「#AI #muse」は タグを 全部 ふくむ もの */
 const uIn = x => qok(x) && (curGenre === 'all' || curGenre === x.dataset.g || (curGenre === 'fav' && 'fav' in x.dataset) || (curGenre === 'hist' && 'hist' in x.dataset));   // 投稿された ゲーム: タグ (サンプル・日本語版・改造版) では 出さない
 const inGenre = x => !('unlisted' in x.dataset) && !dupHidden(x) && qok(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : curGenre === 'mod' ? 'mod' in x.dataset : curGenre === 'fav' ? 'fav' in x.dataset : curGenre === 'hist' ? 'hist' in x.dataset : x.dataset.g === curGenre));
 const showGenre = g => { curGenre = String(g); document.body.classList.toggle('g-hist', curGenre === 'hist'); { const c = $('gqchip'), t = document.querySelector('#gtabs button[data-g="' + curGenre + '"]'); c.hidden = curGenre === 'all' || !t; if (t && !c.hidden) { c.textContent = [...t.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim(); c.className = t.classList.contains('tag') ? 'tag' : ''; c.title = window.T ? T('外す') : '外す'; } } document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games > button').forEach(x => { x.hidden = !inGenre(x); }); document.querySelectorAll('#ugames button').forEach(x => { x.hidden = !uIn(x); }); if (window.secHeads) secHeads(); if (window.h8favSec) h8favSec(); };
@@ -1737,7 +1737,7 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; x.style.left = (c.offsetLeft + c.offsetWidth - Math.max(b, 6) / 2 - 20) + 'px'; x.style.top = (c.offsetTop + Math.max(b, 6) / 2 - 6) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
-<script src="hub.js?v=dd6b727b"></script>
+<script src="hub.js?v=6b4a6bc0"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
 (() => { const h = document.documentElement; let t = 0;
   let held = false;
