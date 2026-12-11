@@ -689,7 +689,7 @@ _Finish:
 ;;; dialog question.
 .PROC DataA_Dialog_YesNo_sXfer_arr
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_DialogYesNoStart
-    d_xfer_data "YES   NO"
+    d_xfer_data $99, $81, " ", " ", " ", " ", $81, $81, $83  ; (Japanese version) "はい    いいえ" (kana in CHR08)
     d_xfer_terminator
 .ENDPROC
 
@@ -1368,12 +1368,12 @@ _EndOfLine:
 ;;; @prereq Yes-or-no question mode is active.
 .PROC FuncA_Objects_DrawDialogYesNoCursor
     ;; Determine cursor position and width.
-    ldx #2  ; width - 1 (2 for "YES")
+    ldx #1  ; width - 1 (Japanese version: 1 for "はい")
     lda #kDialogYesObjX
     bit Zp_DialogAnsweredYes_bool
     bmi @yes
     @no:
-    dex  ; width - 1 (now 1 for "NO")
+    inx  ; width - 1 (Japanese version: now 2 for "いいえ")
     lda #kDialogNoObjX
     @yes:
     sta T0  ; obj left

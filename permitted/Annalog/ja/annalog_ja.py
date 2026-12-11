@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'annalog_ja.nes')
 MD5_ORIG = 'd84005749c8c64650bdb21df8e7956ae'
-MD5_JA = '833fe9c24358148afe651d0c63233042'   # 2026-12-12: 一時停止の 紙の 窓の「タイム」の 字を 直した
+MD5_JA = 'a28282d8558e282b45f2d25c435f8080'   # 2026-12-12: タイムの 字、はい/いいえ
 md5 = lambda b: hashlib.md5(b).hexdigest()
 
 env = dict(os.environ)
