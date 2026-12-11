@@ -192,3 +192,12 @@ html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
 @media (min-width: 960px) {
   html.fc.th-dk.dk body.t-play #player > #pad .ss { left: calc((168px + 100% - 166px) / 2) !important; top: 104px !important; bottom: auto !important; transform: translateX(-50%) !important; gap: 14px; }
 }
+/* PC: × で 小さく した 説明書は、右上の 小さな 本の アイコンに する。押すと ひらく (2026-12-11) */
+@media (min-width: 960px) {
+  html.fc.th-dk.dk body.t-play #player > #howto.man.mini { justify-self: end; width: 52px !important; min-width: 0 !important; height: 52px !important; padding: 0 !important; overflow: hidden !important; border-radius: 14px; }
+  html.fc.th-dk.dk #howto.man.mini .mcover { padding: 0 !important; margin: 0 !important; min-height: 0 !important; height: 52px; border: 0 !important; background: var(--panel2) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+  html.fc.th-dk.dk #howto.man.mini .mcover > :not(.mmin) { display: none !important; }
+  html.fc.th-dk.dk #howto.man.mini .mcover .mmin { position: absolute; inset: 0; width: 52px; height: 52px; border: 0; border-radius: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ecebe7' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z'/%3E%3Cpath d='M12 6.5v13'/%3E%3C/svg%3E") center / 24px 24px no-repeat; }
+  html.fc.th-dk.dk #howto.man.mini .mcover .mmin:hover { background-color: #ffffff14; }
+  html.fc.th-dk.dk #howto.man.mini .mcover .mmin i { display: none; }
+}
