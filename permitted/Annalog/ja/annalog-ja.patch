@@ -3100,7 +3100,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あった. とおって よい.#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2.txt	2026-12-11 13:05:07.920742158 +0900
++++ ja/source/ja/text2.txt	2026-12-11 13:08:57.759826878 +0900
 @@ -0,0 +1,773 @@
 +@PaperJerome01_Page1
 +1にちめ: わたしは
@@ -3542,18 +3542,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperManual3_Page1
 +CPU マニュアル P.3:
-+プログラムは 'おわり' か
++プログラムは 'END' か
 +エラーまで くりかえす.#
 +
 +@PaperManual3_Page2
-+きかいが 'うごく' や
-+'つかう' を できないと
++きかいが 'MOVE' や
++'ACT' を できないと
 +エラーに なる.#
 +
 +@PaperManual4_Page1
 +CPU マニュアル P.4:
 +どの きかいにも 'A'
-+レジスタが あり, 'うつす'
++レジスタが あり, 'COPY'
 +で あたいを いれられる.#
 +
 +@PaperManual4_Page2
@@ -3585,45 +3585,45 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperManual6_Page2
 +たとえば:
-+  :もし Y>L
-+  :うごく {kTileIdBgArrowDown}
++  :IF Y>L
++  :MOVE {kTileIdBgArrowDown}
 +または その ぎゃく.#
 +
 +@PaperManual7_Page1
 +CPU マニュアル P.7:
-+'もし' を 2つ ならべると
++'IF' を 2つ ならべると
 +どちらかが なりたつかを
 +しらべられる.#
 +
 +@PaperManual7_Page2
 +れい: A=3 OR A=7:
-+ :もし A{kTileIdBgCmpNe}3
-+ :もし A=7
++ :IF A{kTileIdBgCmpNe}3
++ :IF A=7
 + :ここを する#
 +
 +@PaperManual8_Page1
 +CPU マニュアル P.8:
-+'もし' を 3つ ならべると
++'IF' を 3つ ならべると
 +りょうほう なりたつかを
 +しらべられる.#
 +
 +@PaperManual8_Page2
 +れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
-+ :もし A{kTileIdBgCmpGe}3
-+ :もし A>7
-+ :もし 0=1#
++ :IF A{kTileIdBgCmpGe}3
++ :IF A>7
++ :IF 0=1#
 +
 +@PaperManual9_Page1
 +CPU マニュアル P.9:
-+'もし' を まえに おくと,
++'IF' を まえに おくと,
 +もう なりたって いる
-+'まで' の ループを ぬかせる.#
++'TIL' の ループを ぬかせる.#
 +
 +@PaperManual9_Page2
 +たとえば:
-+  :もし X<5
-+  :うごく {kTileIdBgArrowRight}
-+  :まで X{kTileIdBgCmpGe}5#
++  :IF X<5
++  :MOVE {kTileIdBgArrowRight}
++  :TIL X{kTileIdBgCmpGe}5#
 +
 +@TownOutdoorsFinaleYearsLater1_Part1
 +やっぱり..まだ しんじ
@@ -3827,52 +3827,52 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +そうさ できる.#
 +
 +@UpgradeOpIf
-+     'もし' めいれい
++      'IF' めいれい
 +じょうけんが あわないと
 +つぎの めいれいを とばす.#
 +
 +@UpgradeOpTil
-+     'まで' めいれい
++      'TIL' めいれい
 +じょうけんが あうまで
 +まえの めいれいを くりかえす.#
 +
 +@UpgradeOpCopy
-+    'うつす' めいれい
++     'COPY' めいれい
 +あたいを レジスタに
 +うつす.#
 +
 +@UpgradeOpAddSub
-+  'たす' 'ひく' めいれい
++   'ADD' 'SUB' めいれい
 +あたいを たしたり
 +ひいたり する.#
 +
 +@UpgradeOpMul
-+    'かける' めいれい
++      'MUL' めいれい
 +あたいと あたいを
 +かけあわせる.#
 +
 +@UpgradeOpGoto
-+     'とぶ' めいれい
++     'GOTO' めいれい
 +すきな めいれいへ
 +じかに とぶ.#
 +
 +@UpgradeOpSkip
-+    'とばす' めいれい
++     'SKIP' めいれい
 +きめた かずだけ
 +めいれいを とばす.#
 +
 +@UpgradeOpRest
-+    'やすむ' めいれい
++     'REST' めいれい
 +すこしの あいだ
 +うごきを とめる.#
 +
 +@UpgradeOpSync
-+   'あわせる' めいれい
++     'SYNC' めいれい
 +きかいが ぜんぶ そろうまで
 +うごきを とめる.#
 +
 +@UpgradeOpBeep
-+    'ならす' めいれい
++     'BEEP' めいれい
 +10 しゅるいの おとの
 +どれかを ならす.#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/Makefile ja/source/Makefile
@@ -4062,16 +4062,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      chr_inc "circuit_wave",    kTileIdObjCircuitWaveFirst
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/console.asm ja/source/src/console.asm
 --- original/src/console.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/console.asm	2026-12-11 13:05:07.922047809 +0900
-@@ -835,7 +835,7 @@
-     ldya #@string
-     jsr _WriteString5
-     jmp _Write2Spaces
--    @string: .byte "SYNC "
-+    @string: .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
- _OpAdd:
-     lda #'+'
-     jmp _WriteBinop
++++ ja/source/src/console.asm	2026-12-11 13:08:57.761189845 +0900
 @@ -843,7 +843,7 @@
      lda #'-'
      jmp _WriteBinop
@@ -4081,78 +4072,6 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jmp _WriteBinop
  _OpGoto:
      ldya #@string
-@@ -855,14 +855,14 @@
-     sta Ram_PpuTransfer_arr, x
-     inx
-     jmp _Write1Space
--    @string: .byte "GOTO "
-+    @string: .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
- _OpSkip:
-     ldya #@string
-     jsr _WriteString5
-     lda T0  ; Op_byte
-     jsr _WriteLowRegisterOrImmediate
-     jmp _Write1Space
--    @string: .byte "SKIP "
-+    @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
- _OpIf:
-     ldya #@string
-     jsr _WriteString3
-@@ -872,7 +872,7 @@
-     lda T1  ; Arg_byte
-     jsr _WriteHighRegisterOrImmediate
-     jmp _Write1Space
--    @string: .byte "IF "
-+    @string: .byte $a2, $8b, " "  ; (Japanese version) "IF "
- _OpTil:
-     ldya #@string
-     jsr _WriteString3
-@@ -882,12 +882,12 @@
-     jsr _WriteComparisonOperator
-     lda T1  ; Arg_byte
-     jmp _WriteHighRegisterOrImmediate
--    @string: .byte "TIL"
-+    @string: .byte $9e, $92, $b2  ; (Japanese version) "TIL"
- _OpAct:
-     ldya #@string
-     jsr _WriteString3
-     jmp _Write4Spaces
--    @string: .byte "ACT"
-+    @string: .byte $91, $85, $82  ; (Japanese version) "ACT"
- _OpMove:
-     ldya #@string
-     jsr _WriteString5
-@@ -903,26 +903,26 @@
-     sta Ram_PpuTransfer_arr, x
-     inx
-     jmp _Write1Space
--    @string: .byte "MOVE "
-+    @string: .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
- _OpRest:
-     ldya #@string
-     jsr _WriteString5
-     lda T0  ; Op_byte
-     jsr _WriteLowRegisterOrImmediate
-     jmp _Write1Space
--    @string: .byte "REST "
-+    @string: .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
- _OpBeep:
-     ldya #@string
-     jsr _WriteString5
-     lda T0  ; Op_byte
-     jsr _WriteLowRegisterOrImmediate
-     jmp _Write1Space
--    @string: .byte "BEEP "
-+    @string: .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
- _OpEnd:
-     ldya #@string
-     jsr _WriteString3
-     jmp _Write4Spaces
--    @string: .byte "END"
-+    @string: .byte $84, $ab, $a7  ; (Japanese version) "END"
- _WriteString3:
-     stya T3T2
-     ldy #0
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/credits.asm ja/source/src/credits.asm
 --- original/src/credits.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/credits.asm	2026-12-08 23:15:33.000000000 +0900
@@ -4610,55 +4529,25 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .ENDPROC
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
 --- original/src/menus/opcode.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/menus/opcode.asm	2026-12-11 13:05:07.924785584 +0900
++++ ja/source/src/menus/opcode.asm	2026-12-11 13:08:57.762604767 +0900
 @@ -59,7 +59,7 @@
      D_STRUCT sMenu
      d_byte Type_eField, eField::Opcode
      d_byte WidthsMinusOne_u8_arr
 -    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
-+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
++    .byte 1, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2  ; (Japanese version) only "delete" is translated
      d_addr Labels_u8_arr_ptr_arr
      D_ARRAY .enum, eOpcode, kSizeofAddr
      d_addr Empty, _LabelEmpty
-@@ -84,22 +84,22 @@
+@@ -84,7 +84,7 @@
      d_addr OnLeft_func_ptr,  _OnLeft
      d_addr OnRight_func_ptr, _OnRight
      D_END
 -_LabelEmpty: .byte "delete"
--_LabelCopy:  .byte "COPY"
--_LabelSync:  .byte "SYNC"
--_LabelAdd:   .byte "ADD"
--_LabelSub:   .byte "SUB"
--_LabelMul:   .byte "MUL"
--_LabelGoto:  .byte "GOTO"
--_LabelSkip:  .byte "SKIP"
--_LabelIf:    .byte "IF"
--_LabelTil:   .byte "TIL"
--_LabelAct:   .byte "ACT"
--_LabelMove:  .byte "MOVE"
--_LabelRest:  .byte "REST"
--_LabelBeep:  .byte "BEEP"
--_LabelEnd:   .byte "END"
--_LabelNop:   .byte "NOP"
 +_LabelEmpty: .byte $88, $8c  ; (Japanese version) "DELETE"
-+_LabelCopy:  .byte $82, $91, $8c  ; (Japanese version) "COPY"
-+_LabelSync:  .byte $80, $ab, $8d, $a8  ; (Japanese version) "SYNC"
-+_LabelAdd:   .byte $8f, $8c  ; (Japanese version) "ADD"
-+_LabelSub:   .byte $9a, $87  ; (Japanese version) "SUB"
-+_LabelMul:   .byte $85, $88, $a8  ; (Japanese version) "MUL"
-+_LabelGoto:  .byte $93, $9b, $b2  ; (Japanese version) "GOTO"
-+_LabelSkip:  .byte $93, $99, $b2, $8c  ; (Japanese version) "SKIP"
-+_LabelIf:    .byte $a2, $8b  ; (Japanese version) "IF"
-+_LabelTil:   .byte $9e, $92, $b2  ; (Japanese version) "TIL"
-+_LabelAct:   .byte $91, $85, $82  ; (Japanese version) "ACT"
-+_LabelMove:  .byte $82, $89, $b2, $87  ; (Japanese version) "MOVE"
-+_LabelRest:  .byte $a3, $8c, $a0  ; (Japanese version) "REST"
-+_LabelBeep:  .byte $94, $a6, $8c  ; (Japanese version) "BEEP"
-+_LabelEnd:   .byte $84, $ab, $a7  ; (Japanese version) "END"
-+_LabelNop:   .byte $94, $8b  ; (Japanese version) "NOP"
- _OnRight:
-     ldx Zp_MenuItem_u8
-     lda Ram_MenuRows_u8_arr, x
+ _LabelCopy:  .byte "COPY"
+ _LabelSync:  .byte "SYNC"
+ _LabelAdd:   .byte "ADD"
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/mmc3.inc ja/source/src/mmc3.inc
 --- original/src/mmc3.inc	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/mmc3.inc	2026-12-08 23:15:33.000000000 +0900
