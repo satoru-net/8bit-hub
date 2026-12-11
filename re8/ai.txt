@@ -166,5 +166,5 @@ while (true) {
 
 コネクタの URL: https://8bit-hub.satoru.net/mcp  (Streamable HTTP、ログイン なし)
 道具: get_guide、list_examples / get_example (見本ゲームの ソース)、check_program、create_program (24 時間の リンク)。
-利用者 自身の API キー (https://8bit-hub.satoru.net/mcp?k=…、自分の ゲーム の ページで 作る) が あれば post_program も 使えます。
-ゲームは 利用者の ストックに「AI が 作った」しるしつきで 入り、公開するか どうかは 利用者が 決めます。
+ゲームを のこす ときは get_api_key で API キーを 1 つ もらい (ログイン 不要)、post_program に api_key として わたします。コネクタの URL に ?k=… が ついて いれば それを 使います。
+ゲームは その キーの ストックに「AI が 作った」しるしつきで 入ります。get_api_key が 返す claim_url を 利用者に わたすと、ひらいた ブラウザに 届き、ログイン すると その 人の ものに なります。公開するか どうかは 利用者が 決めます。

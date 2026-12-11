@@ -66,7 +66,7 @@
       `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>` +
       (p.ai ? `<i class="aib" title="${ea(tt('AI が 作りました') + ': ' + p.ai)}">🤖 AI</i>` : '') + (p.listed === false ? '<i class="stk"><span>ストック</span></i>' : '');
     if (p.ai) b.dataset.ai = '1'; if (p.listed === false) b.dataset.stock = '1';
-    b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.display || p.name; return b; };
+    b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.name ? (p.display || p.name) : tt(p.display || '名無し'); return b; };
   // しぼりこみ: all すべて・human 人・ai AI・pub 公開・stock ストック (自分の ページだけ)
   let ufilt = 'all';
   function drawFilt() { const f = document.getElementById('ufilt'), mine = !!(listUser && H.me && H.me.name === listUser);
@@ -96,6 +96,37 @@
   // 公開ゲームを えらんだら、こちらの 印は 消す
   document.getElementById('games').addEventListener('click', () => { H.cur = null; mark(null); }, true);
   document.getElementById('menu').addEventListener('click', () => { H.cur = null; mark(null); }, true);
+
+  // ───── 名無しの AI ストック (ログイン なし: Cookie の API キー) ─────
+  //   AI が get_api_key で 発行した キーの うけとり リンク (/#k=…) を ひらくと、この ブラウザに 入る。ログイン すると その 人の ものに なる (サーバーが する)
+  const kbox = document.createElement('div'); kbox.id = 'kstock'; kbox.hidden = true; up.insertBefore(kbox, up.querySelector('.gh'));
+  async function keyStock(scroll) {
+    if (H.me || listUser) { kbox.hidden = true; return null; }
+    const d = await api({ a: 'keyposts' }); if (d.error) return null;
+    kbox.innerHTML = '<h2 class="gh">🤖 <span>AI の ストック (この ブラウザ)</span> <small></small></h2>' +
+      '<p class="s"><span>名無しの 作品です。遊んで「公開する」か「削除」を えらべます。ログイン すると あなたの 作品に なって ずっと のこります。</span> <a class="kl"><span>ログイン / 登録</span></a></p><div id="kgames" class="gl"></div>';
+    kbox.querySelector('small').textContent = '(' + d.posts.length + ')'; kbox.querySelector('.kl').href = loginUrl('/');
+    const gl = kbox.querySelector('.gl'); d.posts.forEach(p => gl.appendChild(card(p)));
+    gl.onclick = e => { const b = e.target.closest('button[data-slug]'); if (b) pickPost(b.dataset.slug, b).then(() => LAB.toTop && LAB.toTop()); };
+    kbox.hidden = !d.posts.length; if (scroll && d.posts.length) kbox.scrollIntoView({ block: 'start' });
+    return d;
+  }
+  // 入門 → AI と 作る: この ブラウザ専用の つなぐ URL (なければ 作る)。ログイン して いれば 自分の ページへ
+  async function learnKey() {
+    const u = document.getElementById('mcpu'); if (!u || u.dataset.done) return; u.dataset.done = '1';
+    if (H.me) { const n = document.getElementById('mcpme'); if (n) { n.hidden = false; n.querySelector('a').href = '/u/' + H.me.name; } return; }
+    let d = await api({ a: 'keyposts' }); let k = d.keys && d.keys[0];
+    if (!k) { const r = await api({ a: 'mcpkey' }, {}); if (r.url) k = r; }
+    if (k) u.textContent = k.url;
+  }
+  H.learnKey = learnKey;
+  async function claimKey() {
+    const m = /^#k=(h8k_[A-Za-z0-9_-]{20,64})$/.exec(location.hash); if (!m) return;
+    try { history.replaceState(null, '', location.pathname); } catch (_) {}
+    const d = await api({ a: 'mcpclaim' }, { k: m[1] }); if (d.error) return alert(tt(d.error));
+    if (d.bound) { alert(tt('AI の 作品を あなたの ページに 入れました') + (d.moved ? ' (' + d.moved + ')' : '')); location.href = '/u/' + d.name; return; }
+    tab('play', true); keyStock(true);
+  }
 
   // 人の ページ (/u/ID)
   async function userPage(name) {
@@ -134,7 +165,7 @@
       box.querySelector('.aist').textContent = k.has ? tt('API キーが あります') + (k.used ? ' (' + tt('さいごに 使った 日') + ' ' + new Date(k.used * 1000).toISOString().slice(0, 10) + ')' : '') : tt('まだ つないで いません');
       if (url) { const u = box.querySelector('.aiurl'); u.hidden = false; u.querySelector('code').textContent = url;
         u.querySelector('.cp').onclick = () => navigator.clipboard.writeText(url).then(() => { u.querySelector('.cp span').textContent = '✓'; }, () => {}); }
-      box.querySelector('.mk').onclick = async () => { if (k.has && !confirm(tt('前の API キーは 使えなく なります。作りなおしますか?'))) return; const r = await api({ a: 'mcpkey' }, { pub: cb.checked ? 1 : 0 }); if (r.error) return alert(tt(r.error)); draw(r.url); };
+      box.querySelector('.mk').onclick = async () => { if (k.has && !confirm(tt('前の API キーは 使えなく なります。作りなおしますか?'))) return; const r = await api({ a: 'mcpkey' }, { pub: cb.checked ? 1 : 0, regen: k.has ? 1 : 0 }); if (r.error) return alert(tt(r.error)); draw(r.url); };
       box.querySelector('.off').onclick = async () => { if (!confirm(tt('AI と つなぐのを やめますか? (API キーが 使えなく なります)'))) return; await api({ a: 'mcpkey' }, { off: 1 }); draw(); };
       cb.onchange = async () => { await api({ a: 'mcppub' }, { pub: cb.checked ? 1 : 0 }); }; };
     draw();
@@ -143,7 +174,8 @@
   // ───── 作品を 遊ぶ ─────
   const showInfo = p => {
     const box = document.getElementById('howto'); box.classList.remove('man'); const lic = p.source_public ? (LIC[p.license] || p.license) : '';
-    const by = `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>`;
+    const by = p.name ? `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>` : '<span class="uby"><span class="bn"></span></span>';
+    const kmine = p.mine && p.unbound;   // この ブラウザの 匿名の 作品 (API キーで 持って いる)
     box.innerHTML = '<h3 class="uh"></h3><p class="ua"></p>' +
       `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` + (p.ai ? '<span class="ln aiw">🤖 <span>AI が 作りました:</span> <b class="ain"></b></span>' : '') +
       (p.mine ? `<span class="ln"><span>見える 人:</span> <b>${p.listed ? '<span>公開 (だれでも 遊べる)</span>' : '<span>ストック (自分だけ)</span>'}</b></span>` : '') +
@@ -152,31 +184,36 @@
       '<div class="uact"></div><pre class="usrc" hidden></pre>' +
       (p.kids && p.kids.length ? '<p class="s ukids"><span>この 作品を 改造した ゲーム:</span> ' + p.kids.map(k => `<a href="/p/${ea(k.id)}"></a>`).join(' · ') + '</p>' : '');
     box.querySelector('.uh').textContent = p.title; box.querySelector('.ua').textContent = p.about || '';
-    box.querySelector('.ua').hidden = !p.about; box.querySelector('.bn').textContent = (p.display || p.name) + ' @' + p.name;
+    box.querySelector('.ua').hidden = !p.about; box.querySelector('.bn').textContent = p.name ? (p.display || p.name) + ' @' + p.name : tt(p.display || '名無し');
     if (p.ai) box.querySelector('.ain').textContent = p.ai;
     if (p.from && !p.from.deleted) box.querySelector('.ufrom').textContent = p.from.title;
     if (p.kids) box.querySelectorAll('.ukids a').forEach((a, i) => { a.textContent = p.kids[i].title; });
     const act = box.querySelector('.uact'), btn = (label, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<span></span>'; b.firstChild.textContent = label; if (cls) b.className = cls; b.onclick = fn; act.appendChild(b); return b; };
     // 自分の 作品: 公開 / ストックを 1 回で 切りかえ
-    if (p.mine) { const pb2 = btn(p.listed ? 'ストックに もどす (自分だけ)' : '⇪ 公開する', async () => { if (!p.listed && !confirm(tt('だれでも 遊べる ように 公開します。よろしいですか?'))) return;
-      pb2.disabled = true; const d = await api({ a: 'update' }, { id: p.id, listed: p.listed ? 0 : 1 }); pb2.disabled = false; if (d.error) return alert(tt(d.error)); location.reload(); }, p.listed ? '' : 'red pubb'); }
+    if (p.mine) { const pb2 = btn(p.listed ? 'ストックに もどす (自分だけ)' : '⇪ 公開する', async () => {
+      if (!p.listed && !confirm(tt(kmine ? '名無しで 公開します。30 日で ★3 か 50 人の プレイに とどかないと 消えます。よろしいですか?' : 'だれでも 遊べる ように 公開します。よろしいですか?'))) return;
+      pb2.disabled = true; const d = kmine ? await api({ a: 'keypub' }, { id: p.id, listed: p.listed ? '0' : '1' }) : await api({ a: 'update' }, { id: p.id, listed: p.listed ? 0 : 1 }); pb2.disabled = false; if (d.error) return alert(tt(d.error)); location.reload(); }, p.listed ? '' : 'red pubb');
+      // 会員: 名前を 出す / かくす
+      if (!kmine) { const nb = btn(p.hidden_name ? '名前を 出す' : '名前を かくす (名無し)', async () => { nb.disabled = true; const d = await api({ a: 'update' }, { id: p.id, anon: p.hidden_name ? '0' : '1' }); nb.disabled = false; if (d.error) return alert(tt(d.error)); location.reload(); }); }
+      // 匿名: ログインで ずっと のこす
+      if (kmine) { const n = document.createElement('p'); n.className = 's knote'; n.innerHTML = '<span>名無しの 作品です (この ブラウザだけ)。ログイン すると あなたの 作品に なって ずっと のこります。</span> '; const a = document.createElement('a'); a.href = loginUrl('/p/' + p.id); a.innerHTML = '<span>ログイン / 登録</span>'; n.appendChild(a); act.before(n); } }
     if (p.project) { const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/editor.html#p=' + p.id; a.innerHTML = '<span>🎨 エディタで ひらく</span>'; act.appendChild(a); }
     if (p.code !== undefined && (p.source_public || p.mine)) {
       if (window.qsrc) qsrc(p.code, p.mine ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'edit'), openLabel: '作る で 開いて 編集' } : p.source_public ? { open: c => openEditor(Object.assign({}, p, { code: c }), 'remix'), openLabel: '作る で 開いて 改造' } : {});
       const a = document.createElement('a'); a.className = 'ubtn'; a.href = '/hub?a=src&id=' + p.id; a.setAttribute('download', 're8-' + p.id + '.js'); a.innerHTML = '<span>ダウンロード (.js)</span>'; act.appendChild(a);
-      if (p.mine) btn('作る で 開いて 編集', () => openEditor(p, 'edit'), 'red');
+      if (p.mine && !kmine) btn('作る で 開いて 編集', () => openEditor(p, 'edit'), 'red');
       if (p.source_public && !p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'), 'red');
-      if (p.source_public && p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'));
+      if (p.source_public && p.mine) btn('作る で 開いて 改造', () => openEditor(p, 'remix'), kmine ? 'red' : '');
     }
     if (!(p.code !== undefined && (p.source_public || p.mine)) && window.qsrc) qsrc(null);
-    if (p.mine) btn('削除', async () => { if (!confirm(tt('この ゲームを 消します。よろしいですか?'))) return; const d = await api({ a: 'delete' }, { id: p.id }); if (d.error) return alert(tt(d.error)); location.href = '/'; }, 'del');
+    if (p.mine) btn('削除', async () => { if (!confirm(tt('この ゲームを 消します。よろしいですか?'))) return; const d = await api({ a: kmine ? 'keydel' : 'delete' }, { id: p.id }); if (d.error) return alert(tt(d.error)); location.href = '/'; }, 'del');
     box.hidden = false;
   };
   const showTitle = p => { const g = document.getElementById('gtitle'), pp = document.querySelector('#player > p'); if (!g) return;
     g.querySelector('h2').textContent = p.title;
     g.querySelector('.gm').innerHTML = `<span class="gg"></span><span class="ub">${avatar(p.name, 14, p.icon)} <span class="bn"></span></span>` + (p.source_public ? `<span class="oss"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</span>` : '') +
       (p.ai ? ' <span class="aib">🤖 AI</span>' : '') + (p.listed === false ? ' <span class="stk"><span>ストック</span></span>' : '');
-    g.querySelector('.gg').textContent = tt(GEN[p.genre] || ''); g.querySelector('.bn').textContent = p.display || p.name;
+    g.querySelector('.gg').textContent = tt(GEN[p.genre] || ''); g.querySelector('.bn').textContent = p.name ? (p.display || p.name) : tt(p.display || '名無し');
     g.hidden = false; if (pp) pp.hidden = true; };
   async function pickPost(id, b, fly = true) {
     const playing = !!(LAB.started && nes);
@@ -188,6 +225,7 @@
       const r = await fetch('/hub?a=rom&id=' + id + '&v=' + d.updated); if (!r.ok) throw new Error(r.status);
       const u = new Uint8Array(await r.arrayBuffer()); await ani;
       document.title = d.title + ' | 8BIT-HUB'; showTitle(d); showInfo(d);
+      if (d.listed !== false) api({ a: 'play' }, { id });
       const label = d.title; curRom = [u, label]; document.body.classList.add('rom-mode'); document.getElementById('toprog').hidden = false;
       const im = b ? b.querySelector('img') : '/uthumb/' + id + '.png?v=' + d.thumb;
       if (playing) runRom(u, label); else tapShow(() => runRom(u, label), im, label);
@@ -395,7 +433,10 @@
     try { H.me = JSON.parse(localStorage.getItem('h8-me') || 'null'); } catch (_) {} drawAcct();
     const m = await api({ a: 'me' }); H.me = m.user || null; try { localStorage.setItem('h8-me', JSON.stringify(H.me)); } catch (_) {} drawAcct();
     const pu = /^\/u\/([a-z0-9][a-z0-9_-]{2,19})$/.exec(location.pathname); if (pu) { listUser = pu[1]; userPage(pu[1]); }
-    await loadList(false); await loadFavs();
+    await loadList(false); await loadFavs(); await claimKey(); keyStock();
+    // 入門の AI タブを 見た ときに 自分用の URL を 用意
+    { const ap = document.querySelector('#learn .lpane[data-p="ai"]'); if (ap) { const go = () => { if (!ap.hidden && document.body.classList.contains('t-learn')) learnKey(); };
+      new MutationObserver(go).observe(ap, { attributes: true, attributeFilter: ['hidden'] }); new MutationObserver(go).observe(document.body, { attributes: true, attributeFilter: ['class'] }); go(); } }
     { const g = new URLSearchParams(location.search).get('g'); if (g === 'fav' || g === 'hist') window.h8go(g); }
     const pp = /^\/p\/([0-9a-f]{10})$/.exec(location.pathname);
     if (pp) { const b = document.querySelector(`#ugames button[data-slug="${pp[1]}"]`); pickPost(pp[1], b, false); }

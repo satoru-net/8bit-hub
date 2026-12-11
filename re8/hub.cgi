@@ -81,13 +81,84 @@ def db():
       CREATE TABLE IF NOT EXISTS edits(uid INTEGER, t INTEGER);
       CREATE TABLE IF NOT EXISTS builds(uid INTEGER, t INTEGER);
       CREATE TABLE IF NOT EXISTS favs(uid INTEGER NOT NULL, k TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(uid, k));
-      CREATE TABLE IF NOT EXISTS mcp_keys(th TEXT PRIMARY KEY, uid INTEGER NOT NULL, created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, pub INTEGER NOT NULL DEFAULT 0);''')
+      CREATE TABLE IF NOT EXISTS mcp_keys(th TEXT PRIMARY KEY, uid INTEGER, created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0, pub INTEGER NOT NULL DEFAULT 0,
+        ai TEXT NOT NULL DEFAULT '', iphash TEXT NOT NULL DEFAULT '');''')
+    # 2026-12-11: 前の 形 (uid NOT NULL) なら 作りなおす (まだ 0 件の とき)
+    if [r for r in con.execute('PRAGMA table_info(mcp_keys)') if r[1] == 'uid' and r[3]] and not con.execute('SELECT COUNT(*) FROM mcp_keys').fetchone()[0]:
+        con.executescript('''DROP TABLE mcp_keys; CREATE TABLE mcp_keys(th TEXT PRIMARY KEY, uid INTEGER, created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0,
+          pub INTEGER NOT NULL DEFAULT 0, ai TEXT NOT NULL DEFAULT '', iphash TEXT NOT NULL DEFAULT '');''')
     # 2026-12-11: ai = 作った AI の 名前 ('' は 人)。listed = 1 公開 / 0 ストック (自分だけ 見える)。project = エディタの データ (エディタで 作った とき)
     cols = {r[1] for r in con.execute('PRAGMA table_info(posts)')}
-    for c, d in (('ai', "TEXT NOT NULL DEFAULT ''"), ('listed', 'INTEGER NOT NULL DEFAULT 1'), ('project', 'TEXT')):
+    for c, d in (('ai', "TEXT NOT NULL DEFAULT ''"), ('listed', 'INTEGER NOT NULL DEFAULT 1'), ('project', 'TEXT'), ('kth', 'TEXT'),
+                 ('anon', 'INTEGER NOT NULL DEFAULT 0'), ('plays', 'INTEGER NOT NULL DEFAULT 0'), ('pubat', 'INTEGER NOT NULL DEFAULT 0')):
         if c not in cols:
             con.execute(f'ALTER TABLE posts ADD COLUMN {c} {d}')
     return con
+
+
+# ── MCP の API キー (2026-12-11) ──
+#   発行: AI 自身 (MCP の get_api_key)・入門の ページ (ブラウザごとに 自動)・ログインした 人。キーは ハッシュだけ 保存
+#   だれの ものでも ない キー (uid NULL) の 投稿は uid=0・kth=キーの ハッシュ・ストック。キーを 持つ 人 (ブラウザ / AI) だけ 見える
+#   ログインした 人が キーを 結びつけると (mcp_bind)、キーと その 投稿が その 人の ものに なる。結びつけるのは 1 回だけ
+KEY_RE = r'h8k_[A-Za-z0-9_-]{20,64}'
+ANON_DAYS, ANON_KEEP_FAVS, ANON_KEEP_PLAYS = 30, 3, 50   # 匿名の 公開作品: 30 日 たって ★ 3 未満・プレイ 50 未満なら 消す
+ANON_STOCK_DAYS = 30                                     # 匿名の ストック: キーが 30 日 使われなければ 消す
+NONAME = '名無し'
+
+def browser_keys():
+    """この ブラウザの 匿名の API キー (Cookie h8_k、. で つなぐ。10 こまで)"""
+    m = re.search(r'(?:^|;\s*)h8_k=([A-Za-z0-9_.-]{20,800})', os.environ.get('HTTP_COOKIE', ''))
+    return [k for k in (m.group(1).split('.') if m else []) if re.fullmatch(KEY_RE, k)][:10]
+
+def set_browser_keys(ks):
+    cookie('h8_k', '.'.join(ks[-10:]), 365 * 86400 if ks else 0)
+
+def key_ths(q):
+    ks = browser_keys() + ([q['k']] if re.fullmatch(KEY_RE, q.get('k') or '') else [])
+    return [kth(k) for k in ks]
+
+def bind_browser(con, uid):
+    """ログイン・会員登録の とき: この ブラウザの 匿名の キーと 作品を その 人に"""
+    n = 0
+    for k in browser_keys():
+        ok, m = mcp_bind(con, k, uid)
+        n += m
+    if browser_keys():
+        set_browser_keys([])
+    return n
+
+def cleanup_anon(con, now):
+    """匿名の 作品の そうじ (ときどき 呼ぶ)"""
+    favs = lambda sl: con.execute('SELECT COUNT(*) FROM favs WHERE k=?', ('p:' + sl,)).fetchone()[0]
+    for r in con.execute('SELECT * FROM posts WHERE uid=0 AND deleted=0 AND listed=1 AND pubat<?', (now - ANON_DAYS * 86400,)).fetchall():
+        if favs(r['slug']) < ANON_KEEP_FAVS and r['plays'] < ANON_KEEP_PLAYS:
+            delete_post(con, r)
+    for th, in con.execute('SELECT th FROM mcp_keys WHERE uid IS NULL AND MAX(created, used) < ?', (now - ANON_STOCK_DAYS * 86400,)).fetchall():
+        for r in con.execute('SELECT * FROM posts WHERE kth=? AND uid=0 AND deleted=0 AND listed=0', (th,)).fetchall():
+            delete_post(con, r)
+        if not con.execute('SELECT 1 FROM posts WHERE kth=? AND uid=0 AND deleted=0', (th,)).fetchone():
+            with con:
+                con.execute('DELETE FROM mcp_keys WHERE th=?', (th,))
+def kth(k):
+    return hashlib.sha256(k.encode()).hexdigest() if re.fullmatch(KEY_RE, k or '') else ''
+
+def mcp_new_key(con, uid, ai, now, pub=0):
+    k = 'h8k_' + secrets.token_urlsafe(24)
+    with con:
+        con.execute('INSERT INTO mcp_keys(th,uid,created,used,pub,ai,iphash) VALUES(?,?,?,0,?,?,?)', (kth(k), uid, now, int(bool(pub)), (ai or '')[:30], iphash()))
+    return k
+
+def mcp_bind(con, k, uid):
+    th = kth(k)
+    r = th and con.execute('SELECT * FROM mcp_keys WHERE th=?', (th,)).fetchone()
+    if not r:
+        return None, 0
+    if r['uid'] and r['uid'] != uid:
+        return False, 0
+    with con:
+        con.execute('UPDATE mcp_keys SET uid=? WHERE th=?', (uid, th))
+        n = con.execute('UPDATE posts SET uid=? WHERE kth=? AND uid=0', (uid, th)).rowcount
+    return True, n
 
 
 def iphash():
@@ -138,6 +209,7 @@ def start_session(con, d, now):
         con.execute('INSERT INTO sessions VALUES(?,?,?,?)', (hashlib.sha256(tok.encode()).hexdigest(), int(d['uid']), now, now + SESSION_DAYS * 86400))
         con.execute('DELETE FROM sessions WHERE expires<?', (now,))
     cookie('h8_s', tok, SESSION_DAYS * 86400)
+    bind_browser(con, int(d['uid']))
 
 
 def keep_user(con, uid, u, now):
@@ -232,6 +304,7 @@ def auth_back(con, q, now):
         con.execute('INSERT INTO sessions VALUES(?,?,?,?)', (hashlib.sha256(tok.encode()).hexdigest(), int(d['uid']), now, now + SESSION_DAYS * 86400))
         con.execute('DELETE FROM sessions WHERE expires<?', (now,))
     cookie('h8_s', tok, SESSION_DAYS * 86400)
+    bind_browser(con, int(d['uid']))
     try:
         b = base64.urlsafe_b64decode(back + '=' * (-len(back) % 4)).decode()
     except Exception:
@@ -250,7 +323,7 @@ def set_slug(con, pid):
     raise RuntimeError('slug')
 
 
-POST_SQL = 'SELECT p.*, u.name AS name, u.display AS display, u.icon AS icon FROM posts p JOIN users u ON u.uid=p.uid'
+POST_SQL = 'SELECT p.*, u.name AS name, u.display AS display, u.icon AS icon FROM posts p LEFT JOIN users u ON u.uid=p.uid'
 
 
 def thumb_ver(slug):
@@ -260,11 +333,22 @@ def thumb_ver(slug):
         return 0
 
 
-def summary(r):
-    return {'id': r['slug'], 'title': r['title'], 'genre': r['genre'], 'name': r['name'], 'display': r['display'] or r['name'], 'icon': r['icon'],
+def summary(r, viewer=None):
+    hide = (r['anon'] or not r['name']) and not (viewer and viewer == r['uid'])
+    return {'id': r['slug'], 'title': r['title'], 'genre': r['genre'], 'name': '' if hide else r['name'], 'display': NONAME if hide else (r['display'] or r['name']),
+            'icon': '' if hide else (r['icon'] or ''), 'anon': bool(r['anon'] or not r['uid']), 'plays': r['plays'],
             'source_public': bool(r['source_public']), 'license': r['license'] if r['source_public'] else '', 'created': r['created'], 'updated': r['updated'],
             'version': r['version'], 'bytes': r['bytes'], 'thumb': thumb_ver(r['slug']), 'desc': ' '.join((r['about'] or '').split())[:90],
             'ai': r['ai'] or '', 'listed': bool(r['listed']), 'editor': bool(r['project'])}
+
+
+def key_post(con, q):
+    """結びつける 前の 作品: その キーを 持って いる 人だけ"""
+    ths = key_ths(q); sl = q.get('id') or ''
+    if not ths or not re.fullmatch(r'[0-9a-f]{10}', sl):
+        return None
+    return con.execute(f'SELECT p.*, NULL AS name, NULL AS display, NULL AS icon FROM posts p WHERE p.slug=? AND p.deleted=0 AND p.uid=0 AND p.kth IN ({",".join("?" * len(ths))})',
+                       (sl, *ths)).fetchone()
 
 
 def post_of(con, slug):
@@ -394,21 +478,28 @@ def api(con, method, q, now):
             m = me(con)
             if q.get('user'):
                 where += ' AND u.name=?'; args.append(q['user'].lower()[:20])
-            if not (m and q.get('user') and q['user'].lower()[:20] == m['name']):
+            own = bool(m and q.get('user') and q['user'].lower()[:20] == m['name'])
+            if not own:
                 where += ' AND p.listed=1'      # ストックは 自分の ページだけ
+                if q.get('user'):
+                    where += ' AND p.anon=0'    # 名前を かくした 作品は 人の ページに 出さない
+            if secrets.randbelow(20) == 0:
+                cleanup_anon(con, now)
             if q.get('ai') == '1':
                 where += " AND p.ai<>''"
             if q.get('ai') == '0':
                 where += " AND p.ai=''"
             rows = con.execute(f'{POST_SQL} WHERE {where} ORDER BY p.created DESC LIMIT ? OFFSET ?', (*args, lim + 1, off)).fetchall()
-            out({'posts': [summary(r) for r in rows[:lim]], 'more': len(rows) > lim})
+            out({'posts': [summary(r, m['uid'] if m else None) for r in rows[:lim]], 'more': len(rows) > lim})
         if a == 'get':
-            r = post_of(con, q.get('id'))
+            r = post_of(con, q.get('id')) or key_post(con, q)
             if not r:
                 fail('見つかりません', '404 Not Found')
             u = me(con)
-            mine = bool(u and u['uid'] == r['uid'])
-            d = dict(summary(r), about=r['about'], mine=mine)
+            mine = bool(u and u['uid'] == r['uid']) or bool(r['uid'] == 0 and r['kth'] in key_ths(q))
+            d = dict(summary(r, u['uid'] if u else None), about=r['about'], mine=mine, unbound=r['uid'] == 0)
+            if mine:
+                d['hidden_name'] = bool(r['anon'])
             if r['source_public'] or mine:      # ソース 非公開の プログラムは 作者 本人に だけ
                 d['code'] = r['code']
                 if r['project']:
@@ -425,6 +516,9 @@ def api(con, method, q, now):
             if r and not r['listed']:
                 m = me(con)
                 r = r if m and m['uid'] == r['uid'] else None
+            if not r:
+                kp = key_post(con, q)
+                r = kp and con.execute('SELECT rom, updated FROM posts WHERE id=?', (kp['id'],)).fetchone()
             if not r:
                 fail('見つかりません', '404 Not Found')
             send(bytes(r['rom']), ctype='application/octet-stream', extra='Cache-Control: ' + ('public, max-age=31536000, immutable' if q.get('v') == str(r['updated']) else 'no-cache') + '\r\n')
@@ -448,7 +542,7 @@ def api(con, method, q, now):
                 with con:
                     keep_user(con, u['uid'], d, now)
             m = me(con)
-            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0 AND listed=1', (u['uid'],)).fetchone()[0] if u else 0
+            n = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0 AND listed=1 AND anon=0', (u['uid'],)).fetchone()[0] if u else 0
             st = con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND deleted=0 AND listed=0', (u['uid'],)).fetchone()[0] if u and m and m['uid'] == u['uid'] else 0
             out({'name': name, 'display': d.get('display') or name, 'icon': d.get('icon') or '', 'bio': (d.get('bio') or '')[:500],
                  'joined': int(d.get('created') or 0), 'basic_posts': int(d.get('posts') or 0), 'posts': n,
@@ -456,10 +550,21 @@ def api(con, method, q, now):
         if a == 'favs':      # お気に入り (自分だけ 見える)
             u = need(con)
             out({'favs': [r[0] for r in con.execute('SELECT k FROM favs WHERE uid=? ORDER BY created DESC', (u['uid'],))]})
+        if a == 'keyposts':
+            # この ブラウザ (と ?k=) の 匿名の キーと 作品。キーの URL も 返す (同じ サイトの ページだけが 読める)
+            keys = []
+            for k in browser_keys() + ([q['k']] if re.fullmatch(KEY_RE, q.get('k') or '') else []):
+                kr = con.execute('SELECT uid, ai FROM mcp_keys WHERE th=?', (kth(k),)).fetchone()
+                if kr and not kr['uid'] and k not in [x['k'] for x in keys]:
+                    keys.append({'k': k, 'url': f'{SITE}/mcp?k={k}', 'ai': kr['ai']})
+            ths = [kth(x['k']) for x in keys]
+            rows = con.execute(f'SELECT p.*, NULL AS name, NULL AS display, NULL AS icon FROM posts p WHERE p.uid=0 AND p.deleted=0 AND p.kth IN ({",".join("?" * len(ths)) or "NULL"}) ORDER BY p.created DESC LIMIT 100',
+                               ths).fetchall() if ths else []
+            out({'keys': keys, 'posts': [dict(summary(r), mine=True) for r in rows], 'anon_days': ANON_DAYS, 'keep_favs': ANON_KEEP_FAVS, 'keep_plays': ANON_KEEP_PLAYS})
         if a == 'mcpkey':
             u = need(con)
-            r = con.execute('SELECT created, used, pub FROM mcp_keys WHERE uid=?', (u['uid'],)).fetchone()
-            out({'has': bool(r), 'created': r['created'] if r else 0, 'used': r['used'] if r else 0, 'pub': bool(r and r['pub'])})
+            r = con.execute('SELECT COUNT(*) AS n, MAX(used) AS used, MAX(pub) AS pub FROM mcp_keys WHERE uid=?', (u['uid'],)).fetchone()
+            out({'has': r['n'] > 0, 'keys': r['n'], 'used': r['used'] or 0, 'pub': bool(r['pub'])})
         if a == 'quota':
             u = need(con)
             c = lambda sec: con.execute('SELECT COUNT(*) FROM posts WHERE uid=? AND created>?', (u['uid'], now - sec)).fetchone()[0]
@@ -501,6 +606,51 @@ def api(con, method, q, now):
             if n > 2000:
                 con.execute('DELETE FROM favs WHERE uid=? AND k IN (SELECT k FROM favs WHERE uid=? ORDER BY created LIMIT ?)', (u['uid'], u['uid'], n - 2000))
         out({'ok': True})
+    if a == 'play':
+        # 遊ばれた 回数 (回線ごとに 1 回)。名無しの 作品が のこるか どうかに 使う
+        sl = str(q.get('id') or '')
+        if re.fullmatch(r'[0-9a-f]{10}', sl):
+            with con:
+                con.execute('CREATE TABLE IF NOT EXISTS playlog(slug TEXT, ih TEXT, PRIMARY KEY(slug, ih))')
+                if con.execute('INSERT OR IGNORE INTO playlog VALUES(?,?)', (sl, iphash())).rowcount:
+                    con.execute('UPDATE posts SET plays=plays+1 WHERE slug=? AND listed=1', (sl,))
+        out({'ok': True})
+    if a == 'mcpkey' and not me(con):
+        # ログイン して いない 人の ブラウザ: だれの ものでも ない キーを 出す (ログインした ときに 結びつける)
+        if con.execute('SELECT COUNT(*) FROM mcp_keys WHERE iphash=? AND created>?', (iphash(), now - 86400)).fetchone()[0] >= 200:
+            too_many('API キーを 作りすぎです。あした また ためして ください', 3600)
+        k = mcp_new_key(con, None, '', now)
+        set_browser_keys(browser_keys() + [k])
+        out({'ok': True, 'k': k, 'url': f'{SITE}/mcp?k={k}', 'bound': False})
+    if a == 'mcpclaim':
+        # AI から もらった リンク (/#k=…): ログイン して いれば その 人に 結びつける。いなければ この ブラウザに 入れる
+        k = str(q.get('k') or '')
+        r = kth(k) and con.execute('SELECT uid FROM mcp_keys WHERE th=?', (kth(k),)).fetchone()
+        if not r:
+            fail('その API キーは ありません', '404 Not Found')
+        m = me(con)
+        if m:
+            ok, n = mcp_bind(con, k, m['uid'])
+            if ok is False:
+                fail('その API キーは ほかの 人に 結びついて います', '403 Forbidden')
+            out({'ok': True, 'bound': True, 'moved': n, 'name': m['name']})
+        if r['uid']:
+            fail('その API キーは もう 会員に 結びついて います。その 人で ログイン して ください', '403 Forbidden')
+        if k not in browser_keys():
+            set_browser_keys(browser_keys() + [k])
+        out({'ok': True, 'bound': False})
+    if a in ('keypub', 'keydel'):
+        # 匿名の 作品 (キーを 持つ ブラウザ): 公開 / ストック / 消す
+        r = key_post(con, q)
+        if not r:
+            fail('見つかりません', '404 Not Found')
+        if a == 'keydel':
+            delete_post(con, r)
+            out({'ok': True})
+        lst = 1 if q.get('listed') == '1' else 0
+        with con:
+            con.execute('UPDATE posts SET listed=?, pubat=CASE WHEN ?=1 AND pubat=0 THEN ? ELSE pubat END WHERE id=?', (lst, lst, now, r['id']))
+        out({'ok': True, 'listed': bool(lst)})
     if a == 'logout':
         t = get_cookie('h8_s')
         if t:
@@ -543,8 +693,9 @@ def api(con, method, q, now):
         rom, nb = build(con, u, code, now)
         con.execute('BEGIN IMMEDIATE')
         listed = 0 if q.get('listed') == '0' else 1      # 0 は ストック (自分だけ 見える)
-        cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,from_id,created,updated,iphash,listed) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed))
+        anon = 1 if q.get('anon') == '1' else 0      # 名前を 出さない
+        cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,from_id,created,updated,iphash,listed,anon,pubat) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed, anon, now if listed else 0))
         con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
         sl = set_slug(con, cur.lastrowid)
         save_thumb(sl, png)      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
@@ -577,8 +728,10 @@ def api(con, method, q, now):
         ver = r['version'] + (1 if changed else 0)
         with con:
             con.execute('INSERT INTO edits VALUES(?,?)', (u['uid'], now))
-            con.execute('UPDATE posts SET title=?, about=?, genre=?, code=?, rom=?, bytes=?, source_public=?, license=?, version=?, updated=?, listed=?, project=? WHERE id=?',
-                        (title, about, genre, code, rom, nb, int(public), lic, ver, now, int(listed), None if changed else r['project'], r['id']))
+            anon = (q['anon'] == '1') if q.get('anon') in ('0', '1') else bool(r['anon'])
+            con.execute('UPDATE posts SET title=?, about=?, genre=?, code=?, rom=?, bytes=?, source_public=?, license=?, version=?, updated=?, listed=?, project=?, anon=?, '
+                        'pubat=CASE WHEN ?=1 AND pubat=0 THEN ? ELSE pubat END WHERE id=?',
+                        (title, about, genre, code, rom, nb, int(public), lic, ver, now, int(listed), None if changed else r['project'], int(anon), int(listed), now, r['id']))
             if changed:
                 con.execute('INSERT INTO versions VALUES(?,?,?,?)', (r['id'], ver, code, now))
         if png:
@@ -590,15 +743,23 @@ def api(con, method, q, now):
             con.execute('UPDATE mcp_keys SET pub=? WHERE uid=?', (1 if q.get('pub') == '1' else 0, u['uid']))
         out({'ok': True})
     if a == 'mcpkey':
-        # AI (Muse など) と つなぐ かぎ。作りなおすと 前の かぎは 使えなく なる。かぎは この とき 1 回だけ 見せる (保存は ハッシュ)
-        with con:
-            con.execute('DELETE FROM mcp_keys WHERE uid=?', (u['uid'],))
+        # ログインした 人の API キー。regen=1 で 作りなおし (前の キーは ぜんぶ 使えなく なる)、off=1 で ぜんぶ やめる。キーは この とき だけ 見せる (保存は ハッシュ)
+        if q.get('regen') == '1' or q.get('off') == '1':
+            with con:
+                con.execute('DELETE FROM mcp_keys WHERE uid=?', (u['uid'],))
         if q.get('off') == '1':
             out({'ok': True, 'url': ''})
-        k = 'h8k_' + secrets.token_urlsafe(24)
-        with con:
-            con.execute('INSERT INTO mcp_keys VALUES(?,?,?,0,?)', (hashlib.sha256(k.encode()).hexdigest(), u['uid'], now, 1 if q.get('pub') == '1' else 0))
-        out({'ok': True, 'url': f'{SITE}/mcp?k={k}'})
+        pub = con.execute('SELECT MAX(pub) FROM mcp_keys WHERE uid=?', (u['uid'],)).fetchone()[0]
+        k = mcp_new_key(con, u['uid'], '', now, pub if pub is not None else q.get('pub') == '1')
+        out({'ok': True, 'k': k, 'url': f'{SITE}/mcp?k={k}', 'bound': True})
+    if a == 'mcpbind':
+        # AI や ブラウザの API キーを この 人に 結びつける。その キーの ストックも この 人の ものに
+        ok, n = mcp_bind(con, str(q.get('k') or ''), u['uid'])
+        if ok is None:
+            fail('その API キーは ありません', '404 Not Found')
+        if ok is False:
+            fail('その API キーは ほかの 人に 結びついて います', '403 Forbidden')
+        out({'ok': True, 'moved': n, 'name': u['name']})
     if a == 'delete':
         r = con.execute('SELECT * FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()
         if not r:
@@ -626,7 +787,7 @@ def page(con, uri):
         r = post_of(con, m.group(1))
         if not r:
             send(pg, '404 Not Found', 'text/html; charset=utf-8', 'Cache-Control: no-cache\r\n')
-        title, desc, url = f"{r['title']} | 8BIT-HUB", (' '.join(r['about'].split())[:150] or f"{r['display'] or r['name']} の ゲーム"), f"{SITE}/p/{r['slug']}"
+        title, desc, url = f"{r['title']} | 8BIT-HUB", (' '.join(r['about'].split())[:150] or f"{NONAME if (r['anon'] or not r['name']) else (r['display'] or r['name'])} の ゲーム"), f"{SITE}/p/{r['slug']}"
         v = thumb_ver(r['slug'])
         img = f"{SITE}/uthumb/{r['slug']}-card.png?v={v}" if (THUMB / f"{r['slug']}-card.png").exists() else f"{SITE}/uthumb/{r['slug']}.png?v={v}"
     else:
