@@ -155,8 +155,8 @@
   const paintFull = () => { full.innerHTML = isFull ? FO : FI; full.title = isFull ? '全画面を やめる' : '全画面に する'; full.setAttribute('aria-label', full.title); full.setAttribute('aria-pressed', isFull); };
   LAB.setFull = on => { if (on === isFull) return; isFull = on; const de = document.documentElement;
     de.classList.toggle('lab-full', on); if (!on) de.classList.remove('lab-wide');
-    if (on) { wasFree = LAB.free; if (LAB.started) LAB.setFree(false); const rq = de.requestFullscreen || de.webkitRequestFullscreen; if (rq) { try { const p = rq.call(de); if (p && p.catch) p.catch(() => {}); } catch (_) {} } }
-    else { const fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen; if (fe && ex) { try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {} } if (LAB.started && wasFree) LAB.setFree(true); }
+    if (on) { wasFree = LAB.free; if (!LAB.free) LAB.setFree(true); if (LAB.started) LAB.setFree(false);   /* ロック中なら いったん はずして から 全画面 (2026-12-11) */ const rq = de.requestFullscreen || de.webkitRequestFullscreen; if (rq) { try { const p = rq.call(de); if (p && p.catch) p.catch(() => {}); } catch (_) {} } }
+    else { const fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen; if (fe && ex) { try { const p = ex.call(document); if (p && p.catch) p.catch(() => {}); } catch (_) {} } if (!LAB.free) LAB.setFree(true); setTimeout(LAB.toTop, 60); }   /* もどった ときは ゲーム画面の 位置へ。 ときは ロック なし (2026-12-11) */
     paintFull(); size(); setTimeout(size, 250); };
   LAB.isFull = () => isFull;
   full.onclick = () => LAB.setFull(!isFull);
