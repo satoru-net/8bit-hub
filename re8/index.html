@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '024053';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '024100';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1788,14 +1788,14 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
 })();
 </script>
 <script>
-/* スマホ (さわる 画面): ゲームの × は 遊びはじめたら ふわっと 消す。ゲーム画面を タップすると 3 秒 出す (2026-12-12) */
+/* スマホ (さわる 画面): ゲームの × は 遊びはじめたら すぐ ふわっと 消す。ゲーム画面を タップすると 3 秒 出す (2026-12-12) */
 (() => {
   const x = document.getElementById('gclose'), tg = document.getElementById('tapgo'), pl = document.getElementById('player');
   if (!x || !tg || !pl || matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   let t = 0;
   const hide = () => { clearTimeout(t); if (!tg.hidden) { x.classList.remove('xoff'); return; } x.classList.add('xoff'); };
   const peek = () => { x.classList.remove('xoff'); clearTimeout(t); t = setTimeout(hide, 3000); };
-  new MutationObserver(() => { if (tg.hidden) t = setTimeout(hide, 1500); else hide(); }).observe(tg, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(() => hide()).observe(tg, { attributes: true, attributeFilter: ['hidden'] });
   pl.addEventListener('pointerdown', e => { if (!tg.hidden || e.target === x || e.target.closest('#pad, .bar')) return; peek(); }, true);
 })();
 </script>
