@@ -276,7 +276,7 @@ for key, label in SHOTS:
     im = lambda f: '<img class="shot" alt="" src="data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() + '">'
     srows.append(row([('id', esc(label)), ('en', im(fe)), ('ja', im(fj))]))
 if srows:
-    sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs). Later scenes use the game's own debug start menu.',
+    sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs). Later scenes start from the debug start menu built into the game.',
                         ('Scene', 'Original', 'Japanese version'), srows))
 
 # ---- HTML ----
