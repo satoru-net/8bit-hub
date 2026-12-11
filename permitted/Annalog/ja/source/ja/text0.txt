@@ -3,7 +3,7 @@
 おもらし したの!#
 
 @TownHouse2Stela_Part1
-ねむれないの, アンナ?#
+ねむれないの、 アンナ?#
 
 @TownHouse2Stela_Part2
 おにいちゃんの アレックスも
@@ -104,7 +104,7 @@
 @TownOutdoorsAlex2_Part2
 なにかは わからない。
 きかいの ぶひん みたい
-だけど, すごく..すすんだ
+だけど、 すごく..すすんだ
 ぎじゅつ みたいだ。#
 
 @TownOutdoorsAlex2_Part3
@@ -120,7 +120,7 @@
 
 @TownOutdoorsAlex3_Explore2
 かあさんは あぶない って
-いう けど, ぼくらなら
+いう けど、 ぼくらなら
 なんだって のりこえ
 られるさ..#
 
@@ -131,14 +131,14 @@
 な..なに?#
 
 @TownOutdoorsAlex3_Attack1
-オークども, かかれええ!#
+オークども、 かかれええ!#
 
 @TownOutdoorsAlex3_Attack2
-アンナ, にげろ!#
+アンナ、 にげろ!#
 
 @TownOutdoorsGronta_Search1
 サーグ ふくかん! したっぱに
-まちの ものを あつめさせ,
+まちの ものを あつめさせ、
 この こどもらを
 とじこめて おけ。#
 
@@ -147,16 +147,16 @@
 はじめるぞ。#
 
 @TownOutdoorsGronta_YesChief
-はい, グロンタさま!#
+はい、 グロンタさま!#
 
 @TownOutdoorsIvan_Part1
 ことしの しゅうかくは
-よく ないな, サンドラ。
+よく ないな、 サンドラ。
 みんなに とって きびしい
 ふゆに なりそうだ。#
 
 @TownOutdoorsIvan_Part2
-おっと ごめん アンナ,
+おっと ごめん アンナ、
 そこに いたのか。#
 
 @TownOutdoorsSandra_Part1
@@ -216,7 +216,7 @@
 いくって きいたよ。#
 
 @CoreSouthCorra_NeverSeen
-こんな ばしょ, はじめて
+こんな ばしょ、 はじめて
 みた。 だれが こんな
 ものを つくったの?#
 
@@ -237,7 +237,7 @@
 
 @CryptTombPlaque_Page2
    その はたらきを
- いつまでも わすれず,
+ いつまでも わすれず、
    その あやまちを
  くりかえさぬ ように。#
 
@@ -263,7 +263,7 @@
 ちずの しるしを つけるね。#
 
 @FactoryEastCorra_Intro
-あ, アンナ! おにいさんが
+あ、 アンナ! おにいさんが
 にんぎょは むかし にんげん
 だった って。 わたしたちは
 おなじ なんだって。#
@@ -284,22 +284,22 @@
 @FactoryEastCorra_Mid1
 にんぎょは にんげんと
 ぜんぜん ちがう。 へいわに
-くらして, ひとを
+くらして、 ひとを
 さばいたり しない。#
 
 @FactoryEastCorra_Mid2
-..アンナ, どう かんがえれば
+..アンナ、 どう かんがえれば
 いいか わからない。 でも
 あなたの なかまを
 たすける てつだいが したい。#
 
 @FactoryEastCorra_Mid3
 うえの まちに はいりたい
-なら, のぼるのを
+なら、 のぼるのを
 てつだえるよ。#
 
 @FactoryEastCorra_End
-がんばって, アンナ。
+がんばって、 アンナ。
 いつか また
 あえると いいな。#
 
@@ -325,12 +325,12 @@
 あなたたちと おなじ。#
 
 @GardenShrineBreakerMine1_Part5
-じつは, どうりを わかって
+じつは、 どうりを わかって
 くれるかと きたい
 して いたのですが。#
 
 @GardenShrineBreakerMine1_Part6
-かしこぶるな, さかな おんな。
+かしこぶるな、 さかな おんな。
 おまえらには われらと
 ちがって ゆめも
 いしも ない。#
@@ -348,27 +348,27 @@
 
 @GardenShrineBreakerMine2_Part2
 ここで くさって いく
-おまえらより, しぬ
+おまえらより、 しぬ
 ほうが ましだ!#
 
 @FactoryElevatorBruno_Wait
-おーい アンナ, まって!#
+おーい アンナ、 まって!#
 
 @FactoryElevatorBruno_Hi1
-ふう, ぶじに でられて
-よかった, アンナ。 アレックスに
+ふう、 ぶじに でられて
+よかった、 アンナ。 アレックスに
 きみを みてて くれって
 たのまれたんだ。#
 
 @FactoryElevatorBruno_Hi2
 るすの あいだに いろいろ
-あったよ。 オークが うごいて,
+あったよ。 オークが うごいて、
 きかいも つぎつぎ
 うごきだして..#
 
 @FactoryElevatorBruno_Hi3
 エイレネ じょおうは
-ぴりぴり してる けど,
+ぴりぴり してる けど、
 いまは まだ おいて
 くれてる。#
 
@@ -382,7 +382,7 @@
 つけて おくよ。#
 
 @FactoryVaultAlex1_Part1
-アンナ, おかえり!
+アンナ、 おかえり!
 この ばしょを みてよ。
 るすの あいだに
 ひらいたんだ。#
@@ -390,11 +390,11 @@
 @FactoryVaultAlex1_Part2
 むかしの にんげんが
 この こうじょうで つくって
-いた ものが, やっと
+いた ものが、 やっと
 わかった みたいだ。#
 
 @FactoryVaultAlex2_Part1
-ん, ラベルが ある。
+ん、 ラベルが ある。
 えーと..
 'にんげん かいぞう タンク
  せいぞう No. 94209382'#
@@ -405,7 +405,7 @@
 @FactoryVaultAlex3_Part1
 アンナ..さいしょの にんぎょは
 にんげんが つくった って
-わかった こと,
+わかった こと、
 おぼえてる?#
 
 @FactoryVaultAlex3_Part2
@@ -428,7 +428,7 @@
 
 @FactoryVaultAlex4_Part1
 げすいどうへの みちが
-ひらいたなら, つぎの
+ひらいたなら、 つぎの
 もくてきちは まちだ。#
 
 @FactoryVaultAlex4_Part2
@@ -438,7 +438,7 @@
 わからない。#
 
 @FactoryVaultAlex4_Part3
-なんにせよ, ぼくらが
+なんにせよ、 ぼくらが
 さきに みつけなきゃ!#
 
 @FactoryVaultScreen_Page1
@@ -472,7 +472,7 @@
 エイレネ じょおう ばんざい!#
 
 @MermaidHut1Queen_FirstMeeting1
-あなたが, うろついて いると
+あなたが、 うろついて いると
 きいた にんげん ですね。#
 
 @MermaidHut1Queen_FirstMeeting2
@@ -495,7 +495,7 @@
 
 @MermaidHut1Queen_GrantAsylum
 この むらに かくまって
-あげましょう。 ただし,
+あげましょう。 ただし、
 わたくしたちを てつだう
 ことが じょうけん です。#
 
@@ -518,7 +518,7 @@
 @MermaidHut1Queen_TempleProblem
 ていえんの にしに しんでんが
 あります。 とても たいせつな
-ばしょ。 すくなくとも,
+ばしょ。 すくなくとも、
 むかしは そうでした。#
 
 @MermaidHut1Queen_TempleEntry
@@ -534,14 +534,14 @@
 わかった でしょう。#
 
 @MermaidHut1Queen_TempleBossDead2
-なんびゃくねんも まえ,
+なんびゃくねんも まえ、
 ふたつの しゅぞくが ともに
 たてました。 へいわの
 しるしに なる はずでした。#
 
 @MermaidHut1Queen_TempleBossDead3
 でも まもなく にんげんは
-それを けがし, きかいの
+それを けがし、 きかいの
 とりでに かえて
 しまったのです。#
 
@@ -554,17 +554,17 @@
 @MermaidHut1Queen_TempleBossDead5
 でも もう いいでしょう。
 まちの なかまの ところへ
-いく みちが あると,
+いく みちが あると、
 ていさつが いって います。#
 
 @MermaidHut1Queen_OtherRuins
 この つつましい たにの
-すぐ うえに, べつの
+すぐ うえに、 べつの
 いせきが うまって います。
 もっと ふるい ものが。#
 
 @MermaidHut1Queen_FindYourFriends
-そこを うえへ のぼれば,
+そこを うえへ のぼれば、
 なかまを みつけて
 たすけだせる かも
 しれません。#
@@ -580,12 +580,12 @@
 こやに いますよ。#
 
 @MermaidHut1Queen_AfterCrypt1
-オークの きけんが さるまで,
+オークの きけんが さるまで、
 あなたも こどもたちも
 ここに いて かまいません。#
 
 @MermaidHut1Queen_AfterCrypt2
-その あいだに, わたくし
+その あいだに、 わたくし
 たちの くらしの よさを
 よく かんがえて
 くれると いいのですが。#
@@ -598,14 +598,14 @@
 
 @MermaidHut1Queen_AfterMine2
 オークも そうです。 ちがいは
-あっても, どちらにも
+あっても、 どちらにも
 きずついて ほしくは
 ありません。#
 
 @MermaidHut1Queen_AfterCity1
-アンナ, おねがいです。
+アンナ、 おねがいです。
 むかしの にんげんの
-ぎじゅつを すてる よう,
+ぎじゅつを すてる よう、
 おにいさんを ときなさい。#
 
 @MermaidHut1Queen_AfterCity2
@@ -615,7 +615,7 @@
 かなえて くれる のです。#
 
 @MermaidHut1Queen_AfterCity3
-どんな ねがいでも, なにも
+どんな ねがいでも、 なにも
 きかずに。 どれほど
 おろかでも。 どれほど
 みを ほろぼす ものでも。#
@@ -634,11 +634,11 @@
 
 @MermaidHut1BreakerGarden
 なっ..あの にんげんの
-むすめ, いま なにを
+むすめ、 いま なにを
 したのです!?#
 
 @MermaidHut1AlexPetition_Part1
-おねがいです, じょおうさま。
+おねがいです、 じょおうさま。
 この うえの しせつの
 ことを もっと
 しりたいんです!#
@@ -661,13 +661,13 @@
 はなしません。#
 
 @MermaidHut1AlexPetition_Part5
-..わかりました, ひみつに
+..わかりました、 ひみつに
 すれば いい。 じぶんで
 つきとめる しか
 ない みたいだ。#
 
 @MermaidHut1BreakerCrypt_Part1
-そもそも, なんで むかしの
+そもそも、 なんで むかしの
 ぎじゅつを そんなに
 こわがるんですか? なんで
 てつだって くれないの?#
@@ -675,7 +675,7 @@
 @MermaidHut1BreakerCrypt_Part2
 ぎじゅつが ふえれば ちからも
 ふえます。 おおきすぎる
-ちからは かならず,
+ちからは かならず、
 かならず ひとを くるわせる。#
 
 @MermaidHut1BreakerCrypt_Part3
@@ -686,24 +686,24 @@
 
 @MermaidHut1BreakerCrypt_Part4
 じゃあ みんな まずしい
-くらしに もどって,
+くらしに もどって、
 ふゆを うえずに こすのに
 ひっしに なれって?#
 
 @MermaidHut1BreakerCrypt_Part5
 まえの ぶんめいが しっぱい
-したなら, そこから
+したなら、 そこから
 まなんで もう いちど
 やれば いい!#
 
 @MermaidHut1BreakerCrypt_Part6
-なにか まなんだ のなら,
+なにか まなんだ のなら、
 この みちは あきらめる
 はず。 いきどまり です。#
 
 @MermaidHut1BreakerCrypt_Part7
 にんげんの ことを すこしでも
-まなんだなら, ぼくらが
+まなんだなら、 ぼくらが
 'ぜったい' あきらめない
 って わかる はずだ。#
 
@@ -719,7 +719,7 @@
 ぴったりよ。#
 
 @MermaidHut3Daphne_Closed
-ざんねん だけど, なぜか
+ざんねん だけど、 なぜか
 おゆが ぜんぶ ぬけて
 しまったの。 いまは
 つかえないわ。#
@@ -738,7 +738,7 @@
 
 @MermaidSpringAlex_Part3
 でも どうくつを とおって
-したから いけば,
+したから いけば、
 たどりつける と おもう。#
 
 @MermaidSpringAlex_Part4
@@ -782,7 +782,7 @@
 @PrisonUpperAlexCell_Intro
 アンナ! きて くれて
 よかった! オークに
-とじこめられた けど,
+とじこめられた けど、
 やつらは もう いない。#
 
 @PrisonUpperAlexCell_GetDoorOpen
@@ -792,12 +792,12 @@
 
 @PrisonUpperAlexFree_Part1
 ありがとう! その とびらは
-おもすぎた けど, ほかの
+おもすぎた けど、 ほかの
 ろうやの かぎなら
 あけられそうだ。#
 
 @PrisonUpperAlexFree_Part2
-みんなを だして, さきを
+みんなを だして、 さきを
 みて くる。
 すぐ もどるよ。#
 
@@ -813,12 +813,12 @@
 
 @PrisonUpperAlexLast_Part3
 ..にんぎょの むら?
-え, ほんとに?
+え、 ほんとに?
 にんぎょ って いるの?#
 
 @PrisonUpperAlexLast_Part4
 わかった。 ほかの こを
-つれて おりて, そこで
+つれて おりて、 そこで
 あおう。 また あとで。#
 
 @PrisonUpperBruno_Adults
@@ -849,10 +849,10 @@
 おもらし するの!#
 
 @PrisonUpperWaitUp
-アンナ, まって!#
+アンナ、 まって!#
 
 @ShadowDrillScreen_Page1
-いでんし かいぞうに より,
+いでんし かいぞうに より、
 それぞれの グループは
 まったく べつの かんきょうで
 くらせる ように なる。#
@@ -874,17 +874,17 @@
 なりたい。#
 
 @ShadowGateScreen_Page2
-ついに, それを
+ついに、 それを
 ほんとうに できる。#
 
 @ShadowTeleportScreen_Page1
-ながい あいだ, あたらしい
+ながい あいだ、 あたらしい
 ぎじゅつで ふるい しゃかいの
-もんだいを とこうと して,
+もんだいを とこうと して、
 しっぱい して きた。#
 
 @ShadowTeleportScreen_Page2
-だが ときに しんぽは,
+だが ときに しんぽは、
 とけそうに ない もんだいを
 どうでも よい ものに
 かえて しまう。#
@@ -896,7 +896,7 @@
  - せいれき 2250 ねん -#
 
 @TempleNaveAlexStand_Part1
-あえて よかった, アンナ。
+あえて よかった、 アンナ。
 この しんでんを しらべて
 たんだ。 いろいろ
 わかったよ。#
@@ -914,7 +914,7 @@
 なくしたん だろう?#
 
 @TempleNaveAlexBoost1
-アンナ, この しんでんの
+アンナ、 この しんでんの
 したに なにか かくれてる
 と おもう。 なにか
 たしかめよう。#

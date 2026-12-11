@@ -1,6 +1,6 @@
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_check.py ja/source/build/ja_check.py
 --- original/build/ja_check.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_check.py	2026-12-11 17:13:55.099730372 +0900
++++ ja/source/build/ja_check.py	2026-12-11 17:50:47.689910854 +0900
 @@ -0,0 +1,53 @@
 +#!/usr/bin/env python3
 +# 日本語版の 検査: 組み立てた ROM から、ゲームと 同じ 手順で 全部の 文を 取り出し、ja/ の 訳と くらべる。
@@ -21,8 +21,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    b = rom[bank * 0x2000:(bank + 1) * 0x2000]; o = []; i = addr - 0xa000
 +    while True:
 +        a = b[i]; i += 1
-+        if (1 <= a < 0x1c) or (0xc0 <= a < 0xfd):
-+            idx = (a + 60) if a < 0x1c else (a & 0x3f)
++        if (1 <= a < 0x1b) or (0xc0 <= a < 0xfd):
++            idx = (a + 60) if a < 0x1b else (a & 0x3f)
 +            p = b[tab + 2 * idx:tab + 2 * idx + 2]
 +            o.append(p[0]); o.append(p[1])
 +            if p[1] > 0xfd: break
@@ -91,7 +91,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    print(k, NAME[k.split('_')[0]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_setup.py	2026-12-11 17:13:55.100324188 +0900
++++ ja/source/build/ja_setup.py	2026-12-11 17:50:47.690712824 +0900
 @@ -0,0 +1,35 @@
 +#!/usr/bin/env python3
 +# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
@@ -120,7 +120,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 +write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
 +h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
-+write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:12] + [img('。'), img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1c 。 $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
++write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:11] + [img('、'), img('。'), img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1b 、 $1c 。 $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
 +h, p, _ = read_ahi(T + 'font_upper.ahi')
 +write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
 +write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
@@ -130,8 +130,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/kana.py ja/source/build/kana.py
 --- original/build/kana.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/kana.py	2026-12-11 17:13:55.100188498 +0900
-@@ -0,0 +1,21 @@
++++ ja/source/build/kana.py	2026-12-11 17:50:47.690326013 +0900
+@@ -0,0 +1,22 @@
 +# かなと タイル番号の 表 (日本語版)。text2asm.py と ja_setup.py が 使う。
 +import unicodedata
 +BANK_KANA = list('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ゛゜アイウエオカキクケコサシ')
@@ -142,7 +142,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +TILE['ュ'] = 0x40   # 窓の 中と 地図の 画面だけ: font_upper_ja の '`' の 場所
 +TILE['ャ'] = 0x1d   # 窓の 中だけ: terrain_shared_1_ja の $1d (文の $1d は 組に 使わない)
 +TILE['。'] = 0x1c   # 窓の 中だけ: terrain_shared_1_ja の $1c (文の $1c も 組に 使わない)
-+ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
++TILE['、'] = 0x1b   # 窓の 中だけ: terrain_shared_1_ja の $1b (文の $1b も 組に 使わない)
++ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
 +         'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ', 'ヴ': 'ウ゛'}
 +def norm(ch):
 +    """1 文字を、ゲームで 出せる 文字の ならびに 直す (だく点は 1 文字ぶん 使う)。"""
@@ -161,7 +162,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 \ No newline at end of file
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/text2asm.py ja/source/build/text2asm.py
 --- original/build/text2asm.py	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/build/text2asm.py	2026-12-11 17:13:55.099553872 +0900
++++ ja/source/build/text2asm.py	2026-12-11 17:50:47.689790752 +0900
 @@ -20,6 +20,22 @@
  import os
  import sys
@@ -192,7 +193,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 -MAX_PAIRS = 0xfd - 0x80
 +PAIR_BASE = 0xc0  # (日本語版) $80-$bf は かな
 +HIGH_PAIRS = 0xfd - PAIR_BASE
-+LOW_PAIRS = 0x1b  # (日本語版) $01-$1b も 2 文字の 組に 使う ($1c は 。、$1d は ャ)
++LOW_PAIRS = 0x1a  # (日本語版) $01-$1a も 2 文字の 組に 使う ($1b は 、 $1c は 。 $1d は ャ)
 +MAX_PAIRS = HIGH_PAIRS + LOW_PAIRS
 +
 +def pair_code(i):
@@ -295,11 +296,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
          compressed_data_size += 2
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
 --- original/ja/GLOSSARY.md	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/GLOSSARY.md	2026-12-11 17:14:38.347361775 +0900
++++ ja/source/ja/GLOSSARY.md	2026-12-11 17:50:47.701176893 +0900
 @@ -0,0 +1,41 @@
 +# 訳の きまり (Annalog 日本語版)
 +- ひらがなと カタカナだけ。漢字は 使えない。文節の あいだに 半角の 空白を 入れる (分かち書き)。
-+- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字、それと「。」(窓の 中だけの 字)。文の 終わりは「。」、「、」は 使わず , を 書く。「..」(…) と P.1・No. の 点は . の まま。長音「ー」は 書いて よい。
++- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字、それと「。」「、」(窓の 中だけの 字)。文の 終わりは「。」、区切りは「、」。「..」(…) と P.1・No. の 点は . の まま。長音「ー」は 書いて よい。
 +- だく点・半だく点は 1 文字ぶんの 幅を 使う (「が」は 2 マス)。
 +- 1 行の 幅と 行数は 元の 文と 同じ 上限 (検査で 分かる)。元より 行を へらすのは よい。
 +- 行末の # % と、{...} [....] の 形、行頭の 空白や 空行 (かんばん) は 元の まま 残す。
@@ -1369,14 +1370,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text0.txt ja/source/ja/text0.txt
 --- original/ja/text0.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text0.txt	2026-12-11 17:13:55.102715686 +0900
++++ ja/source/ja/text0.txt	2026-12-11 17:50:47.692881952 +0900
 @@ -0,0 +1,924 @@
 +@TownHouse1Nora
 +いもうとが また
 +おもらし したの!#
 +
 +@TownHouse2Stela_Part1
-+ねむれないの, アンナ?#
++ねむれないの、 アンナ?#
 +
 +@TownHouse2Stela_Part2
 +おにいちゃんの アレックスも
@@ -1477,7 +1478,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@TownOutdoorsAlex2_Part2
 +なにかは わからない。
 +きかいの ぶひん みたい
-+だけど, すごく..すすんだ
++だけど、 すごく..すすんだ
 +ぎじゅつ みたいだ。#
 +
 +@TownOutdoorsAlex2_Part3
@@ -1493,7 +1494,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsAlex3_Explore2
 +かあさんは あぶない って
-+いう けど, ぼくらなら
++いう けど、 ぼくらなら
 +なんだって のりこえ
 +られるさ..#
 +
@@ -1504,14 +1505,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +な..なに?#
 +
 +@TownOutdoorsAlex3_Attack1
-+オークども, かかれええ!#
++オークども、 かかれええ!#
 +
 +@TownOutdoorsAlex3_Attack2
-+アンナ, にげろ!#
++アンナ、 にげろ!#
 +
 +@TownOutdoorsGronta_Search1
 +サーグ ふくかん! したっぱに
-+まちの ものを あつめさせ,
++まちの ものを あつめさせ、
 +この こどもらを
 +とじこめて おけ。#
 +
@@ -1520,16 +1521,16 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +はじめるぞ。#
 +
 +@TownOutdoorsGronta_YesChief
-+はい, グロンタさま!#
++はい、 グロンタさま!#
 +
 +@TownOutdoorsIvan_Part1
 +ことしの しゅうかくは
-+よく ないな, サンドラ。
++よく ないな、 サンドラ。
 +みんなに とって きびしい
 +ふゆに なりそうだ。#
 +
 +@TownOutdoorsIvan_Part2
-+おっと ごめん アンナ,
++おっと ごめん アンナ、
 +そこに いたのか。#
 +
 +@TownOutdoorsSandra_Part1
@@ -1589,7 +1590,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +いくって きいたよ。#
 +
 +@CoreSouthCorra_NeverSeen
-+こんな ばしょ, はじめて
++こんな ばしょ、 はじめて
 +みた。 だれが こんな
 +ものを つくったの?#
 +
@@ -1610,7 +1611,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@CryptTombPlaque_Page2
 +   その はたらきを
-+ いつまでも わすれず,
++ いつまでも わすれず、
 +   その あやまちを
 + くりかえさぬ ように。#
 +
@@ -1636,7 +1637,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ちずの しるしを つけるね。#
 +
 +@FactoryEastCorra_Intro
-+あ, アンナ! おにいさんが
++あ、 アンナ! おにいさんが
 +にんぎょは むかし にんげん
 +だった って。 わたしたちは
 +おなじ なんだって。#
@@ -1657,22 +1658,22 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@FactoryEastCorra_Mid1
 +にんぎょは にんげんと
 +ぜんぜん ちがう。 へいわに
-+くらして, ひとを
++くらして、 ひとを
 +さばいたり しない。#
 +
 +@FactoryEastCorra_Mid2
-+..アンナ, どう かんがえれば
++..アンナ、 どう かんがえれば
 +いいか わからない。 でも
 +あなたの なかまを
 +たすける てつだいが したい。#
 +
 +@FactoryEastCorra_Mid3
 +うえの まちに はいりたい
-+なら, のぼるのを
++なら、 のぼるのを
 +てつだえるよ。#
 +
 +@FactoryEastCorra_End
-+がんばって, アンナ。
++がんばって、 アンナ。
 +いつか また
 +あえると いいな。#
 +
@@ -1698,12 +1699,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あなたたちと おなじ。#
 +
 +@GardenShrineBreakerMine1_Part5
-+じつは, どうりを わかって
++じつは、 どうりを わかって
 +くれるかと きたい
 +して いたのですが。#
 +
 +@GardenShrineBreakerMine1_Part6
-+かしこぶるな, さかな おんな。
++かしこぶるな、 さかな おんな。
 +おまえらには われらと
 +ちがって ゆめも
 +いしも ない。#
@@ -1721,27 +1722,27 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@GardenShrineBreakerMine2_Part2
 +ここで くさって いく
-+おまえらより, しぬ
++おまえらより、 しぬ
 +ほうが ましだ!#
 +
 +@FactoryElevatorBruno_Wait
-+おーい アンナ, まって!#
++おーい アンナ、 まって!#
 +
 +@FactoryElevatorBruno_Hi1
-+ふう, ぶじに でられて
-+よかった, アンナ。 アレックスに
++ふう、 ぶじに でられて
++よかった、 アンナ。 アレックスに
 +きみを みてて くれって
 +たのまれたんだ。#
 +
 +@FactoryElevatorBruno_Hi2
 +るすの あいだに いろいろ
-+あったよ。 オークが うごいて,
++あったよ。 オークが うごいて、
 +きかいも つぎつぎ
 +うごきだして..#
 +
 +@FactoryElevatorBruno_Hi3
 +エイレネ じょおうは
-+ぴりぴり してる けど,
++ぴりぴり してる けど、
 +いまは まだ おいて
 +くれてる。#
 +
@@ -1755,7 +1756,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +つけて おくよ。#
 +
 +@FactoryVaultAlex1_Part1
-+アンナ, おかえり!
++アンナ、 おかえり!
 +この ばしょを みてよ。
 +るすの あいだに
 +ひらいたんだ。#
@@ -1763,11 +1764,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@FactoryVaultAlex1_Part2
 +むかしの にんげんが
 +この こうじょうで つくって
-+いた ものが, やっと
++いた ものが、 やっと
 +わかった みたいだ。#
 +
 +@FactoryVaultAlex2_Part1
-+ん, ラベルが ある。
++ん、 ラベルが ある。
 +えーと..
 +'にんげん かいぞう タンク
 + せいぞう No. 94209382'#
@@ -1778,7 +1779,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@FactoryVaultAlex3_Part1
 +アンナ..さいしょの にんぎょは
 +にんげんが つくった って
-+わかった こと,
++わかった こと、
 +おぼえてる?#
 +
 +@FactoryVaultAlex3_Part2
@@ -1801,7 +1802,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@FactoryVaultAlex4_Part1
 +げすいどうへの みちが
-+ひらいたなら, つぎの
++ひらいたなら、 つぎの
 +もくてきちは まちだ。#
 +
 +@FactoryVaultAlex4_Part2
@@ -1811,7 +1812,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +わからない。#
 +
 +@FactoryVaultAlex4_Part3
-+なんにせよ, ぼくらが
++なんにせよ、 ぼくらが
 +さきに みつけなきゃ!#
 +
 +@FactoryVaultScreen_Page1
@@ -1845,7 +1846,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +エイレネ じょおう ばんざい!#
 +
 +@MermaidHut1Queen_FirstMeeting1
-+あなたが, うろついて いると
++あなたが、 うろついて いると
 +きいた にんげん ですね。#
 +
 +@MermaidHut1Queen_FirstMeeting2
@@ -1868,7 +1869,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1Queen_GrantAsylum
 +この むらに かくまって
-+あげましょう。 ただし,
++あげましょう。 ただし、
 +わたくしたちを てつだう
 +ことが じょうけん です。#
 +
@@ -1891,7 +1892,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut1Queen_TempleProblem
 +ていえんの にしに しんでんが
 +あります。 とても たいせつな
-+ばしょ。 すくなくとも,
++ばしょ。 すくなくとも、
 +むかしは そうでした。#
 +
 +@MermaidHut1Queen_TempleEntry
@@ -1907,14 +1908,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +わかった でしょう。#
 +
 +@MermaidHut1Queen_TempleBossDead2
-+なんびゃくねんも まえ,
++なんびゃくねんも まえ、
 +ふたつの しゅぞくが ともに
 +たてました。 へいわの
 +しるしに なる はずでした。#
 +
 +@MermaidHut1Queen_TempleBossDead3
 +でも まもなく にんげんは
-+それを けがし, きかいの
++それを けがし、 きかいの
 +とりでに かえて
 +しまったのです。#
 +
@@ -1927,17 +1928,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut1Queen_TempleBossDead5
 +でも もう いいでしょう。
 +まちの なかまの ところへ
-+いく みちが あると,
++いく みちが あると、
 +ていさつが いって います。#
 +
 +@MermaidHut1Queen_OtherRuins
 +この つつましい たにの
-+すぐ うえに, べつの
++すぐ うえに、 べつの
 +いせきが うまって います。
 +もっと ふるい ものが。#
 +
 +@MermaidHut1Queen_FindYourFriends
-+そこを うえへ のぼれば,
++そこを うえへ のぼれば、
 +なかまを みつけて
 +たすけだせる かも
 +しれません。#
@@ -1953,12 +1954,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +こやに いますよ。#
 +
 +@MermaidHut1Queen_AfterCrypt1
-+オークの きけんが さるまで,
++オークの きけんが さるまで、
 +あなたも こどもたちも
 +ここに いて かまいません。#
 +
 +@MermaidHut1Queen_AfterCrypt2
-+その あいだに, わたくし
++その あいだに、 わたくし
 +たちの くらしの よさを
 +よく かんがえて
 +くれると いいのですが。#
@@ -1971,14 +1972,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1Queen_AfterMine2
 +オークも そうです。 ちがいは
-+あっても, どちらにも
++あっても、 どちらにも
 +きずついて ほしくは
 +ありません。#
 +
 +@MermaidHut1Queen_AfterCity1
-+アンナ, おねがいです。
++アンナ、 おねがいです。
 +むかしの にんげんの
-+ぎじゅつを すてる よう,
++ぎじゅつを すてる よう、
 +おにいさんを ときなさい。#
 +
 +@MermaidHut1Queen_AfterCity2
@@ -1988,7 +1989,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +かなえて くれる のです。#
 +
 +@MermaidHut1Queen_AfterCity3
-+どんな ねがいでも, なにも
++どんな ねがいでも、 なにも
 +きかずに。 どれほど
 +おろかでも。 どれほど
 +みを ほろぼす ものでも。#
@@ -2007,11 +2008,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1BreakerGarden
 +なっ..あの にんげんの
-+むすめ, いま なにを
++むすめ、 いま なにを
 +したのです!?#
 +
 +@MermaidHut1AlexPetition_Part1
-+おねがいです, じょおうさま。
++おねがいです、 じょおうさま。
 +この うえの しせつの
 +ことを もっと
 +しりたいんです!#
@@ -2034,13 +2035,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +はなしません。#
 +
 +@MermaidHut1AlexPetition_Part5
-+..わかりました, ひみつに
++..わかりました、 ひみつに
 +すれば いい。 じぶんで
 +つきとめる しか
 +ない みたいだ。#
 +
 +@MermaidHut1BreakerCrypt_Part1
-+そもそも, なんで むかしの
++そもそも、 なんで むかしの
 +ぎじゅつを そんなに
 +こわがるんですか? なんで
 +てつだって くれないの?#
@@ -2048,7 +2049,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut1BreakerCrypt_Part2
 +ぎじゅつが ふえれば ちからも
 +ふえます。 おおきすぎる
-+ちからは かならず,
++ちからは かならず、
 +かならず ひとを くるわせる。#
 +
 +@MermaidHut1BreakerCrypt_Part3
@@ -2059,24 +2060,24 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1BreakerCrypt_Part4
 +じゃあ みんな まずしい
-+くらしに もどって,
++くらしに もどって、
 +ふゆを うえずに こすのに
 +ひっしに なれって?#
 +
 +@MermaidHut1BreakerCrypt_Part5
 +まえの ぶんめいが しっぱい
-+したなら, そこから
++したなら、 そこから
 +まなんで もう いちど
 +やれば いい!#
 +
 +@MermaidHut1BreakerCrypt_Part6
-+なにか まなんだ のなら,
++なにか まなんだ のなら、
 +この みちは あきらめる
 +はず。 いきどまり です。#
 +
 +@MermaidHut1BreakerCrypt_Part7
 +にんげんの ことを すこしでも
-+まなんだなら, ぼくらが
++まなんだなら、 ぼくらが
 +'ぜったい' あきらめない
 +って わかる はずだ。#
 +
@@ -2092,7 +2093,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ぴったりよ。#
 +
 +@MermaidHut3Daphne_Closed
-+ざんねん だけど, なぜか
++ざんねん だけど、 なぜか
 +おゆが ぜんぶ ぬけて
 +しまったの。 いまは
 +つかえないわ。#
@@ -2111,7 +2112,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidSpringAlex_Part3
 +でも どうくつを とおって
-+したから いけば,
++したから いけば、
 +たどりつける と おもう。#
 +
 +@MermaidSpringAlex_Part4
@@ -2155,7 +2156,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PrisonUpperAlexCell_Intro
 +アンナ! きて くれて
 +よかった! オークに
-+とじこめられた けど,
++とじこめられた けど、
 +やつらは もう いない。#
 +
 +@PrisonUpperAlexCell_GetDoorOpen
@@ -2165,12 +2166,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PrisonUpperAlexFree_Part1
 +ありがとう! その とびらは
-+おもすぎた けど, ほかの
++おもすぎた けど、 ほかの
 +ろうやの かぎなら
 +あけられそうだ。#
 +
 +@PrisonUpperAlexFree_Part2
-+みんなを だして, さきを
++みんなを だして、 さきを
 +みて くる。
 +すぐ もどるよ。#
 +
@@ -2186,12 +2187,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PrisonUpperAlexLast_Part3
 +..にんぎょの むら?
-+え, ほんとに?
++え、 ほんとに?
 +にんぎょ って いるの?#
 +
 +@PrisonUpperAlexLast_Part4
 +わかった。 ほかの こを
-+つれて おりて, そこで
++つれて おりて、 そこで
 +あおう。 また あとで。#
 +
 +@PrisonUpperBruno_Adults
@@ -2222,10 +2223,10 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +おもらし するの!#
 +
 +@PrisonUpperWaitUp
-+アンナ, まって!#
++アンナ、 まって!#
 +
 +@ShadowDrillScreen_Page1
-+いでんし かいぞうに より,
++いでんし かいぞうに より、
 +それぞれの グループは
 +まったく べつの かんきょうで
 +くらせる ように なる。#
@@ -2247,17 +2248,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +なりたい。#
 +
 +@ShadowGateScreen_Page2
-+ついに, それを
++ついに、 それを
 +ほんとうに できる。#
 +
 +@ShadowTeleportScreen_Page1
-+ながい あいだ, あたらしい
++ながい あいだ、 あたらしい
 +ぎじゅつで ふるい しゃかいの
-+もんだいを とこうと して,
++もんだいを とこうと して、
 +しっぱい して きた。#
 +
 +@ShadowTeleportScreen_Page2
-+だが ときに しんぽは,
++だが ときに しんぽは、
 +とけそうに ない もんだいを
 +どうでも よい ものに
 +かえて しまう。#
@@ -2269,7 +2270,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 + - せいれき 2250 ねん -#
 +
 +@TempleNaveAlexStand_Part1
-+あえて よかった, アンナ。
++あえて よかった、 アンナ。
 +この しんでんを しらべて
 +たんだ。 いろいろ
 +わかったよ。#
@@ -2287,7 +2288,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +なくしたん だろう?#
 +
 +@TempleNaveAlexBoost1
-+アンナ, この しんでんの
++アンナ、 この しんでんの
 +したに なにか かくれてる
 +と おもう。 なにか
 +たしかめよう。#
@@ -2297,17 +2298,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あげるよ。#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text1.txt ja/source/ja/text1.txt
 --- original/ja/text1.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text1.txt	2026-12-11 17:13:55.104722063 +0900
++++ ja/source/ja/text1.txt	2026-12-11 17:50:47.694636578 +0900
 @@ -0,0 +1,843 @@
 +@TownHouse5Bruno
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +まちの ひがしの はしで
 +なにか みせたい って
 +いってたよ。#
 +
 +@TownHouse5Marie_Part1
 +おとなたちは かくしてる
-+けど, さいきん みんな
++けど、 さいきん みんな
 +しんぱい そうなの。#
 +
 +@TownHouse5Marie_Part2
@@ -2316,10 +2317,10 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +どう すれば いいの?#
 +
 +@CityCenterBreakerCity1_Part1
-+ふん, また おまえか?
-+いのちが おしければ,
++ふん、 また おまえか?
++いのちが おしければ、
 +この いせきは われらに
-+まかせて おけ, こぞう。#
++まかせて おけ、 こぞう。#
 +
 +@CityCenterBreakerCity1_Part2
 +でて いくのは そっちだ!
@@ -2357,16 +2358,16 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@CityCenterBreakerCity1_Part8
 +'つぎ' だと? にんげんが
 +また しはい する 'つぎ'
-+など, この めの くろい
++など、 この めの くろい
 +うちは こさせん!#
 +
 +@CityCenterBreakerCity2_Part1
 +..また かいろか?
-+と いう ことは, コアは
++と いう ことは、 コアは
 +もう すこしで.. ふむ。#
 +
 +@CityCenterAlex_Part1
-+アンナ, みつけたんだね!
++アンナ、 みつけたんだね!
 +それが オークの さがして
 +いた リモートだよ!#
 +
@@ -2383,28 +2384,28 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@CityCenterAlex_Part4
 +つかいかたは わからない
-+けど, アンナなら きっと
++けど、 アンナなら きっと
 +わかる。 あと すこしだ!#
 +
 +@CityCenterAlex_Part5
-+もう すぐ, この ぎじゅつが
++もう すぐ、 この ぎじゅつが
 +ぜんぶ にんげんの てに
 +もどるんだ!#
 +
 +@CityOutskirtsAlex_Part1
-+アンナ, きたね! やれると
++アンナ、 きたね! やれると
 +おもってたよ。 しんでんの
 +したで なにが わかった?#
 +
 +@CityOutskirtsAlex_Part2
 +え? にんぎょは にんげんが
 +つくった? どうやって?
-+なぜ? ああ, ぼくたちは
++なぜ? ああ、 ぼくたちは
 +しらない ことだらけだ..#
 +
 +@CityOutskirtsAlex_Part3
 +アンナが いない あいだ
-+しらべて まわってたけど,
++しらべて まわってたけど、
 +つい ここに もどって
 +きちゃうんだ。#
 +
@@ -2430,7 +2431,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あおう。#
 +
 +@CoreBossGrontaIntro_Part1
-+ほほう.. きたな, ちいさな
++ほほう.. きたな、 ちいさな
 +にんげん。 リモートを
 +もって いるな?#
 +
@@ -2502,12 +2503,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut2Guard_WatchOut1
 +じょおうさまは オークを
-+この たにに いれないし,
++この たにに いれないし、
 +ちからでも われらには
 +かてない。#
 +
 +@MermaidHut2Guard_WatchOut2
-+だが, やつらの いくさサイ
++だが、 やつらの いくさサイ
 +には きを つけろ。
 +あなどれない あいてだ。#
 +
@@ -2529,7 +2530,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut3Phoebe_AfterTemple
 +しんでんに かいぶつが
-+いるの? いいなあ, パパと
++いるの? いいなあ、 パパと
 +ママが みに いかせて
 +くれたら なあ。#
 +
@@ -2552,7 +2553,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut3Phoebe_AfterShadow1
 +'かげの けんきゅうじょ'?
-+おばけ だらけ? もう,
++おばけ だらけ? もう、
 +つくりばなし でしょ。#
 +
 +@MermaidHut3Phoebe_AfterShadow2
@@ -2562,7 +2563,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut3Phoebe_ComeBack
 +また すごい ところに
-+いったら, かえって きて
++いったら、 かえって きて
 +ぜんぶ きかせてね!#
 +
 +@MermaidHut4Florist_Meet1
@@ -2574,7 +2575,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +くれない かしら?%
 +
 +@MermaidHut4Florist_NeverMind1
-+そうね, あちこち はしり
++そうね、 あちこち はしり
 +まわって さわぎを おこす
 +のに いそがしい でしょう。#
 +
@@ -2583,13 +2584,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +また いらっしゃい。#
 +
 +@MermaidHut4Florist_Zero1
-+ごらんの とおり, うちは
++ごらんの とおり、 うちは
 +さびしくてね。 はなを
 +もって きて くれない?#
 +
 +@MermaidHut4Florist_Zero2
 +むらから ひがしへ いって
-+すこし のぼると, ほしい
++すこし のぼると、 ほしい
 +はなが あるわ。#
 +
 +@MermaidHut4Florist_Zero3
@@ -2598,7 +2599,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +とりなおしに なるわ。#
 +
 +@MermaidHut4Florist_Brought
-+まあ, はなを もって きて
++まあ、 はなを もって きて
 +くれたのね! やさしいこと。#
 +
 +@MermaidHut4Florist_One1
@@ -2612,7 +2613,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_One3
 +もちろん おなじ ばしょ
-+では なくて, ほかを
++では なくて、 ほかを
 +さがして ちょうだい。#
 +
 +@MermaidHut4Florist_Two1
@@ -2636,7 +2637,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +むかし なかよし だったのよ。#
 +
 +@MermaidHut4Florist_Three2
-+でも にんげんは, にんぎょの
++でも にんげんは、 にんぎょの
 +ように らんぼうを
 +やめられ なかった。#
 +
@@ -2652,13 +2653,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +しせつを みた でしょう。#
 +
 +@MermaidHut4Florist_Four2
-+しんでんと ちがって,
++しんでんと ちがって、
 +にんげん だけで たてた
 +もの。 わたしたち にんぎょ
 +より ふるいのよ。#
 +
 +@MermaidHut4Florist_Four3
-+あれさえ なければ,
++あれさえ なければ、
 +にんげんの ぶんめいは
 +のこって いた かもね。#
 +
@@ -2679,7 +2680,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_Five3
 +じぶんの なかまを また
-+ほろぼしたい なら,
++ほろぼしたい なら、
 +すきに なさい。#
 +
 +@MermaidHut4Florist_Five4
@@ -2688,7 +2689,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ただじゃ おかないわ。#
 +
 +@MermaidHut4Florist_Six1
-+なんびゃくねんも まえ,
++なんびゃくねんも まえ、
 +この ちかくに にんげんの
 +まちが あったのを
 +しって いる?#
@@ -2704,7 +2705,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +よいしれて いたわ。#
 +
 +@MermaidHut4Florist_Six4
-+いまは すべて わすれられ,
++いまは すべて わすれられ、
 +がれきの したに
 +うもれた まま。#
 +
@@ -2714,7 +2715,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あなた ひとり でしょう。#
 +
 +@MermaidHut4Florist_Seven2
-+あるのは しって いる けど,
++あるのは しって いる けど、
 +はなしたく ないの。
 +つらい れきしが おおくて。#
 +
@@ -2727,12 +2728,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut4Florist_Seven4
 +わたしは.. かのじょと
 +その しごとに ふくざつな
-+おもいが ある, と だけ
++おもいが ある、 と だけ
 +いって おくわ。#
 +
 +@MermaidHut4Florist_Eight1
 +なぜ オークが まちを
-+おそったか, もう
++おそったか、 もう
 +わかって いる でしょう。#
 +
 +@MermaidHut4Florist_Eight2
@@ -2763,7 +2764,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +だけ かしら?#
 +
 +@MermaidHut4Florist_Nine3
-+いまの オークと ちがって,
++いまの オークと ちがって、
 +あれを つくった ものたちが
 +どう なったか おぼえて
 +いたのよ。#
@@ -2776,12 +2777,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut4Florist_Ten1
 +にんぎょが どこから きたか
 +しって いるわね。 わたしが
-+それを しって いる ことも,
++それを しって いる ことも、
 +もう わかった でしょう。#
 +
 +@MermaidHut4Florist_Ten2
 +いまの にんぎょは ほとんど
-+しらないし, にんげんから
++しらないし、 にんげんから
 +うまれたと しったら
 +はじる でしょう。#
 +
@@ -2792,7 +2793,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ただしかった!#
 +
 +@MermaidHut4Florist_Ten4
-+でも, ゾーイ アルダたちの
++でも、 ゾーイ アルダたちの
 +えらんだ みちは にんげんに
 +とって ただしかったの
 +かしら?#
@@ -2810,7 +2811,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_Eleven3
 +にんげんの ぶんめいが
-+みずから ばらばらに なって,
++みずから ばらばらに なって、
 +ただ さびれて いったのよ。#
 +
 +@MermaidHut4Florist_Eleven4
@@ -2822,7 +2823,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut4Florist_Twelve1
 +これで ちょうど 12ほん!
 +すてきだわ。 ほんとうに
-+ありがとう, おちびさん。#
++ありがとう、 おちびさん。#
 +
 +@MermaidHut4Florist_Twelve2
 +うつくしい おくりものの
@@ -2836,14 +2837,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_AllDone
 +これで あの おそろしい
-+きかいにも, ましな
++きかいにも、 ましな
 +つかいみちが できる
 +でしょう。#
 +
 +@MermaidHut5Marie_AfterRescue1
 +にんぎょの じょおうさまは
 +ここに いさせて くれる
-+けど, うれしく なさそう。#
++けど、 うれしく なさそう。#
 +
 +@MermaidHut5Marie_AfterRescue2
 +みんな おちついて きたよ。
@@ -2858,7 +2859,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut5Marie_AfterCrypt2
 +ふたりで なにを する
 +つもりか しらない けど..
-+きを つけてね, アンナ。#
++きを つけてね、 アンナ。#
 +
 +@MermaidHut5Marie_AfterMine1
 +アレックスは へんな
@@ -2878,7 +2879,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +みつけなきゃ。#
 +
 +@MermaidHut5Marie_AfterCity1
-+アンナ, アレックスの いう
++アンナ、 アレックスの いう
 +とおり だと おもう。 あの
 +きかいを にんげんの てに
 +とりもどさなきゃ。#
@@ -2896,11 +2897,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut5Nora_AfterRescue
 +はあ.. ここに いるしか
-+ない なら, いもうとに
++ない なら、 いもうとに
 +おまるを おしえようかな。#
 +
 +@MermaidHut5Nora_AfterCrypt
-+こら, はしり まわらないの,
++こら、 はしり まわらないの、
 +ニナ! おまるの なかに
 +するの!#
 +
@@ -2974,7 +2975,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +まずまずの できだよ。#
 +
 +@MermaidVillageFarmer_TowerDanger
-+ただ, にわの とうに
++ただ、 にわの とうに
 +こまって いてね。#
 +
 +@MermaidVillageFarmer_TowerSafe
@@ -2998,7 +2999,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +みちを あけて おくよ。#
 +
 +@MermaidVillageFarmer_ThankYou
-+やった! たすかったよ,
++やった! たすかったよ、
 +ありがとう。 じょおうさまに
 +あいに いくと いい。#
 +
@@ -3029,7 +3030,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +いいな..#
 +
 +@MermaidVillageCorra_Hello1
-+あ, こんにちは! にわで
++あ、 こんにちは! にわで
 +あったよね。 わたしは
 +コーラ。#
 +
@@ -3053,27 +3054,27 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +だけで いいの かも。#
 +
 +@MermaidVillageBruno_AlexWithQueen
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +にんぎょの じょおうと
 +はなしに いったと おもうよ。#
 +
 +@MermaidVillageBruno_AlexInTemple
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +しんでんで まってると
 +おもうよ。#
 +
 +@MermaidVillageBruno_AlexNearCity
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +うえの コアの ところへ
 +もどったと おもうよ。#
 +
 +@MermaidVillageBruno_AlexAtSpring
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +むらの ひがしの おんせんで
 +まってるよ。#
 +
 +@MermaidVillageBruno_AlexInCity
-+アレックスを さがしてるなら,
++アレックスを さがしてるなら、
 +にんげんの ふるい まちを
 +しらべに いったと おもうよ。#
 +
@@ -3094,7 +3095,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +  あげ--て ください。#
 +
 +@TempleEntryCorra_Wait
-+アンナ, まって!#
++アンナ、 まって!#
 +
 +@TempleEntryCorra_Question
 +こんにちは! しんでんに
@@ -3111,17 +3112,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +..おそわらなかったの。#
 +
 +@TempleEntryCorra_No
-+あ, そうか.. にんげんは
++あ、 そうか.. にんげんは
 +わたしたち みたいに
 +へいわを もとめる ように
 +ならなかった もんね..#
 +
 +@TempleEntryCorra_Taught
-+えっと, そう
++えっと、 そう
 +おそわった だけ。#
 +
 +@TempleEntryCorra_AlexAsked
-+あ, わすれる ところ!
++あ、 わすれる ところ!
 +あったら いばしょを
 +つたえてって アレックスに
 +たのまれたの。#
@@ -3144,7 +3145,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +あった。 とおって よい。#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2.txt	2026-12-11 17:13:55.107859905 +0900
++++ ja/source/ja/text2.txt	2026-12-11 17:50:47.696108480 +0900
 @@ -0,0 +1,773 @@
 +@PaperJerome01_Page1
 +1にちめ: わたしは
@@ -3156,7 +3157,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +かきのこして おく。#
 +
 +@PaperJerome02_Page1
-+2にちめ: 2230ねん,
++2にちめ: 2230ねん、
 +わかい せいぶつ ぎしの
 +わたしは けんきゅうに
 +くわわった。#
@@ -3167,7 +3168,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +とても めいよ だった。#
 +
 +@PaperJerome03_Page1
-+3にちめ: 2235ねん,
++3にちめ: 2235ねん、
 +にんぎょを うみだせる
 +だいはっけんが あった。#
 +
@@ -3178,7 +3179,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome04_Page1
 +4にちめ: はかせを
-+そんけい して いたが,
++そんけい して いたが、
 +つりあいを とる ものが
 +いると おもった。#
 +
@@ -3211,7 +3212,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome06_Page2
 +にんぎょは オークと
-+かかわりたがらず,
++かかわりたがらず、
 +オークも おなじ だった。#
 +
 +@PaperJerome06_Page3
@@ -3280,13 +3281,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome12_Page1
 +12にちめ: どこから
-+かこう? オークの まえ,
++かこう? オークの まえ、
 +にんげんは いだいな
 +ぶんめい だった。#
 +
 +@PaperJerome12_Page2
 +だが おそわれる ずっと
-+まえから, もう
++まえから、 もう
 +くずれ はじめて いた。#
 +
 +@PaperJerome13_Page1
@@ -3307,13 +3308,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +かなしい。#
 +
 +@PaperJerome14_Page2
-+ちしきは あったが,
++ちしきは あったが、
 +ちえが たりなかった。
 +けんきょさも。#
 +
 +@PaperJerome15_Page1
 +15にちめ: おわりを
-+まえに, なぜ こう
++まえに、 なぜ こう
 +なったのか かんがえる。#
 +
 +@PaperJerome15_Page2
@@ -3328,7 +3329,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ほぼ まちがい だった。#
 +
 +@PaperJerome16_Page2
-+ほぼ, だが。#
++ほぼ、 だが。#
 +
 +@PaperJerome17_Page1
 +17にちめ: ちきゅうの
@@ -3337,7 +3338,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +なんぜんこも。#
 +
 +@PaperJerome17_Page2
-+さいわい, つかう
++さいわい、 つかう
 +ことは なかった。#
 +
 +@PaperJerome18_Page1
@@ -3352,7 +3353,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome19_Page1
 +19にちめ: かがくで
-+よい くらしを もとめ,
++よい くらしを もとめ、
 +むやみに どくを
 +まきちらした。#
 +
@@ -3362,9 +3363,9 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +たりる くらいには。#
 +
 +@PaperJerome20_Page1
-+20にちめ: けっきょく,
++20にちめ: けっきょく、
 +もんだいは ぎじゅつ
-+では なく, にんげんだ。#
++では なく、 にんげんだ。#
 +
 +@PaperJerome21_Page1
 +21にちめ: はかせは
@@ -3380,7 +3381,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperJerome22_Page1
 +22にちめ: にんげんを
 +つくり かえれば
-+ぶんかも かわると,
++ぶんかも かわると、
 +はかせは しんじた。#
 +
 +@PaperJerome22_Page2
@@ -3399,7 +3400,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome24_Page1
 +24にちめ: かえかたが
-+たりなかった だけ,
++たりなかった だけ、
 +とも いえる だろう。#
 +
 +@PaperJerome24_Page2
@@ -3409,7 +3410,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome25_Page1
 +25にちめ: ひとが
-+すきな ように, じゆうに
++すきな ように、 じゆうに
 +いきる。 それが
 +ねらい だった。#
 +
@@ -3426,23 +3427,23 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome26_Page1
 +26にちめ: にんげんへの
-+ふまんが あふれ,
++ふまんが あふれ、
 +オークは おそって きた。#
 +
 +@PaperJerome26_Page2
 +せんそう より ぼうどう
-+だが, 5ねん つづいた。
++だが、 5ねん つづいた。
 +にんぎょは たすけて
 +くれなかった。#
 +
 +@PaperJerome27_Page1
 +27にちめ: 2250ねんには
-+すこし おちついたが,
++すこし おちついたが、
 +うたがいは きえなかった。#
 +
 +@PaperJerome27_Page2
 +にんぎょと へいわの
-+しんでんを たてたが,
++しんでんを たてたが、
 +かたち だけ だった。#
 +
 +@PaperJerome27_Page3
@@ -3456,18 +3457,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +した。 だが むり だった。#
 +
 +@PaperJerome28_Page2
-+でも だからこそ,
++でも だからこそ、
 +もともと べつの ものに
 +わかれたの だろう?#
 +
 +@PaperJerome29_Page1
 +29にちめ: さわぎを
-+おそれ, しんでんと
++おそれ、 しんでんと
 +まちの まもりを かためた。#
 +
 +@PaperJerome29_Page2
 +これが にんぎょを
-+さらに おこらせ,
++さらに おこらせ、
 +にんげんと てを きった。#
 +
 +@PaperJerome30_Page1
@@ -3477,7 +3478,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome30_Page2
 +たいせつな せつびの
-+おおくが, もう ていれ
++おおくが、 もう ていれ
 +できなく なった。#
 +
 +@PaperJerome30_Page3
@@ -3486,7 +3487,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome31_Page1
 +31にちめ: ぎじゅつを
-+こう つかったが, こう
++こう つかったが、 こう
 +なる ひつようは
 +なかった。#
 +
@@ -3516,7 +3517,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome33_Page2
 +たがいに はなれて
-+いき, いま ぶんめいは
++いき、 いま ぶんめいは
 +くずれ つつ ある。#
 +
 +@PaperJerome33_Page3
@@ -3531,7 +3532,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperJerome34_Page2
 +どんなに たかく
-+きずいても, さいごは
++きずいても、 さいごは
 +みな はかに はいる。#
 +
 +@PaperJerome35_Page1
@@ -3565,7 +3566,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +CPU マニュアル P.1:
 +そうさばんの きほん:
 + A: けってい
-+ B: とりけし, でる#
++ B: とりけし、 でる#
 +
 +@PaperManual1_Page2
 + SELECT: めいれいを
@@ -3597,12 +3598,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperManual4_Page1
 +CPU マニュアル P.4:
 +どの きかいにも 'A'
-+レジスタが あり, 'うつす'
++レジスタが あり、 'うつす'
 +で あたいを いれられる。#
 +
 +@PaperManual4_Page2
 +ほかの レジスタと ちがい
-+なにも しないが,
++なにも しないが、
 +あたいを とって おける。#
 +
 +@PaperManual5_Page1
@@ -3659,7 +3660,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@PaperManual9_Page1
 +CPU マニュアル P.9:
-+'もし' を まえに おくと,
++'もし' を まえに おくと、
 +もう なりたって いる
 +'まで' の ループを ぬかせる。#
 +
@@ -3671,7 +3672,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsFinaleYearsLater1_Part1
 +やっぱり..まだ しんじ
-+られないよ, アンナ。 あの
++られないよ、 アンナ。 あの
 +チャンスを すてた なんて。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part2
@@ -3691,7 +3692,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +おもうと くやしいんだ。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part5
-+..まあ, オークが
++..まあ、 オークが
 +ぼくらに かまう りゆうは
 +もう ない けどね。#
 +
@@ -3715,14 +3716,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@TownOutdoorsFinaleYearsLater3_Part3
 +でも かえって きて
 +うれしい。 あいたかった
-+よ, とうさん。#
++よ、 とうさん。#
 +
 +@TownOutdoorsFinaleYearsLater3_Part4
 +わたしもだ。 やっぱり
 +わがやは いいな。#
 +
 +@TownOutdoorsFinaleYearsLater4_Part1
-+じつはな, うみの
++じつはな、 うみの
 +むこうで すごい ものを
 +みたんだ。#
 +
@@ -3754,11 +3755,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +いくよ!#
 +
 +@TownOutdoorsFinaleYearsLater4_Part8
-+アンナ, これが どう いう
++アンナ、 これが どう いう
 +ことか わかる?#
 +
 +@TownOutdoorsFinaleYearsLater4_Part9
-+そとにも まちが あって,
++そとにも まちが あって、
 +ぎじゅつが ある! まだ
 +よみがえらせ られる!#
 +
@@ -3781,7 +3782,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +でて いけ! うせろ!#
 +
 +@TownSkyFinaleGronta_Banished
-+にんげんども, おまえたちを
++にんげんども、 おまえたちを
 +ここから ついほう する!
 +ここは もう オークの
 +ものだ!#
@@ -3838,8 +3839,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ぶんめいを ひきさいた。#
 +
 +@TownSkyFinaleJerome_LockedAway
-+おわりの あと, しぬ
-+まえに, わたしは すべてを
++おわりの あと、 しぬ
++まえに、 わたしは すべてを
 +ふういん した。#
 +
 +@TownSkyFinaleJerome_HumanDesires
@@ -4661,18 +4662,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jsr Func_DirectPpuTransfer
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/text.asm	2026-12-11 17:13:55.099094221 +0900
++++ ja/source/src/text.asm	2026-12-11 17:50:47.689519846 +0900
 @@ -48,12 +48,24 @@
      iny
      @readChar:
      lda (T1T0), y
 -    bpl @writeChar
 +    bmi @high
-+    ;; (Japanese version) $01-$1b are substring indices 61-87 ($1c and $1d
-+    ;; are the kuten and the katakana small "ya", tiles in the window's CHR00
-+    ;; bank).
++    ;; (Japanese version) $01-$1a are substring indices 61-86 ($1b, $1c and
++    ;; $1d are the touten, the kuten and the katakana small "ya", tiles in the
++    ;; window's CHR00 bank).
 +    beq @writeChar
-+    cmp #$1c
++    cmp #$1b
 +    bge @writeChar
 +    add #60
 +    bne @substring  ; unconditional
@@ -5491,7 +5492,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  00000000000300000000000030000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:13:59.777613141 +0900
++++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:50:52.793421484 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6074,7 +6075,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
 --- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:13:59.780582859 +0900
++++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:50:52.795937132 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -6369,7 +6370,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03033030
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
 --- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:13:59.776871896 +0900
++++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:50:52.792726910 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6952,7 +6953,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:13:59.787059077 +0900
++++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:50:52.801883320 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -7247,7 +7248,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:13:59.783397277 +0900
++++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:50:52.798368416 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +
@@ -7352,14 +7353,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000022
 +00000022
 +
-+12200000
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
++00000000
++00000000
++00000000
++00000000
++00000000
++30000000
++03000000
++00000000
 +
 +00000000
 +00000000
@@ -7398,7 +7399,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:13:59.786669719 +0900
++++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:50:52.801517684 +0900
 @@ -0,0 +1,84 @@
 +ahi1 f0 p1 i9 w8 h8
 +
@@ -7486,7 +7487,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:13:59.786444967 +0900
++++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:50:52.800398550 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +

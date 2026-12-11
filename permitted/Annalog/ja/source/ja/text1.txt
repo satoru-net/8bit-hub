@@ -1,12 +1,12 @@
 @TownHouse5Bruno
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 まちの ひがしの はしで
 なにか みせたい って
 いってたよ。#
 
 @TownHouse5Marie_Part1
 おとなたちは かくしてる
-けど, さいきん みんな
+けど、 さいきん みんな
 しんぱい そうなの。#
 
 @TownHouse5Marie_Part2
@@ -15,10 +15,10 @@
 どう すれば いいの?#
 
 @CityCenterBreakerCity1_Part1
-ふん, また おまえか?
-いのちが おしければ,
+ふん、 また おまえか?
+いのちが おしければ、
 この いせきは われらに
-まかせて おけ, こぞう。#
+まかせて おけ、 こぞう。#
 
 @CityCenterBreakerCity1_Part2
 でて いくのは そっちだ!
@@ -56,16 +56,16 @@
 @CityCenterBreakerCity1_Part8
 'つぎ' だと? にんげんが
 また しはい する 'つぎ'
-など, この めの くろい
+など、 この めの くろい
 うちは こさせん!#
 
 @CityCenterBreakerCity2_Part1
 ..また かいろか?
-と いう ことは, コアは
+と いう ことは、 コアは
 もう すこしで.. ふむ。#
 
 @CityCenterAlex_Part1
-アンナ, みつけたんだね!
+アンナ、 みつけたんだね!
 それが オークの さがして
 いた リモートだよ!#
 
@@ -82,28 +82,28 @@
 
 @CityCenterAlex_Part4
 つかいかたは わからない
-けど, アンナなら きっと
+けど、 アンナなら きっと
 わかる。 あと すこしだ!#
 
 @CityCenterAlex_Part5
-もう すぐ, この ぎじゅつが
+もう すぐ、 この ぎじゅつが
 ぜんぶ にんげんの てに
 もどるんだ!#
 
 @CityOutskirtsAlex_Part1
-アンナ, きたね! やれると
+アンナ、 きたね! やれると
 おもってたよ。 しんでんの
 したで なにが わかった?#
 
 @CityOutskirtsAlex_Part2
 え? にんぎょは にんげんが
 つくった? どうやって?
-なぜ? ああ, ぼくたちは
+なぜ? ああ、 ぼくたちは
 しらない ことだらけだ..#
 
 @CityOutskirtsAlex_Part3
 アンナが いない あいだ
-しらべて まわってたけど,
+しらべて まわってたけど、
 つい ここに もどって
 きちゃうんだ。#
 
@@ -129,7 +129,7 @@
 あおう。#
 
 @CoreBossGrontaIntro_Part1
-ほほう.. きたな, ちいさな
+ほほう.. きたな、 ちいさな
 にんげん。 リモートを
 もって いるな?#
 
@@ -201,12 +201,12 @@
 
 @MermaidHut2Guard_WatchOut1
 じょおうさまは オークを
-この たにに いれないし,
+この たにに いれないし、
 ちからでも われらには
 かてない。#
 
 @MermaidHut2Guard_WatchOut2
-だが, やつらの いくさサイ
+だが、 やつらの いくさサイ
 には きを つけろ。
 あなどれない あいてだ。#
 
@@ -228,7 +228,7 @@
 
 @MermaidHut3Phoebe_AfterTemple
 しんでんに かいぶつが
-いるの? いいなあ, パパと
+いるの? いいなあ、 パパと
 ママが みに いかせて
 くれたら なあ。#
 
@@ -251,7 +251,7 @@
 
 @MermaidHut3Phoebe_AfterShadow1
 'かげの けんきゅうじょ'?
-おばけ だらけ? もう,
+おばけ だらけ? もう、
 つくりばなし でしょ。#
 
 @MermaidHut3Phoebe_AfterShadow2
@@ -261,7 +261,7 @@
 
 @MermaidHut3Phoebe_ComeBack
 また すごい ところに
-いったら, かえって きて
+いったら、 かえって きて
 ぜんぶ きかせてね!#
 
 @MermaidHut4Florist_Meet1
@@ -273,7 +273,7 @@
 くれない かしら?%
 
 @MermaidHut4Florist_NeverMind1
-そうね, あちこち はしり
+そうね、 あちこち はしり
 まわって さわぎを おこす
 のに いそがしい でしょう。#
 
@@ -282,13 +282,13 @@
 また いらっしゃい。#
 
 @MermaidHut4Florist_Zero1
-ごらんの とおり, うちは
+ごらんの とおり、 うちは
 さびしくてね。 はなを
 もって きて くれない?#
 
 @MermaidHut4Florist_Zero2
 むらから ひがしへ いって
-すこし のぼると, ほしい
+すこし のぼると、 ほしい
 はなが あるわ。#
 
 @MermaidHut4Florist_Zero3
@@ -297,7 +297,7 @@
 とりなおしに なるわ。#
 
 @MermaidHut4Florist_Brought
-まあ, はなを もって きて
+まあ、 はなを もって きて
 くれたのね! やさしいこと。#
 
 @MermaidHut4Florist_One1
@@ -311,7 +311,7 @@
 
 @MermaidHut4Florist_One3
 もちろん おなじ ばしょ
-では なくて, ほかを
+では なくて、 ほかを
 さがして ちょうだい。#
 
 @MermaidHut4Florist_Two1
@@ -335,7 +335,7 @@
 むかし なかよし だったのよ。#
 
 @MermaidHut4Florist_Three2
-でも にんげんは, にんぎょの
+でも にんげんは、 にんぎょの
 ように らんぼうを
 やめられ なかった。#
 
@@ -351,13 +351,13 @@
 しせつを みた でしょう。#
 
 @MermaidHut4Florist_Four2
-しんでんと ちがって,
+しんでんと ちがって、
 にんげん だけで たてた
 もの。 わたしたち にんぎょ
 より ふるいのよ。#
 
 @MermaidHut4Florist_Four3
-あれさえ なければ,
+あれさえ なければ、
 にんげんの ぶんめいは
 のこって いた かもね。#
 
@@ -378,7 +378,7 @@
 
 @MermaidHut4Florist_Five3
 じぶんの なかまを また
-ほろぼしたい なら,
+ほろぼしたい なら、
 すきに なさい。#
 
 @MermaidHut4Florist_Five4
@@ -387,7 +387,7 @@
 ただじゃ おかないわ。#
 
 @MermaidHut4Florist_Six1
-なんびゃくねんも まえ,
+なんびゃくねんも まえ、
 この ちかくに にんげんの
 まちが あったのを
 しって いる?#
@@ -403,7 +403,7 @@
 よいしれて いたわ。#
 
 @MermaidHut4Florist_Six4
-いまは すべて わすれられ,
+いまは すべて わすれられ、
 がれきの したに
 うもれた まま。#
 
@@ -413,7 +413,7 @@
 あなた ひとり でしょう。#
 
 @MermaidHut4Florist_Seven2
-あるのは しって いる けど,
+あるのは しって いる けど、
 はなしたく ないの。
 つらい れきしが おおくて。#
 
@@ -426,12 +426,12 @@
 @MermaidHut4Florist_Seven4
 わたしは.. かのじょと
 その しごとに ふくざつな
-おもいが ある, と だけ
+おもいが ある、 と だけ
 いって おくわ。#
 
 @MermaidHut4Florist_Eight1
 なぜ オークが まちを
-おそったか, もう
+おそったか、 もう
 わかって いる でしょう。#
 
 @MermaidHut4Florist_Eight2
@@ -462,7 +462,7 @@
 だけ かしら?#
 
 @MermaidHut4Florist_Nine3
-いまの オークと ちがって,
+いまの オークと ちがって、
 あれを つくった ものたちが
 どう なったか おぼえて
 いたのよ。#
@@ -475,12 +475,12 @@
 @MermaidHut4Florist_Ten1
 にんぎょが どこから きたか
 しって いるわね。 わたしが
-それを しって いる ことも,
+それを しって いる ことも、
 もう わかった でしょう。#
 
 @MermaidHut4Florist_Ten2
 いまの にんぎょは ほとんど
-しらないし, にんげんから
+しらないし、 にんげんから
 うまれたと しったら
 はじる でしょう。#
 
@@ -491,7 +491,7 @@
 ただしかった!#
 
 @MermaidHut4Florist_Ten4
-でも, ゾーイ アルダたちの
+でも、 ゾーイ アルダたちの
 えらんだ みちは にんげんに
 とって ただしかったの
 かしら?#
@@ -509,7 +509,7 @@
 
 @MermaidHut4Florist_Eleven3
 にんげんの ぶんめいが
-みずから ばらばらに なって,
+みずから ばらばらに なって、
 ただ さびれて いったのよ。#
 
 @MermaidHut4Florist_Eleven4
@@ -521,7 +521,7 @@
 @MermaidHut4Florist_Twelve1
 これで ちょうど 12ほん!
 すてきだわ。 ほんとうに
-ありがとう, おちびさん。#
+ありがとう、 おちびさん。#
 
 @MermaidHut4Florist_Twelve2
 うつくしい おくりものの
@@ -535,14 +535,14 @@
 
 @MermaidHut4Florist_AllDone
 これで あの おそろしい
-きかいにも, ましな
+きかいにも、 ましな
 つかいみちが できる
 でしょう。#
 
 @MermaidHut5Marie_AfterRescue1
 にんぎょの じょおうさまは
 ここに いさせて くれる
-けど, うれしく なさそう。#
+けど、 うれしく なさそう。#
 
 @MermaidHut5Marie_AfterRescue2
 みんな おちついて きたよ。
@@ -557,7 +557,7 @@
 @MermaidHut5Marie_AfterCrypt2
 ふたりで なにを する
 つもりか しらない けど..
-きを つけてね, アンナ。#
+きを つけてね、 アンナ。#
 
 @MermaidHut5Marie_AfterMine1
 アレックスは へんな
@@ -577,7 +577,7 @@
 みつけなきゃ。#
 
 @MermaidHut5Marie_AfterCity1
-アンナ, アレックスの いう
+アンナ、 アレックスの いう
 とおり だと おもう。 あの
 きかいを にんげんの てに
 とりもどさなきゃ。#
@@ -595,11 +595,11 @@
 
 @MermaidHut5Nora_AfterRescue
 はあ.. ここに いるしか
-ない なら, いもうとに
+ない なら、 いもうとに
 おまるを おしえようかな。#
 
 @MermaidHut5Nora_AfterCrypt
-こら, はしり まわらないの,
+こら、 はしり まわらないの、
 ニナ! おまるの なかに
 するの!#
 
@@ -673,7 +673,7 @@
 まずまずの できだよ。#
 
 @MermaidVillageFarmer_TowerDanger
-ただ, にわの とうに
+ただ、 にわの とうに
 こまって いてね。#
 
 @MermaidVillageFarmer_TowerSafe
@@ -697,7 +697,7 @@
 みちを あけて おくよ。#
 
 @MermaidVillageFarmer_ThankYou
-やった! たすかったよ,
+やった! たすかったよ、
 ありがとう。 じょおうさまに
 あいに いくと いい。#
 
@@ -728,7 +728,7 @@
 いいな..#
 
 @MermaidVillageCorra_Hello1
-あ, こんにちは! にわで
+あ、 こんにちは! にわで
 あったよね。 わたしは
 コーラ。#
 
@@ -752,27 +752,27 @@
 だけで いいの かも。#
 
 @MermaidVillageBruno_AlexWithQueen
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 にんぎょの じょおうと
 はなしに いったと おもうよ。#
 
 @MermaidVillageBruno_AlexInTemple
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 しんでんで まってると
 おもうよ。#
 
 @MermaidVillageBruno_AlexNearCity
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 うえの コアの ところへ
 もどったと おもうよ。#
 
 @MermaidVillageBruno_AlexAtSpring
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 むらの ひがしの おんせんで
 まってるよ。#
 
 @MermaidVillageBruno_AlexInCity
-アレックスを さがしてるなら,
+アレックスを さがしてるなら、
 にんげんの ふるい まちを
 しらべに いったと おもうよ。#
 
@@ -793,7 +793,7 @@
   あげ--て ください。#
 
 @TempleEntryCorra_Wait
-アンナ, まって!#
+アンナ、 まって!#
 
 @TempleEntryCorra_Question
 こんにちは! しんでんに
@@ -810,17 +810,17 @@
 ..おそわらなかったの。#
 
 @TempleEntryCorra_No
-あ, そうか.. にんげんは
+あ、 そうか.. にんげんは
 わたしたち みたいに
 へいわを もとめる ように
 ならなかった もんね..#
 
 @TempleEntryCorra_Taught
-えっと, そう
+えっと、 そう
 おそわった だけ。#
 
 @TempleEntryCorra_AlexAsked
-あ, わすれる ところ!
+あ、 わすれる ところ!
 あったら いばしょを
 つたえてって アレックスに
 たのまれたの。#
