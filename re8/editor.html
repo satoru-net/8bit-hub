@@ -58,12 +58,19 @@
   #menu summary::-webkit-details-marker { display: none; }
   #menu .mpanel { position: absolute; left: 0; top: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; z-index: 20; min-width: 13em; box-shadow: 0 6px 18px #0006; }
   #opd { width: min(96vw, 560px); } #opc { display: block; width: 100%; max-width: 512px; aspect-ratio: 256 / 240; image-rendering: pixelated; margin: 8px auto; background: #222; }
-  .acct { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 2px; }
-  .accm { display: inline-block; width: 1em; transition: transform .15s; }
-  .acc.shut .accm { transform: rotate(-90deg); } .acc.shut .items, .acc.shut [id^=edit] { display: none; }
+  .acch { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .accm { width: 9px; height: 9px; margin: 0 4px 0 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(-135deg); transition: transform .2s; opacity: .7; flex: none; }
+  .acc.shut .accm { transform: translateY(-4px) rotate(45deg); }
+  .acc .items { overflow: hidden; } .acc.shut .items, .acc.shut [id^=edit] { display: none; } .acc.shut h2 { margin-bottom: 0; }
   #flow { margin: 4px 0 6px; font-size: 13px; } #flow .fl { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 3px 0; border-bottom: 1px dashed rgba(128,128,128,.3); }
   #flow .fs { cursor: pointer; border: 1px solid currentColor; border-radius: 6px; padding: 1px 6px; background: none; color: inherit; font: inherit; }
   #flow .fw { opacity: .6; font-size: 11px; }
+  #pald { width: min(96vw, 560px); } .palrow { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px dashed rgba(128,128,128,.3); flex-wrap: wrap; }
+  .palrow .pn { min-width: 7em; font-size: 13px; } .palsw { width: 30px; height: 30px; padding: 0; border: 2px solid #0005; border-radius: 5px; box-shadow: none; }
+  .palsw.on { outline: 3px solid #e60; outline-offset: 1px; } .palsw.clear { background: repeating-conic-gradient(#bbb 0 25%, #fff 0 50%) 50% / 10px 10px !important; cursor: default; }
+  .palus { display: flex; gap: 3px; flex-wrap: wrap; align-items: center; } .palus canvas { width: 20px; height: 20px; image-rendering: pixelated; }
+  #palnes { display: grid; grid-template-columns: repeat(14, 24px); gap: 2px; margin-top: 8px; } #palnes button { width: 24px; height: 24px; padding: 0; border: 1px solid #0004; box-shadow: none; border-radius: 3px; }
+  .unselrow { gap: 6px; }
   .unselrow { display: flex; justify-content: flex-end; margin: 0 0 6px; } #unsel:disabled { opacity: .45; }
   .items .item.none b { display: grid; place-items: center; width: 40px; height: 40px; font-size: 18px; color: #a89c86; border: 2px dashed var(--line); border-radius: 4px; box-sizing: border-box; }
   #libd { width: min(96vw, 640px); } #libl { margin: 8px 0; max-height: 60vh; overflow-y: auto; } #libl .blank { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; border: 2px dashed var(--line); border-radius: 4px; }
@@ -107,6 +114,7 @@
     <button id="openb" data-t>ファイルを ひらく</button>
     <button id="saveb" data-t>ファイルに 保存</button>
     <button id="opb" data-t>オープニングの 絵</button>
+    <button id="palb" data-t>🎨 色 (パレット)</button>
     <button id="jsb" data-t>JS を 見る</button>
   </div></details>
   <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
@@ -118,6 +126,9 @@
   <input type="file" id="openf" accept=".json,application/json" hidden>
 </header>
 <dialog id="libd"><b id="libt"></b><div class="muted" data-t>えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます</div><div class="items" id="libl"></div><div class="row"><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>やめる</button></div></dialog>
+<dialog id="pald"><b data-t>🎨 色 (パレット)</b><div class="muted" data-t>ゲーム機の 色の くみ です。四角を タップして 色を かえると、その 色を 使う 絵が ぜんぶ かわります。キャラの 左の 色は とうめい です</div>
+  <div id="pall"></div><div id="palnes" hidden></div>
+  <div class="row"><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>とじる</button></div></dialog>
 <dialog id="opd"><b data-t>オープニングの 絵</b><div class="muted" data-t>ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます</div>
   <canvas id="opc" width="256" height="240"></canvas><div class="muted" id="opnone" data-t>まだ ありません</div>
   <div class="row"><button id="oppick" data-t>画像を えらぶ</button><button id="opdel" data-t>けす</button><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>とじる</button></div>
@@ -125,9 +136,9 @@
 <dialog id="newd"><b data-t>新しく 作る: 見本を えらぶ</b><div class="muted" data-t>今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存</div><div class="smp" id="smpl"></div><div class="row"><span class="sp" style="flex:1"></span><button id="newx" data-t>やめる</button></div></dialog>
 <main>
   <section id="lib">
-    <div class="unselrow"><button id="unsel" data-t>選択解除</button></div>
-    <div class="box acc" data-acc="syms"><h2><button class="acct" aria-expanded="true"><span class="accm">▾</span> <span data-t>キャラ</span></button><span class="sp"></span><button id="editsym" data-t>✎ 絵</button></h2><div class="items" id="syms"></div></div>
-    <div class="box acc" data-acc="tiles"><h2><button class="acct" aria-expanded="true"><span class="accm">▾</span> <span data-t>背景の タイル</span></button><span class="sp"></span><button id="edittile" data-t>✎ 絵</button></h2><div class="items" id="tiles"></div></div>
+    <div class="unselrow"><button id="palb2" data-t>🎨 色</button><button id="unsel" data-t>選択解除</button></div>
+    <div class="box acc" data-acc="syms"><h2 class="acch" role="button" tabindex="0" aria-expanded="true"><span data-t>キャラ</span><span class="sp"></span><button id="editsym" data-t>✎ 絵</button><span class="accm" aria-hidden="true"></span></h2><div class="items" id="syms"></div></div>
+    <div class="box acc" data-acc="tiles"><h2 class="acch" role="button" tabindex="0" aria-expanded="true"><span data-t>背景の タイル</span><span class="sp"></span><button id="edittile" data-t>✎ 絵</button><span class="accm" aria-hidden="true"></span></h2><div class="items" id="tiles"></div></div>
   </section>
   <section>
     <div class="box" id="stagebox">
@@ -252,7 +263,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=bafb8975"></script>
-<script src="nge.js?v=7e5152c3"></script>
+<script src="nge.js?v=206129d2"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -261,7 +272,7 @@ const LANG = (() => { let l = /^ja\b/i.test(navigator.language || '') ? 'ja' : '
 const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見る': 'View JS', 'ファイルに 保存': 'Save file', 'ファイルを ひらく': 'Open file', '新しく': 'New',
   'キャラ': 'Sprites', '背景の タイル': 'Background tiles', '✎ 絵': '✎ Draw', 'シーン (タイムライン)': 'Scenes (timeline)', 'けす': 'Delete',
   '選ぶ・動かす': 'Select / move', 'キャラを 置く': 'Place sprite', 'タイルを ぬる': 'Paint tile', 'タイルを けす': 'Erase tile', '↶ もどす': '↶ Undo', '8 ドットに そろえる': 'Snap to 8 px',
-  'キャラの スクリプト': 'Sprite script', '(ここで おわり)': '(no exit)', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
+  'キャラの スクリプト': 'Sprite script', '🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)': '🖼 Show the opening picture (a button goes to the next scene)', 'この シーンは オープニングの 絵です。ボタンを おすと つぎの シーンへ 行きます。絵は ≡ → オープニングの 絵 で かえます (⚙ シーンの せってい で やめられます)': 'This scene is the opening picture. A button goes to the next scene. Change the picture in ≡ → Opening picture (turn it off in ⚙ scene settings)', '🎨 色 (パレット)': '🎨 Colors (palette)', '🎨 色': '🎨 Colors', 'ゲーム機の 色の くみ です。四角を タップして 色を かえると、その 色を 使う 絵が ぜんぶ かわります。キャラの 左の 色は とうめい です': 'These are the console color sets. Tap a square to change a color; every picture using it changes. The first sprite color is transparent', '(ここで おわり)': '(no exit)', 'シーンの スクリプト': 'Scene script', 'ゲーム全体': 'Global', 'スクリプトの 書き方': 'How to write scripts',
   'OK': 'OK', '色 (もう 一度 おすと 色を かえる)': 'Colors (tap again to change)', 'ぬりつぶし': 'Fill', 'ぜんぶ けす': 'Clear', '大きさ': 'Size', '色の くみ': 'Palette',
   'コマ': 'Frames', '＋ コピー': '+ Copy', 'アニメ (何コマごと、0 で 止める)': 'Animation (every N frames, 0 = stop)', 'この キャラを けす': 'Delete this sprite', 'この タイルを けす': 'Delete this tile',
   'テスト': 'Test', '✕ とじる': '✕ Close', 'キー: 矢印 = 十字、X か スペース = A、Z = B、Enter = START、Shift = SELECT': 'Keys: arrows, X or Space = A, Z = B, Enter = START, Shift = SELECT',
@@ -285,10 +296,7 @@ if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document
 document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.textContent); });
 
 // ファミコンの 64 色
-const NESRGB = ['626262','001fb2','2404c8','5200b2','730076','800024','730b00','522800','244400','005700','005c00','005324','003c76','000000','000000','000000',
-  'ababab','0d57ff','4b30ff','8a13ff','bc08d6','d21269','c72e00','9d5400','607b00','209800','00a300','009942','007db4','000000','000000','000000',
-  'ffffff','53aeff','9085ff','d365ff','ff57ff','ff5dcf','ff7757','fa9e00','bdc700','7ae700','43f611','26ef7e','2cd5f6','4e4e4e','000000','000000',
-  'ffffff','b6e1ff','ced1ff','e9c3ff','ffbcff','ffbdf4','ffc6c3','ffd59a','e9e681','cef481','b6fb9a','a9fac3','a9f0f4','b8b8b8','000000','000000'].map(h => '#' + h);
+const NESRGB = ['525252', '0000b4', '0000a0', '3d00b1', '690074', '5b0000', '5f0000', '401800', '102f00', '084a08', '006700', '004212', '00286d', '000000', '000000', '000000', 'e7d5c4', '0040ff', '220edc', '6b47ff', '9f00d7', 'd70a68', 'bc1900', 'b15400', '5b6a00', '038c00', '00ab00', '00882c', '0072a4', '000000', '000000', '000000', 'f8f8f8', '3cabff', '8179ff', 'c55bff', 'f248ff', 'ff49df', 'ff6d47', 'f7b400', 'ffe000', '75e300', '2bf403', '2eb878', '18e2e5', '787878', '000000', '000000', 'ffffff', 'bef2ff', 'b8b8f8', 'd8b8f8', 'ffb6ff', 'ffc3ff', 'ffd1c7', 'ffda9a', 'f8ed88', 'ddff83', 'b8f8b8', 'acf8f5', 'b0ffff', 'f8d8f8', '000000', '000000'].map(h => '#' + h);
 
 let P, cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' };
 const KEY = 're8-editor';
@@ -367,7 +375,7 @@ function renderLib() {
 // シーンの 列 (タイムライン)
 function renderScenes() {
   const box = $('scenes'); box.textContent = '';
-  P.scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ': ' + s.name; if (i === cur.scene) b.className = 'on';
+  P.scenes.forEach((s, i) => { const b = document.createElement('button'); b.textContent = (i + 1) + ': ' + s.name + (s.op && P.opening ? ' 🖼' : ''); if (i === cur.scene) b.className = 'on';
     b.onclick = () => { if (cur.scene === i) { const n = prompt(LANG === 'en' ? 'Scene name' : 'シーンの なまえ', s.name); if (n && n.trim() && !P.scenes.some(x => x !== s && x.name === n.trim())) { renameScene(s, n.trim()); save(); } } cur.scene = i; cur.obj = -1; cur.tsel = null; renderAll(); }; box.appendChild(b); });
   const a = document.createElement('button'); a.textContent = '＋'; a.title = LANG === 'en' ? 'Add scene' : 'シーンを 足す';
   a.onclick = () => { let n = P.scenes.length + 1; while (P.scenes.some(s => s.name === (LANG === 'en' ? 'scene' : 'シーン') + n)) n++; P.scenes.push({ name: (LANG === 'en' ? 'scene' : 'シーン') + n, map: new Array(960).fill(0), objs: [], script: '' }); cur.scene = P.scenes.length - 1; cur.obj = -1; save(); renderAll(); };
@@ -393,6 +401,11 @@ function renderScenes() {
   mk(T('動く 背景'), [['', T('なし')], ['l', T('← 左へ 流れる')], ['r', T('→ 右へ 流れる')], ['u', T('↑ 上へ 流れる')], ['d', T('↓ 下へ 流れる')]], me.bgmove || '', v => { if (v) me.bgmove = v; else delete me.bgmove; });
   mk(T('流れる 速さ'), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(me.bgspd || 2), v => { me.bgspd = +v; });
   mk(T('止める 行 (上から)'), [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(me.hud | 0), v => { if (+v) me.hud = +v; else delete me.hud; });
+  // オープニングの 絵を この シーンで 出す (タイトルと かぶらない ように)
+  { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!me.op;
+    c.onchange = () => { if (c.checked && !P.opening) { c.checked = false; opShow(); $('opd').showModal(); return; }
+      if (c.checked) { P.scenes.forEach(x => { delete x.op; }); me.op = true; } else delete me.op; save(); renderAll(); };
+    l.append(c, ' ' + T('🖼 オープニングの 絵を 出す (ボタンで つぎの シーンへ)')); nb.appendChild(l); }
   // シーンの 背景色 (たたかいの 画面を 黒く する など)
   { const l = document.createElement('label'), sl = document.createElement('select'); l.append(T('背景の 色') + ' ');
     [['', T('いつもの 色')], [0x0F, T('くろ')], [0x30, T('しろ')], [0x01, T('こん')], [0x11, T('あお')], [0x21, T('みずいろ')], [0x1A, T('みどり')], [0x16, T('あか')], [0x07, T('ちゃいろ')], [0x00, T('はいいろ')]]
@@ -432,6 +445,9 @@ function renderStage() {
   if (stg.width !== PW) { stg.width = PW; stg.style.width = (SCW() * 100) + '%'; stg.style.maxWidth = (768 * SCW()) + 'px'; stg.style.aspectRatio = (256 * SCW()) + ' / 240'; $('stscroll').hidden = SCW() < 2; }
   if (sc.bgc != null && sc.bgc !== '') bc[0] = NESRGB[sc.bgc & 63];
   sg.fillStyle = bc[0]; sg.fillRect(0, 0, PW, 720);
+  // オープニングの 絵の シーン: 絵だけ 見せる
+  if (sc.op && P.opening) { const oc = document.createElement('canvas'); oc.width = 256; oc.height = 240; NGE.drawOpening(P.opening, oc.getContext('2d'), NESRGB);
+    sg.imageSmoothingEnabled = false; sg.drawImage(oc, 0, 0, 768, 720); return; }
   for (let y = 0; y < 30; y++) for (let x = 0; x < C; x++) { const v = sc.map[y * C + x] | 0, t = v & 255, q = v >> 8; if (t && P.tiles[t - 1]) { const o = P.tiles[t - 1];
     if (o.size === 16) drawSub(sg, o.px, 16, (q & 1) * 8, (q >> 1) * 8, bc, x * 8 * SC, y * 8 * SC, SC); else drawPx(sg, o.px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
     if (P.tiles[t - 1].wall) { sg.fillStyle = 'rgba(255,60,60,.8)'; sg.beginPath(); sg.moveTo(x * 24, y * 24); sg.lineTo(x * 24 + 7, y * 24); sg.lineTo(x * 24, y * 24 + 7); sg.fill(); } } }
@@ -543,6 +559,7 @@ function renderProps() {
   const box = $('props'), o = P.scenes[cur.scene].objs[cur.obj]; box.textContent = '';
   const sy = P.syms[cur.sym], ti = P.tiles[cur.tile];
   if (!o && cur.tool === 'put' && sy) { box.innerHTML = '<span class="muted"></span>'; box.firstChild.textContent = LANG === 'en' ? `Tap to place "${sy.name}". Tap it in the list again to stop.` : `タップで「${sy.name}」を 置く。下の 一覧で もう いちど タップすると やめる。`; return; }
+  if (P.scenes[cur.scene].op && P.opening) { box.innerHTML = '<span class="muted"></span>'; box.firstChild.textContent = T('この シーンは オープニングの 絵です。ボタンを おすと つぎの シーンへ 行きます。絵は ≡ → オープニングの 絵 で かえます (⚙ シーンの せってい で やめられます)'); return; }
   if (!o && cur.tool === 'text') { box.innerHTML = '<span class="muted"></span>'; box.firstChild.textContent = T('マスを タップして 文字を 入れる。文字を タップで なおす (空に すると けす)。{score} の ように 書くと 変数の 数が 出て、かわると 自動で かきなおす'); return; }
   if (!o && cur.tool === 'tile' && ti) { box.innerHTML = '<span class="muted"></span>'; box.firstChild.textContent = LANG === 'en' ? `Tap or drag to paint "${ti.name}". Tap it in the list again to stop.` : `タップか ドラッグで「${ti.name}」を ぬる。下の 一覧で もう いちど タップすると やめる。`; return; }
   if (!o) { box.innerHTML = '<span class="muted">' + (cur.tsel ? (LANG === 'en' ? 'Selected. Drag inside to move them together, × to delete them.' : '選んで います。中を ドラッグで まとめて 動かす、× で まとめて けす。') : (LANG === 'en' ? 'Tap a sprite or tile to select it. Drag from an empty spot to select an area.' : 'キャラか タイルを タップで 選ぶ。何も ない 所から ドラッグで 範囲を 選ぶ。')) + '</span> '; copyBtns(box); return; }
@@ -647,7 +664,7 @@ function pxRender() {
   else { $('frames').textContent = ''; $('pxwall').checked = !!o.wall; }
 }
 $('pxwall').onchange = () => { const o = pxObj(); if (!o) return; if ($('pxwall').checked) o.wall = true; else delete o.wall; save(); renderStage(); renderLib(); };
-function nesPick(k) { const g = $('nesp'); g.hidden = false; g.textContent = ''; NESRGB.forEach((c, n) => { if (n % 16 >= 14) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
+function nesPick(k) { const g = $('nesp'); g.hidden = false; g.textContent = ''; NESRGB.forEach((c, n) => { if (n % 16 >= 14 || n === 0x0D) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
   b.onclick = () => { if (PX.kind === 'sym') P.pal.spr[pxObj().pal & 3][k] = n; else P.pal.bg[k] = n; save(); g.hidden = true; pxRender(); }; g.appendChild(b); });
   g.style.gridTemplateColumns = 'repeat(14, 22px)'; }
 function openPx(kind, i) { if (kind === 'sym' ? !P.syms[i] : !P.tiles[i]) return; PX = { kind, i, f: 0, color: 1, hist: [] }; setPxTool('pen'); $('pxtitle').textContent = kind === 'sym' ? T('キャラ') : T('背景の タイル'); $('nesp').hidden = true; pxRender(); $('pxd').showModal(); }
@@ -832,10 +849,31 @@ $('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.t
 $('newx').onclick = () => $('newd').close();
 // 選択解除: キャラも タイルも 選ばない (選ぶ モードに もどる)
 $('unsel').onclick = () => { setTool('sel'); renderLib(); };
+// 色 (パレット) の 管理: 背景 1 くみ・キャラ 4 くみ。どの 絵が 使って いるかも 見せる
+let palSel = null;
+function palShow() { const L = $('pall'); L.textContent = ''; const en = LANG === 'en';
+  const row = (name, cols, kind, k, users) => { const r = document.createElement('div'); r.className = 'palrow'; const n = document.createElement('span'); n.className = 'pn'; n.textContent = name; r.appendChild(n);
+    cols.forEach((c, j) => { const b = document.createElement('button'); b.className = 'palsw'; b.style.background = NESRGB[c]; b.title = '$' + c.toString(16).padStart(2, '0');
+      if (kind === 'spr' && j === 0) { b.classList.add('clear'); b.title = en ? 'transparent' : 'とうめい'; b.disabled = true; }
+      else { if (palSel && palSel[0] === kind && palSel[1] === k && palSel[2] === j) b.classList.add('on'); b.onclick = () => { palSel = [kind, k, j]; palShow(); palNes(); }; }
+      r.appendChild(b); });
+    const u = document.createElement('span'); u.className = 'palus'; users.forEach(x => u.appendChild(x)); r.appendChild(u); L.appendChild(r); };
+  row(en ? 'Background' : '背景', P.pal.bg, 'bg', 0, P.tiles.slice(0, 12).map(t => thumb(t.px, t.size || 8, bgCols())));
+  P.pal.spr.forEach((cols, k) => row((en ? 'Sprites ' : 'キャラ ') + k, cols, 'spr', k, P.syms.filter(s => (s.pal & 3) === k).slice(0, 10).map(s => { const c = thumb(s.frames[0], s.size, sprCols(s)); c.title = s.name; return c; }))); }
+function palNes() { const g = $('palnes'); g.hidden = false; g.textContent = '';
+  NESRGB.forEach((c, n) => { if (n % 16 >= 14 || n === 0x0D) return; const b = document.createElement('button'); b.style.background = c; b.title = '$' + n.toString(16).padStart(2, '0');
+    b.onclick = () => { if (!palSel) return; const [kind, k, j] = palSel;
+      if (kind === 'bg') { P.pal.bg[j] = n; if (j === 0) P.pal.spr.forEach(sp => { sp[0] = n; }); } else P.pal.spr[k][j] = n;
+      save(); renderAll(); palShow(); g.hidden = true; palSel = null; palShow(); }; g.appendChild(b); }); }
+const palOpen = () => { $('menu').open = false; palSel = null; $('palnes').hidden = true; palShow(); $('pald').showModal(); };
+$('palb').onclick = palOpen; $('palb2').onclick = palOpen;
 // キャラ・タイルの 一覧を 開け閉め (おぼえて おく)
-document.querySelectorAll('.acc').forEach(bx => { const k = 'nge.acc.' + bx.dataset.acc, t = bx.querySelector('.acct');
+document.querySelectorAll('.acc').forEach(bx => { const k = 'nge.acc.' + bx.dataset.acc, t = bx.querySelector('.acch');
   const set = shut => { bx.classList.toggle('shut', shut); t.setAttribute('aria-expanded', String(!shut)); try { localStorage.setItem(k, shut ? '1' : ''); } catch (e) {} };
-  set(localStorage.getItem(k) === '1'); t.onclick = () => set(!bx.classList.contains('shut')); });
+  set(localStorage.getItem(k) === '1');
+  // 見出しの どこを タップしても 開け閉め (✎ 絵 の ボタンは べつ)
+  t.onclick = e => { if (e.target.closest('button')) return; set(!bx.classList.contains('shut')); };
+  t.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); set(!bx.classList.contains('shut')); } }; });
 // オープニングの 絵: 画像を 256×240 に (まん中で 切りぬく) して ゲーム機の 絵に かえる
 function opShow() { const op = P.opening, c = $('opc'); $('opnone').hidden = !!op; c.hidden = !op; $('opdel').disabled = !op; if (op) NGE.drawOpening(op, c.getContext('2d'), NESRGB); }
 $('opb').onclick = () => { $('menu').open = false; opShow(); $('opd').showModal(); };
