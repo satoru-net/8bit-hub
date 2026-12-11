@@ -64,7 +64,12 @@
   #cback { position: absolute; inset: 0; overflow: hidden; color: transparent; pointer-events: none; }
   #code { position: relative; display: block; width: 100%; min-height: 360px; resize: vertical; background: transparent; border-radius: 0; outline: none; }
   #cback .tb, #cback .nl { position: relative; } #cback .tb::before { content: '→'; position: absolute; left: 0; color: #cfc3ab; }
-  #cback .nl::before { content: '↵'; position: absolute; left: 1px; color: #ddd3bf; } #cback .zs { box-shadow: inset 0 0 0 1px #e0a0a0; border-radius: 2px; }
+  #cback .nl::before { content: '↵'; position: absolute; left: 1px; color: #ddd3bf; } #cback .zs { position: relative; } #cback .zs::before { content: ''; position: absolute; left: 2px; right: 2px; top: 3px; bottom: 3px; border: 1px dashed #8a857c; border-radius: 1px; }
+  /* 秀丸の ような しるし: 半角空白は 小さな 点、全角空白は 点線の 四角 (2026-12-11) */
+  #cback .sp { position: relative; } #cback .sp::before { content: '·'; position: absolute; left: 0; right: 0; text-align: center; color: #5d5952; }
+  /* えらんだ 文字の 色は うすめ。なおした 行の 番号は こく (2026-12-11) */
+  #code::selection { background: rgba(120, 150, 210, .28); color: inherit; }
+  #cgut .ed { color: #ecebe7; font-weight: bold; box-shadow: inset -3px 0 0 #d9825b; margin-right: -6px; padding-right: 6px; }
   #codeerr { color: #e9a07f; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
   #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; }
   #nbrow select { font: inherit; max-width: 7.5em; }
@@ -678,8 +683,12 @@ addEventListener('keydown', e => { const t = document.activeElement; if (t && (t
 const code = $('code');
 // 行の 番号と しるし (タブ →、全角スペース □、改行 ↵) を かきなおす
 const cesc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-function codeSync() { const v = code.value, n = v.split('\n').length; let g = ''; for (let i = 1; i <= n; i++) g += i + '\n'; $('cgut').textContent = g + ' ';
-  $('cback').innerHTML = cesc(v).replace(/\t/g, '<span class="tb">\t</span>').replace(/\u3000/g, '<span class="zs">\u3000</span>').replace(/\n/g, '<span class="nl"></span>\n') + '<span class="nl"></span>\n ';
+// なおした 行: ひらいた ときの 文と くらべ、前と 後ろから 同じ 行を のぞいた あいだを「なおした」と する
+const codeBase = {}; let codeKey = '';
+const editedRange = (v) => { const b = codeBase[codeKey]; if (b == null || b === v) return null; const A = b.split('\n'), B = v.split('\n'); let i = 0; while (i < A.length && i < B.length && A[i] === B[i]) i++;
+  let j = 0; while (j < A.length - i && j < B.length - i && A[A.length - 1 - j] === B[B.length - 1 - j]) j++; return [i + 1, Math.max(i + 1, B.length - j)]; };
+function codeSync() { const v = code.value, n = v.split('\n').length, ed = editedRange(v); let g = ''; for (let i = 1; i <= n; i++) g += ed && i >= ed[0] && i <= ed[1] ? '<span class="ed">' + i + '</span>\n' : i + '\n'; $('cgut').innerHTML = g + ' ';
+  $('cback').innerHTML = cesc(v).replace(/ /g, '\x01').replace(/\t/g, '<span class="tb">\t</span>').replace(/\x01/g, '<span class="sp"> </span>').replace(/\u3000/g, '<span class="zs">\u3000</span>').replace(/\n/g, '<span class="nl"></span>\n') + '<span class="nl"></span>\n ';
   codeScroll(); }
 function codeScroll() { $('cgut').scrollTop = code.scrollTop; $('cback').scrollTop = code.scrollTop; $('cback').scrollLeft = code.scrollLeft; }
 code.addEventListener('input', codeSync); code.addEventListener('scroll', codeScroll);
@@ -690,6 +699,7 @@ function renderCode() {
   if (cur.tab === 'sym') { const s = P.syms[cur.sym]; who = s ? (LANG === 'en' ? 'Sprite: ' : 'キャラ: ') + s.name : ''; v = s ? s.script : ''; }
   else if (cur.tab === 'scene') { const s = P.scenes[cur.scene]; who = (LANG === 'en' ? 'Scene: ' : 'シーン: ') + s.name; v = s.script; }
   else { who = LANG === 'en' ? 'Whole game: variables, functions and events' : 'ゲーム全体: 変数・関数・イベント'; v = P.global; }
+  codeKey = cur.tab + ':' + (cur.tab === 'sym' ? cur.sym : cur.tab === 'scene' ? cur.scene : 0); if (!(codeKey in codeBase)) codeBase[codeKey] = v || '';
   $('codewho').textContent = who; if (code.value !== v) code.value = v || ''; codeSync();
   $('flow').hidden = cur.tab !== 'global'; if (cur.tab === 'global') renderFlow();
   const sy = cur.tab === 'sym' && P.syms[cur.sym]; $('moverow').hidden = !sy;
