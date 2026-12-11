@@ -1173,6 +1173,24 @@ let sel = 0;
     { id: 'rpg', name: 'RPG (たたかい・なかま)', en: 'RPG (battles, party)', make: sampleRPG },
     { id: 'puzzle', name: 'パズル (ハコ おし)', en: 'Puzzle (box pushing)', make: samplePuzzle },
     { id: 'adv', name: 'アドベンチャー (話して すすむ)', en: 'Adventure (talk to progress)', make: sampleAdventure }];
-  const NGE = { gen, where, handlers, sample, songMML, samples };
+  // 部品の ライブラリ: 見本の キャラと タイル (色つき) + いくつか。エディタの「＋」で えらぶ
+  function library() {
+    const syms = [], tiles = [], seen = new Set();
+    const heart = g(["00000000","01100110","12211111","12111111","11111111","01111110","00111100","00011000"]);
+    const key = g(["00111000","01000100","01000100","00111000","00010000","00011100","00010000","00011100"]);
+    const gem = g(["00000000","00111100","01322110","13222211","01222210","00122100","00011000","00000000"]);
+    const water = g(["11111111","12111211","11111111","11111111","11121112","11111111","11111111","11111111"]);
+    const ladder = g(["10000001","11111111","10000001","10000001","10000001","11111111","10000001","10000001"]);
+    samples.forEach(sm => { const P = sm.make();
+      P.syms.forEach(o => { const k = o.frames[0]; if (seen.has(k)) return; seen.add(k);
+        syms.push({ name: o.name, size: o.size, frames: o.frames.slice(), anim: o.anim | 0, move: o.move | 0, speed: o.speed, jump: o.jump, cols: P.pal.spr[o.pal & 3].slice() }); });
+      P.tiles.forEach(t => { if (seen.has(t.px)) return; seen.add(t.px); tiles.push({ name: t.name, px: t.px, size: t.size || 8, wall: !!t.wall, cols: P.pal.bg.slice() }); }); });
+    syms.push({ name: 'ハート', size: 8, frames: [heart], anim: 0, cols: [0x21, 0x16, 0x30, 0x0F] }, { name: 'カギ', size: 8, frames: [key], anim: 0, cols: [0x21, 0x28, 0x18, 0x30] },
+      { name: 'ほうせき', size: 8, frames: [gem], anim: 0, cols: [0x21, 0x0F, 0x2C, 0x30] });
+    tiles.push({ name: 'みず', px: water, size: 8, wall: true, cols: [0x0F, 0x11, 0x21, 0x30] }, { name: 'はしご', px: ladder, size: 8, wall: false, cols: [0x21, 0x17, 0x27, 0x30] });
+    for (const list of [syms, tiles]) { const n = {}; list.forEach(o => { n[o.name] = (n[o.name] || 0) + 1; if (n[o.name] > 1) o.name += n[o.name]; }); }
+    return { syms, tiles };
+  }
+  const NGE = { gen, where, handlers, sample, songMML, samples, library };
   if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
 })(typeof self !== 'undefined' ? self : this);

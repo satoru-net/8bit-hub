@@ -46,7 +46,8 @@
   .seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -2px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .seg button:last-child { border-radius: 0 6px 6px 0; }
   #menu { position: relative; } #menu summary { list-style: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 4px 10px; border: 2px solid #5a554b; border-radius: 6px; }
   #menu summary::-webkit-details-marker { display: none; }
-  #menu .mpanel { position: absolute; right: 0; top: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; z-index: 20; min-width: 13em; box-shadow: 0 6px 18px #0006; }
+  #menu .mpanel { position: absolute; left: 0; top: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; z-index: 20; min-width: 13em; box-shadow: 0 6px 18px #0006; }
+  #libd { width: min(96vw, 640px); } #libl { margin: 8px 0; max-height: 60vh; overflow-y: auto; } #libl .blank { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; border: 2px dashed var(--line); border-radius: 4px; }
   #newd .smp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; } #newd .smp button { text-align: left; padding: 8px 10px; } #newd .smp small { display: block; color: #776c5c; font-size: 11px; }
   #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
   #help code { background: #fffdf6; padding: 0 3px; border-radius: 3px; }
@@ -82,20 +83,21 @@
 </head>
 <body>
 <header>
-  <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
-  <input id="pname" aria-label="ゲームの なまえ">
-  <button class="go" id="testb" data-t>▶ テスト</button>
-  <button id="musb" data-t>♪ 作曲</button>
-  <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
-  <span class="sp"></span>
   <details id="menu"><summary aria-label="menu">≡</summary><div class="mpanel">
     <button id="newb" data-t>＋ 新しく (見本から)</button>
     <button id="openb" data-t>ファイルを ひらく</button>
     <button id="saveb" data-t>ファイルに 保存</button>
     <button id="jsb" data-t>JS を 見る</button>
   </div></details>
+  <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
+  <input id="pname" aria-label="ゲームの なまえ">
+  <button class="go" id="testb" data-t>▶ テスト</button>
+  <button id="musb" data-t>♪ 作曲</button>
+  <button id="undob" title="Ctrl+Z" data-t>↶ もどす</button>
+  <span class="sp"></span>
   <input type="file" id="openf" accept=".json,application/json" hidden>
 </header>
+<dialog id="libd"><b id="libt"></b><div class="muted" data-t>えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます</div><div class="items" id="libl"></div><div class="row"><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>やめる</button></div></dialog>
 <dialog id="newd"><b data-t>新しく 作る: 見本を えらぶ</b><div class="muted" data-t>今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存</div><div class="smp" id="smpl"></div><div class="row"><span class="sp" style="flex:1"></span><button id="newx" data-t>やめる</button></div></dialog>
 <main>
   <section id="lib">
@@ -223,7 +225,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=2b49cd61"></script>
-<script src="nge.js?v=a86ea77e"></script>
+<script src="nge.js?v=c5e729dd"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -239,7 +241,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
+  'となりの シーン:': 'Next scenes:', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
   '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
@@ -293,19 +295,45 @@ const bgCols = () => P.pal.bg.map(c => NESRGB[c]);
 const thumb = (px, w, cols) => { const c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'); g.fillStyle = cols[0]; g.fillRect(0, 0, w, w); drawPx(g, px, w, cols, 0, 0, 1); return c; };
 const blank = w => '0'.repeat(w * w);
 
+// 用意された 部品 (NGE.library) から えらんで 足す。色は 今の パレットに 合わせる
+const libNew = {};
+const rgbD = (a, b) => { const p = NESRGB[a], q = NESRGB[b], h = x => [1, 3, 5].map(i => parseInt(x.substr(i, 2), 16)); const [r1, g1, b1] = h(p), [r2, g2, b2] = h(q); return (r1 - r2) ** 2 + (g1 - g2) ** 2 + (b1 - b2) ** 2; };
+// 色 1〜3 を pal (4 色) の いちばん 近い 色へ。[ずれ, 置きかえ表]
+const fitPal = (cols, pal) => { let cost = 0; const map = [0]; for (let c = 1; c < 4; c++) { let best = 1, bd = 1e9; for (let k = 1; k < 4; k++) { const d = rgbD(cols[c], pal[k]); if (d < bd) { bd = d; best = k; } } map.push(best); cost += bd; } return [cost, map]; };
+const remap = (px, map) => px.replace(/[0-3]/g, c => map[+c]);
+// キャラ: 同じ 色の パレットか、使って いない パレットが あれば そこへ。なければ いちばん 近い パレットで 色を 合わせる
+function libSym(o) { const used = new Set(P.syms.map(s => s.pal & 3)); let slot = -1, map = [0, 1, 2, 3];
+  for (let k = 0; k < 4 && slot < 0; k++) if ([1, 2, 3].every(c => P.pal.spr[k][c] === o.cols[c])) slot = k;
+  if (slot < 0) for (let k = 0; k < 4 && slot < 0; k++) if (!used.has(k)) { slot = k; for (let c = 1; c < 4; c++) P.pal.spr[k][c] = o.cols[c]; }
+  if (slot < 0) { let bc = 1e18; for (let k = 0; k < 4; k++) { const [c, m] = fitPal(o.cols, P.pal.spr[k]); if (c < bc) { bc = c; slot = k; map = m; } } }
+  return { slot, map }; }
+function openLib(kind) { const L = NGE.library(), box = $('libl'); box.textContent = '';
+  $('libt').textContent = kind === 'sym' ? T('キャラを 足す') : T('タイルを 足す');
+  const add = (label, cv, f) => { const b = document.createElement('button'); b.className = 'item'; if (cv) b.appendChild(cv); else { const e = document.createElement('b'); e.textContent = '✎'; e.className = 'blank'; b.appendChild(e); } b.append(label); b.onclick = () => { $('libd').close(); f(); }; box.appendChild(b); };
+  add(T('空っぽ (自分で かく)'), null, libNew[kind]);
+  const uniq = nm => { let n = nm, k = 2; const list = kind === 'sym' ? P.syms : P.tiles; while (list.some(x => x.name === n)) n = nm + k++; return n; };
+  if (kind === 'sym') L.syms.forEach(o => { const keep = JSON.stringify(P.pal), { slot, map } = libSym(o), cols = P.pal.spr[slot].slice(); P.pal = JSON.parse(keep);
+      add(o.name, thumb(remap(o.frames[0], map), o.size, cols.map(c => NESRGB[c])), () => { const r = libSym(o);
+        P.syms.push({ name: uniq(o.name), size: o.size, pal: r.slot, anim: o.anim, frames: o.frames.map(f => remap(f, r.map)), move: o.move || 0, speed: o.speed, jump: o.jump, script: '' });
+        cur.sym = P.syms.length - 1; setTool('put'); cur.tab = 'sym'; save(); renderAll(); }); });
+  else L.tiles.forEach(o => { const [, map] = fitPal(o.cols, P.pal.bg), px = remap(o.px, map);
+      add(o.name + (o.wall ? ' ■' : ''), thumb(px, o.size, bgCols()), () => { P.tiles.push({ name: uniq(o.name), px, size: o.size, wall: o.wall }); cur.tile = P.tiles.length - 1; setTool('tile'); save(); renderLib(); }); });
+  $('libd').showModal(); }
 // ライブラリ (キャラ・タイル)
 function renderLib() {
   const box = $('syms'); box.textContent = '';
   P.syms.forEach((s, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.sym ? ' cur' : ''); b.appendChild(thumb(s.frames[0], s.size, sprCols(s))); b.append(s.name);
     b.onclick = () => { if (cur.sym === i && cur.tool === 'put') return openPx('sym', i); cur.sym = i; setTool('put'); cur.tab = 'sym'; renderAll(); }; b.ondblclick = () => openPx('sym', i); box.appendChild(b); });
   const a = document.createElement('button'); a.className = 'item add'; a.innerHTML = '<b>＋</b>'; a.append(LANG === 'en' ? 'New' : '新しい キャラ');
-  a.onclick = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'on(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); };
+  a.onclick = () => openLib('sym');
+  const newSym = () => { let n = P.syms.length + 1, nm; do nm = (LANG === 'en' ? 'sprite' : 'キャラ') + n++; while (P.syms.some(s => s.name === nm)); P.syms.push({ name: nm, size: 16, pal: 0, anim: 0, frames: [blank(16)], script: 'on(enterFrame) {\n  \n}\n' }); cur.sym = P.syms.length - 1; save(); renderAll(); openPx('sym', cur.sym); }; libNew.sym = newSym;
   box.appendChild(a);
   const tb = $('tiles'); tb.textContent = '';
   P.tiles.forEach((t, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.tile ? ' cur' : ''); b.appendChild(thumb(t.px, t.size || 8, bgCols())); b.append(t.name);
     b.onclick = () => { if (cur.tile === i && cur.tool === 'tile') return openPx('tile', i); cur.tile = i; setTool('tile'); renderLib(); }; b.ondblclick = () => openPx('tile', i); tb.appendChild(b); });
   const ta = document.createElement('button'); ta.className = 'item add'; ta.innerHTML = '<b>＋</b>'; ta.append(LANG === 'en' ? 'New' : '新しい タイル');
-  ta.onclick = () => { P.tiles.push({ name: (LANG === 'en' ? 'tile' : 'タイル') + (P.tiles.length + 1), px: blank(8) }); cur.tile = P.tiles.length - 1; save(); renderLib(); openPx('tile', cur.tile); };
+  ta.onclick = () => openLib('tile');
+  libNew.tile = () => { P.tiles.push({ name: (LANG === 'en' ? 'tile' : 'タイル') + (P.tiles.length + 1), px: blank(8) }); cur.tile = P.tiles.length - 1; save(); renderLib(); openPx('tile', cur.tile); };
   tb.appendChild(ta);
 }
 // シーンの 列 (タイムライン)
