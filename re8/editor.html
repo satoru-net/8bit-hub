@@ -429,9 +429,15 @@ function renderStage() {
     if (o.size === 16) drawSub(sg, o.px, 16, (q & 1) * 8, (q >> 1) * 8, bc, x * 8 * SC, y * 8 * SC, SC); else drawPx(sg, o.px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
     if (P.tiles[t - 1].wall) { sg.fillStyle = 'rgba(255,60,60,.8)'; sg.beginPath(); sg.moveTo(x * 24, y * 24); sg.lineTo(x * 24 + 7, y * 24); sg.lineTo(x * 24, y * 24 + 7); sg.fill(); } } }
   // 置いた 文字 (背景の 色 3 で)
-  (sc.texts || []).forEach(t => { const vm = new Set(); String(t.t).replace(/\{[A-Za-z_$][\w$]*\}/g, (m, o) => { const a = [...t.t.slice(0, o)].length; for (let q = 0; q < m.length; q++) vm.add(a + q); return m; });
-    [...t.t].forEach((ch, k) => { const gl = FONT8[ch]; if (!gl) return; sg.fillStyle = vm.has(k) ? '#ffd23f' : bc[3];
-    for (let r = 0; r < 8; r++) for (let b = 0; b < 8; b++) if (gl[r] & (128 >> b)) sg.fillRect((t.x + k) * 24 + b * SC, t.y * 24 + r * SC, SC, SC); }); });
+  (sc.texts || []).forEach(t => { const vm = new Set(), tags = []; String(t.t).replace(/\{([A-Za-z_$][\w$]*)\}/g, (m, nm, o) => { const a = [...t.t.slice(0, o)].length; for (let q = 0; q < m.length; q++) vm.add(a + q); tags.push([a, m.length, nm]); return m; });
+    [...t.t].forEach((ch, k) => { if (vm.has(k)) return; const gl = FONT8[ch]; if (!gl) return; sg.fillStyle = bc[3];
+    for (let r = 0; r < 8; r++) for (let b = 0; b < 8; b++) if (gl[r] & (128 >> b)) sg.fillRect((t.x + k) * 24 + b * SC, t.y * 24 + r * SC, SC, SC); });
+    // 変数の ところは ふつうの 字の 札 (ゲームでは 数が 出る)
+    tags.forEach(([a, n, nm]) => { const x = (t.x + a) * 24 + 1, y = t.y * 24 + 1, w = n * 24 - 2, h = 22;
+      sg.fillStyle = '#ffd23f'; sg.beginPath(); sg.roundRect ? sg.roundRect(x, y, w, h, 6) : sg.rect(x, y, w, h); sg.fill();
+      sg.fillStyle = '#222'; sg.font = 'bold 16px system-ui, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+      let f = nm; while (f.length > 1 && sg.measureText(f).width > w - 6) f = f.slice(0, -1); if (f !== nm) f = f.slice(0, -1) + '…';
+      sg.fillText(f, x + w / 2, y + h / 2 + 1); sg.textAlign = 'start'; sg.textBaseline = 'alphabetic'; }); });
   // マス目 と 上下の 見えない 所
   sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= C; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(PW, y * 24 + .5); } sg.stroke();
   sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, PW, 24); sg.fillRect(0, 696, PW, 24);
