@@ -110,7 +110,7 @@
     const arr = (n, a) => add('const ' + n + ' = bytes([' + (a.length ? a : [0]).map(v => Math.max(0, Math.min(255, v | 0))).join(', ') + ']);');
     arr('SB', base); arr('SQ', per); arr('SW', syms.map(sz)); arr('SP', syms.map(s => s.pal & 3));
     arr('HE', syms.map(s => /\b(?:onClipEvent|on)\s*\(\s*enterFrame\s*\)/.test(s.script || '') ? 1 : 0)); arr('SXL', syms.map(s => 256 - sz(s)));
-    arr('SA', syms.map(s => s.anim | 0)); arr('NF', syms.map(s => s.frames.length));
+    arr('SA', syms.map(s => s.anim | 0)); arr('SL', syms.map(s => s.loop | 0)); arr('NF', syms.map(s => s.frames.length));
     // 動き方・かべ・となりの シーンを 使う ときだけ、その ための 配列を 作る (メモリが 1024 バイトしか ない)
     const mv = s => { const m = s.move | 0; return m > 0 && m < MOVES ? m : 0; };
     const useWall = /\bisWall\s*\(/.test([p.global || ''].concat(syms.map(s => s.script || ''), scenes.map(s => s.script || '')).join('\n'));
@@ -145,7 +145,7 @@
     if (PA) add('let Q_mvx = 0, Q_mvy = 0;');
     if (PH) add('let Q_pi = -1, Q_ox = 0;');
     if (PH) add('let Q_tn = -1, Q_ts = 0, Q_tx = 0, Q_ty = 0, Q_tf = 0, Q_tv = 0, Q_m = 0, Q_wd = 0, Q_sp = 0, Q_e = 0, Q_dx = 0, Q_dy = 0, Q_r = 0, Q_a = 0, Q_b = 0, Q_hx = 0, Q_hy = 0, Q_te = 0;');
-    add('let Q_d1 = 0, Q_d2 = 0;');
+    add('let Q_d1 = 0, Q_d2 = 0, Q_d3 = 0;');
     add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0, Q_a2 = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
     if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
@@ -323,7 +323,10 @@ function Q_draw() {
     if (Q_x < 0) continue; if (SXL[Q_s] < Q_x) continue;
     Q_t = IF[j]; Q_y = IY[j]; Q_c = SP[Q_s];
     // うごく 絵: SA コマごとに 次の 絵へ
-    if (IPL[j]) { Q_d1 = SA[Q_s]; if (Q_d1) { Q_d2 = IT[j] + 1; if (Q_d2 >= Q_d1) { Q_d2 = 0; Q_t++; if (NF[Q_s] <= Q_t) Q_t = 0; IF[j] = Q_t; } IT[j] = Q_d2; } }
+    // SL: 0 くり返す、1 さいごの 絵で 止まる、2 さいごまで 動いたら きえる (エフェクト)
+    if (IPL[j]) { Q_d1 = SA[Q_s]; if (Q_d1) { Q_d2 = IT[j] + 1; if (Q_d2 >= Q_d1) { Q_d2 = 0; Q_t++;
+      if (NF[Q_s] <= Q_t) { Q_d3 = SL[Q_s]; if (Q_d3 === 2) { IS[j] = 0; continue; } if (Q_d3 === 1) { Q_t--; IPL[j] = 0; } else Q_t = 0; }
+      IF[j] = Q_t; } IT[j] = Q_d2; } }
     if (NF[Q_s] <= Q_t) { Q_t = 0; IF[j] = 0; }
     if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
 @BIGDRAW@    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
@@ -410,10 +413,22 @@ while (true) {
   const ghost = g(["0000011111100000","0001111111111000","0011111111111100","0111111111111110","0113311111331110","0113311111331110","1111111111111111","1111111111111111",
     "1111122222211111","1111111111111111","1111111111111111","1111111111111111","1111111111111111","1101110110111011","1000100100010001","0000000000000000"]);
   // ドア: 1 コマめ しまって いる、2 コマめ あいて いる
-  const door0 = g(["0002222222222000","0022222222222200","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0221222222221220",
-    "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"]);
+  const door0Rows = ["0002222222222000","0022222222222200","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0221222222221220",
+    "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"];
+  const door0 = g(door0Rows);
+  const doorStep = k => g(door0Rows.map((row, y) => y < 2 || y > 14 ? row : row.slice(0, 3) + [...row.slice(3, 13)].map((c, x) => x >= 10 - k * 3 ? '3' : c).join('') + row.slice(13)));
+  const doorA = doorStep(1), doorB = doorStep(2);
   const door1 = g(["0002222222222000","0022222222222200","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220",
     "0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0222222222222220"]);
+  // エフェクト (動き方「1 回で きえる」): 点で かく。f(x, y) が 色を かえす
+  const fx = f => { const r = []; for (let y = 0; y < 16; y++) { let t = ''; for (let x = 0; x < 16; x++) t += f(x - 7.5, y - 7.5); r.push(t); } return g(r); };
+  // パン (はじける): 線が 外へ 広がる
+  const pop = [2, 4, 6].map(R => fx((x, y) => { const d = Math.hypot(x, y), a = Math.atan2(y, x) * 8 / Math.PI; return Math.abs(d - R) < 1.1 && Math.abs(a - Math.round(a)) < 0.3 ? (R < 5 ? '3' : '1') : '0'; }));
+  // ドカン (ばくはつ): まるい 火が ふくらんで 散る
+  const boom = [3, 5.5, 7].map((R, k) => fx((x, y) => { const d = Math.hypot(x, y); if (d > R) return '0';
+    if (k === 2) { const a = Math.atan2(y, x) * 4 / Math.PI + 0.5; return d > 4.5 && Math.abs(a - Math.round(a)) < 0.22 ? '1' : d < 2 ? '2' : '0'; } return d < R - 2.5 ? '3' : d < R - 1 ? '2' : '1'; }));
+  // キラキラ: 十字の 光が 大きく なって 消える
+  const twinkle = [2, 4, 6, 3].map(R => fx((x, y) => { const ax = Math.abs(x), ay = Math.abs(y); return (ax < 1 && ay < R) || (ay < 1 && ax < R) ? (ax + ay < 2 ? '3' : '2') : (ax < R / 2 && ay < R / 2 && Math.abs(ax - ay) < 0.6 ? '1' : '0'); }));
   const star = g(["0000000110000000","0000001221000000","0000001221000000","0000012332100000","1111112332111111","1222222332222221","0122223333222210","0012223333222100",
     "0001223333221000","0001222332221000","0012222112222100","0012221001222100","0122210000122210","0122100000012210","0111000000001110","0000000000000000"]);
   const shot = g(["00111100","01233210","12333321","13333331","13333331","12333321","01233210","00111100"]);
@@ -441,6 +456,7 @@ while (true) {
 `// 動き方は 上の「動き方」で えらぶ。ここには ぶつかった ときの ことを 書く
 on(enterFrame) {
   if (this.hitTest("コイン")) {
+    spawn("キラキラ", other.x - 4, other.y - 4);
     other.remove();
     score += 1;
     print(8, 1, score);
@@ -465,10 +481,10 @@ on(enterFrame) {
   }
 }` },
         { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
-        { name: 'ドア', size: 16, pal: 1, anim: 0, frames: [door0, door1], script:
+        { name: 'ドア', size: 16, pal: 1, anim: 0, frames: [door0, doorA, doorB, door1], script:
 `// さわると 次の シーンへ (いつでも あいて いる ドア)
 on(load) {
-  this.gotoAndStop(2);
+  this.gotoAndStop(4);
 }
 on(enterFrame) {
   if (this.hitTest("ネコ")) {
@@ -476,8 +492,9 @@ on(enterFrame) {
     nextScene();
   }
 }` },
-        { name: 'カギドア', size: 16, pal: 1, anim: 0, frames: [door0, door1], script:
-`// コインを ぜんぶ とると ひらく ドア
+        { name: 'カギドア', size: 16, pal: 1, anim: 6, loop: 1, frames: [door0, doorA, doorB, door1], script:
+`// コインを ぜんぶ とると ひらく ドア。
+// アニメは「1 回で 止まる」: gotoAndPlay(1) で ひらく 動きを 1 回 見せて、あいた 絵で 止まる
 on(load) {
   this.gotoAndStop(1);
   this.open = 0;
@@ -485,7 +502,7 @@ on(load) {
 on(enterFrame) {
   if (this.open == 0 && count("コイン") == 0) {
     this.open = 1;
-    this.gotoAndStop(2);
+    this.gotoAndPlay(1);
     print(9, 2, "ドアが ひらいた!");
     beep(150);
   }
@@ -512,13 +529,17 @@ on(enterFrame) {
   this.x += this.vx;
   if (this.x < 8 || this.x > 240) this.remove();
   if (this.hitTest("オバケ")) {
+    spawn("ドカン", other.x, other.y);
     other.remove();
     this.remove();
     score += 5;
     print(8, 1, score);
     beep(400);
   }
-}` }],
+}` },
+        // エフェクト: 絵の アニメを 1 回 見せて きえる (アニメの「くり返し」で えらぶ)
+        { name: 'キラキラ', size: 16, pal: 1, anim: 4, loop: 2, frames: twinkle, script: '' },
+        { name: 'ドカン', size: 16, pal: 0, anim: 5, loop: 2, frames: boom, script: '' }],
       scenes: [
         { name: 'タイトル', bgm: '-', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
 `on(load) {
@@ -618,6 +639,7 @@ function waitA() {
 `// 動き方は「アクション」(左右と A で ジャンプ)
 on(enterFrame) {
   if (this.hitTest("コイン")) {
+    spawn("キラキラ", other.x - 4, other.y - 4);
     other.remove();
     score += 1;
     beep(80);
@@ -625,6 +647,7 @@ on(enterFrame) {
   // カニに 上から のると たおせる (this.vy が + なら 落ちて いる)
   if (this.hitTest("カニ")) {
     if (this.vy > 0) {
+      spawn("パン", other.x, other.y);
       other.remove();
       this.vy = -60;
       score += 5;
@@ -643,7 +666,9 @@ on(enterFrame) {
 }` },
         { name: 'コイン', size: 8, pal: 1, anim: 10, frames: [coin0, coin1], script: '' },
         { name: 'カニ', size: 16, pal: 2, anim: 12, frames: [crab, crab1], move: 4, speed: 1, script: '' },
-        { name: 'ゴール', size: 16, pal: 3, anim: 0, frames: [flag], script: '' }],
+        { name: 'ゴール', size: 16, pal: 3, anim: 0, frames: [flag], script: '' },
+        { name: 'キラキラ', size: 16, pal: 1, anim: 4, loop: 2, frames: twinkle, script: '' },
+        { name: 'パン', size: 16, pal: 2, anim: 4, loop: 2, frames: pop, script: '' }],
       scenes: [
         titleScene('タイトル', 'ネコの ぼうけん', 'じゅうじキーと A で ジャンプ', 'ステージ'),
         { name: 'ステージ', bgm: 'テーマ', w: 3, map: M.m, objs: [{ s: 0, x: 24, y: 200 }].concat(coins, [{ s: 2, x: 200, y: 200 }, { s: 2, x: 400, y: 200 }, { s: 2, x: 540, y: 200 }, { s: 2, x: 640, y: 200 }, { s: 3, x: 740, y: 200 }]), script:
@@ -721,12 +746,14 @@ on(enterFrame) {
 `// 動き方「まっすぐ 上へ」: 画面の はしで きえる
 on(enterFrame) {
   if (this.hitTest("テキ")) {
+    spawn("ドカン", other.x, other.y);
     other.remove();
     this.remove();
     score += 10;
     print(8, 1, score);
     beep(300);
   } else if (this.hitTest("ホーミング")) {
+    spawn("ドカン", other.x, other.y);
     other.remove();
     this.remove();
     score += 30;
@@ -735,7 +762,8 @@ on(enterFrame) {
   }
 }` },
         { name: 'テキ', size: 16, pal: 2, anim: 0, frames: [ufo], move: 10, speed: 1, script: '' },
-        { name: 'ホーミング', size: 16, pal: 3, anim: 0, frames: [eye], move: 5, speed: 1, script: '' }],
+        { name: 'ホーミング', size: 16, pal: 3, anim: 0, frames: [eye], move: 5, speed: 1, script: '' },
+        { name: 'ドカン', size: 16, pal: 1, anim: 5, loop: 2, frames: boom, script: '// エフェクト: アニメを 1 回 見せて きえる' }],
       scenes: [
         Object.assign(titleScene('タイトル', 'スター シューター', 'じゅうじキーで うごく、A で うつ', 'ゲーム'), { map: M.m.slice() }),
         { name: 'ゲーム', bgm: 'テーマ', map: M.m, objs: [{ s: 0, x: 120, y: 190 }], bgmove: 'd', bgspd: 2, hud: 2, script:
@@ -840,12 +868,15 @@ on(enterFrame) {
   this.x += 5;
   if (this.x > 244) this.remove();
   if (this.hitTest("トリ")) {
+    spawn("ドカン", other.x, other.y);
     other.remove();
     this.remove();
     score += 10;
     print(8, 1, score);
     beep(300);
   } else if (this.hitTest("フウセン")) {
+    // フウセンは われる (パンの アニメ)
+    spawn("パン", other.x, other.y);
     other.remove();
     this.remove();
     score += 30;
@@ -873,7 +904,9 @@ on(enterFrame) {
     if (this.y > py) this.y -= 1;
   }
   if (this.x < 4) this.remove();
-}` }],
+}` },
+        { name: 'パン', size: 16, pal: 3, anim: 4, loop: 2, frames: pop, script: '// エフェクト: アニメを 1 回 見せて きえる' },
+        { name: 'ドカン', size: 16, pal: 1, anim: 5, loop: 2, frames: boom, script: '' }],
       scenes: [
         titleScene('タイトル', 'そらの パトロール', 'じゅうじキーで うごく、A で うつ', 'ゲーム'),
         { name: 'ゲーム', bgm: 'テーマ', map: M.m, objs: [{ s: 0, x: 32, y: 110 }], bgmove: 'l', bgspd: 3, hud: 2, script:
@@ -1416,7 +1449,7 @@ function mclear() {
     const ladder = g(["10000001","11111111","10000001","10000001","10000001","11111111","10000001","10000001"]);
     samples.forEach(sm => { const P = sm.make();
       P.syms.forEach(o => { const k = o.frames[0]; if (seen.has(k)) return; seen.add(k);
-        syms.push({ name: o.name, size: o.size, frames: o.frames.slice(), anim: o.anim | 0, move: o.move | 0, speed: o.speed, jump: o.jump, cols: P.pal.spr[o.pal & 3].slice() }); });
+        syms.push({ name: o.name, size: o.size, frames: o.frames.slice(), anim: o.anim | 0, loop: o.loop | 0, move: o.move | 0, speed: o.speed, jump: o.jump, cols: P.pal.spr[o.pal & 3].slice() }); });
       P.tiles.forEach(t => { if (seen.has(t.px)) return; seen.add(t.px); tiles.push({ name: t.name, px: t.px, size: t.size || 8, wall: !!t.wall, cols: P.pal.bg.slice() }); }); });
     syms.push({ name: 'ハート', size: 8, frames: [heart], anim: 0, cols: [0x21, 0x16, 0x30, 0x0F] }, { name: 'カギ', size: 8, frames: [key], anim: 0, cols: [0x21, 0x28, 0x18, 0x30] },
       { name: 'ほうせき', size: 8, frames: [gem], anim: 0, cols: [0x21, 0x0F, 0x2C, 0x30] });

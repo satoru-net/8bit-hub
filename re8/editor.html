@@ -162,6 +162,7 @@ on(enterFrame) {
         <li><code>spawn("キャラ", x, y)</code>: キャラを 出す</li>
         <li><code>gotoScene("シーン")</code>: シーンを かえる</li>
         <li><code>this.gotoAndStop(2)</code> <code>this.gotoAndPlay(1)</code> <code>this.stop()</code> <code>this.play()</code>: 絵の コマ</li>
+        <li>アクションの アニメ: 絵の「1 回で きえる」に した キャラ (パン・ドカン など) を <code>spawn("パン", other.x, other.y)</code> で 出すと、1 回 動いて きえます。「1 回で 止まる」は <code>this.gotoAndPlay(1)</code> で 1 回 動いて さいごの 絵で 止まります (ドアが ひらく など)</li>
         <li>Flash と 同じ <code>onClipEvent(enterFrame)</code> と 書いても 動きます</li>
         <li>シーンの スクリプトでも <code>on(load)</code> と <code>on(enterFrame)</code> が 使えます (this は なし)</li>
         <li><b>動き方</b> (スクリプトの 上で えらぶ): 十字キーで 歩く・アクション (A で ジャンプ)・落ちる だけ・行ったり 来たり。CPU (おいかける・にげる・ついてくる・まねする・うろうろ) は キーで 動く キャラ (プレイヤー) を 見て 動きます。「まっすぐ 上へ」などは タマに 使えます (かべや はしで きえる)。スクリプトを 書かなくても 動きます。背景の タイルの 絵の 画面で「かべ」に した タイルで 止まります</li>
@@ -194,7 +195,8 @@ on(enterFrame) {
         <div class="row" style="margin-top:8px"><span data-t>大きさ</span><button data-sz="8">8</button><button data-sz="16">16</button><button data-sz="24">24</button><button data-sz="32">32</button></div>
         <div class="row" style="margin-top:8px"><span data-t>色の くみ</span><select id="pxpal"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
         <div class="row" style="margin-top:8px"><span data-t>コマ</span><button id="fadd" data-t>＋ コピー</button><button id="fdel" data-t>けす</button></div>
-        <div class="row" style="margin-top:8px"><label><span data-t>アニメ (何コマごと、0 で 止める)</span> <input type="number" id="pxanim" min="0" max="60"></label></div>
+        <div class="row" style="margin-top:8px"><label><span data-t>アニメ (何コマごと、0 で 止める)</span> <input type="number" id="pxanim" min="0" max="60"></label>
+          <label><select id="pxloop"><option value="0" data-t>くり返す</option><option value="1" data-t>1 回で 止まる (ドアが ひらく など)</option><option value="2" data-t>1 回で きえる (はじける・ばくはつ など)</option></select></label></div>
         <div class="row" style="margin-top:8px"><canvas id="pxprev" width="16" height="16" style="width:48px;height:48px;image-rendering:pixelated;background:#222;border-radius:3px"></canvas></div>
         <div class="row" style="margin-top:8px"><button id="symdel" data-t>この キャラを けす</button></div>
       </div>
@@ -235,7 +237,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=4bed13a1"></script>
-<script src="nge.js?v=20c2cc1d"></script>
+<script src="nge.js?v=c97df669"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -251,7 +253,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
+  'となりの シーン:': 'Next scenes:', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
   '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
@@ -324,7 +326,7 @@ function openLib(kind) { const L = NGE.library(), box = $('libl'); box.textConte
   const uniq = nm => { let n = nm, k = 2; const list = kind === 'sym' ? P.syms : P.tiles; while (list.some(x => x.name === n)) n = nm + k++; return n; };
   if (kind === 'sym') L.syms.forEach(o => { const keep = JSON.stringify(P.pal), { slot, map } = libSym(o), cols = P.pal.spr[slot].slice(); P.pal = JSON.parse(keep);
       add(o.name, thumb(remap(o.frames[0], map), o.size, cols.map(c => NESRGB[c])), () => { const r = libSym(o);
-        P.syms.push({ name: uniq(o.name), size: o.size, pal: r.slot, anim: o.anim, frames: o.frames.map(f => remap(f, r.map)), move: o.move || 0, speed: o.speed, jump: o.jump, script: '' });
+        P.syms.push({ name: uniq(o.name), size: o.size, pal: r.slot, anim: o.anim, loop: o.loop || undefined, frames: o.frames.map(f => remap(f, r.map)), move: o.move || 0, speed: o.speed, jump: o.jump, script: '' });
         cur.sym = P.syms.length - 1; setTool('put'); cur.tab = 'sym'; save(); renderAll(); }); });
   else L.tiles.forEach(o => { const [, map] = fitPal(o.cols, P.pal.bg), px = remap(o.px, map);
       add(o.name + (o.wall ? ' ■' : ''), thumb(px, o.size, bgCols()), () => { P.tiles.push({ name: uniq(o.name), px, size: o.size, wall: o.wall }); cur.tile = P.tiles.length - 1; setTool('tile'); save(); renderLib(); }); });
@@ -573,7 +575,7 @@ function pxRender() {
   const o = pxObj(); $('pxname').value = o.name;
   $('symopt').hidden = PX.kind !== 'sym'; $('tileopt').hidden = PX.kind === 'sym';
   document.querySelectorAll('[data-tsz]').forEach(b => b.classList.toggle('on', +b.dataset.tsz === (o.size || 8)));
-  if (PX.kind === 'sym') { document.querySelectorAll('[data-sz]').forEach(b => b.classList.toggle('on', +b.dataset.sz === o.size)); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0;
+  if (PX.kind === 'sym') { document.querySelectorAll('[data-sz]').forEach(b => b.classList.toggle('on', +b.dataset.sz === o.size)); $('pxpal').value = o.pal; $('pxanim').value = o.anim | 0; $('pxloop').value = o.loop | 0;
     const fr = $('frames'); fr.textContent = ''; o.frames.forEach((f, k) => { const c = thumb(f, o.size, cols); if (k === PX.f) c.className = 'cur'; c.onclick = () => { PX.f = k; pxRender(); }; fr.appendChild(c); }); }
   else { $('frames').textContent = ''; $('pxwall').checked = !!o.wall; }
 }
@@ -627,6 +629,7 @@ document.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { const o 
 document.querySelectorAll('[data-tsz]').forEach(b => b.onclick = () => { const o = pxObj(), n = +b.dataset.tsz, w = o.size || 8; if (w === n) return; o.px = resize(o.px, w, n); if (n === 16) o.size = 16; else delete o.size;
   if (n === 8) { const t = PX.i + 1; P.scenes.forEach(sc => { sc.map = sc.map.map(v => (v & 255) === t ? (v >> 8 ? 0 : t) : v); }); } PX.hist = []; save(); pxRender(); });
 $('pxpal').onchange = () => { pxObj().pal = $('pxpal').value | 0; save(); pxRender(); };
+$('pxloop').onchange = () => { const o = pxObj(), v = $('pxloop').value | 0; if (v) o.loop = v; else delete o.loop; save(); };
 $('pxanim').oninput = () => { pxObj().anim = Math.max(0, Math.min(60, $('pxanim').value | 0)); save(); };
 $('fadd').onclick = () => { const o = pxObj(); o.frames.splice(PX.f + 1, 0, o.frames[PX.f]); PX.f++; save(); pxRender(); };
 $('fdel').onclick = () => { const o = pxObj(); if (o.frames.length < 2) return; o.frames.splice(PX.f, 1); PX.f = Math.max(0, PX.f - 1); save(); pxRender(); };
