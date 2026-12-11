@@ -49,10 +49,11 @@
     @readChar:
     lda (T1T0), y
     bmi @high
-    ;; (Japanese version) $01-$1c are substring indices 61-88 ($1d is the
-    ;; katakana small "ya", a tile in the window's CHR00 bank).
+    ;; (Japanese version) $01-$1b are substring indices 61-87 ($1c and $1d
+    ;; are the kuten and the katakana small "ya", tiles in the window's CHR00
+    ;; bank).
     beq @writeChar
-    cmp #$1d
+    cmp #$1c
     bge @writeChar
     add #60
     bne @substring  ; unconditional

@@ -1,6 +1,6 @@
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_check.py ja/source/build/ja_check.py
 --- original/build/ja_check.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_check.py	2026-12-11 17:08:21.297088674 +0900
++++ ja/source/build/ja_check.py	2026-12-11 17:13:55.099730372 +0900
 @@ -0,0 +1,53 @@
 +#!/usr/bin/env python3
 +# 日本語版の 検査: 組み立てた ROM から、ゲームと 同じ 手順で 全部の 文を 取り出し、ja/ の 訳と くらべる。
@@ -21,8 +21,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    b = rom[bank * 0x2000:(bank + 1) * 0x2000]; o = []; i = addr - 0xa000
 +    while True:
 +        a = b[i]; i += 1
-+        if (1 <= a < 0x1d) or (0xc0 <= a < 0xfd):
-+            idx = (a + 60) if a < 0x1d else (a & 0x3f)
++        if (1 <= a < 0x1c) or (0xc0 <= a < 0xfd):
++            idx = (a + 60) if a < 0x1c else (a & 0x3f)
 +            p = b[tab + 2 * idx:tab + 2 * idx + 2]
 +            o.append(p[0]); o.append(p[1])
 +            if p[1] > 0xfd: break
@@ -91,7 +91,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    print(k, NAME[k.split('_')[0]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_setup.py	2026-12-11 17:08:21.297610494 +0900
++++ ja/source/build/ja_setup.py	2026-12-11 17:13:55.100324188 +0900
 @@ -0,0 +1,35 @@
 +#!/usr/bin/env python3
 +# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
@@ -120,7 +120,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 +write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
 +h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
-+write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:13] + [img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
++write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:12] + [img('。'), img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1c 。 $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
 +h, p, _ = read_ahi(T + 'font_upper.ahi')
 +write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
 +write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
@@ -130,8 +130,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/kana.py ja/source/build/kana.py
 --- original/build/kana.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/kana.py	2026-12-11 17:08:21.297417337 +0900
-@@ -0,0 +1,20 @@
++++ ja/source/build/kana.py	2026-12-11 17:13:55.100188498 +0900
+@@ -0,0 +1,21 @@
 +# かなと タイル番号の 表 (日本語版)。text2asm.py と ja_setup.py が 使う。
 +import unicodedata
 +BANK_KANA = list('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ゛゜アイウエオカキクケコサシ')
@@ -141,7 +141,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +TILE.update({c: 0x1e + i for i, c in enumerate(LOW_KANA)})
 +TILE['ュ'] = 0x40   # 窓の 中と 地図の 画面だけ: font_upper_ja の '`' の 場所
 +TILE['ャ'] = 0x1d   # 窓の 中だけ: terrain_shared_1_ja の $1d (文の $1d は 組に 使わない)
-+ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '。': '.', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
++TILE['。'] = 0x1c   # 窓の 中だけ: terrain_shared_1_ja の $1c (文の $1c も 組に 使わない)
++ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
 +         'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ', 'ヴ': 'ウ゛'}
 +def norm(ch):
 +    """1 文字を、ゲームで 出せる 文字の ならびに 直す (だく点は 1 文字ぶん 使う)。"""
@@ -160,7 +161,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 \ No newline at end of file
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/text2asm.py ja/source/build/text2asm.py
 --- original/build/text2asm.py	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/build/text2asm.py	2026-12-11 17:08:21.296972803 +0900
++++ ja/source/build/text2asm.py	2026-12-11 17:13:55.099553872 +0900
 @@ -20,6 +20,22 @@
  import os
  import sys
@@ -191,7 +192,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 -MAX_PAIRS = 0xfd - 0x80
 +PAIR_BASE = 0xc0  # (日本語版) $80-$bf は かな
 +HIGH_PAIRS = 0xfd - PAIR_BASE
-+LOW_PAIRS = 0x1c  # (日本語版) $01-$1c も 2 文字の 組に 使う ($1d は ャ)
++LOW_PAIRS = 0x1b  # (日本語版) $01-$1b も 2 文字の 組に 使う ($1c は 。、$1d は ャ)
 +MAX_PAIRS = HIGH_PAIRS + LOW_PAIRS
 +
 +def pair_code(i):
@@ -294,11 +295,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
          compressed_data_size += 2
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
 --- original/ja/GLOSSARY.md	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/GLOSSARY.md	2026-12-11 16:45:35.387132566 +0900
++++ ja/source/ja/GLOSSARY.md	2026-12-11 17:14:38.347361775 +0900
 @@ -0,0 +1,41 @@
 +# 訳の きまり (Annalog 日本語版)
 +- ひらがなと カタカナだけ。漢字は 使えない。文節の あいだに 半角の 空白を 入れる (分かち書き)。
-+- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字。「。」「、」は 使わず . , を 書く。長音「ー」は 書いて よい。
++- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字、それと「。」(窓の 中だけの 字)。文の 終わりは「。」、「、」は 使わず , を 書く。「..」(…) と P.1・No. の 点は . の まま。長音「ー」は 書いて よい。
 +- だく点・半だく点は 1 文字ぶんの 幅を 使う (「が」は 2 マス)。
 +- 1 行の 幅と 行数は 元の 文と 同じ 上限 (検査で 分かる)。元より 行を へらすのは よい。
 +- 行末の # % と、{...} [....] の 形、行頭の 空白や 空行 (かんばん) は 元の まま 残す。
@@ -1368,7 +1369,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text0.txt ja/source/ja/text0.txt
 --- original/ja/text0.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text0.txt	2026-12-11 16:50:28.264868582 +0900
++++ ja/source/ja/text0.txt	2026-12-11 17:13:55.102715686 +0900
 @@ -0,0 +1,924 @@
 +@TownHouse1Nora
 +いもうとが また
@@ -1379,28 +1380,28 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownHouse2Stela_Part2
 +おにいちゃんの アレックスも
-+まだ おきて いるわ.#
++まだ おきて いるわ。#
 +
 +@TownHouse2Stela_Part3
 +そとの どこかへ
-+いった みたい.
++いった みたい。
 +さがして きたら?#
 +
 +@TownHouse3Smith_Part1
 +あにきを さがして るのか?
-+みて ないな. そのへんを
-+うろついて るんだろう.#
++みて ないな。 そのへんを
++うろついて るんだろう。#
 +
 +@TownHouse3Smith_Part2
-+あいつは いい でしだ.
-+いつか いい かじやに なる.
++あいつは いい でしだ。
++いつか いい かじやに なる。
 +こうきしんが つよすぎる
-+のが たまに きず だがな.#
++のが たまに きず だがな。#
 +
 +@TownHouse4Laura_Waiting1
 +マーチン おじさんと ここで
 +ローマン ちょうろうを
-+まって いるの.#
++まって いるの。#
 +
 +@TownHouse4Laura_Waiting2
 +どうして こんなに
@@ -1412,7 +1413,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +みて くれて いると いいが..#
 +
 +@TownHouse4BreakerLava1_Part1
-+もう いちどだけ きく.
++もう いちどだけ きく。
 +ビーリモートは
 +どこだ?#
 +
@@ -1430,7 +1431,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@TownHouse4BreakerLava1_Part4
 +きかい って なに?
 +にんげんに あるのは はたけと
-+かじ だけだ. おまえたち
++かじ だけだ。 おまえたち
 +らんぼうものと おなじさ!#
 +
 +@TownHouse4BreakerLava2_Part1
@@ -1442,14 +1443,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@TownHouse4BreakerLava2_Part2
 +にんげんは じぶんの
 +はつめいすら つかいこなせ
-+ない. こんどは われらが
-+てほんを みせて やる.#
++ない。 こんどは われらが
++てほんを みせて やる。#
 +
 +@TownHouse4BreakerLava3
 +したっぱ ホボク!
-+とりしらべを つづけろ.
++とりしらべを つづけろ。
 +おれは おさに
-+ほうこく して くる.#
++ほうこく して くる。#
 +
 +@TownHouse6Elder_Part1
 +..ぐうぐう..ローラと
@@ -1463,21 +1464,21 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsAlex1
 +やあ アンナ! みせたい
-+ものが あるんだ. ここの
++ものが あるんだ。 ここの
 +つちの なかで みつけた
 +ものを みてよ!#
 +
 +@TownOutdoorsAlex2_Part1
 +へんな きんぞくの かたまり
-+だよ. かじやの ドミニクが
++だよ。 かじやの ドミニクが
 +つかう てつや はがね
-+とは ぜんぜん ちがう.#
++とは ぜんぜん ちがう。#
 +
 +@TownOutdoorsAlex2_Part2
-+なにかは わからない.
++なにかは わからない。
 +きかいの ぶひん みたい
 +だけど, すごく..すすんだ
-+ぎじゅつ みたいだ.#
++ぎじゅつ みたいだ。#
 +
 +@TownOutdoorsAlex2_Part3
 +こんな ものが いったい
@@ -1497,7 +1498,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +られるさ..#
 +
 +@TownOutdoorsAlex3_HandleThis
-+これを のりこえて みろ.#
++これを のりこえて みろ。#
 +
 +@TownOutdoorsAlex3_WhaWhat
 +な..なに?#
@@ -1512,34 +1513,34 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +サーグ ふくかん! したっぱに
 +まちの ものを あつめさせ,
 +この こどもらを
-+とじこめて おけ.#
++とじこめて おけ。#
 +
 +@TownOutdoorsGronta_Search2
 +それから さがしものを
-+はじめるぞ.#
++はじめるぞ。#
 +
 +@TownOutdoorsGronta_YesChief
 +はい, グロンタさま!#
 +
 +@TownOutdoorsIvan_Part1
 +ことしの しゅうかくは
-+よく ないな, サンドラ.
++よく ないな, サンドラ。
 +みんなに とって きびしい
-+ふゆに なりそうだ.#
++ふゆに なりそうだ。#
 +
 +@TownOutdoorsIvan_Part2
 +おっと ごめん アンナ,
-+そこに いたのか.#
++そこに いたのか。#
 +
 +@TownOutdoorsSandra_Part1
 +アレックスを さがしてるの?
 +さっき うちに きて
 +ブルーノと マリーに
-+あって いたわよ.#
++あって いたわよ。#
 +
 +@TownOutdoorsSandra_Part2
 +どちらかが いきさきを
-+しってる かも.#
++しってる かも。#
 +
 +@TownOutdoorsSign
 +
@@ -1564,7 +1565,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@CityBuilding2Screen_Connected
 +にしの しんごうきを
 +かぎ せいせいきの
-+しゅつりょくに つないだ.#
++しゅつりょくに つないだ。#
 +
 +@CityFlowerOrcAngry
 +おい! どろぼう! おれの
@@ -1574,22 +1575,22 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +だれだ? にんげん? たたかう
 +には ちいさいな..
 +なんで にんげんと
-+たたかうのか わからん.#
++たたかうのか わからん。#
 +
 +@CityFlowerOrcCalm_Part2
 +オークは きれいな むらが
-+しあわせ. にんげんは
-+きたない むらが しあわせ.
-+なんで たたかう? むだだ.#
++しあわせ。 にんげんは
++きたない むらが しあわせ。
++なんで たたかう? むだだ。#
 +
 +@CoreSouthCorra_HelloAgain
 +また あったね! オークから
 +なかまを たすけに
-+いくって きいたよ.#
++いくって きいたよ。#
 +
 +@CoreSouthCorra_NeverSeen
 +こんな ばしょ, はじめて
-+みた. だれが こんな
++みた。 だれが こんな
 +ものを つくったの?#
 +
 +@CoreSouthCorra_ClimbUp
@@ -1611,34 +1612,34 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +   その はたらきを
 + いつまでも わすれず,
 +   その あやまちを
-+ くりかえさぬ ように.#
++ くりかえさぬ ように。#
 +
 +@GardenEastCorra_Question
 +あなた..にんげん?
 +ほんものの にんげんの こ?%
 +
 +@GardenEastCorra_No
-+ふふ! だまされないよ.#
++ふふ! だまされないよ。#
 +
 +@GardenEastCorra_Yes
 +でも..にんげんは ここに
 +いない はず なのに!
-+あうのは はじめて.#
++あうのは はじめて。#
 +
 +@GardenEastCorra_MeetQueen
 +じょおうさまに あうと
-+いいよ. どう すれば いいか
-+おしえて くれるから.#
++いいよ。 どう すれば いいか
++おしえて くれるから。#
 +
 +@GardenEastCorra_MarkMap
 +じょおうさまの こやに
-+ちずの しるしを つけるね.#
++ちずの しるしを つけるね。#
 +
 +@FactoryEastCorra_Intro
 +あ, アンナ! おにいさんが
 +にんぎょは むかし にんげん
-+だった って. わたしたちは
-+おなじ なんだって.#
++だった って。 わたしたちは
++おなじ なんだって。#
 +
 +@FactoryEastCorra_Question
 +でも..そんなの うそ
@@ -1655,63 +1656,63 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@FactoryEastCorra_Mid1
 +にんぎょは にんげんと
-+ぜんぜん ちがう. へいわに
++ぜんぜん ちがう。 へいわに
 +くらして, ひとを
-+さばいたり しない.#
++さばいたり しない。#
 +
 +@FactoryEastCorra_Mid2
 +..アンナ, どう かんがえれば
-+いいか わからない. でも
++いいか わからない。 でも
 +あなたの なかまを
-+たすける てつだいが したい.#
++たすける てつだいが したい。#
 +
 +@FactoryEastCorra_Mid3
 +うえの まちに はいりたい
 +なら, のぼるのを
-+てつだえるよ.#
++てつだえるよ。#
 +
 +@FactoryEastCorra_End
-+がんばって, アンナ.
++がんばって, アンナ。
 +いつか また
-+あえると いいな.#
++あえると いいな。#
 +
 +@GardenShrineBreakerMine1_Part1
-+はなしが あるなら てみじかに.
++はなしが あるなら てみじかに。
 +この たにに オークは
-+よばれて いません.#
++よばれて いません。#
 +
 +@GardenShrineBreakerMine1_Part2
-+ふん! にんげんも だろう.
++ふん! にんげんも だろう。
 +なのに いまも
-+かくまって いる.#
++かくまって いる。#
 +
 +@GardenShrineBreakerMine1_Part3
 +やつらは おまえらの てき
-+でも ある. われら いじょうに
-+な. なぜ まもる?#
++でも ある。 われら いじょうに
++な。 なぜ まもる?#
 +
 +@GardenShrineBreakerMine1_Part4
 +にんげんを てき とは
-+おもいません. ただの
-+あぶない おろかもの.
-+あなたたちと おなじ.#
++おもいません。 ただの
++あぶない おろかもの。
++あなたたちと おなじ。#
 +
 +@GardenShrineBreakerMine1_Part5
 +じつは, どうりを わかって
 +くれるかと きたい
-+して いたのですが.#
++して いたのですが。#
 +
 +@GardenShrineBreakerMine1_Part6
-+かしこぶるな, さかな おんな.
++かしこぶるな, さかな おんな。
 +おまえらには われらと
 +ちがって ゆめも
-+いしも ない.#
++いしも ない。#
 +
 +@GardenShrineBreakerMine1_Part7
-+にんげんは しくじった.
-+にんぎょは おくびょうものだ.
++にんげんは しくじった。
++にんぎょは おくびょうものだ。
 +だから オークが
-+みちを きりひらく.#
++みちを きりひらく。#
 +
 +@GardenShrineBreakerMine2_Part1
 +あら? にんげんの ように
@@ -1728,13 +1729,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@FactoryElevatorBruno_Hi1
 +ふう, ぶじに でられて
-+よかった, アンナ. アレックスに
++よかった, アンナ。 アレックスに
 +きみを みてて くれって
-+たのまれたんだ.#
++たのまれたんだ。#
 +
 +@FactoryElevatorBruno_Hi2
 +るすの あいだに いろいろ
-+あったよ. オークが うごいて,
++あったよ。 オークが うごいて,
 +きかいも つぎつぎ
 +うごきだして..#
 +
@@ -1742,31 +1743,31 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +エイレネ じょおうは
 +ぴりぴり してる けど,
 +いまは まだ おいて
-+くれてる.#
++くれてる。#
 +
 +@FactoryElevatorBruno_Hi4
 +それと..アレックスが へんな
-+ものを みつけた. もどったら
-+きて ほしい って.#
++ものを みつけた。 もどったら
++きて ほしい って。#
 +
 +@FactoryElevatorBruno_Hi5
 +ちずに しるしを
-+つけて おくよ.#
++つけて おくよ。#
 +
 +@FactoryVaultAlex1_Part1
 +アンナ, おかえり!
-+この ばしょを みてよ.
++この ばしょを みてよ。
 +るすの あいだに
-+ひらいたんだ.#
++ひらいたんだ。#
 +
 +@FactoryVaultAlex1_Part2
 +むかしの にんげんが
 +この こうじょうで つくって
 +いた ものが, やっと
-+わかった みたいだ.#
++わかった みたいだ。#
 +
 +@FactoryVaultAlex2_Part1
-+ん, ラベルが ある.
++ん, ラベルが ある。
 +えーと..
 +'にんげん かいぞう タンク
 + せいぞう No. 94209382'#
@@ -1784,30 +1785,30 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +これが ただしければ..
 +その にんぎょは
 +にんげん 'から'
-+つくられた みたいだ.#
++つくられた みたいだ。#
 +
 +@FactoryVaultAlex3_Part3
 +ぜんぶ なんびゃくねんも
-+まえの こと. いまは べつの
-+しゅぞくだ. でも なんで
++まえの こと。 いまは べつの
++しゅぞくだ。 でも なんで
 +そんな ことを?#
 +
 +@FactoryVaultAlex3_Part4
 +ぎじゅつも ちしきも
-+いくらでも あったのに.
++いくらでも あったのに。
 +なんで これを?
-+わからないよ.#
++わからないよ。#
 +
 +@FactoryVaultAlex4_Part1
 +げすいどうへの みちが
 +ひらいたなら, つぎの
-+もくてきちは まちだ.#
++もくてきちは まちだ。#
 +
 +@FactoryVaultAlex4_Part2
 +オークは もう そこで
-+なにかを さがしてる.
++なにかを さがしてる。
 +なにかは よく
-+わからない.#
++わからない。#
 +
 +@FactoryVaultAlex4_Part3
 +なんにせよ, ぼくらが
@@ -1816,7 +1817,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@FactoryVaultScreen_Page1
 +エラー: いでんし かいぞう
 +タンクの せいぞう ラインが
-+とまって います.#
++とまって います。#
 +
 +@FactoryVaultScreen_Page2
 +いまの ロット: Q6382A
@@ -1828,7 +1829,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +きげん: 2245 ねん 2 がつ 21
 +おくれ: 495 ねん
 +かんとくしゃに しじを
-+あおいで ください.#
++あおいで ください。#
 +
 +@LavaVentSign
 +しおの こうざん {kTileIdBgArrowRight}
@@ -1845,164 +1846,164 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1Queen_FirstMeeting1
 +あなたが, うろついて いると
-+きいた にんげん ですね.#
++きいた にんげん ですね。#
 +
 +@MermaidHut1Queen_FirstMeeting2
 +にんげんの いばしょは
-+ちじょう. ここでは ない.
++ちじょう。 ここでは ない。
 +なぜ わたくしたちの
 +ところに いるのです?#
 +
 +@MermaidHut1Queen_FirstMeeting3
-+..なるほど. オークに
-+おそわれて にげて きたと.
++..なるほど。 オークに
++おそわれて にげて きたと。
 +やっかいな ことに
-+なりましたね.#
++なりましたね。#
 +
 +@MermaidHut1Queen_FirstMeeting4
-+しょうじきに いいます.
++しょうじきに いいます。
 +にんげんは しんよう
-+しません. でも オークも
-+すきでは ありません.#
++しません。 でも オークも
++すきでは ありません。#
 +
 +@MermaidHut1Queen_GrantAsylum
 +この むらに かくまって
-+あげましょう. ただし,
++あげましょう。 ただし,
 +わたくしたちを てつだう
-+ことが じょうけん です.#
++ことが じょうけん です。#
 +
 +@MermaidHut1Queen_HelpFarmers
 +むらの のうふと はなし
-+なさい. にんげんなら
++なさい。 にんげんなら
 +とける かも しれない
-+もんだいが あります.#
++もんだいが あります。#
 +
 +@MermaidHut1Queen_GardenBossDead1
 +のうふを たすけて くれた
-+そうですね. しかも
-+いきのびた. れいを いいます.#
++そうですね。 しかも
++いきのびた。 れいを いいます。#
 +
 +@MermaidHut1Queen_GardenBossDead2
 +もしかしたら..もう ひとつ
 +てつだって もらえる
-+かも しれません.#
++かも しれません。#
 +
 +@MermaidHut1Queen_TempleProblem
 +ていえんの にしに しんでんが
-+あります. とても たいせつな
-+ばしょ. すくなくとも,
-+むかしは そうでした.#
++あります。 とても たいせつな
++ばしょ。 すくなくとも,
++むかしは そうでした。#
 +
 +@MermaidHut1Queen_TempleEntry
 +しんでんへ いって ほしい
-+のです. こやの ひがしの
++のです。 こやの ひがしの
 +みはりが くわしく
-+おしえて くれます.#
++おしえて くれます。#
 +
 +@MermaidHut1Queen_TempleBossDead1
 +あれはてた しんでんを
 +すべて みて きたの
 +ですね? これで
-+わかった でしょう.#
++わかった でしょう。#
 +
 +@MermaidHut1Queen_TempleBossDead2
 +なんびゃくねんも まえ,
 +ふたつの しゅぞくが ともに
-+たてました. へいわの
-+しるしに なる はずでした.#
++たてました。 へいわの
++しるしに なる はずでした。#
 +
 +@MermaidHut1Queen_TempleBossDead3
 +でも まもなく にんげんは
 +それを けがし, きかいの
 +とりでに かえて
-+しまったのです.#
++しまったのです。#
 +
 +@MermaidHut1Queen_TempleBossDead4
-+にんげんは オークと おなじ.
++にんげんは オークと おなじ。
 +らんぼうで しんよう
-+できない. どれだけ
-+つくしても.#
++できない。 どれだけ
++つくしても。#
 +
 +@MermaidHut1Queen_TempleBossDead5
-+でも もう いいでしょう.
++でも もう いいでしょう。
 +まちの なかまの ところへ
 +いく みちが あると,
-+ていさつが いって います.#
++ていさつが いって います。#
 +
 +@MermaidHut1Queen_OtherRuins
 +この つつましい たにの
 +すぐ うえに, べつの
-+いせきが うまって います.
-+もっと ふるい ものが.#
++いせきが うまって います。
++もっと ふるい ものが。#
 +
 +@MermaidHut1Queen_FindYourFriends
 +そこを うえへ のぼれば,
 +なかまを みつけて
 +たすけだせる かも
-+しれません.#
++しれません。#
 +
 +@MermaidHut1Queen_KidsRescued1
 +あなたの まちの こども
-+たちが ぶじに つきました.
++たちが ぶじに つきました。
 +いまは かくまって
-+あげて います.#
++あげて います。#
 +
 +@MermaidHut1Queen_KidsRescued2
 +この むらの なんとうの
-+こやに いますよ.#
++こやに いますよ。#
 +
 +@MermaidHut1Queen_AfterCrypt1
 +オークの きけんが さるまで,
 +あなたも こどもたちも
-+ここに いて かまいません.#
++ここに いて かまいません。#
 +
 +@MermaidHut1Queen_AfterCrypt2
 +その あいだに, わたくし
 +たちの くらしの よさを
 +よく かんがえて
-+くれると いいのですが.#
++くれると いいのですが。#
 +
 +@MermaidHut1Queen_AfterMine1
 +あなたの なかまが しんぱい
-+です. おにいさんは ふれては
++です。 おにいさんは ふれては
 +ならない ものを
-+ほりかえして います.#
++ほりかえして います。#
 +
 +@MermaidHut1Queen_AfterMine2
-+オークも そうです. ちがいは
++オークも そうです。 ちがいは
 +あっても, どちらにも
 +きずついて ほしくは
-+ありません.#
++ありません。#
 +
 +@MermaidHut1Queen_AfterCity1
-+アンナ, おねがいです.
++アンナ, おねがいです。
 +むかしの にんげんの
 +ぎじゅつを すてる よう,
-+おにいさんを ときなさい.#
++おにいさんを ときなさい。#
 +
 +@MermaidHut1Queen_AfterCity2
 +'サルの て' の はなしを
 +しって いますか?
 +どんな ねがいも
-+かなえて くれる のです.#
++かなえて くれる のです。#
 +
 +@MermaidHut1Queen_AfterCity3
 +どんな ねがいでも, なにも
-+きかずに. どれほど
-+おろかでも. どれほど
-+みを ほろぼす ものでも.#
++きかずに。 どれほど
++おろかでも。 どれほど
++みを ほろぼす ものでも。#
 +
 +@MermaidHut1Queen_AfterCity4
 +あなたたちが てを だして
-+いるのは そういう ちから.
++いるのは そういう ちから。
 +そんな ものを だれに
 +まかせられますか?#
 +
 +@MermaidHut1Queen_AfterCity5
-+えいえんに すてなさい.
++えいえんに すてなさい。
 +かしこい ねがいは ひとつ
-+だけ. もう なにも
-+ねがわない ことです.#
++だけ。 もう なにも
++ねがわない ことです。#
 +
 +@MermaidHut1BreakerGarden
 +なっ..あの にんげんの
@@ -2010,15 +2011,15 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +したのです!?#
 +
 +@MermaidHut1AlexPetition_Part1
-+おねがいです, じょおうさま.
++おねがいです, じょおうさま。
 +この うえの しせつの
 +ことを もっと
 +しりたいんです!#
 +
 +@MermaidHut1AlexPetition_Part2
 +ちしきは きけんな ものにも
-+なります. あの いせきには
-+かまわない ことです.#
++なります。 あの いせきには
++かまわない ことです。#
 +
 +@MermaidHut1AlexPetition_Part3
 +でも あの ぎじゅつは
@@ -2028,15 +2029,15 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1AlexPetition_Part4
 +あの ぎじゅつは あなたたちを
-+ほろぼします. まえと
-+おなじ ように. もう
-+はなしません.#
++ほろぼします。 まえと
++おなじ ように。 もう
++はなしません。#
 +
 +@MermaidHut1AlexPetition_Part5
 +..わかりました, ひみつに
-+すれば いい. じぶんで
++すれば いい。 じぶんで
 +つきとめる しか
-+ない みたいだ.#
++ない みたいだ。#
 +
 +@MermaidHut1BreakerCrypt_Part1
 +そもそも, なんで むかしの
@@ -2046,15 +2047,15 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut1BreakerCrypt_Part2
 +ぎじゅつが ふえれば ちからも
-+ふえます. おおきすぎる
++ふえます。 おおきすぎる
 +ちからは かならず,
-+かならず ひとを くるわせる.#
++かならず ひとを くるわせる。#
 +
 +@MermaidHut1BreakerCrypt_Part3
 +わたくしの ことばで なくても
-+いい. にんげんの ぶんめいは
++いい。 にんげんの ぶんめいは
 +ほろびた! あなたたちには
-+まかせられません.#
++まかせられません。#
 +
 +@MermaidHut1BreakerCrypt_Part4
 +じゃあ みんな まずしい
@@ -2071,51 +2072,51 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut1BreakerCrypt_Part6
 +なにか まなんだ のなら,
 +この みちは あきらめる
-+はず. いきどまり です.#
++はず。 いきどまり です。#
 +
 +@MermaidHut1BreakerCrypt_Part7
 +にんげんの ことを すこしでも
 +まなんだなら, ぼくらが
 +'ぜったい' あきらめない
-+って わかる はずだ.#
++って わかる はずだ。#
 +
 +@MermaidHut3Daphne_Intro
 +この むらの すぐ ひがしに
 +てんねんの おんせんが
-+あるのよ.#
++あるのよ。#
 +
 +@MermaidHut3Daphne_Open
 +ずっと したの マグマで
-+おゆが あたたまるの.
++おゆが あたたまるの。
 +のんびり するのに
-+ぴったりよ.#
++ぴったりよ。#
 +
 +@MermaidHut3Daphne_Closed
 +ざんねん だけど, なぜか
 +おゆが ぜんぶ ぬけて
-+しまったの. いまは
-+つかえないわ.#
++しまったの。 いまは
++つかえないわ。#
 +
 +@MermaidSpringAlex_Part1
-+きて くれて ありがとう.
++きて くれて ありがとう。
 +たのみにくい けど..
 +きかいは アンナが
-+いちばん だから.#
++いちばん だから。#
 +
 +@MermaidSpringAlex_Part2
 +あの まちに こたえが
-+あると おもう. でも
++あると おもう。 でも
 +いりぐちは ぜんぶ
-+ふさがれてる.#
++ふさがれてる。#
 +
 +@MermaidSpringAlex_Part3
 +でも どうくつを とおって
 +したから いけば,
-+たどりつける と おもう.#
++たどりつける と おもう。#
 +
 +@MermaidSpringAlex_Part4
 +にんぎょは てつだって
-+くれない. でも かくして
++くれない。 でも かくして
 +あった ものを
 +みつけたんだ..#
 +
@@ -2123,17 +2124,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +どう おもう? そろそろ
 +この あたりを もっと
 +ふかく もぐって
-+みる ときだ.#
++みる ときだ。#
 +
 +@MermaidSpringSign_Open
 +    - おんせん -
 +ゆっくり つかって
-+おくつろぎ ください.#
++おくつろぎ ください。#
 +
 +@MermaidSpringSign_Closed
 +    - おんせん -
 +ただいま せいびの ため
-+おやすみ です.#
++おやすみ です。#
 +
 +@PrisonFlowerSign
 +ちじょう でぐち {kTileIdBgArrowRight}
@@ -2155,31 +2156,31 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +アンナ! きて くれて
 +よかった! オークに
 +とじこめられた けど,
-+やつらは もう いない.#
++やつらは もう いない。#
 +
 +@PrisonUpperAlexCell_GetDoorOpen
 +この とびらを あける
 +ほうほうを さがして
-+みて.#
++みて。#
 +
 +@PrisonUpperAlexFree_Part1
 +ありがとう! その とびらは
 +おもすぎた けど, ほかの
 +ろうやの かぎなら
-+あけられそうだ.#
++あけられそうだ。#
 +
 +@PrisonUpperAlexFree_Part2
 +みんなを だして, さきを
-+みて くる.
-+すぐ もどるよ.#
++みて くる。
++すぐ もどるよ。#
 +
 +@PrisonUpperAlexLast_Part1
-+わるい しらせだ. ちじょうへの
-+みちが くずれてる. ほかの
-+みちは まだ わからない.#
++わるい しらせだ。 ちじょうへの
++みちが くずれてる。 ほかの
++みちは まだ わからない。#
 +
 +@PrisonUpperAlexLast_Part2
-+あんぜんな ねどこが いる.
++あんぜんな ねどこが いる。
 +アンナは にげて から
 +どこに いたの?#
 +
@@ -2189,9 +2190,9 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +にんぎょ って いるの?#
 +
 +@PrisonUpperAlexLast_Part4
-+わかった. ほかの こを
++わかった。 ほかの こを
 +つれて おりて, そこで
-+あおう. また あとで.#
++あおう。 また あとで。#
 +
 +@PrisonUpperBruno_Adults
 +おとなたちは ぶじ かな?#
@@ -2199,22 +2200,22 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PrisonUpperBruno_ClimbUp
 +いちばん うえまで
 +のぼる しか
-+なさそうだね.#
++なさそうだね。#
 +
 +@PrisonUpperMarie_GoTalkToAlex
 +アンナだ! はやく
 +アレックスと はなして!
-+この さきの ろうやよ.#
++この さきの ろうやよ。#
 +
 +@PrisonUpperMarie_LooseBrick
-+てつだうわ. うえに ゆるい
-+レンガが あるの. おせば
-+あしばに なるわ.#
++てつだうわ。 うえに ゆるい
++レンガが あるの。 おせば
++あしばに なるわ。#
 +
 +@PrisonUpperMarie_StandCareful
 +ほら! きを つければ
 +その レンガに
-+のれると おもう.#
++のれると おもう。#
 +
 +@PrisonUpperNora
 +いもうとが まだ
@@ -2227,87 +2228,87 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +いでんし かいぞうに より,
 +それぞれの グループは
 +まったく べつの かんきょうで
-+くらせる ように なる.#
++くらせる ように なる。#
 +
 +@ShadowDrillScreen_Page2
 +かんがえの ちがいに よる
-+じぶんからの すみわけ.
-+しゃかいの りこん.
-+なかよく わかれる みち.#
++じぶんからの すみわけ。
++しゃかいの りこん。
++なかよく わかれる みち。#
 +
 +@ShadowDrillScreen_Page3
 +もう ちがいを うめる
-+ひつようは ない.#
++ひつようは ない。#
 +
 +@ShadowGateScreen_Page1
 +しゃかいの みぞは もう
-+うまらない. ちがう くらしが
-+したい. ちがう 'もの' に
-+なりたい.#
++うまらない。 ちがう くらしが
++したい。 ちがう 'もの' に
++なりたい。#
 +
 +@ShadowGateScreen_Page2
 +ついに, それを
-+ほんとうに できる.#
++ほんとうに できる。#
 +
 +@ShadowTeleportScreen_Page1
 +ながい あいだ, あたらしい
 +ぎじゅつで ふるい しゃかいの
 +もんだいを とこうと して,
-+しっぱい して きた.#
++しっぱい して きた。#
 +
 +@ShadowTeleportScreen_Page2
 +だが ときに しんぽは,
 +とけそうに ない もんだいを
 +どうでも よい ものに
-+かえて しまう.#
++かえて しまう。#
 +
 +@TempleAltarPlaque
 + - へいわの しんでん -
 + にんぎょと にんげんが
-+    ともに たてた.
++    ともに たてた。
 + - せいれき 2250 ねん -#
 +
 +@TempleNaveAlexStand_Part1
-+あえて よかった, アンナ.
++あえて よかった, アンナ。
 +この しんでんを しらべて
-+たんだ. いろいろ
-+わかったよ.#
++たんだ。 いろいろ
++わかったよ。#
 +
 +@TempleNaveAlexStand_Part2
 +にんげんと にんぎょは
 +むかし ともだち だった
-+みたい. ここも いっしょに
-+たてたんだ.#
++みたい。 ここも いっしょに
++たてたんだ。#
 +
 +@TempleNaveAlexStand_Part3
 +でも この すすんだ ぎじゅつ
-+は..にんげんの ものだ.
++は..にんげんの ものだ。
 +なんで その ちしきを
 +なくしたん だろう?#
 +
 +@TempleNaveAlexBoost1
 +アンナ, この しんでんの
 +したに なにか かくれてる
-+と おもう. なにか
-+たしかめよう.#
++と おもう。 なにか
++たしかめよう。#
 +
 +@TempleNaveAlexBoost2
-+のって. もちあげて
-+あげるよ.#
++のって。 もちあげて
++あげるよ。#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text1.txt ja/source/ja/text1.txt
 --- original/ja/text1.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text1.txt	2026-12-11 13:01:42.464998513 +0900
++++ ja/source/ja/text1.txt	2026-12-11 17:13:55.104722063 +0900
 @@ -0,0 +1,843 @@
 +@TownHouse5Bruno
 +アレックスを さがしてるなら,
 +まちの ひがしの はしで
 +なにか みせたい って
-+いってたよ.#
++いってたよ。#
 +
 +@TownHouse5Marie_Part1
 +おとなたちは かくしてる
 +けど, さいきん みんな
-+しんぱい そうなの.#
++しんぱい そうなの。#
 +
 +@TownHouse5Marie_Part2
 +ふゆを こせる だけの
@@ -2318,11 +2319,11 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ふん, また おまえか?
 +いのちが おしければ,
 +この いせきは われらに
-+まかせて おけ, こぞう.#
++まかせて おけ, こぞう。#
 +
 +@CityCenterBreakerCity1_Part2
 +でて いくのは そっちだ!
-+ここは にんげんの まち.
++ここは にんげんの まち。
 +ぼくたちの ものだ!#
 +
 +@CityCenterBreakerCity1_Part3
@@ -2332,25 +2333,25 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +まちの ものが つくったか?#
 +
 +@CityCenterBreakerCity1_Part4
-+ちがう だろう.
++ちがう だろう。
 +つくった ものたちは
 +なんびゃくねんも まえに
-+みな しんで いる.#
++みな しんで いる。#
 +
 +@CityCenterBreakerCity1_Part5
 +その にんげんは じぶんの
-+ちからを あつかえなかった.
++ちからを あつかえなかった。
 +なのに おまえたちに
 +しかくが あると?#
 +
 +@CityCenterBreakerCity1_Part6
-+われら より しかくは ない.
++われら より しかくは ない。
 +オークは すすんだ ぶんめいを
-+ほろぼした ことは ないぞ.#
++ほろぼした ことは ないぞ。#
 +
 +@CityCenterBreakerCity1_Part7
-+つくった ことも ない だろ.
-+にんげんは まなべる.
++つくった ことも ない だろ。
++にんげんは まなべる。
 +つぎは うまく やるさ!#
 +
 +@CityCenterBreakerCity1_Part8
@@ -2362,7 +2363,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@CityCenterBreakerCity2_Part1
 +..また かいろか?
 +と いう ことは, コアは
-+もう すこしで.. ふむ.#
++もう すこしで.. ふむ。#
 +
 +@CityCenterAlex_Part1
 +アンナ, みつけたんだね!
@@ -2371,19 +2372,19 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@CityCenterAlex_Part2
 +しせつを もとに もどす
-+のに ひつようなんだ. でも
-+かいろが あと ひとつ ある.#
++のに ひつようなんだ。 でも
++かいろが あと ひとつ ある。#
 +
 +@CityCenterAlex_Part3
 +ようがんの あなの そこに
 +ゲートの ような ものが
-+ある. ちずに しるしを
-+つけて おくよ.#
++ある。 ちずに しるしを
++つけて おくよ。#
 +
 +@CityCenterAlex_Part4
 +つかいかたは わからない
 +けど, アンナなら きっと
-+わかる. あと すこしだ!#
++わかる。 あと すこしだ!#
 +
 +@CityCenterAlex_Part5
 +もう すぐ, この ぎじゅつが
@@ -2392,7 +2393,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@CityOutskirtsAlex_Part1
 +アンナ, きたね! やれると
-+おもってたよ. しんでんの
++おもってたよ。 しんでんの
 +したで なにが わかった?#
 +
 +@CityOutskirtsAlex_Part2
@@ -2405,38 +2406,38 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +アンナが いない あいだ
 +しらべて まわってたけど,
 +つい ここに もどって
-+きちゃうんだ.#
++きちゃうんだ。#
 +
 +@CityOutskirtsAlex_Part4
 +あれが みえる? ここは
-+にんげんの まちの はずれ.
++にんげんの まちの はずれ。
 +ながい あいだ うもれて
-+わすれられて いたんだ.#
++わすれられて いたんだ。#
 +
 +@CityOutskirtsAlex_Part5
 +うちでは てつを うつのが
-+やっとだ. むかしは あんな
++やっとだ。 むかしは あんな
 +ものを つくれた なんて
 +しんじられる?#
 +
 +@CityOutskirtsAlex_Part6
 +あの まちに はいる みちを
-+ぜったい みつけなきゃ.
-+いい かんがえが あるんだ.#
++ぜったい みつけなきゃ。
++いい かんがえが あるんだ。#
 +
 +@CityOutskirtsAlex_Part7
 +したの にんぎょの むらで
-+あおう.#
++あおう。#
 +
 +@CoreBossGrontaIntro_Part1
 +ほほう.. きたな, ちいさな
-+にんげん. リモートを
++にんげん。 リモートを
 +もって いるな?#
 +
 +@CoreBossGrontaIntro_Part2
 +ここを おさめるのが
 +オークか にんげんかを
-+きめる リモートだ.#
++きめる リモートだ。#
 +
 +@CoreBossGrontaIntro_Demand
 +それを わたせ!%
@@ -2477,9 +2478,9 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +くる かもな..#
 +
 +@CoreBossScreen_Intro
-+ビーリモートを にんしき.
-+コアは きどう ずみ.
-+めいれいを まって います.
++ビーリモートを にんしき。
++コアは きどう ずみ。
++めいれいを まって います。
 +>>>#
 +
 +@CoreBossScreen_Reactivate
@@ -2496,41 +2497,41 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@CoreLockBreakerShadow_Part2
 +にんげんは この ぎじゅつを
-+いちど てに した.
-+こんどは われらの ばんだ.#
++いちど てに した。
++こんどは われらの ばんだ。#
 +
 +@MermaidHut2Guard_WatchOut1
 +じょおうさまは オークを
 +この たにに いれないし,
 +ちからでも われらには
-+かてない.#
++かてない。#
 +
 +@MermaidHut2Guard_WatchOut2
 +だが, やつらの いくさサイ
-+には きを つけろ.
-+あなどれない あいてだ.#
++には きを つけろ。
++あなどれない あいてだ。#
 +
 +@MermaidHut2Guard_Impressed1
 +オークが いくさサイを
 +つれて にんげんの いせきに
-+せめこんだ と きいた.#
++せめこんだ と きいた。#
 +
 +@MermaidHut2Guard_Impressed2
 +ひとりで たちむかって
 +いきのびた と いうのは
 +ほんとうか? だと したら
-+たいした ものだ.#
++たいした ものだ。#
 +
 +@MermaidHut3Phoebe_Initial
 +ぼうけんに いける なんて
-+いいなあ. わたしは ずっと
-+おうちで おるすばん.#
++いいなあ。 わたしは ずっと
++おうちで おるすばん。#
 +
 +@MermaidHut3Phoebe_AfterTemple
 +しんでんに かいぶつが
 +いるの? いいなあ, パパと
 +ママが みに いかせて
-+くれたら なあ.#
++くれたら なあ。#
 +
 +@MermaidHut3Phoebe_AfterCrypt
 +きみの わるい クモと
@@ -2547,17 +2548,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ほこりっぽい いせき?
 +つまんなそう! でも オークに
 +おいかけられた なら
-+まあ いいか.#
++まあ いいか。#
 +
 +@MermaidHut3Phoebe_AfterShadow1
 +'かげの けんきゅうじょ'?
 +おばけ だらけ? もう,
-+つくりばなし でしょ.#
++つくりばなし でしょ。#
 +
 +@MermaidHut3Phoebe_AfterShadow2
 +ほんものの ぼうけんが
 +そんなに かっこいい
-+わけ ないもん.#
++わけ ないもん。#
 +
 +@MermaidHut3Phoebe_ComeBack
 +また すごい ところに
@@ -2566,7 +2567,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_Meet1
 +ああ.. あなたが うわさの
-+にんげんね.#
++にんげんね。#
 +
 +@MermaidHut4Florist_Meet2
 +ひとつ たのみを きいて
@@ -2575,30 +2576,30 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut4Florist_NeverMind1
 +そうね, あちこち はしり
 +まわって さわぎを おこす
-+のに いそがしい でしょう.#
++のに いそがしい でしょう。#
 +
 +@MermaidHut4Florist_NeverMind2
 +きが かわったら
-+また いらっしゃい.#
++また いらっしゃい。#
 +
 +@MermaidHut4Florist_Zero1
 +ごらんの とおり, うちは
-+さびしくてね. はなを
++さびしくてね。 はなを
 +もって きて くれない?#
 +
 +@MermaidHut4Florist_Zero2
 +むらから ひがしへ いって
 +すこし のぼると, ほしい
-+はなが あるわ.#
++はなが あるわ。#
 +
 +@MermaidHut4Florist_Zero3
-+とても よわい はなよ.
++とても よわい はなよ。
 +けがを すると こわれて
-+とりなおしに なるわ.#
++とりなおしに なるわ。#
 +
 +@MermaidHut4Florist_Brought
 +まあ, はなを もって きて
-+くれたのね! やさしいこと.#
++くれたのね! やさしいこと。#
 +
 +@MermaidHut4Florist_One1
 +あそこに かざると
@@ -2606,85 +2607,85 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_One2
 +でも.. ひとつ だけ では
-+さびしそう. もっと
-+さがして もらわないと.#
++さびしそう。 もっと
++さがして もらわないと。#
 +
 +@MermaidHut4Florist_One3
 +もちろん おなじ ばしょ
 +では なくて, ほかを
-+さがして ちょうだい.#
++さがして ちょうだい。#
 +
 +@MermaidHut4Florist_Two1
 +なぜ じょおうさまが
 +にんげんを しんじないか
-+ふしぎ でしょう. ちゃんと
-+わけが あるのよ.#
++ふしぎ でしょう。 ちゃんと
++わけが あるのよ。#
 +
 +@MermaidHut4Florist_Two2
 +じつは わたしも にんげんを
-+しんじて いないの. はなを
-+くれるのは うれしい けど.#
++しんじて いないの。 はなを
++くれるのは うれしい けど。#
 +
 +@MermaidHut4Florist_Two3
 +もう ひとつ おねがい
 +できる かしら?
-+とても たすかるわ.#
++とても たすかるわ。#
 +
 +@MermaidHut4Florist_Three1
 +にんげんと にんぎょは
-+むかし なかよし だったのよ.#
++むかし なかよし だったのよ。#
 +
 +@MermaidHut4Florist_Three2
 +でも にんげんは, にんぎょの
 +ように らんぼうを
-+やめられ なかった.#
++やめられ なかった。#
 +
 +@MermaidHut4Florist_Three3
-+らんぼう だけじゃ ないわ.
-+さきを みない のよ. だから
++らんぼう だけじゃ ないわ。
++さきを みない のよ。 だから
 +にんげんは わずかしか
-+のこって いないの.#
++のこって いないの。#
 +
 +@MermaidHut4Florist_Four1
-+もう かくせないわね.
++もう かくせないわね。
 +この たにの うえの
-+しせつを みた でしょう.#
++しせつを みた でしょう。#
 +
 +@MermaidHut4Florist_Four2
 +しんでんと ちがって,
 +にんげん だけで たてた
-+もの. わたしたち にんぎょ
-+より ふるいのよ.#
++もの。 わたしたち にんぎょ
++より ふるいのよ。#
 +
 +@MermaidHut4Florist_Four3
 +あれさえ なければ,
 +にんげんの ぶんめいは
-+のこって いた かもね.#
++のこって いた かもね。#
 +
 +@MermaidHut4Florist_Four4
-+たぶん むり だけれど.#
++たぶん むり だけれど。#
 +
 +@MermaidHut4Florist_Five1
 +あなたが ふるい かいろに
 +ひとつずつ ちからを
 +もどして いるのは
-+しって いるわ.#
++しって いるわ。#
 +
 +@MermaidHut4Florist_Five2
 +じょおうさまは よろこんで
-+いない. でも わたしたちは
-+へいわの たみ. たすけると
-+やくそく したもの.#
++いない。 でも わたしたちは
++へいわの たみ。 たすけると
++やくそく したもの。#
 +
 +@MermaidHut4Florist_Five3
 +じぶんの なかまを また
 +ほろぼしたい なら,
-+すきに なさい.#
++すきに なさい。#
 +
 +@MermaidHut4Florist_Five4
 +でも にんぎょ まで
 +まきこんだら
-+ただじゃ おかないわ.#
++ただじゃ おかないわ。#
 +
 +@MermaidHut4Florist_Six1
 +なんびゃくねんも まえ,
@@ -2694,67 +2695,67 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut4Florist_Six2
 +この あたりの ちゅうしん
-+だったの. おかの うえで
-+かがやく ひかり.#
++だったの。 おかの うえで
++かがやく ひかり。#
 +
 +@MermaidHut4Florist_Six3
 +にんげんは じぶんたちが
 +きずいた ぶんめいに
-+よいしれて いたわ.#
++よいしれて いたわ。#
 +
 +@MermaidHut4Florist_Six4
 +いまは すべて わすれられ,
 +がれきの したに
-+うもれた まま.#
++うもれた まま。#
 +
 +@MermaidHut4Florist_Seven1
 +..ちかの はかに はいった
 +のね? いきて いる もので
-+あなた ひとり でしょう.#
++あなた ひとり でしょう。#
 +
 +@MermaidHut4Florist_Seven2
 +あるのは しって いる けど,
-+はなしたく ないの.
-+つらい れきしが おおくて.#
++はなしたく ないの。
++つらい れきしが おおくて。#
 +
 +@MermaidHut4Florist_Seven3
 +いまの にんぎょで
 +ゾーイ アルダの なを
 +きいた ことの ある ものは
-+ほとんど いないわ.#
++ほとんど いないわ。#
 +
 +@MermaidHut4Florist_Seven4
 +わたしは.. かのじょと
 +その しごとに ふくざつな
 +おもいが ある, と だけ
-+いって おくわ.#
++いって おくわ。#
 +
 +@MermaidHut4Florist_Eight1
 +なぜ オークが まちを
 +おそったか, もう
-+わかって いる でしょう.#
++わかって いる でしょう。#
 +
 +@MermaidHut4Florist_Eight2
 +ここの ふるい しせつを
-+じぶんの ものに したいの.
++じぶんの ものに したいの。
 +しかくが あると
-+おもって いるのよ.#
++おもって いるのよ。#
 +
 +@MermaidHut4Florist_Eight3
 +あなたたちは そんな
 +やっかいな ものの うえに
 +すんで いるとも
-+しらなかった.#
++しらなかった。#
 +
 +@MermaidHut4Florist_Eight4
 +'せかいの しんじゅ' と
-+おなじ. ない ほうが
-+よかったのよ.#
++おなじ。 ない ほうが
++よかったのよ。#
 +
 +@MermaidHut4Florist_Nine1
 +なぜ オークは いままで
 +ふるい いせきを うばおうと
-+しなかったの かしら.#
++しなかったの かしら。#
 +
 +@MermaidHut4Florist_Nine2
 +むかしの オークは
@@ -2765,27 +2766,27 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +いまの オークと ちがって,
 +あれを つくった ものたちが
 +どう なったか おぼえて
-+いたのよ.#
++いたのよ。#
 +
 +@MermaidHut4Florist_Nine4
 +ながい あいだに れきしを
-+わすれたのね. あなたたち
-+にんげんと おなじ ように.#
++わすれたのね。 あなたたち
++にんげんと おなじ ように。#
 +
 +@MermaidHut4Florist_Ten1
 +にんぎょが どこから きたか
-+しって いるわね. わたしが
++しって いるわね。 わたしが
 +それを しって いる ことも,
-+もう わかった でしょう.#
++もう わかった でしょう。#
 +
 +@MermaidHut4Florist_Ten2
 +いまの にんぎょは ほとんど
 +しらないし, にんげんから
 +うまれたと しったら
-+はじる でしょう.#
++はじる でしょう。#
 +
 +@MermaidHut4Florist_Ten3
-+わたしは はじないわ.
++わたしは はじないわ。
 +にんぎょに なると きめた
 +にんげんの せんぞは
 +ただしかった!#
@@ -2799,104 +2800,104 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@MermaidHut4Florist_Eleven1
 +もう にんげんの ふるい
 +まちの いせきを じぶんの
-+めで みた でしょう.#
++めで みた でしょう。#
 +
 +@MermaidHut4Florist_Eleven2
 +オークとの いくさで
-+こわれたのじゃ ないわ.
++こわれたのじゃ ないわ。
 +たてものは ほとんど
 +のこって いる!#
 +
 +@MermaidHut4Florist_Eleven3
 +にんげんの ぶんめいが
 +みずから ばらばらに なって,
-+ただ さびれて いったのよ.#
++ただ さびれて いったのよ。#
 +
 +@MermaidHut4Florist_Eleven4
-+ひずみは ずっと あった.
++ひずみは ずっと あった。
 +でも それを はれつ させた
 +のは あなたたちの
-+ぎじゅつ なのよ.#
++ぎじゅつ なのよ。#
 +
 +@MermaidHut4Florist_Twelve1
 +これで ちょうど 12ほん!
-+すてきだわ. ほんとうに
-+ありがとう, おちびさん.#
++すてきだわ。 ほんとうに
++ありがとう, おちびさん。#
 +
 +@MermaidHut4Florist_Twelve2
 +うつくしい おくりものの
 +おれいに.. おんがくを
-+おくりましょう.#
++おくりましょう。#
 +
 +@MermaidHut4Florist_Twelve3
-+ちかしつの かぎを あけるわ.
++ちかしつの かぎを あけるわ。
 +なかの ものを もって
-+おいき なさい.#
++おいき なさい。#
 +
 +@MermaidHut4Florist_AllDone
 +これで あの おそろしい
 +きかいにも, ましな
 +つかいみちが できる
-+でしょう.#
++でしょう。#
 +
 +@MermaidHut5Marie_AfterRescue1
 +にんぎょの じょおうさまは
 +ここに いさせて くれる
-+けど, うれしく なさそう.#
++けど, うれしく なさそう。#
 +
 +@MermaidHut5Marie_AfterRescue2
-+みんな おちついて きたよ.
-+でも おとなたちが しんぱい.
++みんな おちついて きたよ。
++でも おとなたちが しんぱい。
 +ぶじだと おもう?#
 +
 +@MermaidHut5Marie_AfterCrypt1
 +アレックスは ふるい まちの
-+はなし ばかり. なんだか
-+むちゅうに なりすぎ.#
++はなし ばかり。 なんだか
++むちゅうに なりすぎ。#
 +
 +@MermaidHut5Marie_AfterCrypt2
 +ふたりで なにを する
 +つもりか しらない けど..
-+きを つけてね, アンナ.#
++きを つけてね, アンナ。#
 +
 +@MermaidHut5Marie_AfterMine1
 +アレックスは へんな
-+かんがえ ばかり はなすの.
++かんがえ ばかり はなすの。
 +おおむかしの せんぞの
-+こと とか.#
++こと とか。#
 +
 +@MermaidHut5Marie_AfterMine2
 +それに じょおうさまは
 +さいきん おちつかない
-+みたい. なにか きに
-+なって いるのよ.#
++みたい。 なにか きに
++なって いるのよ。#
 +
 +@MermaidHut5Marie_AfterMine3
 +おいだされる まえに
 +かえる みちを
-+みつけなきゃ.#
++みつけなきゃ。#
 +
 +@MermaidHut5Marie_AfterCity1
 +アンナ, アレックスの いう
-+とおり だと おもう. あの
++とおり だと おもう。 あの
 +きかいを にんげんの てに
-+とりもどさなきゃ.#
++とりもどさなきゃ。#
 +
 +@MermaidHut5Marie_AfterCity2
 +オークを たおす までは
-+あんぜん じゃない. それには
-+むかしの ぎじゅつが いるの.#
++あんぜん じゃない。 それには
++むかしの ぎじゅつが いるの。#
 +
 +@MermaidHut5Marie_AfterCity3
-+にんぎょは いやがる かも.
++にんぎょは いやがる かも。
 +でも わたしたちは にんぎょ
-+じゃない. やる べき ことを
-+やろう.#
++じゃない。 やる べき ことを
++やろう。#
 +
 +@MermaidHut5Nora_AfterRescue
 +はあ.. ここに いるしか
 +ない なら, いもうとに
-+おまるを おしえようかな.#
++おまるを おしえようかな。#
 +
 +@MermaidHut5Nora_AfterCrypt
 +こら, はしり まわらないの,
@@ -2905,18 +2906,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidHut5Nora_AfterMine
 +ニナも おまるが じょうずに
-+なって きたよ.
-+だいたい だけどね.#
++なって きたよ。
++だいたい だけどね。#
 +
 +@MermaidHut5Nora_AfterCity1
 +いもうとも いつか おおきく
-+なるんだね. どんな こに
++なるんだね。 どんな こに
 +なるのかな?#
 +
 +@MermaidHut5Nora_AfterCity2
-+はやく かえりたいな.
++はやく かえりたいな。
 +いもうとが おおきく なる
-+まえにね.#
++まえにね。#
 +
 +@MermaidVillageAlex_Part1
 +アンナ! ここに くる
@@ -2928,10 +2929,10 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +ぼくが みつけた きんぞくは
 +きっと あそこの ものだ!
 +..オークが さがしに きた
-+のも あれだよ.#
++のも あれだよ。#
 +
 +@MermaidVillageAlex_Part3
-+もっと しらべないと. でも
++もっと しらべないと。 でも
 +じょおうは たすけて くれ
 +ない! しんでんの ことで
 +おこってて..#
@@ -2940,88 +2941,88 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +まてよ.. にんげんが
 +しんでんに きかいを おいた
 +って? てがかりが
-+ある かも.#
++ある かも。#
 +
 +@MermaidVillageAlex_Part5
-+ぼくは みに いって くる.
++ぼくは みに いって くる。
 +あとで しんでんで
-+あおう. じゃあね.#
++あおう。 じゃあね。#
 +
 +@MermaidVillageGuard_Guarding
 +わたしは この むらを
-+まもって いる. ここに いる
++まもって いる。 ここに いる
 +あいだは れいぎ ただしく
-+する ように.#
++する ように。#
 +
 +@MermaidVillageGuard_Temple1
 +しんでんの いりぐちは
 +にわの ほくせいの はしを
-+こえた ところだ.#
++こえた ところだ。#
 +
 +@MermaidVillageGuard_Temple2
 +じょおうさまが みはりに
-+しらせて ある.
-+とおして もらえる.#
++しらせて ある。
++とおして もらえる。#
 +
 +@MermaidVillageGuard_Temple3
-+ただ きを つけろ.
++ただ きを つけろ。
 +しんでんは むかしほど
-+あんぜん では ない.#
++あんぜん では ない。#
 +
 +@MermaidVillageFarmer_Farming
 +ことしの かいそうは
-+まずまずの できだよ.#
++まずまずの できだよ。#
 +
 +@MermaidVillageFarmer_TowerDanger
 +ただ, にわの とうに
-+こまって いてね.#
++こまって いてね。#
 +
 +@MermaidVillageFarmer_TowerSafe
 +おかげで にわの とうも
-+また あんぜんに なったよ.#
++また あんぜんに なったよ。#
 +
 +@MermaidVillageFarmer_NeedHelp
 +じょおうさまの つかい?
-+よかった. ちからを
-+かして ほしいんだ.#
++よかった。 ちからを
++かして ほしいんだ。#
 +
 +@MermaidVillageFarmer_Monster
 +むらの にしの にわに
-+とうが ある. そこに
++とうが ある。 そこに
 +かいぶつが すみついて
-+しまった.#
++しまった。#
 +
 +@MermaidVillageFarmer_OpenTheWay
 +あなたの ちえ なら
-+おいはらえる かも.
-+みちを あけて おくよ.#
++おいはらえる かも。
++みちを あけて おくよ。#
 +
 +@MermaidVillageFarmer_ThankYou
 +やった! たすかったよ,
-+ありがとう. じょおうさまに
-+あいに いくと いい.#
++ありがとう。 じょおうさまに
++あいに いくと いい。#
 +
 +@MermaidVillageFarmer_CoreSouth
 +コーラを さがして いる?
 +たにの うえの どうくつを
 +たんけん しに いったと
-+おもうよ.#
++おもうよ。#
 +
 +@MermaidVillageFarmer_TempleEntry
 +コーラを さがして いる?
 +しんでんへ おいのりに
-+いったと おもうよ.#
++いったと おもうよ。#
 +
 +@MermaidVillageFarmer_FactoryEast
 +コーラを さがして いる?
 +ふるい すいろの ちかくを
 +たんけん しに いったと
-+おもうよ.#
++おもうよ。#
 +
 +@MermaidVillageFarmer_CorraGone1
 +コーラを さがして いる?
-+しばらく みて いないな.
-+ぶじだと いいが.#
++しばらく みて いないな。
++ぶじだと いいが。#
 +
 +@MermaidVillageFarmer_CorraGone2
 +はやく かえって くると
@@ -3029,58 +3030,58 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@MermaidVillageCorra_Hello1
 +あ, こんにちは! にわで
-+あったよね. わたしは
-+コーラ.#
++あったよね。 わたしは
++コーラ。#
 +
 +@MermaidVillageCorra_Hello2
-+ときどき たんけん するの.
++ときどき たんけん するの。
 +また どこかで あえる かも?#
 +
 +@MermaidVillageCorra_FoundFriends
 +おかえり! ともだちが
-+みつかって よかった.
-+ここなら あんぜんよ.#
++みつかって よかった。
++ここなら あんぜんよ。#
 +
 +@MermaidVillageCorra_VisitTemple1
 +しんでんに くると いつも
 +こころが やすらぐの..
 +なかに はいった ことは
-+ない けど.#
++ない けど。#
 +
 +@MermaidVillageCorra_VisitTemple2
 +そこに あると わかる
-+だけで いいの かも.#
++だけで いいの かも。#
 +
 +@MermaidVillageBruno_AlexWithQueen
 +アレックスを さがしてるなら,
 +にんぎょの じょおうと
-+はなしに いったと おもうよ.#
++はなしに いったと おもうよ。#
 +
 +@MermaidVillageBruno_AlexInTemple
 +アレックスを さがしてるなら,
 +しんでんで まってると
-+おもうよ.#
++おもうよ。#
 +
 +@MermaidVillageBruno_AlexNearCity
 +アレックスを さがしてるなら,
 +うえの コアの ところへ
-+もどったと おもうよ.#
++もどったと おもうよ。#
 +
 +@MermaidVillageBruno_AlexAtSpring
 +アレックスを さがしてるなら,
 +むらの ひがしの おんせんで
-+まってるよ.#
++まってるよ。#
 +
 +@MermaidVillageBruno_AlexInCity
 +アレックスを さがしてるなら,
 +にんげんの ふるい まちを
-+しらべに いったと おもうよ.#
++しらべに いったと おもうよ。#
 +
 +@MermaidVillageBruno_AlexExploring
 +アレックスは どこかへ
-+たんけんに いった みたい.
++たんけんに いった みたい。
 +いま どこに いるかは
-+わからないな.#
++わからないな。#
 +
 +@MineSouthSign
 +
@@ -3090,7 +3091,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +    - おしらせ -
 +
 +  アヒルに えさを
-+  あげ--て ください.#
++  あげ--て ください。#
 +
 +@TempleEntryCorra_Wait
 +アンナ, まって!#
@@ -3101,13 +3102,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TempleEntryCorra_Yes
 +わたしも! いつも へいわを
-+いのる ように おそわったの.
-+にんげんも いのるんだね.#
++いのる ように おそわったの。
++にんげんも いのるんだね。#
 +
 +@TempleEntryCorra_Whom
 +だれに いのって いるのかは
-+わからない けど.
-+..おそわらなかったの.#
++わからない けど。
++..おそわらなかったの。#
 +
 +@TempleEntryCorra_No
 +あ, そうか.. にんげんは
@@ -3117,289 +3118,289 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TempleEntryCorra_Taught
 +えっと, そう
-+おそわった だけ.#
++おそわった だけ。#
 +
 +@TempleEntryCorra_AlexAsked
 +あ, わすれる ところ!
 +あったら いばしょを
 +つたえてって アレックスに
-+たのまれたの.#
++たのまれたの。#
 +
 +@TempleEntryCorra_MarkMap
 +ちずに しるしを
-+つけて おくね.#
++つけて おくね。#
 +
 +@TempleEntryGuard_Intro
 +わたしは この うえの
 +しんでんの いりぐちを
-+まもって いる.#
++まもって いる。#
 +
 +@TempleEntryGuard_NoPermission
 +じょおうさまの ゆるしが
-+なければ とおせない.#
++なければ とおせない。#
 +
 +@TempleEntryGuard_Enter
 +じょおうさまから しらせが
-+あった. とおって よい.#
++あった。 とおって よい。#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2.txt	2026-12-11 13:16:51.612751617 +0900
++++ ja/source/ja/text2.txt	2026-12-11 17:13:55.107859905 +0900
 @@ -0,0 +1,773 @@
 +@PaperJerome01_Page1
 +1にちめ: わたしは
-+ジェローム. オークを
-+つくったのは わたしだ.#
++ジェローム。 オークを
++つくったのは わたしだ。#
 +
 +@PaperJerome01_Page2
 +ここに わたしの つみを
-+かきのこして おく.#
++かきのこして おく。#
 +
 +@PaperJerome02_Page1
 +2にちめ: 2230ねん,
 +わかい せいぶつ ぎしの
 +わたしは けんきゅうに
-+くわわった.#
++くわわった。#
 +
 +@PaperJerome02_Page2
 +ゆうめいな ゾーイ アルダ
 +はかせと はたらけるのは
-+とても めいよ だった.#
++とても めいよ だった。#
 +
 +@PaperJerome03_Page1
 +3にちめ: 2235ねん,
 +にんぎょを うみだせる
-+だいはっけんが あった.#
++だいはっけんが あった。#
 +
 +@PaperJerome03_Page2
 +はかせは あたらしい
 +じんせいを のぞむ ひとに
-+じゆうを あたえたかった.#
++じゆうを あたえたかった。#
 +
 +@PaperJerome04_Page1
 +4にちめ: はかせを
 +そんけい して いたが,
 +つりあいを とる ものが
-+いると おもった.#
++いると おもった。#
 +
 +@PaperJerome04_Page2
 +かわりたい ひとが みんな
 +にんぎょの りそうに
-+うなずく はずは ない.#
++うなずく はずは ない。#
 +
 +@PaperJerome05_Page1
 +5にちめ: やはり
 +にんぎょに なった ひとは
 +りそうを おう ひとが
-+おおかった.#
++おおかった。#
 +
 +@PaperJerome05_Page2
 +にんげんの おもにを
 +すてて あたらしい
 +しゃかいを つくれると
-+しんじて いた.#
++しんじて いた。#
 +
 +@PaperJerome05_Page3
 +あらそいも よくも ない
-+かんぺきな しゃかいを.#
++かんぺきな しゃかいを。#
 +
 +@PaperJerome06_Page1
 +6にちめ: オークを
 +えらんだ ひとは もっと
-+さめて みえた.
-+はじめの うちは.#
++さめて みえた。
++はじめの うちは。#
 +
 +@PaperJerome06_Page2
 +にんぎょは オークと
 +かかわりたがらず,
-+オークも おなじ だった.#
++オークも おなじ だった。#
 +
 +@PaperJerome06_Page3
 +はなれて くらせば
 +どちらも さかえると
-+わたしたちは かんがえた.#
++わたしたちは かんがえた。#
 +
 +@PaperJerome07_Page1
 +7にちめ: そう なる
-+はず だった. ついに
-+へいわが くると.
-+だが しっぱい した.#
++はず だった。 ついに
++へいわが くると。
++だが しっぱい した。#
 +
 +@PaperJerome07_Page2
-+いましめの はなしだ.
++いましめの はなしだ。
 +いましめる あいてが
-+のこって いれば だが.#
++のこって いれば だが。#
 +
 +@PaperJerome08_Page1
 +8にちめ: にんぎょは
-+りそうきょうを もとめる.
++りそうきょうを もとめる。
 +にくしみも ぼうりょくも
-+すてたと いう.#
++すてたと いう。#
 +
 +@PaperJerome08_Page2
 +ぼうりょくは? たしかに
 +にんげんには できない
-+ことを やりとげた.#
++ことを やりとげた。#
 +
 +@PaperJerome08_Page3
 +だが にくしみは?
 +おごりは? じぶんを
-+だまして いる だけだ.#
++だまして いる だけだ。#
 +
 +@PaperJerome09_Page1
 +9にちめ: いっぽう
 +オークは しんねんを
-+おもんじる. めいよ.
-+ゆうき. どれも りっぱだ.#
++おもんじる。 めいよ。
++ゆうき。 どれも りっぱだ。#
 +
 +@PaperJerome09_Page2
 +だが その しんねんが
 +なんの ためだったかを
-+みうしない つつ ある.#
++みうしない つつ ある。#
 +
 +@PaperJerome09_Page3
 +だから かれらも
 +わたしたち にんげんと
-+かわらない.#
++かわらない。#
 +
 +@PaperJerome10_Page1
 +10にちめ: ほうって
 +おけば オークが かわりに
-+しはい する. うまく
-+いくとは おもえない.#
++しはい する。 うまく
++いくとは おもえない。#
 +
 +@PaperJerome11_Page1
 +11にちめ: だが わたしに
 +さばく しかくが あるか?
 +にんげんより うまく
-+やるかも しれない.#
++やるかも しれない。#
 +
 +@PaperJerome11_Page2
 +にんげんも たいした
-+ことは して いないのだ.#
++ことは して いないのだ。#
 +
 +@PaperJerome12_Page1
 +12にちめ: どこから
 +かこう? オークの まえ,
 +にんげんは いだいな
-+ぶんめい だった.#
++ぶんめい だった。#
 +
 +@PaperJerome12_Page2
 +だが おそわれる ずっと
 +まえから, もう
-+くずれ はじめて いた.#
++くずれ はじめて いた。#
 +
 +@PaperJerome13_Page1
 +13にちめ: いま
 +のこって いるのは
-+きかい だけだ.#
++きかい だけだ。#
 +
 +@PaperJerome13_Page2
 +いつまで うごき
-+つづける だろう.
-+ながい あいだ.
-+えいえんに かも.#
++つづける だろう。
++ながい あいだ。
++えいえんに かも。#
 +
 +@PaperJerome14_Page1
 +14にちめ: ぎじゅつ
 +ほど じょうぶな
 +しゃかいを つくれず
-+かなしい.#
++かなしい。#
 +
 +@PaperJerome14_Page2
 +ちしきは あったが,
-+ちえが たりなかった.
-+けんきょさも.#
++ちえが たりなかった。
++けんきょさも。#
 +
 +@PaperJerome15_Page1
 +15にちめ: おわりを
 +まえに, なぜ こう
-+なったのか かんがえる.#
++なったのか かんがえる。#
 +
 +@PaperJerome15_Page2
 +ほろびは いつも
-+ありそうに みえた. だが
-+よそうは みな はずれた.#
++ありそうに みえた。 だが
++よそうは みな はずれた。#
 +
 +@PaperJerome16_Page1
 +16にちめ: ぎじゅつが
 +にんげんを ほろぼすと
-+いう ひとも いた.
-+ほぼ まちがい だった.#
++いう ひとも いた。
++ほぼ まちがい だった。#
 +
 +@PaperJerome16_Page2
-+ほぼ, だが.#
++ほぼ, だが。#
 +
 +@PaperJerome17_Page1
 +17にちめ: ちきゅうの
 +いのちを すべて けせる
-+ぶきを つくった.
-+なんぜんこも.#
++ぶきを つくった。
++なんぜんこも。#
 +
 +@PaperJerome17_Page2
 +さいわい, つかう
-+ことは なかった.#
++ことは なかった。#
 +
 +@PaperJerome18_Page1
 +18にちめ: にんげんを
 +しはい できる ほど
 +かしこい じんこうの
-+ちのうも つくった.#
++ちのうも つくった。#
 +
 +@PaperJerome18_Page2
 +だが かれらは それを
-+のぞまなかった.#
++のぞまなかった。#
 +
 +@PaperJerome19_Page1
 +19にちめ: かがくで
 +よい くらしを もとめ,
 +むやみに どくを
-+まきちらした.#
++まきちらした。#
 +
 +@PaperJerome19_Page2
 +それでも やがて
-+ほとんど かたづけた.
-+たりる くらいには.#
++ほとんど かたづけた。
++たりる くらいには。#
 +
 +@PaperJerome20_Page1
 +20にちめ: けっきょく,
 +もんだいは ぎじゅつ
-+では なく, にんげんだ.#
++では なく, にんげんだ。#
 +
 +@PaperJerome21_Page1
 +21にちめ: はかせは
 +その もんだいを
 +とこうと にんぎょを
-+つくった.#
++つくった。#
 +
 +@PaperJerome21_Page2
 +だが かえって わるく
-+したと おもう. わたしも
-+ひとの ことは いえない.#
++したと おもう。 わたしも
++ひとの ことは いえない。#
 +
 +@PaperJerome22_Page1
 +22にちめ: にんげんを
 +つくり かえれば
 +ぶんかも かわると,
-+はかせは しんじた.#
++はかせは しんじた。#
 +
 +@PaperJerome22_Page2
-+だから ためした.
-+いちおう うまく いった.
-+ぶんかは かえられた.#
++だから ためした。
++いちおう うまく いった。
++ぶんかは かえられた。#
 +
 +@PaperJerome23_Page1
 +23にちめ: だが
 +にんげんの ほんしょうは
-+のこった. にんぎょが
-+その しょうこだ.#
++のこった。 にんぎょが
++その しょうこだ。#
 +
 +@PaperJerome23_Page2
-+オークは なおさらだ.#
++オークは なおさらだ。#
 +
 +@PaperJerome24_Page1
 +24にちめ: かえかたが
 +たりなかった だけ,
-+とも いえる だろう.#
++とも いえる だろう。#
 +
 +@PaperJerome24_Page2
 +だが どこまで かえたら
@@ -3409,50 +3410,50 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperJerome25_Page1
 +25にちめ: ひとが
 +すきな ように, じゆうに
-+いきる. それが
-+ねらい だった.#
++いきる。 それが
++ねらい だった。#
 +
 +@PaperJerome25_Page2
 +だが のぞむ ものが
 +じぶんに よいとは
-+かぎらない. それが
-+にんげんの しんじつだ.#
++かぎらない。 それが
++にんげんの しんじつだ。#
 +
 +@PaperJerome25_Page3
 +いけんの ちがう
 +あいてに きえて ほしいと
-+のぞむ ときは とくに.#
++のぞむ ときは とくに。#
 +
 +@PaperJerome26_Page1
 +26にちめ: にんげんへの
 +ふまんが あふれ,
-+オークは おそって きた.#
++オークは おそって きた。#
 +
 +@PaperJerome26_Page2
 +せんそう より ぼうどう
-+だが, 5ねん つづいた.
++だが, 5ねん つづいた。
 +にんぎょは たすけて
-+くれなかった.#
++くれなかった。#
 +
 +@PaperJerome27_Page1
 +27にちめ: 2250ねんには
 +すこし おちついたが,
-+うたがいは きえなかった.#
++うたがいは きえなかった。#
 +
 +@PaperJerome27_Page2
 +にんぎょと へいわの
 +しんでんを たてたが,
-+かたち だけ だった.#
++かたち だけ だった。#
 +
 +@PaperJerome27_Page3
-+オークは いかり つづけた.
++オークは いかり つづけた。
 +にんぎょは やがて
-+どちらも いやに なった.#
++どちらも いやに なった。#
 +
 +@PaperJerome28_Page1
 +28にちめ: もちろん
 +なかなおり しようと
-+した. だが むり だった.#
++した。 だが むり だった。#
 +
 +@PaperJerome28_Page2
 +でも だからこそ,
@@ -3462,43 +3463,43 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperJerome29_Page1
 +29にちめ: さわぎを
 +おそれ, しんでんと
-+まちの まもりを かためた.#
++まちの まもりを かためた。#
 +
 +@PaperJerome29_Page2
 +これが にんぎょを
 +さらに おこらせ,
-+にんげんと てを きった.#
++にんげんと てを きった。#
 +
 +@PaperJerome30_Page1
 +30にちめ: それから
 +にんげんの しゃかいは
-+こわれ はじめた.#
++こわれ はじめた。#
 +
 +@PaperJerome30_Page2
 +たいせつな せつびの
 +おおくが, もう ていれ
-+できなく なった.#
++できなく なった。#
 +
 +@PaperJerome30_Page3
 +まちと しせつから
-+ひとが さって いった.#
++ひとが さって いった。#
 +
 +@PaperJerome31_Page1
 +31にちめ: ぎじゅつを
 +こう つかったが, こう
 +なる ひつようは
-+なかった.#
++なかった。#
 +
 +@PaperJerome31_Page2
 +しせつの コアと きかいは
 +いつか べつの ことに
-+つかえる かも しれない.#
++つかえる かも しれない。#
 +
 +@PaperJerome32_Page1
 +32にちめ: できる
-+ことは おおかった.
-+うちゅう. びょうきの
-+ない よ. かくゆうごう.#
++ことは おおかった。
++うちゅう。 びょうきの
++ない よ。 かくゆうごう。#
 +
 +@PaperJerome32_Page2
 +なのに ちしきの
@@ -3506,42 +3507,42 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +もんだいに つぎこんだ:#
 +
 +@PaperJerome32_Page3
-+ゆずりあう こと.#
++ゆずりあう こと。#
 +
 +@PaperJerome33_Page1
 +33にちめ: けっきょく
-+ゆずらなかった. みんな
-+べつの みちを いった.#
++ゆずらなかった。 みんな
++べつの みちを いった。#
 +
 +@PaperJerome33_Page2
 +たがいに はなれて
 +いき, いま ぶんめいは
-+くずれ つつ ある.#
++くずれ つつ ある。#
 +
 +@PaperJerome33_Page3
 +すすんだ しゃかいは
 +きょうりょく なしでは
-+たもてない.#
++たもてない。#
 +
 +@PaperJerome34_Page1
 +34にちめ: ぎじゅつは
-+すごい. だが にんげんは
-+いつか しぬ いきものだ.#
++すごい。 だが にんげんは
++いつか しぬ いきものだ。#
 +
 +@PaperJerome34_Page2
 +どんなに たかく
 +きずいても, さいごは
-+みな はかに はいる.#
++みな はかに はいる。#
 +
 +@PaperJerome35_Page1
 +35にちめ: ビーリモートを
-+かくした. ないと しせつは
-+つかいきれない.#
++かくした。 ないと しせつは
++つかいきれない。#
 +
 +@PaperJerome35_Page2
 +この しごとを こわす
-+きには なれない. いつか
-+ふさわしく なれる かも.#
++きには なれない。 いつか
++ふさわしく なれる かも。#
 +
 +@PaperJerome35_Page3
 +いつの ひか..#
@@ -3549,16 +3550,16 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperJerome36_Page1
 +36にちめ: かきおえる
 +じかんは もう あまり
-+ない だろう.#
++ない だろう。#
 +
 +@PaperJerome36_Page2
 +この かみを はって
-+いこう. いつか だれかが
-+みつける かも しれない.#
++いこう。 いつか だれかが
++みつける かも しれない。#
 +
 +@PaperJerome36_Page3
 +その ころ わたしは
-+とっくに いない だろう.#
++とっくに いない だろう。#
 +
 +@PaperManual1_Page1
 +CPU マニュアル P.1:
@@ -3576,33 +3577,33 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +CPU マニュアル P.2:
 +プログラムは そうさばんを
 +とじると じどうで
-+ほぞん される.#
++ほぞん される。#
 +
 +@PaperManual2_Page2
 +へやを でいり する
 +ときも じどうで
-+ほぞん される.#
++ほぞん される。#
 +
 +@PaperManual3_Page1
 +CPU マニュアル P.3:
 +プログラムは 'おわり' か
-+エラーまで くりかえす.#
++エラーまで くりかえす。#
 +
 +@PaperManual3_Page2
 +きかいが 'うごく' や
 +'つかう' を できないと
-+エラーに なる.#
++エラーに なる。#
 +
 +@PaperManual4_Page1
 +CPU マニュアル P.4:
 +どの きかいにも 'A'
 +レジスタが あり, 'うつす'
-+で あたいを いれられる.#
++で あたいを いれられる。#
 +
 +@PaperManual4_Page2
 +ほかの レジスタと ちがい
 +なにも しないが,
-+あたいを とって おける.#
++あたいを とって おける。#
 +
 +@PaperManual5_Page1
 +CPU マニュアル P.5:
@@ -3624,19 +3625,19 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +@PaperManual6_Page1
 +CPU マニュアル P.6:
 +レジスタ どうしを じかに
-+くらべると べんりだ.#
++くらべると べんりだ。#
 +
 +@PaperManual6_Page2
 +たとえば:
 +  :もし Y>L
 +  :うごく {kTileIdBgArrowDown}
-+または その ぎゃく.#
++または その ぎゃく。#
 +
 +@PaperManual7_Page1
 +CPU マニュアル P.7:
 +'もし' を 2つ ならべると
 +どちらかが なりたつかを
-+しらべられる.#
++しらべられる。#
 +
 +@PaperManual7_Page2
 +れい: A=3 OR A=7:
@@ -3648,7 +3649,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +CPU マニュアル P.8:
 +'もし' を 3つ ならべると
 +りょうほう なりたつかを
-+しらべられる.#
++しらべられる。#
 +
 +@PaperManual8_Page2
 +れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
@@ -3660,7 +3661,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +CPU マニュアル P.9:
 +'もし' を まえに おくと,
 +もう なりたって いる
-+'まで' の ループを ぬかせる.#
++'まで' の ループを ぬかせる。#
 +
 +@PaperManual9_Page2
 +たとえば:
@@ -3670,29 +3671,29 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsFinaleYearsLater1_Part1
 +やっぱり..まだ しんじ
-+られないよ, アンナ. あの
-+チャンスを すてた なんて.#
++られないよ, アンナ。 あの
++チャンスを すてた なんて。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part2
 +あの ぎじゅつを
-+とりもどせた はずだ.
++とりもどせた はずだ。
 +なのに また ぜんぶ
-+うしなわれた.#
++うしなわれた。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part3
 +にんぎょは この ほうが
-+いいと おもってる.
-+それが..ただしいのかも.#
++いいと おもってる。
++それが..ただしいのかも。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part4
 +でも あの とびらが
 +えいえんに とじたと
-+おもうと くやしいんだ.#
++おもうと くやしいんだ。#
 +
 +@TownOutdoorsFinaleYearsLater1_Part5
 +..まあ, オークが
 +ぼくらに かまう りゆうは
-+もう ない けどね.#
++もう ない けどね。#
 +
 +@TownOutdoorsFinaleYearsLater2_Part1
 +アレックス! アンナ!
@@ -3703,33 +3704,33 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsFinaleYearsLater3_Part1
 +ほっほっ! ながい ながい
-+たびだった. ふたりとも
++たびだった。 ふたりとも
 +おおきく なったな!#
 +
 +@TownOutdoorsFinaleYearsLater3_Part2
-+うん. るすの あいだに
++うん。 るすの あいだに
 +いろいろ..いろいろ
-+あったんだ.#
++あったんだ。#
 +
 +@TownOutdoorsFinaleYearsLater3_Part3
 +でも かえって きて
-+うれしい. あいたかった
-+よ, とうさん.#
++うれしい。 あいたかった
++よ, とうさん。#
 +
 +@TownOutdoorsFinaleYearsLater3_Part4
-+わたしもだ. やっぱり
-+わがやは いいな.#
++わたしもだ。 やっぱり
++わがやは いいな。#
 +
 +@TownOutdoorsFinaleYearsLater4_Part1
 +じつはな, うみの
 +むこうで すごい ものを
-+みたんだ.#
++みたんだ。#
 +
 +@TownOutdoorsFinaleYearsLater4_Part2
 +おおむかしの ふしぎな
-+いせき. もっと ふしぎな
-+いぶつ. ひとつ もって
-+きたぞ.#
++いせき。 もっと ふしぎな
++いぶつ。 ひとつ もって
++きたぞ。#
 +
 +@TownOutdoorsFinaleYearsLater4_Part3
 +それって..#
@@ -3740,12 +3741,12 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownOutdoorsFinaleYearsLater4_Part5
 +きに いったか? むこうには
-+まだまだ あるぞ.#
++まだまだ あるぞ。#
 +
 +@TownOutdoorsFinaleYearsLater4_Part6
 +つぎの たびも もう
-+きめて ある. もう ついて
-+こられる としだ.
++きめて ある。 もう ついて
++こられる としだ。
 +くるか?#
 +
 +@TownOutdoorsFinaleYearsLater4_Part7
@@ -3789,18 +3790,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +なにごとだ!?#
 +
 +@TownSkyFinaleJerome_Recorded
-+わたしは ジェローム.
++わたしは ジェローム。
 +これは しぬ まえに
 +のこした わたしの
-+きおくの きろくだ.#
++きおくの きろくだ。#
 +
 +@TownSkyFinaleGaveRemote6_Part2
 +オークが しせつを
-+さいきどう した ようだ.#
++さいきどう した ようだ。#
 +
 +@TownSkyFinaleReactivate4_Part2
 +にんげんが しせつを
-+さいきどう した ようだ.#
++さいきどう した ようだ。#
 +
 +@TownOutdoorsFinaleReactivate5A
 +ならん!! おれは ガーグの
@@ -3814,110 +3815,110 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +
 +@TownSkyFinaleJerome_HopedBetter
 +オークたち..まよえる
-+いとしい こどもたちよ.
++いとしい こどもたちよ。
 +もっと よい すがたを
-+みたかった.#
++みたかった。#
 +
 +@TownSkyFinaleGronta_WeAreBetter
-+ばかめ! われらこそ うえだ.#
++ばかめ! われらこそ うえだ。#
 +
 +@TownSkyFinaleReactivate6_Part2
 +ここを つくった ひとは
-+とても かしこかった. だが
++とても かしこかった。 だが
 +ちえが あったとは
-+いえない.#
++いえない。#
 +
 +@TownSkyFinaleJerome_FoolishEnds
 +にんげんは つくった
 +どうぐを おろかな よくの
-+ために つかった.#
++ために つかった。#
 +
 +@TownSkyFinaleJerome_ToreApart
 +そう して じぶんたちの
-+ぶんめいを ひきさいた.#
++ぶんめいを ひきさいた。#
 +
 +@TownSkyFinaleJerome_LockedAway
 +おわりの あと, しぬ
 +まえに, わたしは すべてを
-+ふういん した.#
++ふういん した。#
 +
 +@TownSkyFinaleJerome_HumanDesires
 +だが いま..その どうぐが
 +ふたたび にんげんの
-+よくに つかわれる.#
++よくに つかわれる。#
 +
 +@TownSkyFinaleJerome_OrcDesires
 +そして いま..その どうぐは
 +こんどは オークの
 +おろかな よくに
-+つかわれる.#
++つかわれる。#
 +
 +@TownSkyFinaleJerome_Well
 +さて..#
 +
 +@MaybeThisTimeWillBeDifferent
 +..こんどは ちがう
-+かも しれない.#
++かも しれない。#
 +
 +@UpgradeRam
 +     プログラム RAM
 +プログラムに いれられる
-+めいれいが 2つ ふえる.#
++めいれいが 2つ ふえる。#
 +
 +@UpgradeBRemote
 +      ビーリモート
 +B ボタンで B レジスタを
-+そうさ できる.#
++そうさ できる。#
 +
 +@UpgradeOpIf
 +     'もし' めいれい
 +じょうけんが あわないと
-+つぎの めいれいを とばす.#
++つぎの めいれいを とばす。#
 +
 +@UpgradeOpTil
 +     'まで' めいれい
 +じょうけんが あうまで
-+まえの めいれいを くりかえす.#
++まえの めいれいを くりかえす。#
 +
 +@UpgradeOpCopy
 +    'うつす' めいれい
 +あたいを レジスタに
-+うつす.#
++うつす。#
 +
 +@UpgradeOpAddSub
 +  'たす' 'ひく' めいれい
 +あたいを たしたり
-+ひいたり する.#
++ひいたり する。#
 +
 +@UpgradeOpMul
 +    'かける' めいれい
 +あたいと あたいを
-+かけあわせる.#
++かけあわせる。#
 +
 +@UpgradeOpGoto
 +     'とぶ' めいれい
 +すきな めいれいへ
-+じかに とぶ.#
++じかに とぶ。#
 +
 +@UpgradeOpSkip
 +    'とばす' めいれい
 +きめた かずだけ
-+めいれいを とばす.#
++めいれいを とばす。#
 +
 +@UpgradeOpRest
 +    'やすむ' めいれい
 +すこしの あいだ
-+うごきを とめる.#
++うごきを とめる。#
 +
 +@UpgradeOpSync
 +   'あわせる' めいれい
 +きかいが ぜんぶ そろうまで
-+うごきを とめる.#
++うごきを とめる。#
 +
 +@UpgradeOpBeep
 +    'ならす' めいれい
 +10 しゅるいの おとの
-+どれかを ならす.#
++どれかを ならす。#
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/README-ja.md ja/source/README-ja.md
 --- original/README-ja.md	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/README-ja.md	2026-12-08 20:06:05.073549805 +0900
@@ -4660,17 +4661,18 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jsr Func_DirectPpuTransfer
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/text.asm	2026-12-11 17:08:21.296749025 +0900
-@@ -48,12 +48,23 @@
++++ ja/source/src/text.asm	2026-12-11 17:13:55.099094221 +0900
+@@ -48,12 +48,24 @@
      iny
      @readChar:
      lda (T1T0), y
 -    bpl @writeChar
 +    bmi @high
-+    ;; (Japanese version) $01-$1c are substring indices 61-88 ($1d is the
-+    ;; katakana small "ya", a tile in the window's CHR00 bank).
++    ;; (Japanese version) $01-$1b are substring indices 61-87 ($1c and $1d
++    ;; are the kuten and the katakana small "ya", tiles in the window's CHR00
++    ;; bank).
 +    beq @writeChar
-+    cmp #$1d
++    cmp #$1c
 +    bge @writeChar
 +    add #60
 +    bne @substring  ; unconditional
@@ -5489,7 +5491,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  00000000000300000000000030000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:08:24.929665624 +0900
++++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:13:59.777613141 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6072,7 +6074,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
 --- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:08:24.933792400 +0900
++++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:13:59.780582859 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -6367,7 +6369,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03033030
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
 --- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:08:24.928436296 +0900
++++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:13:59.776871896 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6950,7 +6952,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:08:24.941670160 +0900
++++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:13:59.787059077 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -7245,7 +7247,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:08:24.936763759 +0900
++++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:13:59.783397277 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +
@@ -7359,14 +7361,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +12000000
 +12000000
 +
-+00000022
-+00000022
-+00000022
-+00000022
-+00000022
-+00000022
-+00000022
-+00000212
++00000000
++00000000
++00000000
++00000000
++03000000
++30300000
++03000000
++00000000
 +
 +00000000
 +03000000
@@ -7396,7 +7398,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:08:24.941086871 +0900
++++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:13:59.786669719 +0900
 @@ -0,0 +1,84 @@
 +ahi1 f0 p1 i9 w8 h8
 +
@@ -7484,7 +7486,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:08:24.940826761 +0900
++++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:13:59.786444967 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +

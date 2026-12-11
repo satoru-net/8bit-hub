@@ -25,7 +25,7 @@ write_ahi(T + 'font_kana.ahi', h, p, [img(c) for c in BANK_KANA])              #
 h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
 h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
-write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:13] + [img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
+write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:12] + [img('。'), img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1c 。 $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
 h, p, _ = read_ahi(T + 'font_upper.ahi')
 write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
 write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
