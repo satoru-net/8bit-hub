@@ -780,7 +780,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '990783';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '990956';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1695,6 +1695,18 @@ document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.
     new MutationObserver(() => { const m = hw.classList.contains('mini'); if (m === was) { if (!an) last = cols(); return; } was = m;
       if (pre && m) { pre = false; if (an) an.cancel(); an = null; clear(); last = cols(); return; }   // 先に 動かして いた 分は ここで 本物に おきかえる
       const to = cols(), from = last; last = to; if (ok()) { if (!m) pl.classList.add('mgrow'); run(from, to, false); } }).observe(hw, { attributes: true, attributeFilter: ['class'] }); } }
+// 全画面 (PC): 上の ボタンは マウスを 動かすと 出て、2.5 秒 さわらないと 消える。ボタンの 上に いる あいだは 消さない (2026-12-11)
+{ const de = document.documentElement, fine = matchMedia('(hover: hover) and (pointer: fine)'); let t = 0, over = false;
+  const st = document.createElement('style');
+  st.textContent = 'html.lab-full .bar { transition: opacity .3s; } html.lab-full.fs-idle .bar { opacity: 0; pointer-events: none; } html.lab-full.fs-idle, html.lab-full.fs-idle * { cursor: none !important; }';
+  document.head.appendChild(st);
+  const idle = on => { if (de.classList.contains('fs-idle') !== on) de.classList.toggle('fs-idle', on); };   // 同じ ときは さわらない (クラスの 書きかえで 見はりが また 動く ため)
+  const wake = () => { idle(false); clearTimeout(t); t = 0; if (de.classList.contains('lab-full') && fine.matches && !over) t = setTimeout(() => { t = 0; if (!over) idle(true); }, 2500); };
+  addEventListener('mousemove', wake, { passive: true }); addEventListener('mousedown', wake, { passive: true }); addEventListener('keydown', e => { if (e.key === 'Escape') wake(); });
+  document.addEventListener('mouseover', e => { over = !!(e.target.closest && e.target.closest('.bar, #menu, #sharem')); if (over) wake(); });
+  let wasF = de.classList.contains('lab-full');
+  new MutationObserver(() => { const f = de.classList.contains('lab-full'); if (f === wasF) return; wasF = f; if (f) wake(); else { clearTimeout(t); t = 0; idle(false); } }).observe(de, { attributes: true, attributeFilter: ['class'] }); }
+
 </script>
 <script src="hub.js?v=779240f9"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
