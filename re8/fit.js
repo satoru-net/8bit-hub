@@ -184,8 +184,10 @@
   }
   // ≡ は 全画面ボタンの すぐ 右に 置く
   { const fb = document.getElementById('full'); if (fb && fb.parentNode === bar) fb.insertAdjacentElement('afterend', menub); else bar.insertBefore(menub, document.getElementById('st')); }
-  const mhead = mk('div', 'smh', 'つづき'); mhead.className = own ? 'mh mh0' : 'mh'; mhead.hidden = false;
-  menu.append(mhead, qsb, svb, ldb);
+  // セーブと ロードは メニューの 一番 上に 置く (2026-12-11)。下の 項目とは 線で 分ける
+  const mhead = mk('div', 'smh', 'つづき'); mhead.className = 'mh mh0'; mhead.hidden = false;
+  if (own) menu.append(mhead, svb, ldb, qsb);
+  else { const sep = mk('div', 'smsep'); sep.style.cssText = 'border-top:1px solid #5a554b;margin:4px 0'; sep.setAttribute('aria-hidden', 'true'); menu.prepend(mhead, svb, ldb, qsb, sep); }
   const menuShow = on => {
     menu.hidden = !on; menub.setAttribute('aria-expanded', on);
     if (on && own) { const r = menub.getBoundingClientRect(); menu.style.top = (r.bottom + scrollY + 4) + 'px'; menu.style.left = Math.max(8, Math.min(r.left + scrollX, scrollX + innerWidth - menu.offsetWidth - 8)) + 'px'; }
@@ -214,7 +216,7 @@
       '#menu .mh { color: #ffd23f; font-size: 12px; padding: 8px 10px 2px; }' : '') +
     '#menu [hidden] { display: none !important; }';
   document.head.appendChild(css);
-  let h = null, key = null, open = false, token = 0, msgT = 0, resT = 0;
+  let h = null, key = null, wait = null, open = false, token = 0, msgT = 0, resT = 0;
   const db = (mode, f) => new Promise((ok, ng) => {
     let r; try { r = indexedDB.open('lab-state', 1); } catch (e) { ng(e); return; }
     r.onupgradeneeded = () => r.result.createObjectStore('s');
@@ -242,7 +244,7 @@
   back.addEventListener('click', e => { if (e.target === back) hideSlots(); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && !back.hidden) { e.stopPropagation(); hideSlots(); } }, true);
   const showSlots = saving => {
-    if (!ok()) return; const k = key; close();
+    if (!ok() && !(wait && key && !saving)) return; const k = key; close();
     Promise.all([db('readonly', s => s.get(name('t'))), db('readonly', s => s.getAllKeys())]).then(r => {
       if (k !== key) return;
       const times = r[0] || {}, have = new Set(r[1]);
@@ -257,7 +259,8 @@
         const inf = info(times[sl]), pic = document.createElement(used && inf.img ? 'img' : 'span'); pic.className = 'pic';
         if (used && inf.img && /^data:image\/png;base64,/.test(inf.img)) { pic.src = inf.img; pic.alt = ''; }
         b.insertBefore(pic, b.firstChild); sm.textContent = used ? when(inf.t) : 'データ なし'; b.appendChild(sm); b.disabled = !saving && !used;
-        b.onclick = () => { hideSlots(); if (saving) save(sl).then(x => say(x ? (i + 1) + ' 番に セーブ しました' : 'セーブ できません でした')); else load(sl).then(x => say(x ? (i + 1) + ' 番を ロード しました' : 'ロード できません でした')); };
+        b.onclick = () => { hideSlots(); if (saving) save(sl).then(x => say(x ? (i + 1) + ' 番に セーブ しました' : 'セーブ できません でした')); else { if (wait) { const go = wait; wait = null; go(); token++; close(); }   // 始める 前なら、ゲームを 始めて から ロード (「つづきが あります」は 出さない)
+          load(sl).then(x => say(x ? (i + 1) + ' 番を ロード しました' : 'ロード できません でした')); } };
         slots.appendChild(b);
       });
       const x = mk('button', 'slotx', 'やめる'); x.onclick = hideSlots; slots.appendChild(x);
@@ -281,8 +284,10 @@
   const qsLabel = () => { qsb.textContent = 'クイックセーブ: ' + (quickOn() ? 'オン' : 'オフ'); qsb.setAttribute('aria-pressed', quickOn()); };
   const auto = () => { if (!open && quickOn()) save('a'); };
   LAB.state = o => { h = o; if (o.every) setInterval(() => { if (!document.hidden) auto(); }, o.every); };
+  // ゲームを 始める 前 (タップで スタート を 待つ 間) でも ロード できる ように する。go は ゲームを 始める 関数 (2026-12-11)
+  LAB.stateWait = (k, go) => { key = k || null; wait = key ? go : null; ++token; close(); hideSlots(); svb.disabled = true; ldb.disabled = !key; qsb.hidden = true; if (own) menub.hidden = !key; };
   LAB.stateOpen = k => {
-    key = k || null; const id = ++token; close(); hideSlots(); svb.disabled = ldb.disabled = !key; qsb.hidden = !key || !(h && h.quick); if (key) qsLabel(); if (own) { menub.hidden = !key; if (!key) menuShow(false); }
+    key = k || null; wait = null; const id = ++token; close(); hideSlots(); svb.disabled = ldb.disabled = !key; qsb.hidden = !key || !(h && h.quick); if (key) qsLabel(); if (own) { menub.hidden = !key; if (!key) menuShow(false); }
     if (!h || !key || !quickOn()) return;
     Promise.all([db('readonly', s => s.getKey(name('a'))), db('readonly', s => s.get(name('t')))]).then(r => {
       if (r[0] === undefined || id !== token) return;

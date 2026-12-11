@@ -271,7 +271,7 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=813cffc6">
+<link rel="stylesheet" href="/theme-fc.css?v=f0fe4593">
 <link rel="stylesheet" href="/themes.css?v=dccad980">
 <script>try { const t = localStorage.getItem('re8-theme'); if (t && t !== 'white') document.documentElement.classList.add('th-' + t); } catch (_) {}</script>
 </head>
@@ -589,7 +589,7 @@ while (true) {
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
-<script src="en.js?v=b76befb3"></script>
+<script src="en.js?v=ab5eaa3b"></script>
 <script src="lang.js?v=240f70c1"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=9fe49cf9"></script>
@@ -600,7 +600,7 @@ while (true) {
 <script src="chip.js?v=dbe6591d"></script>
 <script src="tour.js?v=ba33830e"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=eec42a43"></script>
+<script src="fit.js?v=4f3fbf35"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -735,7 +735,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '959049';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '959661';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -958,13 +958,14 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
       return '<table class="mstaff"><caption>' + esc(T2('詳細')) + '</caption>' + (d.orig && window.LANG !== 'en' ? L('原題', esc(d.orig.replace(/ \([^()]*\)$/, ''))) : '') + L('作者', byLink(d.by)) + L('ライセンス', d.licf ? '<a href="' + esc(d.licf) + '" target="_blank" rel="noopener">' + esc(d.lic) + '</a>' : esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
         (d.commission ? L('ゲーム制作の ご依頼', '<a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a>') : '') +
         (d.modsrc ? L(isJa ? '翻訳版 ソース' : '改造した ソース', '<a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + esc(T2('見る')) + '</a>') : '') +
-        (isJa ? L('日本語版の 報告', issueLinks(b.dataset.rom.split('/').pop().replace(/\.nes$/, ''), d)) : '') +
-        '</table>' + (d.cr || d.mod ? '<p class="s">' + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') + (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '</p>' : ''); })() : '') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); manMini(box, b); box.hidden = false; };
+        L('不具合報告', issueLinks(b.dataset.rom.split('/').pop().replace(/\.nes$/, ''), d, isJa)) +
+        '</table>' + (d.cr || d.mod ? '<p class="s">' + (d.cr ? '<span class="bl">' + esc(d.cr) + '</span>' : '') + (d.mod ? '<span class="bl">' + esc(d.mod) + '</span>' : '') + '</p>' : ''); })() : '<p class="mbug">' + esc(T2('不具合報告')) + ': ' + issueLinks(b.dataset.rom.split('/').pop().replace(/\.nes$/, ''), d, isJa) + '</p>') + '<p class="mpg">- 1 -</p></div>'; showSwap(b, box); showSeries(b, box); manMini(box, b); box.hidden = false; };
 // 説明書は 右上の × で 小さく (表紙だけ) できる。もう いちど 押すと ひらく。えらんだ 形は ゲームごとに おぼえて おく
 // 日本語版の 不具合・訳の まちがいを GitHub の issue で 受けつける (ゲームごとに 題の 頭に [id] を つけて 分ける)
 const GH = 'https://github.com/satoru-net/8bit-hub';
-function issueLinks(id, d) { const sp = document.querySelector('#games > button[data-rom$="/' + id + '.nes"] span'), nm = (d.orig ? d.orig.replace(/ \([^()]*\)$/, '') + ' / ' : '') + (sp ? sp.textContent.trim() : id);
-  const nw = GH + '/issues/new?template=ja-' + id + '.yml';
+// 不具合報告は どの ゲームも 説明書の 中に 出す (≡ には 出さない 2026-12-11)。日本語版は ゲームごとの 用紙 (template)、ほかは 題の 頭に [id]
+function issueLinks(id, d, ja) { const sp = document.querySelector('#games > button[data-rom$="/' + id + '.nes"] span'), nm = (d.orig ? d.orig.replace(/ \([^()]*\)$/, '') + ' / ' : '') + (sp ? sp.textContent.trim() : id);
+  const nw = ja ? GH + '/issues/new?template=ja-' + id + '.yml' : GH + '/issues/new?title=' + encodeURIComponent('[' + id + '] ');
   const ls = GH + '/issues?q=' + encodeURIComponent('is:issue "[' + id + ']" in:title');
   return '<a href="' + nw + '" target="_blank" rel="noopener noreferrer">' + esc(T2('報告する')) + '</a> · <a href="' + ls + '" target="_blank" rel="noopener noreferrer">' + esc(T2('これまでの 報告')) + '</a>'; }
 // 説明書の 開け閉めの 音: 紙を めくる 「サッ」 (ノイズを 帯域フィルタで しぼり、すべらせる)。閉じる ときは 最後に 紙を 置く 「トン」
@@ -1139,11 +1140,11 @@ function tapShow(fn, thumb, label) { document.body.classList.remove('nogame');
 const tapHide = () => { $('tapgo').hidden = true; ready = null; };
 $('tapgo').onclick = () => { const f = ready; tapHide(); audio(); if (f) f(); };
 addEventListener('resize', tapPlace); new ResizeObserver(tapPlace).observe(cv);
-// もう 遊んで いる ときは、別の カセットを えらぶと タップ なしで すぐ 始める
+// もう 遊んで いる ときは、別の カセットを えらぶと タップ なしで すぐ 始める。始める 前 (タップ 待ち) でも ロード できる (2026-12-11)
 async function pickGame(b, fly) { const playing = !!(LAB.started && nes); const k = b.dataset.rom; markGame(b); $('err').textContent = ''; setHash('g=' + gameId(k)); const ani = fly ? insertCart(b) : null;
   try { const r = await fetch('roms/' + k.split('/').map(encodeURIComponent).join('/') + '?v=' + RV); if (!r.ok) throw new Error(r.status); const u = new Uint8Array(await r.arrayBuffer()); await ani;
     const label = b.textContent; curRom = [u, label]; document.body.classList.add('rom-mode'); $('toprog').hidden = false;
-    if (playing) runRom(u, label); else tapShow(() => runRom(u, label), b.querySelector('img'), label); } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
+    if (playing) runRom(u, label); else { tapShow(() => runRom(u, label), b.querySelector('img'), label); LAB.stateWait('g' + LAB.stateKey(romStr(u)), () => $('tapgo').onclick()); } } catch (x) { await ani; $('err').textContent = '読みこめません: ' + x.message; } }
 function pickSample(s) { $('src').value = SAMPLES[s]; srcN(); setHash(s === 'scroll' ? '' : 's=' + s); start(); }
 menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; menuShow(false);
   if (b.dataset.s) return pickSample(b.dataset.s);
@@ -1320,6 +1321,9 @@ function pauseSet(p) { paused = !!p; cv.classList.toggle('paused', paused); cons
   m.hidden = !paused; if (ac) { try { paused ? ac.suspend() : ac.resume(); } catch (_) {} } }
 $('pausemsg').onclick = () => pauseSet(false);
 addEventListener('resize', () => { if (paused) pauseSet(true); });
+// セーブ・ロードの 窓 (#slotback、fit.js が 作る) を 開いて いる 間は ゲームを 止める。閉じたら つづき (自分で 止めて いた ときは そのまま) 2026-12-11
+{ let sp = false; const watch = el => new MutationObserver(() => { const on = !el.hidden; if (on && nes && !paused) { pauseSet(true); sp = true; } else if (!on && sp) { sp = false; if (paused) pauseSet(false); } }).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  const el = document.getElementById('slotback'); if (el) watch(el); else addEventListener('load', () => { const e = document.getElementById('slotback'); if (e) watch(e); }); }
 const startKey = (d) => { if (!pausable()) return false; if (d) pauseSet(!paused); return true; };
 const btn = (k, d) => { if (!nes) return; if (k === 'START' && startKey(d)) return; const b = jsnes.Controller['BUTTON_' + k]; d ? nes.buttonDown(1, b) : nes.buttonUp(1, b); };
 $('pad').addEventListener('touchstart', e => { if (!LAB.free || e.target.closest && e.target.closest('.dp, .ab, button')) e.preventDefault(); }, { passive: false });   // 固定なし でも スティックと ボタンは きく (すきまは スクロール)
