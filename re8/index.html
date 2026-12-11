@@ -364,7 +364,7 @@
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
 </div>
 <div id="learn">
-  <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="code" aria-selected="true" data-en="⌨ Write code">⌨ コードで 書く</button><button type="button" role="tab" data-p="editor" aria-selected="false" data-en="🎨 Use the editor">🎨 エディタで 作る</button><button type="button" role="tab" data-p="ai" aria-selected="false" data-en="🤖 Join with AI">🤖 AI で 参加</button></div>
+  <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="code" aria-selected="true" data-en="⌨ Code">⌨ コード</button><button type="button" role="tab" data-p="editor" aria-selected="false" data-en="🎨 Editor">🎨 エディタ</button><button type="button" role="tab" data-p="ai" aria-selected="false" data-en="🤖 AI">🤖 AI</button></div>
   <div class="lpane" data-p="code">
   <h2 data-en="What you can make">どんな 作品が できる?</h2>
   <p data-en="All of these are written in JavaScript on this site. Tap one to play; the source is under How to play.">ぜんぶ この サイトで JavaScript で 書いた ゲームです。タップで 遊べます。ソースは 遊び方の 下に あります。</p>
@@ -778,7 +778,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '967871';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '970085';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
