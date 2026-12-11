@@ -62,6 +62,7 @@
       s = s.replace(/\bstopSong\s*\(\s*\)/g, 'Q_song(0)');
       s = s.replace(/\bcount\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!symId[n]) bad(at, '「' + n + '」と いう キャラは ありません'); return 'Q_cnt(' + symId[n] + ')'; });
       s = s.replace(/\bcamera\s*\(/g, 'Q_setcam(');
+      s = s.replace(/\bsceneIs\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_scene === ' + sceneId[n] + ')'; });
       s = s.replace(/\bnextScene\s*\(\s*\)/g, '(Q_next = (Q_scene + 1) % ' + scenes.length + ')');
       s = s.replace(/\bgotoScene\s*\(\s*(["'])([^"']*)\1\s*\)/g, (m0, q, n, at) => { if (!(n in sceneId)) bad(at, '「' + n + '」と いう シーンは ありません'); return '(Q_next = ' + sceneId[n] + ')'; });
       s = s.replace(/\b(this|other)\s*\.\s*([A-Za-z_]\w*)(\s*\()?/g, (m0, who, k, call, at) => {
@@ -148,7 +149,14 @@
     add('let Q_d1 = 0, Q_d2 = 0, Q_d3 = 0;');
     add('let Q_next = -1, Q_o = 0, Q_pad = 0, Q_padw = 0, Q_k = 0, Q_s = 0, Q_t = 0, Q_c = 0, Q_n = 0, Q_last = 0, Q_scene = 0, Q_top = 0, Q_x = 0, Q_y = 0, Q_w = 0, Q_k2 = 0, Q_a2 = 0;');
     // ゲーム全体の スクリプト (変数・関数)。いちばん 外に そのまま
-    if (p.global && p.global.trim()) add(tr(p.global, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
+    // on(start) (はじめに 1 回)・on(enterFrame) (どの シーンでも 毎コマ)・on(sceneStart) (シーンが はじまる たび) は 取り出して、のこりを そのまま
+    let gsrc = p.global || ''; const GH = gsrc.trim() ? handlers(gsrc, 'ゲーム全体') : {};
+    if (!/\b(?:onClipEvent|on)\s*\(/.test(gsrc)) { for (const k in GH) delete GH[k]; }
+    else for (const k in GH) if (!['start', 'enterFrame', 'sceneStart'].includes(k)) throw new Error('ゲーム全体: on(' + k + ') は ありません (start・enterFrame・sceneStart)');
+    { const G = p.global || ''; let out = '', i = 0; const re = /\b(?:onClipEvent|on)\s*\(\s*\w+\s*\)\s*\{/g; let m;
+      if (Object.keys(GH).length) { while ((m = re.exec(G))) { out += G.slice(i, m.index); let d = 1, j = re.lastIndex; for (; j < G.length && d; j++) { const c = G[j]; if (c === '{') d++; else if (c === '}') d--; } out += G.slice(m.index, j).replace(/[^\n]/g, ' '); i = j; re.lastIndex = j; } out += G.slice(i); gsrc = out; } else gsrc = G; }
+    if (gsrc.trim()) add(tr(gsrc, 'ゲーム全体', 1, false), 'ゲーム全体', 1);
+    const gfn = (name, ev) => { add('function ' + name + '() {'); (GH[ev] || []).forEach(h => add(tr(h.body, 'ゲーム全体', h.line, false), 'ゲーム全体', h.line)); add('  return 0;\n}'); };
     add(`function Q_kd(k) { return (Q_pad & k) !== 0 ? 1 : 0; }
 function Q_kp(k) { return (Q_pad & k) !== 0 && (Q_padw & k) === 0 ? 1 : 0; }
 function Q_spawn(s, x, y) {
@@ -269,7 +277,9 @@ function Q_enter() {
     scenes.forEach((sc, k) => { if ((sc.w | 0) > 1) return; (sc.texts || []).forEach(t => segs(t).forEach(g => { if (g.v) TV.push([k, g.x, t.y | 0, g.v, Math.max(1, Math.min(g.w, 32 - g.x))]); })); });
     if (TV.length) add('let ' + TV.map((_, i) => 'Q_tv' + i + ' = 0').join(', ') + ';');
     const blank = w => JSON.stringify(' '.repeat(w));
+    gfn('Q_gstart', 'start'); gfn('Q_gframe', 'enterFrame'); gfn('Q_gscene', 'sceneStart');
     add('function Q_sload() {');
+    if (GH.sceneStart) add('  Q_gscene();');
     scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.w | 0) > 1 ? [] : (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length && !TV.some(v => v[0] === k)) return; const w = 'シーン「' + sc.name + '」';
       add('  if (Q_scene === ' + k + ') {');
       // エディタで 置いた 文字
@@ -360,11 +370,11 @@ function Q_draw() {
   Q_last = Q_n;
   return 0;
 }
-@OPEN@Q_goto(0);
+@OPEN@@GSTART@Q_goto(0);
 while (true) {
   Q_padw = Q_pad; Q_pad = pad();@FINDPL@
   for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ if (HE[Q_w - 1]) Q_enterFrame(Q_k); } }
-  Q_frameScene();
+  Q_frameScene();@GFRAME@
   Q_scrollStep();@BGSTEP@
   Q_draw();
   if (Q_next >= 0) Q_goto(Q_next);@PHENTER@
@@ -379,6 +389,7 @@ while (true) {
       .replace('@FINDFN@', PH ? '// キーで 動く キャラ (プレイヤー) を さがす\nfunction Q_findpl() {\n  Q_pi = -1; for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { Q_w = SM[IS[Q_k] - 1]; if (Q_w > 0) if (Q_w <= 2) { Q_pi = Q_k; return 0; } }\n  return 0;\n}\n' : '')
       .replace('@HUDSHOW@', HU ? '  if (Q_hud) for (let y = 0; y < Q_hud; y++) for (let x = 32; x < 64; x++) tile.put(x, y, 0);\n  hud(Q_hud);' : '')
       .replace('@OPEN@', p.opening && p.opening.chr ? 'opening(); ' : '')
+      .replace('@GSTART@', GH.start ? 'Q_gstart(); ' : '').replace('@GFRAME@', GH.enterFrame ? ' Q_gframe();' : '')
       .replace('@TCOL@', WT.length ? ' Q_tcol(c);' : '')
       .replace('@HUD0@', HU ? ' if (Q_hud) { Q_hud = 0; hud(0); }' : '')
       .replace('@BGSTEP@', MV ? ' if (Q_bgm) Q_bgStep();' : '')
