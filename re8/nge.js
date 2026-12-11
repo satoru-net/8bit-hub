@@ -262,8 +262,11 @@ function Q_enter() {
     });
     // シーンの load は 絵を かいた あと (print が 消されない ように)
     add('function Q_sload() {');
-    scenes.forEach((sc, k) => { const hs = SH[k].load; if (!hs) return; const w = 'シーン「' + sc.name + '」';
-      add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
+    scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length) return; const w = 'シーン「' + sc.name + '」';
+      add('  if (Q_scene === ' + k + ') {');
+      // エディタで 置いた 文字
+      tx.forEach(t => add('    print(' + (t.x | 0) + ', ' + (t.y | 0) + ', ' + JSON.stringify(String(t.t)) + ');', w, 0));
+      hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
     add('  return 0;\n}');
     add('function Q_frameScene() {');
     scenes.forEach((sc, k) => { const hs = SH[k].enterFrame; if (!hs) return; const w = 'シーン「' + sc.name + '」';
