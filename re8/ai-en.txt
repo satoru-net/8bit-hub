@@ -23,6 +23,7 @@ Japanese version: https://8bit-hub.satoru.net/ai.txt
 7. sprite.set, tile.set, palette.bg and palette.sprite must be at the top level (not inside a function or if). Their numbers must be literals.
 8. Run the game in while (true) { ...; vsync(); }. vsync() waits for the next frame (60 per second). A loop without vsync() looks frozen.
 9. When done, check brackets { } ( ), variable names and forbidden syntax. If you can use the API below, always check with it.
+10. Make an original game. Do not use the names, characters, pictures, music or levels of existing games (for example, call a box-pushing puzzle "Box Push", never "Sokoban"). Genres and ideas are fine; names and content are not.
 
 ## 2. Available syntax
 

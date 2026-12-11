@@ -261,7 +261,8 @@ def handle(m):
                    'instructions': 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write RE-8 JavaScript. Call get_guide (program), read an example with '
                                    'list_examples / get_example, write the game, check_program until ok, then create_program (a link that runs at once, 24 h) or, '
                                    'when this connector has the user\'s key, post_program (the game goes to the user\'s list marked as made by AI; the user decides '
-                                   'whether to publish it). Optional: the visual editor format (get_guide topic "editor", create_game / post_game). Give the user the link.'})
+                                   'whether to publish it). Optional: the visual editor format (get_guide topic "editor", create_game / post_game). Give the user the link. '
+                                   'Make original games: never use the names, characters, art, music or levels of existing games (e.g. call a box-pushing puzzle "Box Push", not "Sokoban").'})
     if meth == 'ping': return ok({})
     if meth == 'tools/list': return ok({'tools': TOOLS})
     if meth == 'tools/call':
