@@ -916,13 +916,23 @@ OP4: JSR VSYNC
   LDA PADS
   BNE OP4
 OP5: JSR VSYNC
-  LDA PADS
-  AND #$D0
+  LDA R2
+  ORA R2+1
+  BEQ OP5N
+  LDA R2
+  BNE OP5D
+  DEC R2+1
+OP5D: DEC R2
+  LDA R2
+  ORA R2+1
+  BEQ OP7S
+OP5N: LDA PADS
+  AND R1
   BEQ OP5
 OP6: JSR VSYNC
   LDA PADS
   BNE OP6
-  LDA #0
+OP7S: LDA #0
   STA $2000
   STA $2001
   STA CNTB
@@ -1153,7 +1163,11 @@ OP8: STA $2007
         // color(番号, 色): 色を とちゅうで かえる (0〜15 背景、16〜31 スプライト)。0 は ぜんたいの 背景色
         case 'color': if (a.length !== 2) err(n, 'color(番号, 色) と 書きます'); ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A2'); popTo('A0'); return E('JSR COLPUT');
         // opening(): オープニングの 絵 (env.opening) を 出して、A・B・START を おすまで まつ (絵が なければ 何も しない)
-        case 'opening': if (!env.opening) return; opUsed = true; return E('JSR OPENING');   // 絵が ない ときは 何も しない
+        // opening(ボタン, コマ): ボタン (A 128・B 64・START 16・SELECT 32 の 和、なしは A・B・START) で すすむ。コマ (60 で 1 秒) たつと 自動で すすむ (0 は まつ)
+        case 'opening': { if (!env.opening) return; opUsed = true;   // 絵が ない ときは 何も しない
+          const lit = (x, d) => x == null ? d : x.type === 'Literal' && typeof x.value === 'number' ? x.value | 0 : err(n, 'opening(ボタン, コマ) は 数で 書きます');
+          const m = lit(a[0], 0xD0) & 255 || 0xD0, fr = Math.max(0, Math.min(65535, lit(a[1], 0)));
+          E('LDA #' + m); E('STA R1'); E('LDA #' + (fr & 255)); E('STA R2'); E('LDA #' + (fr >> 8)); E('STA R2+1'); return E('JSR OPENING'); }
         case 'stick': return E(two(a) ? 'JSR STICK2' : 'JSR STICK');
         case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
         case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;

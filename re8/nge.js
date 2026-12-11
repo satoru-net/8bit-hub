@@ -267,7 +267,9 @@ function Q_enter() {
       const w = 'シーン「' + sc.name + '」';
       if (sc.bgm === '-') add('  Q_song(0);'); else if (sc.bgm && songId[sc.bgm]) add('  Q_song(' + songId[sc.bgm] + ');');
       // オープニングの 絵の シーン: 絵を 出して、ボタンで つぎの シーンへ
-      if (sc.op && p.opening && p.opening.chr) add('  opening(); Q_next = ' + ((k + 1) % scenes.length) + ';');
+      // opKeys: すすむ ボタン、opTime: 自動で すすむ 秒、opNext: つぎの シーン
+      if (sc.op && p.opening && p.opening.chr) { const nx = sc.opNext && sc.opNext in sceneId ? sceneId[sc.opNext] : (k + 1) % scenes.length;
+        add('  opening(' + ((sc.opKeys | 0) & 255 || 0xD0) + ', ' + Math.max(0, Math.min(600, sc.opTime | 0)) * 60 + '); Q_next = ' + nx + ';'); }
       add('  return 0;\n}');
     });
     // シーンの load は 絵を かいた あと (print が 消されない ように)
