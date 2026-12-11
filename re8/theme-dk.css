@@ -117,3 +117,10 @@ html.fc.th-dk.dk #games button > span, html.fc.th-dk.dk #gfav button > span { co
   html.fc.th-dk.dk #gfav.gl.fscroll { gap: 18px; }
 }
 html.fc.th-dk.dk #sec-fav .fsw a span { color: inherit !important; }
+
+/* スマホの 下タブ: いつもは かくす。画面を スライド (スクロール) した とき だけ 出て、少し したら 自動で しまう (2026-12-11) */
+@media (max-width: 959px) {
+  html.fc.th-dk.dk body { padding-bottom: 0; }
+  html.fc.th-dk.dk .mast nav { transform: translateY(110%); transition: transform .25s ease; }
+  html.fc.th-dk.dk.navon .mast nav { transform: none; }
+}

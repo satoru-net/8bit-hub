@@ -285,7 +285,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=1648a81e">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=8e2a4f3c">
+<link rel="stylesheet" href="/theme-dk.css?v=186e6b47">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '981924';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '982002';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1645,5 +1645,11 @@ document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
 <script src="hub.js?v=779240f9"></script>
+<script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
+(() => { const h = document.documentElement; let t = 0;
+  const show = () => { h.classList.add('navon'); clearTimeout(t); t = setTimeout(() => { if (!(document.activeElement && document.activeElement.closest('.mast nav'))) h.classList.remove('navon'); }, 2500); };
+  addEventListener('scroll', show, { passive: true });
+  addEventListener('load', show);
+})();</script>
 </body>
 </html>
