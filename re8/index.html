@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '994489';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '994540';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1019,7 +1019,7 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
     (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') +
     (d.keys ? ch('操作方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') + (d.note ? ch('メモ', 'NOTE', '<p class="n">' + esc(d.note) + '</p>') : '') +
     (d.src ? (() => { const L = (t, v) => '<tr><th>' + esc(T2(t)) + '</th><td>' + v + '</td></tr>', U = u => '<a class="url" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>';
-      return '<table class="mstaff"><caption>' + esc(T2('詳細')) + '</caption>' + (d.orig && window.LANG !== 'en' ? L('原題', esc(d.orig.replace(/ \([^()]*\)$/, ''))) : '') + L('作者', byLink(d.by)) + (d.date ? L('公開日', esc(window.LANG === 'en' ? d.date : d.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')) + ' <small class="dsrc">(GitHub)</small>') : '') + L('ライセンス', d.licf ? '<a href="' + esc(d.licf) + '" target="_blank" rel="noopener">' + esc(d.lic) + '</a>' : esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
+      return '<table class="mstaff"><caption>' + esc(T2('詳細')) + '</caption>' + (d.orig && window.LANG !== 'en' ? L('原題', esc(d.orig.replace(/ \([^()]*\)$/, ''))) : '') + L('作者', byLink(d.by)) + (d.date ? L('公開日', esc(d.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1-$2-$3')) + ' <small class="dsrc">(GitHub)</small>') : '') + L('ライセンス', d.licf ? '<a href="' + esc(d.licf) + '" target="_blank" rel="noopener">' + esc(d.lic) + '</a>' : esc(d.lic)) + (d.site ? L('作者の サイト', U(d.site)) : '') + L('元の ソース', U(d.src)) +
         (d.commission ? L('ゲーム制作の ご依頼', '<a class="url" href="mailto:' + esc(d.commission) + '">' + esc(d.commission) + '</a>') : '') +
         (d.modsrc ? L(isJa ? '翻訳版 ソース' : '改造した ソース', '<a class="modsrc" href="' + esc(d.modsrc) + '" target="_blank" rel="noopener noreferrer" title="' + esc(d.modsrc) + '"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;margin-right:3px"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>' + esc(T2('見る')) + '</a>') : '') +
         L('不具合報告', issueLinks(b.dataset.rom.split('/').pop().replace(/\.nes$/, ''), d, isJa)) +
@@ -1140,7 +1140,7 @@ $('gsort').onclick = e => { const b = e.target.closest('button'); if (!b) return
   // 公開日順の ときは、名前の 下に 公開日を 出す
   document.querySelectorAll('#games > button').forEach(x => { let e = x.querySelector('.gdate'); const d = k === 'd' && gd(x);
     if (!d) { if (e) e.remove(); return; } if (!e) { e = document.createElement('small'); e.className = 'gdate'; x.appendChild(e); }
-    e.textContent = window.LANG === 'en' ? d : d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日'); }); };
+    e.textContent = d.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1-$2-$3'); });   /* 2026-1-2 の 形 */ };
 // コーナーの 見出し: オープンソースの ゲーム (作者が 公開した もの) と 自家製の ゲーム (この サイトで 作った もの) に 分ける
 window.secHeads = () => {
   const g = $('games'), mk = (id, ja, en, sja, sen) => $(id) || Object.assign(document.createElement('div'), { id, className: 'gsec', innerHTML: `<b data-en="${en}">${ja}</b><small data-en="${sen}">${sja}</small>` });
