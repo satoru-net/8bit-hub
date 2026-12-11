@@ -433,11 +433,13 @@ function renderStage() {
     [...t.t].forEach((ch, k) => { if (vm.has(k)) return; const gl = FONT8[ch]; if (!gl) return; sg.fillStyle = bc[3];
     for (let r = 0; r < 8; r++) for (let b = 0; b < 8; b++) if (gl[r] & (128 >> b)) sg.fillRect((t.x + k) * 24 + b * SC, t.y * 24 + r * SC, SC, SC); });
     // 変数の ところは ふつうの 字の 札 (ゲームでは 数が 出る)
-    tags.forEach(([a, n, nm]) => { const x = (t.x + a) * 24 + 1, y = t.y * 24 + 1, w = n * 24 - 2, h = 22;
-      sg.fillStyle = '#ffd23f'; sg.beginPath(); sg.roundRect ? sg.roundRect(x, y, w, h, 6) : sg.rect(x, y, w, h); sg.fill();
-      sg.fillStyle = '#222'; sg.font = 'bold 16px system-ui, sans-serif'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
-      let f = nm; while (f.length > 1 && sg.measureText(f).width > w - 6) f = f.slice(0, -1); if (f !== nm) f = f.slice(0, -1) + '…';
-      sg.fillText(f, x + w / 2, y + h / 2 + 1); sg.textAlign = 'start'; sg.textBaseline = 'alphabetic'; }); });
+    tags.forEach(([a, n, nm]) => { const x0 = (t.x + a) * 24, maxw = n * 24 - 2;
+      sg.font = '600 13px system-ui, sans-serif'; let f = nm; const lab = q => '{' + q + '}';
+      while (f.length > 1 && sg.measureText(lab(f)).width > maxw - 6) f = f.slice(0, -1); const L = f === nm ? lab(nm) : lab(f.slice(0, -1) + '…');
+      const w = Math.min(maxw, Math.ceil(sg.measureText(L).width) + 6), h = 15, x = x0 + 1, y = t.y * 24 + 5;
+      sg.fillStyle = '#ffd23f'; sg.beginPath(); sg.roundRect ? sg.roundRect(x, y, w, h, 4) : sg.rect(x, y, w, h); sg.fill();
+      sg.fillStyle = '#222'; sg.textAlign = 'center'; sg.textBaseline = 'middle';
+      sg.fillText(L, x + w / 2, y + h / 2 + 1); sg.textAlign = 'start'; sg.textBaseline = 'alphabetic'; }); });
   // マス目 と 上下の 見えない 所
   sg.strokeStyle = 'rgba(255,255,255,.08)'; sg.lineWidth = 1; sg.beginPath(); for (let x = 0; x <= C; x++) { sg.moveTo(x * 24 + .5, 0); sg.lineTo(x * 24 + .5, 720); } for (let y = 0; y <= 30; y++) { sg.moveTo(0, y * 24 + .5); sg.lineTo(PW, y * 24 + .5); } sg.stroke();
   sg.fillStyle = 'rgba(0,0,0,.35)'; sg.fillRect(0, 0, PW, 24); sg.fillRect(0, 696, PW, 24);
