@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '994680';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '994719';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1720,7 +1720,12 @@ document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.
   new MutationObserver(() => { const f = de.classList.contains('lab-full'); if (f === wasF) return; wasF = f; if (f) wake(); else { clearTimeout(t); t = 0; idle(false); } }).observe(de, { attributes: true, attributeFilter: ['class'] }); }
 
 // 題の 右上の × : ゲームを とじて、一覧だけの はじめの 画面に もどる (2026-12-11)
-function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.setFull(false);
+async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.setFull(false);
+  // ふわっと 消す (0.35 秒)。消えて から 中身を かたづける
+  const els = [$('gtitle'), $('cv'), document.querySelector('#player > .bar'), $('pad'), $('howto'), $('tapgo'), $('gclose'), ...document.querySelectorAll('.flycart, .cslot')].filter(e => e && e.offsetParent !== null);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && els.length && els[0].animate) {
+    const an = els.map(e => e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(8px) scale(.98)' }], { duration: 350, easing: 'ease-in', fill: 'forwards' }));
+    await Promise.all(an.map(x => x.finished.catch(() => {}))); requestAnimationFrame(() => an.forEach(x => x.cancel())); }
   reset(); $('tapgo').hidden = true; ready = null;
   document.querySelectorAll('#games > button.cur').forEach(x => x.classList.remove('cur'));
   document.querySelectorAll('.flycart, .cslot').forEach(e => e.remove());
