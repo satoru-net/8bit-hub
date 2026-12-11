@@ -4,7 +4,7 @@
 # 中身: 名前と ことば (GLOSSARY.md)・場所の 名前・アップグレード・題名と メニュー・会話 (495)・英語の まま 残した 文。
 # 読み方の ローマ字は この スクリプトが かなから 機械的に 作る。
 # usage: python3 ja/compare.py [out.html]
-import os, re, sys, html, unicodedata
+import glob, os, re, sys, html, unicodedata
 sys.dont_write_bytecode = True   # build/ に __pycache__ を 作らない (公開 フォルダが よごれる)
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
@@ -279,6 +279,20 @@ if srows:
     sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs). Later scenes start from the debug start menu built into the game.',
                         ('Scene', 'Original', 'Japanese version'), srows))
 
+# 0b. 機械の 図 (ダイアグラム)。名前の 字も 絵の 一部なので 元の まま
+DPAL = [(0, 0, 0), (96, 96, 96), (170, 170, 170), (255, 255, 255)]
+def ahi_png(path, k=3):
+    L = [l for l in open(path).read().split('\n')[1:] if l.strip() and ';' not in l]
+    w, h = len(L[0]), len(L)
+    px = [DPAL[int(L[y // k][x // k], 16) & 3] for y in range(h * k) for x in range(w * k)]
+    return '<img class="dg" alt="" src="data:image/png;base64,' + base64.b64encode(png(w * k, h * k, px)).decode() + '">'
+drows = []
+for f in sorted(glob.glob(os.path.join(SRC_JA, 'src', 'tiles', 'diagram_*.ahi'))):
+    drows.append(row([('id', esc(os.path.basename(f)[8:-4])), ('ja', ahi_png(f))]))
+if drows:
+    sections.insert(1, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name (CARRIAGE, LIFT, ...) is drawn inside this 32x32 picture in a tiny font, not written as text, so it is the same in both versions. Shown 3x.',
+                        ('File', 'Picture (same in the original and the Japanese version)'), drows))
+
 # ---- HTML ----
 n_dlg = len(ORDER)
 toc = '<option value="">Jump to section…</option>' + ''.join(f'<option value="{sid}">{esc(t)}</option>' for sid, t, *_ in sections)
@@ -323,6 +337,7 @@ img.shot {{ width: 100%; max-width: 512px; image-rendering: pixelated; display: 
 table#t-shots th:nth-child(1) {{ width: 20%; }} table#t-shots th:nth-child(2), table#t-shots th:nth-child(3) {{ width: 40%; }}
 table#t-shots td.id {{ font: 14px/1.5 system-ui, sans-serif; color: var(--ink); }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
+img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 30%; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
 table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
