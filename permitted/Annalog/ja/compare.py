@@ -261,6 +261,21 @@ try:
 except FileNotFoundError:
     pass
 
+# 0. スクリーンショット (shots.mjs で 撮った 元と 日本語版の 同じ 場面)。いちばん 上に 置く
+SHOTS = [('01_title', 'Title screen'), ('02_prologue', 'Prologue (English is also shown)'), ('03_dialog1', 'Dialog window'),
+         ('04_dialog2', 'Dialog window (katakana from the window-only bank 26)'), ('05_pause', 'Pause screen map (area name)'),
+         ('06_paper', 'Pause screen: reading a collected paper'), ('07_title_continue', 'Title screen with save data'),
+         ('08_erase', 'Title screen: erase save data'), ('09_credits', 'Credits (lowercase English kept)')]
+srows = []
+for key, label in SHOTS:
+    fe, fj = (os.path.join(HERE, 'shots', f'{key}_{l}.png') for l in ('en', 'ja'))
+    if not (os.path.exists(fe) and os.path.exists(fj)): continue
+    im = lambda f: '<img class="shot" alt="" src="data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() + '">'
+    srows.append(row([('id', esc(label)), ('en', im(fe)), ('ja', im(fj))]))
+if srows:
+    sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs).',
+                        ('Scene', 'Original', 'Japanese version'), srows))
+
 # ---- HTML ----
 n_dlg = len(ORDER)
 toc = '<option value="">Jump to section…</option>' + ''.join(f'<option value="{sid}">{esc(t)}</option>' for sid, t, *_ in sections)
@@ -301,6 +316,9 @@ td.id {{ font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--d
 .t {{ white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }}
 td.ja .t {{ font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; }}
 .t.r {{ color: #4d473d; font-size: 13px; }}
+img.shot {{ width: 100%; max-width: 512px; image-rendering: pixelated; display: block; border-radius: 4px; }}
+table#t-shots th:nth-child(1) {{ width: 20%; }} table#t-shots th:nth-child(2), table#t-shots th:nth-child(3) {{ width: 40%; }}
+table#t-shots td.id {{ font: 14px/1.5 system-ui, sans-serif; color: var(--ink); }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
 table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
@@ -318,7 +336,7 @@ footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--
 <h1>Annalog <span>—</span> Japanese translation, side by side</h1>
 <p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation, made with the original author's permission
 (<a href="https://8bit-hub.satoru.net/run/annalog_ja">play it</a>, <a href="https://git.satoru.net/8bit-hub/source/tree/permitted/Annalog/">source</a>).
-All {n_dlg} messages from the text files, plus names, places, upgrades, menus, and the changed tiles.</p>
+All {n_dlg} messages from the text files, plus screenshots, names, places, upgrades, menus, and the changed tiles.</p>
 <p class="lead">The translation uses only kana (no kanji), with spaces between phrases.
 Line breaks are the same as on screen.</p>
 </header>
