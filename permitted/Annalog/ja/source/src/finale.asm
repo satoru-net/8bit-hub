@@ -42,6 +42,7 @@
 .IMPORT Main_Epilogue
 .IMPORT Main_Explore_EnterRoom
 .IMPORT Ppu_ChrBgFontUpper
+.IMPORT Ppu_ChrBgFontKana
 .IMPORTZP Zp_AvatarFlags_bObj
 .IMPORTZP Zp_AvatarPosX_i16
 .IMPORTZP Zp_AvatarPosY_i16
@@ -335,7 +336,12 @@ _AvatarFlags_bObj_arr:
 ;;; The PPU transfer entry array for drawing the self-destruct finale "years
 ;;; later" text.
 .PROC DataA_Cutscene_YearsLaterText_sXfer_arr
-    d_xfer_text_row 14, "Seven years later..."
+    ;; (Japanese version) The English line (as in the original), followed by
+    ;; the Japanese line.
+    d_xfer_text_row 13, "Seven years later..."
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 15 + (kScreenWidthTiles - 7) / 2
+    .byte 7
+    .byte "7", $97, $ad, $89, $b2, ".", "."
     d_xfer_terminator
 .ENDPROC
 
@@ -372,6 +378,8 @@ _FadeOutFromWhite:
 _DrawText:
     lda #<.bank(Ppu_ChrBgFontUpper)
     sta Zp_Chr04Bank_u8
+    ;; (Japanese version) Use the kana tiles for the Japanese line.
+    main_chr08_bank Ppu_ChrBgFontKana
     ldax #DataA_Cutscene_YearsLaterText_sXfer_arr  ; param: data pointer
     jsr Func_DirectPpuTransfer
     ldx #180  ; param: num frames

@@ -368,10 +368,10 @@ _CoreDump2_u8_arr19:
 :   .byte "2:       ", kTileIdBgWindowVert, '0' + 10, ":       "
     .assert * - :- = kFakeConsoleMessageCols, error
 _CoreDump3_u8_arr19:
-:   .byte "3: ", $90, $a1, $81, $92, $86, " ", kTileIdBgWindowVert, '0' + 11, ": CORE  "  ; (Japanese version) "FATAL"
+:   .byte "3: ", $90, $a1, $81, $92, $86, " ", kTileIdBgWindowVert, '0' + 11, ": ", $bd, $b4, "    "  ; (Japanese version) "FATAL", "CORE"
     .assert * - :- = kFakeConsoleMessageCols, error
 _CoreDump4_u8_arr19:
-:   .byte "4: ", $b7, $33, "-   ", kTileIdBgWindowVert, '0' + 12, ": DUMP  "  ; (Japanese version) "ERROR"
+:   .byte "4: ", $b7, $33, "-   ", kTileIdBgWindowVert, '0' + 12, ": ", $21, $b2, $38, $2c, $b3, " "  ; (Japanese version) "ERROR", "DUMP"
     .assert * - :- = kFakeConsoleMessageCols, error
 _CoreDump5_u8_arr19:
 :   .byte "5:       ", kTileIdBgWindowVert, '0' + 13, ":       "
@@ -383,36 +383,28 @@ _CoreDump7_u8_arr19:
 :   .byte "7:       ", kTileIdBgWindowVert, '0' + 15, ":       "
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted0_u8_arr19:
-:   .byte "0:MOZE ", kTileIdBgArrowUp, "?", kTileIdBgWindowVert
-    .byte "8:!OTO ", '0' + 11, ":"
+:   .byte "0:", $82, $89, $b2, $96, " ", kTileIdBgArrowUp, "?", kTileIdBgWindowVert, "8:!", $9b, $b2, "  ", '0' + 11, ":"  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted1_u8_arr19:
-:   .byte "1:TIL YYY", kTileIdBgWindowVert
-    .byte "9:IF Y>0 "
+:   .byte "1:", $9e, $92, $b2, " YYY", kTileIdBgWindowVert, "9:", $a2, $8b, " Y>0 "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted2_u8_arr19:
-:   .byte "2 SYMC   ", kTileIdBgWindowVert
-    .byte "A:MOVE7", kTileIdBgArrowDown, " "
+:   .byte "2 ", $80, $ab, $8d, $aa, "   ", kTileIdBgWindowVert, "A:", $82, $89, $b2, $87, "7", kTileIdBgArrowDown, " "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted3_u8_arr19:
-:   .byte "3:SYNC ", kTileIdBgArrowRight, " ", kTileIdBgWindowVert
-    .byte '0' + 11, ":IF R=0>"
+:   .byte "3:", $80, $ab, $8d, $a8, " ", kTileIdBgArrowRight, " ", kTileIdBgWindowVert, '0' + 11, ":", $a2, $8b, " R=0>"  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted4_u8_arr19:
-:   .byte "4:FI L", kTileIdBgCmpNe, "00", kTileIdBgWindowVert
-    .byte '0' + 12, ":GOTO 4 "
+:   .byte "4:", $8b, $a2, " L", kTileIdBgCmpNe, "00", kTileIdBgWindowVert, '0' + 12, ":", $93, $9b, $b2, " 4  "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted5_u8_arr19:
-:   .byte "5:GOGO 9 ", kTileIdBgWindowVert
-    .byte "D:A9T    "
+:   .byte "5:", $9b, $b2, $9b, $b2, " 9 ", kTileIdBgWindowVert, "D:", $91, "9", $82, "    "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted6_u8_arr19:
-:   .byte "-:IF Y<7 ", kTileIdBgWindowVert
-    .byte "X:R", kTileIdBgArrowLeft, kTileIdBgArrowRight, "L   "
+:   .byte "-:", $a2, $8b, " Y<7 ", kTileIdBgWindowVert, "X:R", kTileIdBgArrowLeft, kTileIdBgArrowRight, "L   "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _Corrupted7_u8_arr19:
-:   .byte "7:M0VE", kTileIdBgArrowLeft, kTileIdBgArrowUp, kTileIdBgArrowRight
-    .byte kTileIdBgWindowVert, '0' + 15, ":KILL   "
+:   .byte "7:", $82, $89, $b2, "0", kTileIdBgArrowLeft, kTileIdBgArrowUp, kTileIdBgArrowRight, kTileIdBgWindowVert, '0' + 15, ":", $89, $aa, $8c, "    "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis0_u8_arr19:
 :   .byte "0:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, "8:", $84, $ab, $a7, "    "  ; (Japanese version) "END"
@@ -439,55 +431,55 @@ _EndThis7_u8_arr19:
 :   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":", $84, $97, $85, $b2, $81, "  "  ; (Japanese version) "END", "PLEASE"
     .assert * - :- = kFakeConsoleMessageCols, error
 _InsufficientData3_u8_arr19:
-:   .byte "ERROR: INSUFFICIENT"
+:   .byte $b7, $33, "-: ", $81, $9f, $98, " ", $80, $a8, "        "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _InsufficientData4_u8_arr19:
-:   .byte "DATA FOR MEANINGFUL"
+:   .byte $8d, $86, $95, $ad, $ac, " ", $99, $8f, $8c, "          "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _InsufficientData5_u8_arr19:
-:   .byte "RESPONSIBILITY.    "
+:   .byte $24, $b2, "-", $21, $85, $b2, " ", $8f, $a7, $94, $81, $1c, "       "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical2_u8_arr19:
-:   .byte "SYNTAX ERROR:      "
+:   .byte $9b, $b2, $ad, $9d, $b3, $82, " ", $b7, $33, "-:        "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical3_u8_arr19:
-:   .byte " 'IS THIS ETHICAL?'"  ; (Japanese version) "`" is the katakana yu in the window
+:   .byte "  ", $89, $a9, $99, " ", $a7, $ad, $a7, $92, $86, $85, "?      "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical4_u8_arr19:
-:   .byte "IS NOT A VALID     "
+:   .byte $99, " ", $a4, $82, $89, $82, $94, "            "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _IsThisEthical5_u8_arr19:
-:   .byte "INSTRUCTION.       "
+:   .byte $a1, $81, $a9, $81, $92, $b2, $99, " ", $94, $81, $1c, "        "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoPower3_u8_arr19:
-:   .byte "  ERROR: NO POWER  "
+:   .byte "  ", $b7, $33, "-: ", $92, $b2, $ad, $88, $b2, $ad, " ", $94, $8b, "   "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoPower4_u8_arr19:
-:   .byte "    ON CIRCUIT 9999"
+:   .byte "    ", $85, $81, $aa, " 9999       "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoPower5_u8_arr19:
 :   .byte "9999999999999999999"
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse0_u8_arr19:
-:   .byte "ERROR: NO RESPONSE "
+:   .byte $b7, $33, "-: ", $be, "-", $2a, $b2, "-", $85, $a6, "       "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse1_u8_arr19:
-:   .byte "FROM REMOTE SERVER "
+:   .byte $9c, $ad, $8b, $ad, $85, $b2, " ", $94, $81, "          "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse2_u8_arr19:
-:   .byte "SINCE 2280-05-31   "
+:   .byte "2280-05-31 ", $85, $a6, "      "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse4_u8_arr19:
-:   .byte "EXPONENTIAL BACKOFF"
+:   .byte $8b, $8c, $82, $92, $86, " ", $2a, $b2, $39, $bb, $b8, $2c, "       "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse5_u8_arr19:
-:   .byte "MODE: NEXT PING IN "
+:   .byte $32, "-", $25, $b2, ": ", $91, $86, $b2, $98, " ", $2b, $b3, $38, $bb, $b2, "   "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse6_u8_arr19:
-:   .byte "8589934592 SECONDS "
+:   .byte "8589934592 ", $9a, $b2, $b1, $82, $89, $b2, "  "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse7_u8_arr19:
-:   .byte "<APPROX. 272 YEARS>"
+:   .byte "<", $a3, $87, " 272", $97, $ad, ">         "  ; (Japanese version)
     .assert * - :- = kFakeConsoleMessageCols, error
 .ENDPROC
 
