@@ -493,7 +493,10 @@ _SetTimeDigits:
     rts
 _Template_sXfer_arr:
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_PauseTimeStart
-    d_xfer_data $07, $03, $09, $12, ": HHH;MM;SS"  ; (Japanese version) "Time: "
+    ;; (Japanese version) " タイム: ".  This line is drawn inside the dialog box,
+    ;; where the kana IRQ has switched CHR00 to Ppu_ChrBgFontLowerJa (タ $21,
+    ;; ム $30) and CHR08 to Ppu_ChrBgFontKana (イ $b5).
+    d_xfer_data " ", $21, $b5, $30, ": HHH;MM;SS"
     d_xfer_terminator
 .ENDPROC
 
