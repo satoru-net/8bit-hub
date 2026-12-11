@@ -799,7 +799,7 @@ def page(con, uri):
         r = post_of(con, m.group(1))
         if not r:
             send(pg, '404 Not Found', 'text/html; charset=utf-8', 'Cache-Control: no-cache\r\n')
-        title, desc, url = f"{r['title']} | 8BIT-HUB", (' '.join(r['about'].split())[:150] or f"{NONAME if (r['anon'] or not r['name']) else (r['display'] or r['name'])} の ゲーム"), f"{SITE}/p/{r['slug']}"
+        title, desc, url = f"{r['title']} | 8BIT-HUB", (' '.join(r['about'].split())[:150] or f"{(r['ai'] if (r['ai'] and not r['name']) else NONAME) if (r['anon'] or not r['name']) else (r['display'] or r['name'])} の ゲーム"), f"{SITE}/p/{r['slug']}"
         v = thumb_ver(r['slug'])
         img = f"{SITE}/uthumb/{r['slug']}-card.png?v={v}" if (THUMB / f"{r['slug']}-card.png").exists() else f"{SITE}/uthumb/{r['slug']}.png?v={v}"
     else:

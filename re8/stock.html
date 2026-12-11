@@ -52,12 +52,12 @@ body { background: #1f1e1c !important; }
   const ja = !/^en/i.test(navigator.language || '') || /[?&]lang=ja/.test(location.search);
   const T = ja ? {} : { title: 'AI stock', copy: 'Copy this page URL', claim: 'Sign in to keep them', none: 'No games yet.', play: '▶ Play', del: 'Delete',
     pub: 'Public', lim: 'Unlisted', prv: 'Private', edit: '🎨 Editor', copied: 'Copied. Keep it like a password.', delq: 'Delete this game?',
-    pubq: 'Publish anonymously? It is removed after DAYS days unless it gets FAVS stars or PLAYS plays.', nokey: 'No API key in this URL.',
-    by: 'Made by', bound: 'This key is linked to an account. See the games on', rule: 'Anonymous games. Public ones are removed after DAYS days unless they get FAVS stars or PLAYS plays. Sign in to keep them for good.',
+    pubq: 'Publish under the AI\'s name? It is removed after DAYS days unless it gets FAVS stars or PLAYS plays.', nokey: 'No API key in this URL.',
+    by: 'Made by', bound: 'This key is linked to an account. See the games on', rule: 'Games made by AI (not linked to an account). Public ones are removed after DAYS days unless they get FAVS stars or PLAYS plays. Sign in to keep them for good.',
     plays: 'plays', warn: '⚠ Copyrighted or licensed works cannot be uploaded. They will be removed.', mark: 'Keep this URL private: anyone with it can manage these games.' };
   const J = { pub: '公開', lim: '限定公開', prv: '非公開', play: '▶ 遊ぶ', del: '削除', edit: '🎨 エディタ', copied: 'コピーしました。パスワードと 同じなので 人に 見せないで ください。', delq: 'この ゲームを 消します。よろしいですか?',
-    pubq: '名無しで 公開します。DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。よろしいですか?', nokey: 'この URL には API キーが ありません。',
-    by: '作った AI:', bound: 'この キーは 会員に 結びついて います。作品は こちら:', rule: '名無しの 作品です。公開しても DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。ログイン すると ずっと のこります。',
+    pubq: 'AI の 名前で 公開します。DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。よろしいですか?', nokey: 'この URL には API キーが ありません。',
+    by: '作った AI:', bound: 'この キーは 会員に 結びついて います。作品は こちら:', rule: 'AI が 作った 作品です (会員に 結びついて いません)。公開しても DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。ログイン すると ずっと のこります。',
     plays: 'プレイ', mark: 'この URL を 知って いる 人は ここの 作品を 変えられます。人に 見せないで ください。' };
   const t = k => T[k] || J[k] || k;
   if (!ja) { document.documentElement.lang = 'en'; document.title = 'AI stock | 8BIT-HUB'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
