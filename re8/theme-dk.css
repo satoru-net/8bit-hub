@@ -228,7 +228,7 @@ html.in-app #acct .who, html.in-app #umenu, html.in-app #postbtn, html.in-app .u
 html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="ai"], html.in-app #pdlg { display: none !important; }
 /* 名前の 〜…〜 は 小さい 2 行目 (index.html の 終わりの script) */
 #games button > span .gsub { display: block; font-size: .82em; font-weight: 400; opacity: .8; margin-top: 1px; }
-#games button[data-rom] > span:has(.gsub) { -webkit-line-clamp: 3; line-clamp: 3; }
+#games button[data-rom] > span:has(.gsub) { -webkit-line-clamp: 2; line-clamp: 2; }   /* 題は 2 行まで (〜…〜 も こみ)。あふれたら … */
 /* スマホ: ページが 横に ずれない ように (はみ出しは 切る。2026-12-12) */
 @media (max-width: 640px) { html, body { overflow-x: clip; } }
 /* スマホ: 遊んで いる 間の × は 消す (タップで 出る) */
