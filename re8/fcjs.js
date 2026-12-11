@@ -844,17 +844,22 @@ MSTL2: JSR MSOFF
       for (const k in n) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); } })(ast);
     if (!found.length) return src;
     found.sort((a, b) => b.start - a.start);
-    const defs = []; let out = src;
+    const defs = [], made = {}; let out = src;
     found.forEach((n, k) => {
-      const items = n.arguments[2].value.split(/[,、]/).map(x => x.trim()).filter(Boolean), N = items.length, f = '__menu' + k;
+      const items = n.arguments[2].value.split(/[,、]/).map(x => x.trim()).filter(Boolean), N = items.length, key = items.join(',');
       const x = src.slice(n.arguments[0].start, n.arguments[0].end), y = src.slice(n.arguments[1].start, n.arguments[1].end);
+      // 同じ 中身の メニューは 1 つの 関数に まとめる
+      const f = made[key] || '__menu' + k;
       out = out.slice(0, n.start) + f + '(' + x + ', ' + y + ')' + out.slice(n.end);
-      defs.push('function ' + f + '(mx, my) {\n  let sel = 0, p = 0, last = 0, k = 0, tx = 0;\n' + items.map((t, i) => '  print(mx + 2, my + ' + 2 * i + ', ' + JSON.stringify(t) + ');\n').join('') +
-        '  print(mx, my, "→");\n  while (pad() !== 0) vsync();\n  k = touch.count();\n  while (true) {\n    p = pad();\n    if (p !== last) {\n' +
-        '      if ((p & 8) || (p & 4)) { print(mx, my + sel * 2, " "); if (p & 8) sel--; else sel++; if (sel < 0) sel = ' + (N - 1) + '; if (sel > ' + (N - 1) + ') sel = 0; print(mx, my + sel * 2, "→"); beep(400); }\n' +
-        '      if (p & 128) { beep(200); return sel; }\n    }\n    last = p;\n' +
-        '    if (touch.count() > 0) { k = touch.y() / 8 - my; tx = touch.x() / 8; if (k >= 0 && k < ' + 2 * N + ' && tx >= mx) { k = k / 2; print(mx, my + sel * 2, " "); sel = k; print(mx, my + sel * 2, "→"); beep(200); return sel; } }\n    vsync();\n  }\n}\n');
+      if (made[key]) return; made[key] = f;
+      defs.push('function ' + f + '(mx, my) {\n' + items.map((t, i) => '  print(mx + 2, my + ' + 2 * i + ', ' + JSON.stringify(t) + ');\n').join('') + '  return __menu(mx, my, ' + N + ');\n}\n');
     });
+    // カーソルの 動きは 1 つの 関数を みんなで 使う (n は 項目の 数)
+    defs.push('function __menu(mx, my, n) {\n  let sel = 0, p = 0, last = 0, k = 0, tx = 0;\n' +
+        '  print(mx, my, "→");\n  while (pad() !== 0) vsync();\n  k = touch.count();\n  while (true) {\n    p = pad();\n    if (p !== last) {\n' +
+        '      if ((p & 8) || (p & 4)) { print(mx, my + sel * 2, " "); if (p & 8) sel--; else sel++; if (sel < 0) sel = n - 1; if (sel > n - 1) sel = 0; print(mx, my + sel * 2, "→"); beep(400); }\n' +
+        '      if (p & 128) { beep(200); return sel; }\n    }\n    last = p;\n' +
+        '    if (touch.count() > 0) { k = touch.y() / 8 - my; tx = touch.x() / 8; if (k >= 0 && k < n * 2 && tx >= mx) { k = k / 2; print(mx, my + sel * 2, " "); sel = k; print(mx, my + sel * 2, "→"); beep(200); return sel; } }\n    vsync();\n  }\n}\n');
     return out + '\n' + defs.join('');
   }
   // のぞき穴 最適化: R0 を 通すだけの 読み書きを へらす (同じ 行の 中だけ。ラベルを またがない)
@@ -1082,7 +1087,7 @@ MSTL2: JSR MSOFF
         case 'tile.put': args(n, ['A0', 'A1', 'A2'], 3); return E('JSR TILEPUT');
         case 'print': {
           if (a.length !== 3) err(n, 'print(よこ, たて, 文字か 数) と 書きます');
-          if (a[2].type === 'Literal' && typeof a[2].value === 'string') { const id = strs.push([...a[2].value].map(ch => tileOf(n, ch))) - 1; ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A1'); popTo('A0'); E('LDA #<S' + id); E('STA PTR'); E('LDA #>S' + id); E('STA PTR+1'); return E('JSR PUTSTR'); }
+          if (a[2].type === 'Literal' && typeof a[2].value === 'string') { const tl = [...a[2].value].map(ch => tileOf(n, ch)), tk = tl.join(','); let id = strs.findIndex(x => x.join(',') === tk); if (id < 0) id = strs.push(tl) - 1; ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A1'); popTo('A0'); E('LDA #<S' + id); E('STA PTR'); E('LDA #>S' + id); E('STA PTR+1'); return E('JSR PUTSTR'); }
           ev(a[0]); push(); ev(a[1]); push(); ev(a[2]); popTo('A1'); popTo('A0'); return E('JSR PUTNUM'); }
         case 'Math.abs': { ev(a[0]); const l = L(); E('LDA R0+1'); E('BPL ' + l); E('JSR NEG0'); label(l); return; }
         case 'Math.floor': case 'Math.round': case 'Math.trunc': return ev(a[0]);

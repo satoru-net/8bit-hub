@@ -38,7 +38,17 @@
   .tools button { font-size: 12px; padding: 3px 8px; }
   #props label { display: inline-flex; align-items: center; gap: 4px; margin-right: 8px; }
   .tabs { display: flex; gap: 4px; margin-bottom: 6px; flex-wrap: wrap; } .tabs button { font-size: 12px; padding: 2px 8px; }
-  #code { width: 100%; min-height: 360px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre; tab-size: 2; resize: vertical; }
+  /* コードの まど: 左に 行の 番号、うしろの pre に タブ・全角スペース・改行の しるし */
+  #codewrap { position: relative; border: 2px solid var(--line); border-radius: 6px; background: #fffdf6; overflow: hidden; }
+  #codewrap:focus-within { border-color: #c9a227; }
+  #cgut { position: absolute; left: 0; top: 0; bottom: 0; width: 36px; box-sizing: border-box; padding: 4px 6px 4px 4px; text-align: right; color: #a89c86; background: #f1ead9; border-right: 1px solid var(--line); overflow: hidden; user-select: none; -webkit-user-select: none; white-space: pre; }
+  #cbox { position: relative; margin-left: 36px; }
+  #cgut, #cback, #code { font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+  #cback, #code { margin: 0; padding: 4px 6px; border: 0; white-space: pre; tab-size: 2; -moz-tab-size: 2; letter-spacing: 0; }
+  #cback { position: absolute; inset: 0; overflow: hidden; color: transparent; pointer-events: none; }
+  #code { position: relative; display: block; width: 100%; min-height: 360px; resize: vertical; background: transparent; border-radius: 0; outline: none; }
+  #cback .tb, #cback .nl { position: relative; } #cback .tb::before { content: '→'; position: absolute; left: 0; color: #cfc3ab; }
+  #cback .nl::before { content: '↵'; position: absolute; left: 1px; color: #ddd3bf; } #cback .zs { box-shadow: inset 0 0 0 1px #e0a0a0; border-radius: 2px; }
   #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
   #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; } .mvwarn { font-size: 12px; margin-top: 4px; color: #b3261e; }
   #nbrow select { font: inherit; max-width: 7.5em; }
@@ -129,7 +139,7 @@
         <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。</div>
         <div class="mvwarn" id="mvwarn" hidden data-t>⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。</div>
       </div>
-      <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <div id="codewrap"><div id="cgut" aria-hidden="true"></div><div id="cbox"><pre id="cback" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
       <div id="codeerr"></div>
     </div>
     <details class="box" id="help"><summary><b data-t>スクリプトの 書き方</b></summary>
@@ -224,8 +234,8 @@ on(enterFrame) {
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=8089944b"></script>
-<script src="nge.js?v=8955dd3f"></script>
+<script src="fcjs.js?v=4bed13a1"></script>
+<script src="nge.js?v=20c2cc1d"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -514,13 +524,21 @@ addEventListener('keydown', e => { const t = document.activeElement; if (t && (t
 
 // スクリプト
 const code = $('code');
+// 行の 番号と しるし (タブ →、全角スペース □、改行 ↵) を かきなおす
+const cesc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+function codeSync() { const v = code.value, n = v.split('\n').length; let g = ''; for (let i = 1; i <= n; i++) g += i + '\n'; $('cgut').textContent = g + ' ';
+  $('cback').innerHTML = cesc(v).replace(/\t/g, '<span class="tb">\t</span>').replace(/\u3000/g, '<span class="zs">\u3000</span>').replace(/\n/g, '<span class="nl"></span>\n') + '<span class="nl"></span>\n ';
+  codeScroll(); }
+function codeScroll() { $('cgut').scrollTop = code.scrollTop; $('cback').scrollTop = code.scrollTop; $('cback').scrollLeft = code.scrollLeft; }
+code.addEventListener('input', codeSync); code.addEventListener('scroll', codeScroll);
+new ResizeObserver(codeScroll).observe(code);
 function renderCode() {
   document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === cur.tab));
   let who = '', v = '';
   if (cur.tab === 'sym') { const s = P.syms[cur.sym]; who = s ? (LANG === 'en' ? 'Sprite: ' : 'キャラ: ') + s.name : ''; v = s ? s.script : ''; }
   else if (cur.tab === 'scene') { const s = P.scenes[cur.scene]; who = (LANG === 'en' ? 'Scene: ' : 'シーン: ') + s.name; v = s.script; }
   else { who = LANG === 'en' ? 'Global variables and functions' : 'ゲーム全体の 変数と 関数'; v = P.global; }
-  $('codewho').textContent = who; if (code.value !== v) code.value = v || '';
+  $('codewho').textContent = who; if (code.value !== v) code.value = v || ''; codeSync();
   const sy = cur.tab === 'sym' && P.syms[cur.sym]; $('moverow').hidden = !sy;
   if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
   mvWarn();
@@ -733,8 +751,9 @@ $('openb').onclick = () => $('openf').click();
 $('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
 // 見本を えらんで 新しく
 const SMPD = { first: ['ネコと コインを あつめる。ドア・カギドア・敵を たおす タマ', 'Collect coins. Doors, a locked door, shooting'], action: ['横スクロール。ジャンプで カニを ふむ、ゴールの 旗', 'Side scroll. Jump on crabs, reach the flag'],
-  shooter: ['上へ うつ。下へ くる 敵と おいかけて くる 敵', 'Shoot up. Enemies fall and chase you'], rpg: ['むらと そと、ついてくる なかま、menu で たたかう', 'Town and field, a follower, menu battles'],
-  puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], adv: ['話して すすむ。はい/いいえ と アイテム (フラグ)', 'Talk to progress. Yes/no choices and items (flags)'] };
+  shooter: ['上へ うつ。宇宙が 流れる (動く 背景)。おいかけて くる 敵も', 'Shoot up over scrolling space. Some enemies chase you'],
+  side: ['右へ うつ。雲が 流れる (動く 背景)。トリと フウセン', 'Shoot right over drifting clouds. Birds and balloons'], rpg: ['むらと そと、ついてくる なかま、menu で たたかう', 'Town and field, a follower, menu battles'],
+  puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], adv: ['いどう・みる・とる・つかう を えらんで すすむ。もちものは フラグ', 'Pick commands (go, look, take, use). Items are flags'] };
 $('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.textContent = '';
   NGE.samples.forEach(sm => { const b = document.createElement('button'), d = SMPD[sm.id] || ['', ''];
     b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = LANG === 'en' ? sm.en : sm.name; b.lastChild.textContent = LANG === 'en' ? d[1] : d[0];

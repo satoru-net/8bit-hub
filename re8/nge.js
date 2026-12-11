@@ -1199,131 +1199,203 @@ let clr = 0;
 ` + WAIT };
   }
 
-  // アドベンチャー: 話して すすむ。フラグ (ask・fish・found) と えらぶ (menu)
+  // アドベンチャー: コマンドを えらんで すすむ (いどう・みる・とる・つかう・もちもの)。上に 場所の 絵、下に 文
   function sampleAdventure() {
-    const fish = g(["00000000","00111001","01311111","11111110","01111111","00111001","00000000","00000000"]);
-    const brick = g(["11111113","11111113","11111113","33333333","11131111","11131111","11131111","33333333"]);
-    const tree = g(["00222200","02222220","22222222","22222222","02222220","00211200","00011000","00011000"]);
-    const weed = g(["00000000","00000000","00200000","02020000","00000000","00000200","00002020","00000000"]);
-    const room = (open) => { const M = mapper(1); M.rect(0, 2, 31, 3, 1); M.rect(0, 2, 1, 19, 1); M.rect(30, 2, 31, 19, 1); M.rect(0, 18, 31, 19, 1);
-      if (open.includes('l')) M.rect(0, 9, 1, 12, 0); if (open.includes('r')) M.rect(30, 9, 31, 12, 0); return M; };
-    const H = room('r'); H.rect(4, 5, 7, 7, 1);
-    const G = room('lr'); for (let k = 0; k < 30; k++) G.set(3 + (k * 7) % 26, 5 + (k * 5) % 12, 3); G.rect(10, 5, 11, 6, 2); G.rect(20, 14, 21, 15, 2);
-    const W = room('l'); for (const [x, y] of [[6, 5], [12, 7], [20, 5], [25, 9], [8, 14], [16, 13], [24, 15]]) W.rect(x, y, x + 1, y + 1, 2);
+    const tree = g(["00111100","01111110","11111111","11131111","11111111","01111110","00011000","00011000"]);
+    const grass = g(["00000000","00000000","00100000","01010000","00000000","00000100","00001010","00000000"]);
+    const water = g(["22222222","22222222","22232222","22222222","22222222","22222322","22222222","22222222"]);
+    const rock = g(["22222220","23222220","22222220","22222220","22223220","22222220","22222220","00000000"]);
+    const star = g(["00000000","00000000","00030000","00333000","00030000","00000000","00000000","00000000"]);
+    const line = g(["00000000","00000000","00000000","33333333","33333333","00000000","00000000","00000000"]);
+    const side = g(["00011000","00011000","00011000","00011000","00011000","00011000","00011000","00011000"]);
+    const big = g(["0000000330000000","0000000330000000","0000003333000000","0000003333000000","3333333333333333","0333333333333330","0033333333333300","0003333333333000",
+      "0000333333330000","0000333333330000","0003333003333000","0003330000333000","0033300000033300","0033000000003300","0030000000000300","0000000000000000"]);
+    const fly = g(["00000000","00000000","00011000","00133100","00133100","00011000","00000000","00000000"]);
+    // 絵の わく: 0 行と 12 行、左右の はし (かべ にして ホタルが 文の 所へ 出ない ように)
+    const pic = () => { const M = mapper(1); M.rect(0, 0, 31, 0, 6); M.rect(0, 12, 31, 12, 6); M.rect(0, 1, 0, 11, 7); M.rect(31, 1, 31, 11, 7); return M; };
+    const A = pic(); for (let x = 1; x < 31; x++) for (let y = 1; y < 12; y++) { const e = Math.abs(x - 15.5) - (y - 1) * 0.6; if (e > 4 && (x + y) % 2 === 0) A.set(x, y, 1); else if (e <= 4 && e > 0 && (x * 3 + y) % 5 === 0) A.set(x, y, 2); }
+    const B = pic(); for (let x = 1; x < 31; x++) { A; B.set(x, 1 + (x % 3), 1); } B.rect(7, 6, 24, 10, 3); for (let x = 2; x < 30; x += 4) B.set(x, 8 + (x % 2), 2);
+    const C = pic(); C.rect(1, 1, 30, 11, 4); C.rect(11, 4, 20, 11, 0); C.rect(13, 3, 18, 3, 0);
+    const D = pic(); for (let k = 0; k < 18; k++) D.set(2 + (k * 11) % 28, 1 + (k * 7) % 6, 5); for (let x = 1; x < 31; x++) { const h = 9 - Math.round(2 * Math.sin(x / 5)); for (let y = h; y < 12; y++) D.set(x, y, 2); D.set(x, h, 1); }
+    const T = mapper(1); for (let k = 0; k < 40; k++) T.set((k * 13 + 5) % 32, (k * 7 + 3) % 30, 5);
+    const room = (name, map, look, cmd, objs) => ({ name, bgm: 'テーマ', map: map.m, objs: objs || [], script:
+`on(load) {
+  tclear();
+${look.map((t, i) => `  print(1, ${14 + i}, "${t}");`).join('\n')}
+}
+on(enterFrame) {
+  mclear();
+  c = menu(2, 19, "いどう,みる,とる,つかう,もちもの");
+${cmd}
+  if (c == 4) {
+    tclear();
+    print(1, 14, "もちもの:");
+    if (lamp == 1) print(3, 15, "ランタン (ひかって いない)");
+    if (lamp == 2) print(3, 15, "ひかる ランタン");
+    if (piece == 1) print(3, 16, "ほしの かけら");
+    if (lamp + piece == 0) print(3, 15, "なにも ない");
+  }
+}` });
+    const said = (lines) => 'tclear();\n' + lines.map((t, i) => `print(1, ${14 + i}, "${t}");`).join('\n');
+    const ind = (s, n) => s.split('\n').map(l => ' '.repeat(n) + l).join('\n');
     return {
-      v: 1, name: 'まいごの ミケ', max: 10,
-      pal: { bg: [0x38, 0x17, 0x1A, 0x0F], spr: [[0x38, 0x15, 0x36, 0x0F], [0x38, 0x00, 0x36, 0x0F], [0x38, 0x27, 0x16, 0x30], [0x38, 0x21, 0x30, 0x0F]] },
-      tiles: [{ name: 'かべ', px: brick, wall: true }, { name: 'き', px: tree, wall: true }, { name: 'くさ', px: weed }],
-      syms: [
-        { name: 'わたし', size: 16, pal: 0, anim: 10, frames: [human, human1], move: 1, speed: 2, script:
-`on(load) {
-  // ミケを みつけたら、どの シーンでも ついてくる
-  if (found == 1) spawn("つれミケ", this.x - 20, this.y);
-}` },
-        { name: 'おばあさん', size: 16, pal: 1, anim: 0, frames: [human], script:
-`// となりで A を おすと 話す。フラグで 話が かわる
-on(enterFrame) {
-  if (this.hitTest("わたし")) if (Key.isPressed(Key.A)) {
-    mclear();
-    if (found == 1) {
-      print(2, 23, "ミケ! かえって きたのね!");
-      print(2, 25, "ほんとうに ありがとう。");
-      waitA();
-      gotoScene("おしまい");
-    } else if (ask == 1) {
-      print(2, 23, "ミケは もりの ほうへ");
-      print(2, 25, "いったと おもうの。");
-      waitA();
-      mclear();
-    } else {
-      print(2, 23, "ネコの ミケが いないの。");
-      print(2, 25, "さがして くれる?");
-      sel = menu(20, 22, "はい,いいえ");
-      mclear();
-      if (sel == 0) {
-        ask = 1;
-        print(2, 23, "ありがとう! もりの ほうへ");
-        print(2, 25, "いったと おもうの。");
-      } else {
-        print(2, 23, "そう... こまったわ。");
-      }
-      waitA();
-      mclear();
-    }
-  }
-}` },
-        { name: 'さかな', size: 8, pal: 3, anim: 0, frames: [fish], script:
-`on(load) {
-  if (fish == 1) this.remove();
-}
-on(enterFrame) {
-  if (this.hitTest("わたし")) {
-    this.remove();
-    fish = 1;
-    beep(150);
-    mclear();
-    print(2, 23, "さかなを ひろった。");
-    waitA();
-    mclear();
-  }
-}` },
-        { name: 'ミケ', size: 16, pal: 2, anim: 8, frames: [cat0, cat1], move: 9, speed: 1, script:
-`on(load) {
-  if (found == 1) this.remove();
-}
-on(enterFrame) {
-  if (this.hitTest("わたし")) if (Key.isPressed(Key.A)) {
-    mclear();
-    if (fish == 1) {
-      print(2, 23, "さかなを あげた。");
-      print(2, 25, "ミケが ついて きた!");
-      found = 1;
-      spawn("つれミケ", this.x, this.y);
-      this.remove();
-    } else {
-      print(2, 23, "ニャー! (にげられた)");
-      print(2, 25, "すきな ものが あれば...");
-      this.x = 40 + rnd(160);
-    }
-    waitA();
-    mclear();
-  }
-}` },
-        { name: 'つれミケ', size: 16, pal: 2, anim: 8, frames: [cat0, cat1], move: 7, speed: 2, script: '' }],
+      v: 1, name: 'ほしの おちた もり', max: 10,
+      pal: { bg: [0x0F, 0x1A, 0x12, 0x38], spr: [[0x0F, 0x38, 0x28, 0x30], [0x0F, 0x28, 0x38, 0x30], [0x0F, 0x16, 0x27, 0x30], [0x0F, 0x21, 0x30, 0x0F]] },
+      tiles: [{ name: 'き', px: tree }, { name: 'くさ', px: grass }, { name: 'みず', px: water }, { name: 'いわ', px: rock }, { name: 'ほし', px: star },
+        { name: 'わく', px: line, wall: true }, { name: 'わく2', px: side, wall: true }],
+      syms: [{ name: 'ホタル', size: 8, pal: 0, anim: 0, frames: [fly], move: 9, speed: 1, script: '' },
+        { name: 'おおきな ほし', size: 16, pal: 1, anim: 0, frames: [big], script: '// さいごに 空へ のぼる\non(enterFrame) {\n  if (this.y > 16) this.y -= 1;\n}' }],
       scenes: [
-        titleScene('タイトル', 'まいごの ミケ', 'じゅうじキーで あるく、A で はなす', 'いえ'),
-        { name: 'いえ', bgm: 'テーマ', map: H.m, next: { r: 'にわ' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 1, x: 72, y: 72 }], script:
+        Object.assign(titleScene('タイトル', 'ほしの おちた もり', 'コマンドを えらんで すすむ', 'いりぐち'), { map: T.m }),
+        room('いりぐち', A, ['もりの いりぐち。', 'ゆうべ ほしが ひとつ', 'この もりに おちたと いう。', 'ふるい ランタンが ころがって いる。'],
+`  if (c == 0) {
+    t = menu(16, 19, "いずみ,ほらあな,おか,やめる");
+    if (t == 0) gotoScene("いずみ");
+    if (t == 1) gotoScene("ほらあな");
+    if (t == 2) gotoScene("おか");
+  }
+  if (c == 1) {
+${ind(said(['みちが みっつに わかれて いる。', 'いずみ、ほらあな、おか。']), 4)}
+    if (lamp == 0) print(1, 16, "あしもとに ランタンが ある。");
+  }
+  if (c == 2) {
+    t = menu(16, 19, "ランタン,やめる");
+    if (t == 0) {
+      if (lamp == 0) {
+        lamp = 1;
+${ind(said(['ランタンを とった。', 'あぶらが なくて ひかって いない。']), 8)}
+        beep(300);
+      } else {
+${ind(said(['もう もって いる。']), 8)}
+      }
+    }
+  }
+  if (c == 3) {
+${ind(said(['ここでは つかえない。']), 4)}
+  }`),
+        room('いずみ', B, ['しずかな いずみ。', 'ホタルが たくさん とんで いる。'],
+`  if (c == 0) {
+    t = menu(16, 19, "いりぐち,やめる");
+    if (t == 0) gotoScene("いりぐち");
+  }
+  if (c == 1) {
+${ind(said(['みずは すんで いる。', 'ホタルが ひかりながら', 'こちらを みて いる。']), 4)}
+  }
+  if (c == 2) {
+${ind(said(['ホタルは すばやくて', 'てで つかまえられない。']), 4)}
+  }
+  if (c == 3) {
+    t = menu(16, 19, "ランタン,かけら,やめる");
+    if (t == 0) {
+      if (lamp == 1) {
+        lamp = 2;
+${ind(said(['ランタンの ふたを あけると', 'ホタルが なかへ はいった。', 'ランタンが ひかりだした!']), 8)}
+        beep(150);
+      } else if (lamp == 2) {
+${ind(said(['ランタンは もう ひかって いる。']), 8)}
+      } else {
+${ind(said(['ランタンを もって いない。']), 8)}
+      }
+    }
+    if (t == 1) {
+${ind(said(['ここでは つかえない。']), 6)}
+    }
+  }`, [{ s: 0, x: 80, y: 32 }, { s: 0, x: 160, y: 48 }, { s: 0, x: 200, y: 24 }]),
+        room('ほらあな', C, ['くらい ほらあなの まえ。', 'なかから かすかに', 'ひかりが もれて いる。'],
+`  if (c == 0) {
+    t = menu(16, 19, "いりぐち,やめる");
+    if (t == 0) gotoScene("いりぐち");
+  }
+  if (c == 1) {
+    if (lamp == 2) {
+      if (piece == 0) {
+${ind(said(['ランタンで てらすと', 'おくに ほしの かけらが', 'おちて いた!']), 8)}
+        found = 1;
+      } else {
+${ind(said(['もう なにも ない。']), 8)}
+      }
+    } else {
+${ind(said(['まっくらで なにも みえない。', 'あかりが ほしい。']), 6)}
+    }
+  }
+  if (c == 2) {
+    t = menu(16, 19, "かけら,やめる");
+    if (t == 0) {
+      if (found == 1 && piece == 0) {
+        piece = 1;
+${ind(said(['ほしの かけらを ひろった。', 'あたたかく ひかって いる。']), 8)}
+        beep(120);
+      } else if (piece == 1) {
+${ind(said(['もう もって いる。']), 8)}
+      } else {
+${ind(said(['くらくて てさぐりでは', 'みつからない。']), 8)}
+      }
+    }
+  }
+  if (c == 3) {
+${ind(said(['ここでは つかえない。']), 4)}
+  }`),
+        room('おか', D, ['ほしの よく みえる おか。', 'そらに ひとつ', 'ぽっかり あなが あいて いる。'],
+`  if (c == 0) {
+    t = menu(16, 19, "いりぐち,やめる");
+    if (t == 0) gotoScene("いりぐち");
+  }
+  if (c == 1) {
+${ind(said(['ほしが ひとつ たりない。', 'おちた ほしは どこだろう。']), 4)}
+  }
+  if (c == 2) {
+${ind(said(['なにも ない。']), 4)}
+  }
+  if (c == 3) {
+    t = menu(16, 19, "ランタン,かけら,やめる");
+    if (t == 0) {
+${ind(said(['あたりが すこし あかるく なった。']), 6)}
+    }
+    if (t == 1) {
+      if (piece == 1) {
+        gotoScene("おしまい");
+        return;
+      } else {
+${ind(said(['かけらを もって いない。']), 8)}
+      }
+    }
+  }`),
+        { name: 'おしまい', bgm: '-', map: D.m, objs: [{ s: 1, x: 120, y: 80 }], script:
 `on(load) {
-  print(2, 1, "おばあさんの いえ");
-}` },
-        { name: 'にわ', bgm: 'テーマ', map: G.m, next: { l: 'いえ', r: 'もり' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 2, x: 200, y: 64 }], script:
-`on(load) {
-  print(2, 1, "にわ");
-}` },
-        { name: 'もり', bgm: 'テーマ', map: W.m, next: { l: 'にわ' }, objs: [{ s: 0, x: 120, y: 100 }, { s: 3, x: 180, y: 110 }], script:
-`on(load) {
-  print(2, 1, "もり");
-}` },
-        { name: 'おしまい', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 1, x: 104, y: 110 }, { s: 4, x: 128, y: 110 }], script:
-`on(load) {
-  print(11, 7, "おしまい");
-  print(6, 20, "A ボタンで タイトルへ");
+  tclear();
+  mclear();
+  print(1, 14, "かけらを たかく かかげると");
+  print(1, 15, "ひかりが そらへ のぼって いった。");
+  print(1, 17, "ほしは もとの ばしょに もどった。");
+  print(1, 19, "おしまい");
+  print(1, 22, "A ボタンで タイトルへ");
 }
 on(enterFrame) {
   if (Key.isPressed(Key.A)) {
-    ask = 0;
-    fish = 0;
+    lamp = 0;
+    piece = 0;
     found = 0;
     gotoScene("タイトル");
   }
 }` }],
       songs: [theme()],
-      global: `// ゲーム全体の 変数と 関数 (フラグ)
-let ask = 0;    // たのまれた
-let fish = 0;   // さかなを もって いる
-let found = 0;  // ミケを みつけた
-let sel = 0;
-` + WAIT };
+      global: `// フラグ: もちものや できごとを おぼえる 変数
+let lamp = 0;   // 0 もって いない 1 もって いる 2 ひかって いる
+let piece = 0;  // ほしの かけらを もって いる
+let found = 0;  // ほらあなで かけらを みつけた
+let c = 0;      // えらんだ コマンド
+let t = 0;      // えらんだ あいて
+
+// 文の まど (14〜17 行) と コマンドの まど (19〜28 行) を けす
+function tclear() {
+  for (let y = 14; y < 18; y++) print(1, y, "                              ");
+  return 0;
+}
+function mclear() {
+  for (let y = 19; y < 29; y++) print(1, y, "                              ");
+  return 0;
+}
+` };
   }
   // 見本の 一覧 (エディタの「新しく」で えらぶ)
   const samples = [
@@ -1333,7 +1405,7 @@ let sel = 0;
     { id: 'side', name: 'よこシューティング', en: 'Side shooter', make: sampleSideShooter },
     { id: 'rpg', name: 'RPG (たたかい・なかま)', en: 'RPG (battles, party)', make: sampleRPG },
     { id: 'puzzle', name: 'パズル (ハコ おし)', en: 'Puzzle (box pushing)', make: samplePuzzle },
-    { id: 'adv', name: 'アドベンチャー (話して すすむ)', en: 'Adventure (talk to progress)', make: sampleAdventure }];
+    { id: 'adv', name: 'アドベンチャー (コマンド)', en: 'Adventure (commands)', make: sampleAdventure }];
   // 部品の ライブラリ: 見本の キャラと タイル (色つき) + いくつか。エディタの「＋」で えらぶ
   function library() {
     const syms = [], tiles = [], seen = new Set();
