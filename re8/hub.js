@@ -70,9 +70,9 @@
   // しぼりこみ: all すべて・human 人・ai AI・pub 公開・stock ストック (自分の ページだけ)
   let ufilt = 'all';
   function drawFilt() { const f = document.getElementById('ufilt'), mine = !!(listUser && H.me && H.me.name === listUser);
-    const items = [['all', 'すべて'], ['human', '👤 人の 作品'], ['ai', '🤖 AI の 作品']].concat(mine ? [['pub', '公開'], ['lim', '限定公開'], ['stock', '非公開']] : []);
+    const items = mine ? [['all', 'すべて'], ['pub', '公開'], ['lim', '限定公開'], ['stock', '非公開']] : [];   /* 人と AI で 分けない (2026-12-11) */
     f.innerHTML = items.map(([k, t]) => `<button type="button" role="tab" data-f="${k}" aria-selected="${k === ufilt}"><span>${ea(tt(t))}</span></button>`).join('');
-    f.hidden = !H.list.length; applyFilt(); }
+    f.hidden = !H.list.length || !items.length; if (!items.some(x => x[0] === ufilt)) ufilt = 'all'; applyFilt(); }
   function applyFilt() { document.querySelectorAll('#ugames button[data-slug]').forEach(b => { const ai = 'ai' in b.dataset, st = 'stock' in b.dataset;
       const lm = 'lim' in b.dataset;
       b.classList.toggle('fout', ufilt === 'human' ? ai : ufilt === 'ai' ? !ai : ufilt === 'pub' ? (st || lm) : ufilt === 'lim' ? !lm : ufilt === 'stock' ? !st : false); }); }

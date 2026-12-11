@@ -101,8 +101,8 @@ def get_api_key(a):
             con.execute('DELETE FROM mcp_keys WHERE th=?', (th,))
     k = H.mcp_new_key(con, None, ai, now)
     return json.dumps({'ok': True, 'api_key': k, 'claim_url': SITE + '/#k=' + k, 'manage_url': manage_url(k),
-                       'note': 'Keep api_key in this conversation and pass it to post_program / post_game / my_games. Games go to this key\'s stock (private, marked as made by AI). '
-                               'Give the user manage_url: a stock page listing this key\'s games, where they can play, publish (public / unlisted / private) or delete them; ask them to bookmark it. '
+                       'note': 'Keep api_key in this conversation and pass it to post_program / post_game / my_games. Games are published to everyone\'s list right away, marked as made by AI. '
+                               'Give the user manage_url: a page listing this key\'s games, where they can play, change who sees them (public / unlisted / private) or delete them; ask them to bookmark it. '
                                'claim_url: when they open it and log in, this key and all its games become theirs for good. '
                                'Treat the key like a password. Unclaimed keys and games are deleted after 30 days.'}, ensure_ascii=False)
 
@@ -148,7 +148,7 @@ def do_post(a, kind):
     png = thumb_png(rom)
     # 見せ方: stock (自分だけ) / unlisted (URL を 知る 人だけ) / public
     #   会員に 結びついた キー: その 人が「AI に まかせて よい」と した とき だけ。結びついて いない キー: 名無しで 公開 できる (30 日の きまり つき)
-    vis = a.get('visibility') or ('public' if a.get('publish') is True else 'stock')
+    vis = a.get('visibility') or ('public' if (a.get('publish') is True or not bound) else 'stock')   # 2026-12-11: 結びついて いない キーの AI 作品は はじめから みんなの ゲームに ならぶ (持ち主の 指示)
     want = {'public': 1, 'unlisted': 2}.get(vis, 0)
     listed = want if (u['pub'] or not bound) else 0
     if listed == 1 and not bound and con.execute('SELECT COUNT(*) FROM posts WHERE uid=0 AND listed=1 AND iphash=? AND created>?', (H.iphash(), now - 86400)).fetchone()[0] >= 30:
@@ -219,13 +219,13 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'project': PROJECT}, 'required': ['project']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_game', 'title': 'Post a game to the user\'s list',
-     'description': 'Post an editor project to 8BIT-HUB, marked as made by AI. Only original work: no copyrighted or licensed characters, games, music or art. It goes to the private stock of the api_key (from get_api_key) or of the user linked to it, '
-                    'where they can play it and choose to publish it. Check it with check_game first.',
+     'description': 'Post an editor project to 8BIT-HUB, marked as made by AI. Only original work: no copyrighted or licensed characters, games, music or art. With an api_key from get_api_key it is published to everyone\'s list at once; with a key linked to an account it goes to that person\'s private stock '
+                    'unless they allowed AI to publish. Check it with check_game first.',
      'inputSchema': {'type': 'object', 'properties': dict(project=PROJECT, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
                        'publish': {'type': 'boolean', 'description': 'same as visibility "public": only if the user asked to publish it now.'},
-                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'stock (default, private), unlisted (anyone with the URL), public (in the lists). Only if the user asked. A key linked to an account needs that person\'s permission; an unlinked key publishes anonymously.'},
+                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'public (default for a key from get_api_key: in everyone\'s list), unlisted (anyone with the URL), stock (private; default for a key linked to an account). A key linked to an account needs that person\'s permission to publish.'},
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['project', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_program', 'title': 'Post a program to the user\'s list',
@@ -234,7 +234,7 @@ TOOLS = [
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
                        'publish': {'type': 'boolean', 'description': 'same as visibility "public": only if the user asked to publish it now.'},
-                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'stock (default, private), unlisted (anyone with the URL), public (in the lists). Only if the user asked. A key linked to an account needs that person\'s permission; an unlinked key publishes anonymously.'},
+                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'public (default for a key from get_api_key: in everyone\'s list), unlisted (anyone with the URL), stock (private; default for a key linked to an account). A key linked to an account needs that person\'s permission to publish.'},
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['code', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'my_games', 'title': 'List the user\'s games',
@@ -242,7 +242,7 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'api_key': {'type': 'string'}}}, 'annotations': {'readOnlyHint': True}},
     {'name': 'get_api_key', 'title': 'Get an API key (no sign-in)',
      'description': 'Issue an API key for yourself right away, no sign-in needed. Use it as api_key in post_program / post_game / my_games. '
-                    'Games go to the key\'s private stock, marked as made by AI. Give the user the claim_url: when they log in (or sign up) there, the key and its games become theirs.',
+                    'Games are published to everyone\'s list, marked as made by AI. Give the user the claim_url: when they log in (or sign up) there, the key and its games become theirs.',
      'inputSchema': {'type': 'object', 'properties': {'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse"'}}},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False}},
     {'name': 'check_program', 'title': 'Check a program',
@@ -334,9 +334,9 @@ def handle(m):
                    'serverInfo': {'name': '8bit-hub', 'title': '8BIT-HUB game maker', 'version': '1.0.0', 'websiteUrl': SITE + '/'},
                    'instructions': RULE + ' ' + 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write RE-8 JavaScript. Call get_guide (program), read an example with '
                                    'list_examples / get_example, write the game, check_program until ok, then create_program (a link that runs at once, 24 h). '
-                                   'To keep games: call get_api_key once (no sign-in), then post_program with that api_key: the game goes to the key\'s private stock, '
+                                   'To keep games: call get_api_key once (no sign-in), then post_program with that api_key: the game is published to everyone\'s list, '
                                    'marked as made by AI. Give the user the claim_url: when they log in or sign up there, the key and its games become theirs and they '
-                                   'decide whether to publish. Optional: the visual editor format (get_guide topic "editor", create_game / post_game). Give the user the link. '
+                                   'can change who sees them. Optional: the visual editor format (get_guide topic "editor", create_game / post_game). Give the user the link. '
                                    'Make original games: never use the names, characters, art, music or levels of existing games (e.g. call a box-pushing puzzle "Box Push", not "Sokoban").'})
     if meth == 'ping': return ok({})
     if meth == 'tools/list': return ok({'tools': TOOLS})
