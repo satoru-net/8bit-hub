@@ -1785,7 +1785,8 @@ function land() {
     { id: 'puzzle', name: 'パズル (ハコ おし)', en: 'Puzzle (box pushing)', make: () => Object.assign(uiTexts(samplePuzzle()), { opening: SAMPLE_OP.puzzle }) },
     { id: 'fall', name: 'おちもの パズル', en: 'Falling blocks', make: () => Object.assign(uiTexts(sampleFall()), SAMPLE_OP.fall ? { opening: SAMPLE_OP.fall } : {}) },
     { id: 'adv', name: 'アドベンチャー (コマンド)', en: 'Adventure (commands)', make: () => Object.assign(uiTexts(sampleAdventure()), { opening: SAMPLE_OP.adv }) }];
-  samples.forEach(sm => { const mk = sm.make; sm.make = () => opTitle(mk()); });
+  // オープニングの 絵は アドベンチャーの 見本だけ (ほかは ふつうの タイトル)
+  samples.forEach(sm => { const mk = sm.make; sm.make = () => { const P = mk(); if (sm.id !== 'adv') delete P.opening; return opTitle(P); }; });
   // 部品の ライブラリ: 見本の キャラと タイル (色つき) + いくつか。エディタの「＋」で えらぶ
   function library() {
     const syms = [], tiles = [], seen = new Set();
@@ -1869,6 +1870,6 @@ function land() {
         img.data[o] = parseInt(c.substr(0, 2), 16); img.data[o + 1] = parseInt(c.substr(2, 2), 16); img.data[o + 2] = parseInt(c.substr(4, 2), 16); img.data[o + 3] = 255; } }
     ctx.putImageData(img, 0, 0);
   }
-  const NGE = { gen, where, handlers, sample: () => opTitle(Object.assign(uiTexts(sample()), { opening: SAMPLE_OP.first })), songMML, samples, library, makeOpening, drawOpening, unb64 };
+  const NGE = { gen, where, handlers, sample: () => uiTexts(sample()), songMML, samples, library, makeOpening, drawOpening, unb64 };
   if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
 })(typeof self !== 'undefined' ? self : this);
