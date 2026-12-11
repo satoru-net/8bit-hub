@@ -217,3 +217,6 @@ html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓
 #gfav button .oss, #gfav button .by, #gfav button .stk { display: none !important; }
 /* カードの リボンは「AI」だけ。日本語版と 同じ 左上に 出す (右上は ジャンルの しるしと かさなる ため) */
 :is(#ugames, #kgames, #gfav) button .aib { display: block !important; position: absolute; z-index: 3; top: 2px; left: -4px; right: auto; padding: 0 5px; border-radius: 3px; background: #3b5fc0; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px #0008; }
+/* みんなの ゲームを 上の 一覧に つなげた とき: 重なった あきの ところで 上の カードを 押せる ように */
+#ugames.knit { pointer-events: none; position: relative; z-index: 1; }
+#ugames.knit > * { pointer-events: auto; }
