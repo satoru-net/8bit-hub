@@ -185,3 +185,6 @@ html.fc.th-dk.dk #howto.man.big .mbig { top: 8px; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > * { margin: 0 !important; line-height: 1.6; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > .gg { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: var(--ink2) !important; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 }
+/* 説明書の 表紙の サムネイルは 出さない (ゲーム画面と 同じなので。2026-12-11) */
+html.fc.th-dk.dk #howto.man .mcover > img { display: none !important; }
+html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
