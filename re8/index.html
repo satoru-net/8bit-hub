@@ -132,7 +132,8 @@
   #gtitle { margin: 2px 0 10px; } #gtitle h2 { margin: 0; color: #fff; font: 900 30px/1.2 system-ui, sans-serif; letter-spacing: .01em; overflow-wrap: anywhere; } #gtitle h2 small { font-size: .5em; font-weight: 700; color: #ffd23f; margin-left: .3em; }
   #gtitle .gm { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 13px; color: #cfc8b8; } #gtitle .gg { background: #ffd23f22; color: #ffd23f; border: 1px solid #ffd23f66; border-radius: 99px; padding: 1px 10px; font-weight: 700; }
   @media (max-width: 640px) { #gtitle h2 { font-size: 23px; } }
-  #gtitle { position: relative; padding-right: 44px; } #gtitle .gx { position: absolute; right: 0; top: 2px; width: 34px; height: 34px; padding: 0; border-radius: 50%; font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center; }   /* ゲームを とじる (2026-12-11) */
+  #gclose { position: absolute; z-index: 7; width: 32px; height: 32px; padding: 0; border-radius: 50%; font-size: 19px; line-height: 1; display: flex; align-items: center; justify-content: center; background: #2d2c29; color: #ecebe7; border: 2px solid #55524c; box-shadow: 0 2px 6px #0008; }   /* ゲームを とじる: ゲーム画面の 右上 (2026-12-11) */
+  #gclose:hover { background: #3d3b37; } body.nogame #gclose, html.lab-full #gclose, #player:not(:has(> #gtitle:not([hidden]))) > #gclose { display: none; }
   .logo { color: #fff; font: 900 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; margin: 0; }
   body.nogame:not(.t-make) #player > .bar, body.nogame:not(.t-make) #cv, body.nogame:not(.t-make) #pad, body.nogame:not(.t-make) #tapgo, body.nogame:not(.t-make) #pausemsg, body.nogame:not(.t-make) #st { display: none !important; }
   .logo a.home { color: inherit; text-decoration: none; display: block; }
@@ -299,11 +300,12 @@
 <div class="wrap">
 <div id="player">
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="8" y="0" width="2" height="1"/><rect x="7" y="1" width="4" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="3" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="1" y="8" width="3" height="1"/><rect x="0" y="9" width="4" height="1"/></svg><span>編集</span></button><button type="button" role="tab" data-m="run" aria-selected="false"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="1" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="2" y="3" width="5" height="1"/><rect x="2" y="4" width="7" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="2" y="6" width="7" height="1"/><rect x="2" y="7" width="5" height="1"/><rect x="2" y="8" width="4" height="1"/><rect x="2" y="9" width="2" height="1"/><rect x="2" y="10" width="1" height="1"/></svg><span>実行</span></button></div>
-  <div id="gtitle" hidden><h2></h2><div class="gm"></div><button type="button" class="gx" id="gclose" aria-label="ゲームを とじる" title="ゲームを とじる">×</button></div>
+  <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
   <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="shareb" type="button" aria-label="共有" title="共有" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V2.5M5.5 6 9 2.5 12.5 6"/><path d="M6 8.5H4v7h10v-7h-2"/></svg></button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="224" style="aspect-ratio: 256 / 224"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
+  <button type="button" class="gx" id="gclose" aria-label="ゲームを とじる" title="ゲームを とじる">×</button>
   <button type="button" id="tapgo" hidden><span>▶ タップで スタート</span></button>
   <div class="pad" id="pad">
     <div class="dp"><span></span><button data-k="UP">▲</button><span></span><button data-k="LEFT">◀</button><span></span><button data-k="RIGHT">▶</button><span></span><button data-k="DOWN">▼</button><span></span></div>
@@ -782,7 +784,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '991536';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '991742';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1718,7 +1720,9 @@ function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.setFull
   $('howto').hidden = true; $('howto').classList.remove('big'); document.documentElement.classList.remove('man-big');
   setHash(''); document.body.classList.add('nogame');
   scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
-{ const x = $('gclose'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = closeGame; } }
+{ const x = $('gclose'), c = $('cv'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = closeGame;
+  const place = () => { if (!c.offsetParent) return; x.style.left = (c.offsetLeft + c.offsetWidth - 40) + 'px'; x.style.top = (c.offsetTop + 8) + 'px'; };   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
+  new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
 <script src="hub.js?v=779240f9"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
