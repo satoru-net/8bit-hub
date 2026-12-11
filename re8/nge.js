@@ -261,23 +261,34 @@ function Q_enter() {
       add('  return 0;\n}');
     });
     // シーンの load は 絵を かいた あと (print が 消されない ように)
+    // 文字の 中の {変数}: その 場所に 数を 出す。かわったら 自動で かきなおす ({なまえ} の 字数ぶんの はば)
+    const segs = t => { const out = [], re = /\{([A-Za-z_$][\w$]*)\}/g; let m, last = 0; const str = String(t.t || '');
+      while ((m = re.exec(str))) { if (m.index > last) out.push({ x: (t.x | 0) + [...str.slice(0, last)].length, lit: str.slice(last, m.index) }); out.push({ x: (t.x | 0) + [...str.slice(0, m.index)].length, v: m[1], w: m[0].length }); last = m.index + m[0].length; }
+      if (last < str.length) out.push({ x: (t.x | 0) + [...str.slice(0, last)].length, lit: str.slice(last) }); return out; };
+    const TV = []; // [シーン, x, y, 変数, はば]
+    scenes.forEach((sc, k) => { if ((sc.w | 0) > 1) return; (sc.texts || []).forEach(t => segs(t).forEach(g => { if (g.v) TV.push([k, g.x, t.y | 0, g.v, Math.max(1, Math.min(g.w, 32 - g.x))]); })); });
+    if (TV.length) add('let ' + TV.map((_, i) => 'Q_tv' + i + ' = 0').join(', ') + ';');
+    const blank = w => JSON.stringify(' '.repeat(w));
     add('function Q_sload() {');
-    scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.w | 0) > 1 ? [] : (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length) return; const w = 'シーン「' + sc.name + '」';
+    scenes.forEach((sc, k) => { const hs = SH[k].load || [], tx = (sc.w | 0) > 1 ? [] : (sc.texts || []).filter(t => t && t.t); if (!hs.length && !tx.length && !TV.some(v => v[0] === k)) return; const w = 'シーン「' + sc.name + '」';
       add('  if (Q_scene === ' + k + ') {');
       // エディタで 置いた 文字
-      tx.forEach(t => add('    print(' + (t.x | 0) + ', ' + (t.y | 0) + ', ' + JSON.stringify(String(t.t)) + ');', w, 0));
+      tx.forEach(t => segs(t).forEach(g => { if (g.lit) { if (g.lit.trim()) add('    print(' + g.x + ', ' + (t.y | 0) + ', ' + JSON.stringify(g.lit) + ');', w, 0); } }));
+      TV.forEach(([kk, x, y, v, wd], i) => { if (kk === k) add('    Q_tv' + i + ' = ' + v + '; print(' + x + ', ' + y + ', ' + blank(wd) + '); print(' + x + ', ' + y + ', ' + v + ');', w, 0); });
       hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
     add('  return 0;\n}');
     // 横に 長い シーンの 文字: 列を かく たびに、その 列の 字も かく (スクロールで 消えない ように)
     const WT = []; scenes.forEach((sc, k) => { if ((sc.w | 0) <= 1) return; const C = Math.min(8, sc.w | 0) * 32, by = {};
-      (sc.texts || []).forEach(t => [...String(t.t || '')].forEach((ch, i) => { const x = (t.x | 0) + i; if (x < C && ch !== ' ') (by[x] = by[x] || []).push([t.y | 0, ch]); }));
+      (sc.texts || []).forEach(t => segs(t).forEach(g => { if (g.lit) [...g.lit].forEach((ch, i) => { const x = g.x + i; if (x < C && ch !== ' ') (by[x] = by[x] || []).push([t.y | 0, ch]); }); }));
       if (Object.keys(by).length) WT.push([k, by]); });
     if (WT.length) { add('function Q_tcol(c) {');
       WT.forEach(([k, by]) => { add('  if (Q_scene === ' + k + ') {'); Object.keys(by).forEach(x => add('    if (c === ' + x + ') { ' + by[x].map(([y, ch]) => 'print(' + (x & 63) + ' + Q_cadd, ' + y + ', ' + JSON.stringify(ch) + ');').join(' ') + ' }')); add('  }'); });
       add('  return 0;\n}'); }
     add('function Q_frameScene() {');
-    scenes.forEach((sc, k) => { const hs = SH[k].enterFrame; if (!hs) return; const w = 'シーン「' + sc.name + '」';
-      add('  if (Q_scene === ' + k + ') {'); hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
+    scenes.forEach((sc, k) => { const hs = SH[k].enterFrame || [], tv = TV.map((v, i) => [v, i]).filter(([v]) => v[0] === k); if (!hs.length && !tv.length) return; const w = 'シーン「' + sc.name + '」';
+      add('  if (Q_scene === ' + k + ') {');
+      tv.forEach(([[, x, y, v, wd], i]) => add('    if (' + v + ' !== Q_tv' + i + ') { Q_tv' + i + ' = ' + v + '; print(' + x + ', ' + y + ', ' + blank(wd) + '); print(' + x + ', ' + y + ', ' + v + '); }', w, 0));
+      hs.forEach(h => add(tr(h.body, w, h.line, false), w, h.line)); add('  }'); });
     add('  return 0;\n}');
     add(`function Q_goto(k) {
   for (let j = 0; j < ${N}; j++) IS[j] = 0;
@@ -1726,18 +1737,25 @@ function land() {
   }
   // 見本の 決まった 文字 (on(load) の はじめに ならぶ print(数, 数, "文字")) を シーンの「文字」(エディタで 置く 文字) に うつす
   function uiTexts(P) {
+    const drop = new Set();
     P.scenes.forEach(sc => { if (!sc.script) return;
       const L = sc.script.split('\n'), i = L.findIndex(l => /^on\(load\)\s*\{\s*$/.test(l)); if (i < 0) return;
       let e = i + 1; while (e < L.length && !/^\}\s*$/.test(L[e])) e++;
       const body = L.slice(i + 1, e), lit = /^  print\((\d+), (\d+), "([^"\\]*)"\);\s*$/;
       // 文字を けす かも しれない 行 (print と かんたんな 代入 いがい) が あれば うつさない
       if (!body.every(l => /^\s*(\/\/.*)?$/.test(l) || /^  (print|beep)\(.*\);\s*$/.test(l) || /^  [\w.]+ (=|\+=|-=) ([^()]|rnd\([^()]*\))*;\s*$/.test(l))) return;
-      const tx = body.filter(l => lit.test(l)).map(l => { const m = l.match(lit); return { x: +m[1], y: +m[2], t: m[3] }; });
+      // print(x, y, 変数) は {変数} の 文字に (かわると 自動で かきなおす)
+      const vr = /^  print\((\d+), (\d+), ([A-Za-z_$][\w$]*)\);\s*$/, isT = l => lit.test(l) || vr.test(l);
+      const tx = body.filter(isT).map(l => { const m = l.match(lit) || l.match(vr); return { x: +m[1], y: +m[2], t: lit.test(l) ? m[3] : '{' + m[3] + '}' }; });
       if (!tx.length) return;
-      const rest = body.filter(l => !lit.test(l));
+      // ほかの スクリプトで 同じ 所に 同じ 変数を かいて いる 行は いらない
+      body.filter(l => vr.test(l)).forEach(l => drop.add(l.trim()));
+      const rest = body.filter(l => !isT(l));
       if (rest.some(l => l.trim() && !/^\s*\/\//.test(l))) L.splice(i + 1, e - i - 1, ...rest);
       else { L.splice(i, e - i + 1); while (L.length && L[0] === '') L.shift(); }
       sc.script = L.join('\n'); sc.texts = (sc.texts || []).concat(tx.filter(t => t.t.trim())); if (!sc.texts.length) delete sc.texts; });
+    // ぜんぶ うつした あとで、同じ 所に 同じ 変数を かく 行を けす (文字が 自動で かきなおす)
+    if (drop.size) P.syms.concat(P.scenes).forEach(o => { if (o.script) o.script = o.script.split('\n').filter(x => !drop.has(x.trim())).join('\n'); });
     return P;
   }
   // 見本の オープニングの 絵 (見本の キャラと タイルから 作った もの。作りなおす 道具は 作業 フォルダの mkop.js)
