@@ -49,7 +49,7 @@
     D_STRUCT sMenu
     d_byte Type_eField, eField::Erase
     d_byte WidthsMinusOne_u8_arr
-    .byte 1, 1, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; (Japanese version)
+    .byte 2, 1, 4, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0  ; (Japanese version)
     d_addr Labels_u8_arr_ptr_arr
     .addr _LabelNo, _LabelYes, _LabelErase, _LabelProgram
     .addr 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -58,7 +58,7 @@
     d_addr OnLeft_func_ptr,  _OnLeft
     d_addr OnRight_func_ptr, _OnRight
     D_END
-_LabelNo:      .byte $a3, $a1  ; (Japanese version) "NO"
+_LabelNo:      .byte $81, $81, $83  ; (Japanese version) "NO"
 _LabelYes:     .byte $99, $81  ; (Japanese version) "YES"
 _LabelErase:   .byte $8d, $b2, $ad, $9b, $b2  ; (Japanese version) "ERASE"
 _LabelProgram: .byte $88, $8b, $9e, $8c, $85, "?"  ; (Japanese version) "PROGRAM?"
@@ -97,7 +97,7 @@ _SetItem:
     stx Ram_MenuCols_u8_arr + 1  ; "YES"
     inx
     stx Ram_MenuCols_u8_arr + 2  ; "Erase"
-    ldx #6
+    ldx #5  ; (Japanese version) "いいえ" is 3 tiles wide
     stx Ram_MenuCols_u8_arr + 0  ; "NO"
     rts
 .ENDPROC

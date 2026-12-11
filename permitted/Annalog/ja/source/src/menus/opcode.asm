@@ -59,7 +59,7 @@ kOpcodeMenuRightCol = 5
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 1, 2, 3, 1, 1, 2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
@@ -91,7 +91,7 @@ _LabelAdd:   .byte $8f, $8c  ; (Japanese version) "ADD"
 _LabelSub:   .byte $9a, $87  ; (Japanese version) "SUB"
 _LabelMul:   .byte $85, $88, $a8  ; (Japanese version) "MUL"
 _LabelGoto:  .byte $93, $9b, $b2  ; (Japanese version) "GOTO"
-_LabelSkip:  .byte $96, $85, $8c  ; (Japanese version) "SKIP"
+_LabelSkip:  .byte $93, $99, $b2, $8c  ; (Japanese version) "SKIP"
 _LabelIf:    .byte $a2, $8b  ; (Japanese version) "IF"
 _LabelTil:   .byte $9e, $92, $b2  ; (Japanese version) "TIL"
 _LabelAct:   .byte $91, $85, $82  ; (Japanese version) "ACT"

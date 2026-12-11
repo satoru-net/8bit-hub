@@ -268,7 +268,7 @@ footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--
 </style></head><body>
 <header>
 <h1>Annalog <span>—</span> Japanese translation, side by side</h1>
-<p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation
+<p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation, made with the original author's permission
 (<a href="https://8bit-hub.satoru.net/run/annalog_ja">play it</a>, <a href="https://git.satoru.net/8bit-hub/source/tree/permitted/Annalog/">source</a>).
 All {n_dlg} messages from the text files, plus names, places, upgrades and menus.</p>
 <p class="lead">The translation uses only kana (no kanji), with spaces between phrases. The <b>Reading</b> column is a rough romaji

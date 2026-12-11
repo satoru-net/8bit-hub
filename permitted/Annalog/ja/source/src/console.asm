@@ -862,7 +862,7 @@ _OpSkip:
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte $96, $85, $8c, " ", " "  ; (Japanese version) "SKIP "
+    @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
 _OpIf:
     ldya #@string
     jsr _WriteString3
