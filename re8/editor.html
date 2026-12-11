@@ -926,6 +926,15 @@ document.addEventListener('click', e => { if ($('menu').open && !$('menu').conta
 
 $('undob').onclick = () => undo(true);
 setTool('sel'); renderAll();
+// MCP (AI) が 作った ゲームを ひらく: editor.html#t=ID。今の 作品は Ctrl+Z で もどせる
+(async () => { const m = /^#t=([A-Za-z0-9_-]{6,20})$/.exec(location.hash); if (!m) return; history.replaceState(null, '', location.pathname + location.search);
+  const en = LANG === 'en';
+  try { const r = await fetch('/api?a=etmp&id=' + m[1]), j = await r.json(), p = j.project;
+    if (!p || p.v !== 1 || !Array.isArray(p.syms) || !Array.isArray(p.scenes)) throw 0;
+    if (!confirm(en ? 'Open the game "' + (p.name || '') + '" made by AI? (Ctrl+Z brings back what you had)' : 'AI が 作った「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)')) return;
+    hist.push(hNow); fut = []; P = p; hNow = JSON.stringify(P); try { localStorage.setItem(KEY, hNow); } catch (_) {}
+    cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; setTool('sel'); renderAll();
+  } catch (_) { alert(en ? 'This game was not found (it is kept for 7 days).' : 'この ゲームは 見つかりません (7 日で 消えます)'); } })();
 </script>
 </body>
 </html>

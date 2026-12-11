@@ -32,6 +32,11 @@ if a == 'tmp' and m == 'GET':
     i = q.get('id', '')
     if not re.fullmatch(r'[A-Za-z0-9_-]{6,20}', i) or not os.path.exists(T + '/' + i + '.js'): out({'error': 'ありません (24 時間で 消えます)'}, '404 Not Found')
     out({'code': open(T + '/' + i + '.js', encoding='utf-8').read()})
+# MCP (mcp.cgi) が あずかった エディタの ゲーム (7 日)。editor.html#t=ID が 読む
+if a == 'etmp' and m == 'GET':
+    i = q.get('id', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{6,20}', i) or not os.path.exists(T + '/' + i + '.re8ed.json'): out({'error': 'ありません (7 日で 消えます)'}, '404 Not Found')
+    out({'project': json.load(open(T + '/' + i + '.re8ed.json', encoding='utf-8'))})
 if a == 'tmp' and m == 'POST':
     code = body(); os.makedirs(T, exist_ok=True); now = time.time()
     ip = os.environ.get('HTTP_CF_CONNECTING_IP') or os.environ.get('REMOTE_ADDR', '')
