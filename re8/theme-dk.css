@@ -84,3 +84,36 @@ html.fc.th-dk.dk #howto.man .mctl [stroke="#a8231f"], html.fc.th-dk.dk #howto.ma
 @media (max-width: 959px) { html.fc.th-dk.dk .mast #acct { top: 9px; } }
 @media (max-width: 959px) { html.fc.th-dk.dk .mast nav > a.post .pls { font-size: 16px; line-height: 15px; height: 15px; display: block; } }
 @media (min-width: 960px) { html.fc.th-dk.dk .mast nav > a.post .pls { width: 11px; text-align: center; } }
+
+/* ---- 選んで いる 所: オレンジに しない。少し 明るい 灰色 + 白い 字 (2026-12-11) ---- */
+html.fc.th-dk.dk { --sel: #3d3b37; --selring: #55524c; --hov: #2f2e2b; }
+html.fc.th-dk.dk #sec-fav b, html.fc.th-dk.dk #sec-fav .scount { color: var(--ink3) !important; }
+html.fc.th-dk.dk #sec-fav .fsw { border: 1px solid var(--line) !important; background: var(--panel) !important; padding: 2px; gap: 2px; border-radius: 999px; }
+html.fc.th-dk.dk #sec-fav .fsw a { background: transparent !important; color: var(--ink2) !important; border-radius: 999px; padding: 4px 12px; font-weight: 600; }
+html.fc.th-dk.dk #sec-fav .fsw a:hover { background: var(--hov) !important; color: var(--ink) !important; }
+html.fc.th-dk.dk #sec-fav .fsw a[aria-selected=true] { background: var(--sel) !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--selring); }
+html.fc.th-dk.dk #sec-fav .fsw a:focus-visible { outline: 2px solid var(--acc) !important; }
+html.fc.th-dk.dk #gfavw .fmore { background: none !important; color: var(--ink2) !important; border: 1px dashed var(--line) !important; }
+html.fc.th-dk.dk #gfavw .fnone { color: var(--ink3) !important; }
+html.fc.th-dk.dk #gtabs.dd { background: var(--panel2) !important; border: 1px solid var(--line) !important; box-shadow: 0 10px 30px #0008 !important; }
+html.fc.th-dk.dk #gtabs.dd button { color: var(--ink2) !important; background: transparent !important; }
+html.fc.th-dk.dk #gtabs.dd button:hover { background: var(--hov) !important; color: var(--ink) !important; }
+html.fc.th-dk.dk #gtabs.dd button[aria-selected=true] { background: var(--sel) !important; color: var(--ink) !important; }
+html.fc.th-dk.dk #gtabs button small, html.fc.th-dk.dk #gtabs button[aria-selected=true] small { color: var(--ink3) !important; }
+html.fc.th-dk.dk #gtabs button .gi { background-color: #4a4843 !important; }
+html.fc.th-dk.dk #gsort button { background: transparent !important; color: var(--ink2) !important; border: 1px solid var(--line) !important; }
+html.fc.th-dk.dk #gsort button:hover { background: var(--hov) !important; }
+html.fc.th-dk.dk #gsort button[aria-pressed=true] { background: var(--sel) !important; color: var(--ink) !important; border-color: var(--selring) !important; }
+html.fc.th-dk.dk .uvis button.on { background: var(--sel) !important; color: var(--ink) !important; border-color: var(--selring) !important; } html.fc.th-dk.dk .uvis button.on span { color: var(--ink) !important; }
+html.fc.th-dk.dk #favb[aria-pressed=true] { background: var(--sel) !important; color: #f2c14e !important; border-color: var(--selring) !important; }
+/* 選んで いる カセット: 四角い 線を やめて、カセットの まわりに 細い 光 + 名前を 白く 太く */
+html.fc.th-dk.dk #games button.cur, html.fc.th-dk.dk #ugames button.cur, html.fc.th-dk.dk #gfav button.cur, html.fc.th-dk.dk #kgames button.cur { outline: none !important; }
+html.fc.th-dk.dk #games button.cur::before, html.fc.th-dk.dk #ugames button.cur::before, html.fc.th-dk.dk #gfav button.cur::before, html.fc.th-dk.dk #kgames button.cur::before { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--acc2), 0 6px 16px #000a !important; }
+html.fc.th-dk.dk #games button.cur > span, html.fc.th-dk.dk #ugames button.cur > span, html.fc.th-dk.dk #gfav button.cur > span { color: var(--ink) !important; }
+html.fc.th-dk.dk #games button > span, html.fc.th-dk.dk #gfav button > span { color: var(--ink2); }
+@media (min-width: 960px) {
+  html.fc.th-dk.dk #gfav.gl { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px 18px; }
+  html.fc.th-dk.dk #gfav.fscroll > *, html.fc.th-dk.dk #gfav.fscroll.ffit > * { flex: 0 0 150px; }
+  html.fc.th-dk.dk #gfav.gl.fscroll { gap: 18px; }
+}
+html.fc.th-dk.dk #sec-fav .fsw a span { color: inherit !important; }
