@@ -21,3 +21,17 @@ mk(); for (let i = 0; i < 0x2000; i++) nes.cpu.mem[0x6000 + i] = sram[i];
 step(149); tap('START', 6, 94); shot('07_title_continue');
 tap('DOWN'); tap('START', 6, 60); shot('08_erase');
 tap('B', 6, 60); tap('DOWN'); tap('START', 6, 120); step(600); shot('09_credits');
+// 途中の 場面: 題名の 画面の 隠しコマンド (下 左 B 上 右 右 左 右、セーブが ない とき) で 始める 場所を えらび、
+// Anna を 機械や 人の 前に 動かして (メモリの 位置を 書きかえ) B で 使う。
+const startAt = (n) => { mk(); step(149); tap('START', 6, 94); for (const b of ['DOWN','LEFT','B','UP','RIGHT','RIGHT','LEFT','RIGHT']) tap(b, 4, 12); step(30); for (let i = 0; i < n; i++) tap('DOWN', 4, 10); tap('START', 6, 200); };
+const goDevice = (d) => { const m = nes.cpu.mem; const x = m[0x420 + d] * 16 + 8, y = m[0x410 + d] * 16 + 8; m[0x43] = x & 255; m[0x44] = x >> 8; m[0x45] = y & 255; m[0x46] = y >> 8; step(40); };
+const KEY = { A: 'A', B: 'B', U: 'UP', D: 'DOWN', L: 'LEFT', R: 'RIGHT' };
+const scene = (name, n, dev, keys) => { startAt(n); goDevice(dev); for (const c of keys) tap(KEY[c], 4, 60); step(150); shot(name); };   // 字が 出きるまで 待つ
+scene('10_alex', 8, 0, 'B');                      // 礼拝堂で 待つ アレックス
+scene('11_mermaid', 7, 4, 'B');                   // 人魚の 村の 人
+scene('12_sign', 11, 0, 'B');                    // 看板
+scene('13_screen', 21, 2, 'B');                   // 画面の 文
+scene('14_program', 25, 0, 'BADAAADADDAAADADDDA'); // 機械の 画面: 命令を 3 つ 書いた ところ
+scene('15_opcodes', 18, 3, 'BA');                 // 機械の 画面: 命令の メニュー
+scene('16_fake1', 22, 0, 'B');                    // 壊れた 機械の 画面
+scene('17_fake2', 22, 2, 'B');

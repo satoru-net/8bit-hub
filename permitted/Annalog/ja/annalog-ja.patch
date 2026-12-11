@@ -3875,33 +3875,6 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/ja/
 +    'ならす' めいれい
 +10 しゅるいの おとの
 +どれかを ならす.#
-diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/Makefile ja/source/Makefile
---- original/Makefile	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/Makefile	2026-12-10 07:26:41.035505635 +0900
-@@ -116,7 +116,11 @@
- CFLAGS = -std=c99 -pedantic -Wall -Werror
- 
- VERSION_FILE = $(OUTDIR)/version
--GIT_REV := $(shell git describe 2>/dev/null || git rev-parse --short HEAD)
-+# (Japanese version) Lowercase letters are replaced by katakana tiles, so the
-+# revision must be uppercase.  It is fixed to the revision of the published
-+# Japanese ROM (md5 f0952e2b295a064734026b930e3c14d7), so that the build does
-+# not depend on git and gives the same bytes every time.
-+GIT_REV := JA-EA54B28
- 
- #=============================================================================#
- 
-@@ -245,7 +249,9 @@
- 	@$(SNG2ASM) < $< > $@
- .SECONDARY: $(MUSIC_ASM_FILES)
- 
--$(TEXT_ASM_FILES): $(TEXT_OUT_DIR)/%.asm: src/text/%.txt build/text2asm.py
-+# (Japanese version) The translations in ja/ are merged in by text2asm.py.
-+$(TEXT_ASM_FILES): $(TEXT_OUT_DIR)/%.asm: src/text/%.txt ja/%.txt \
-+    build/text2asm.py build/kana.py
- 	@echo "Generating $@"
- 	@mkdir -p $(@D)
- 	@python3 build/text2asm.py $< > $@
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/README-ja.md ja/source/README-ja.md
 --- original/README-ja.md	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/README-ja.md	2026-12-08 23:15:33.000000000 +0900

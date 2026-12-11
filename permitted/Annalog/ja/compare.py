@@ -265,7 +265,10 @@ except FileNotFoundError:
 SHOTS = [('01_title', 'Title screen'), ('02_prologue', 'Prologue (English is also shown)'), ('03_dialog1', 'Dialog window'),
          ('04_dialog2', 'Dialog window (katakana from the window-only bank 26)'), ('05_pause', 'Pause screen map (area name)'),
          ('06_paper', 'Pause screen: reading a collected paper'), ('07_title_continue', 'Title screen with save data'),
-         ('08_erase', 'Title screen: erase save data'), ('09_credits', 'Credits (lowercase English kept)')]
+         ('08_erase', 'Title screen: erase save data'), ('09_credits', 'Credits (lowercase English kept)'),
+         ('10_alex', 'Dialog: Alex in the temple nave'), ('11_mermaid', 'Dialog: Mermaid Vale'), ('12_sign', 'Sign'), ('13_screen', 'Screen message'),
+         ('14_program', 'Console: a short program'), ('15_opcodes', 'Console: instruction menu'),
+         ('16_fake1', 'Corrupted console screen (stays in English capitals)'), ('17_fake2', 'Corrupted console screen')]
 srows = []
 for key, label in SHOTS:
     fe, fj = (os.path.join(HERE, 'shots', f'{key}_{l}.png') for l in ('en', 'ja'))
@@ -273,7 +276,7 @@ for key, label in SHOTS:
     im = lambda f: '<img class="shot" alt="" src="data:image/png;base64,' + base64.b64encode(open(f, 'rb').read()).decode() + '">'
     srows.append(row([('id', esc(label)), ('en', im(fe)), ('ja', im(fj))]))
 if srows:
-    sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs).',
+    sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs). Later scenes use the game's own debug start menu.',
                         ('Scene', 'Original', 'Japanese version'), srows))
 
 # ---- HTML ----

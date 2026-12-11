@@ -116,11 +116,7 @@ SIM65_BIN_FILES := \
 CFLAGS = -std=c99 -pedantic -Wall -Werror
 
 VERSION_FILE = $(OUTDIR)/version
-# (Japanese version) Lowercase letters are replaced by katakana tiles, so the
-# revision must be uppercase.  It is fixed to the revision of the published
-# Japanese ROM (md5 f0952e2b295a064734026b930e3c14d7), so that the build does
-# not depend on git and gives the same bytes every time.
-GIT_REV := JA-EA54B28
+GIT_REV := $(shell git describe 2>/dev/null || git rev-parse --short HEAD)
 
 #=============================================================================#
 
@@ -249,9 +245,7 @@ $(MUSIC_ASM_FILES): $(MUSIC_OUT_DIR)/%.asm: src/music/%.sng $(SNG2ASM)
 	@$(SNG2ASM) < $< > $@
 .SECONDARY: $(MUSIC_ASM_FILES)
 
-# (Japanese version) The translations in ja/ are merged in by text2asm.py.
-$(TEXT_ASM_FILES): $(TEXT_OUT_DIR)/%.asm: src/text/%.txt ja/%.txt \
-    build/text2asm.py build/kana.py
+$(TEXT_ASM_FILES): $(TEXT_OUT_DIR)/%.asm: src/text/%.txt build/text2asm.py
 	@echo "Generating $@"
 	@mkdir -p $(@D)
 	@python3 build/text2asm.py $< > $@
