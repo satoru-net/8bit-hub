@@ -735,7 +735,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '962169';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '962550';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -772,6 +772,7 @@ function runRom(rom, label, isProg) {
   nes = nesNew(px); setTimeout(landFit, 0);
   const s = romStr(rom);
   try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
+  { const cb = isProg ? null : document.querySelector('#games > button.cur'); sramOpen(isProg ? null : cb && cb.dataset.rom ? 'g:' + gameId(cb.dataset.rom) : 'h:' + LAB.stateKey(s)); }
   RE8CHIP.attach(nes, LAB.stateKey(s), () => ac); gpWas[0] = {}; gpWas[1] = {};
   curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s)); setTimeout(sndAvail, 0);
   nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
@@ -780,12 +781,22 @@ function runRom(rom, label, isProg) {
   const loop = t => { if (id !== run) return; padPoll(); if (paused) { last = t; requestAnimationFrame(loop); return; } acc += t - last; last = t; if (acc > 100) acc = 100; let n = 0; while (acc >= 16.639 && n < 4) { nes.frame(); acc -= 16.639; n++; frames++; } if (n) g.putImageData(img, 0, OY); requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
+// ゲーム自身の 保存 (カセットの 電池バックアップ、$6000-$7FFF) を ブラウザ (localStorage) に しまう。電池つきの ROM だけ。
+// 名前は ゲームの ID ごと (ROM の 版が 変わっても「つづきから」が 残る。≡ の セーブは 版ごと)。書かれたら 2 秒ごと と ページを はなれる ときに しまう (2026-12-11)
+let sramKey = null, sramDirty = false, sramNes = null;   // sramNes: しまう 元の ゲーム機 (切りかえた とき 別の ゲームの 中身を まぜない)
+function sramFlush() { if (!sramKey || !sramDirty || !sramNes) return; sramDirty = false;
+  try { let b = ''; for (let i = 0x6000; i < 0x8000; i++) b += String.fromCharCode(sramNes.cpu.mem[i] & 255); localStorage.setItem(sramKey, btoa(b)); } catch (_) {} }
+function sramOpen(id) { sramFlush(); sramKey = null; sramDirty = false; sramNes = null;
+  if (!nes || !id || !nes.rom || !nes.rom.batteryRam) return;
+  const n = nes; sramKey = 're8-sram:' + id; sramNes = n; n.opts.onBatteryRamWrite = () => { if (sramNes === n) sramDirty = true; };
+  try { const v = localStorage.getItem(sramKey); if (v) { const b = atob(v); if (b.length === 0x2000) for (let i = 0; i < 0x2000; i++) nes.cpu.mem[0x6000 + i] = b.charCodeAt(i); } } catch (_) {} }
+setInterval(sramFlush, 2000); addEventListener('pagehide', sramFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) sramFlush(); });
 // 状態の セーブ・ロード (ボタンと 保存は fit.js の 共通の しくみ)。クイックセーブ (自動の 保存と「前に 遊んだ つづきが あります」) は ≡ で オンに した ゲームだけ (持ち主の 指示 2026-12-09)
 let curRomStr = '';
 LAB.state({ page: 're8', every: 15000, quick: true, ready: () => !!nes, save: () => { const j = nes.toJSON(); delete j.romData; return j; }, load: j => { j.romData = curRomStr; nes.fromJSON(j); nes.ppu.clipToTvSize = false; } });
 // 「1 秒に 何コマ」の 表示は やめた (2026-12-09、持ち主の 指示)
 setInterval(() => { frames = 0; }, 1000);
-const reset = () => { RE8CHIP.unlock(); run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
+const reset = () => { sramFlush(); sramKey = null; sramNes = null; RE8CHIP.unlock(); run++; nes = null; px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; LAB.stop(); LAB.stateOpen(null); };
 // 独自の 確認ウィンドウ (ブラウザの confirm は 使わない)。ask(文, はいの 字) → Promise<true/false>
 const ask = (msg, yes) => new Promise(ok => { const tt = x => (window.T ? T(x) : x), prev = document.activeElement;
   const w = document.createElement('div'); w.className = 'askw'; w.innerHTML = '<div class="ask" role="alertdialog" aria-modal="true"><p></p><div class="askb"><button type="button" class="no"></button><button type="button" class="yes"></button></div></div>';
