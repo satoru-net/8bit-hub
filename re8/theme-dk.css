@@ -214,4 +214,6 @@ html.fc.th-dk.dk #learn a.lbtn { background: var(--acc); color: var(--accink); b
 html.fc.th-dk.dk #learn a.lbtn:hover { background: var(--acc2); }
 html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓の わくも オレンジ (2026-12-11) */
 /* プレイした ゲーム・お気に入りの カードは 題名だけ (ソース公開・作者・AI の しるしは 出さない。2026-12-11) */
-#gfav button .oss, #gfav button .by, #gfav button .aib, #gfav button .stk { display: none !important; }
+#gfav button .oss, #gfav button .by, #gfav button .stk { display: none !important; }
+/* カードの リボンは「AI」だけ。日本語版と 同じ 左上に 出す (右上は ジャンルの しるしと かさなる ため) */
+:is(#ugames, #kgames, #gfav) button .aib { display: block !important; position: absolute; z-index: 3; top: 2px; left: -4px; right: auto; padding: 0 5px; border-radius: 3px; background: #3b5fc0; color: #fff; font-size: 9px; font-style: normal; font-weight: 700; line-height: 1.4; box-shadow: 0 1px 2px #0008; }

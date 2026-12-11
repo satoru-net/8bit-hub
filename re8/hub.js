@@ -62,9 +62,9 @@
   const colorOf = s => { let n = 0; for (const ch of s) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return COLS[n % COLS.length]; };
   const card = p => { const b = document.createElement('button'); b.type = 'button'; b.dataset.slug = p.id; b.dataset.g = G5[p.genre] ?? p.genre; b.style.setProperty('--c', colorOf(p.id));
     b.innerHTML = `<img src="/uthumb/${ea(p.id)}.png?v=${p.thumb}" alt="" loading="lazy" width="256" height="240"><span><b class="ut"></b>` +
-      (p.source_public ? `<i class="oss" title="${ea(tt('ソース公開'))} ${ea(LIC[p.license] || '')}"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</i>` : '') +
+      /* ソース公開・ライセンスの リボンは 出さない (説明に 書く。2026-12-11) */
       `<em class="by">${avatar(p.name, 12, p.icon)}<span class="bn"></span></em></span><i class="gi" aria-hidden="true"></i>` +
-      (p.ai ? `<i class="aib" title="${ea(tt('AI が 作りました') + ': ' + p.ai)}">🤖 AI</i>` : '') + (p.listed === 0 ? '<i class="stk"><span>非公開</span></i>' : p.listed === 2 ? '<i class="stk lim"><span>限定公開</span></i>' : '');
+      (p.ai ? `<i class="aib" title="${ea(tt('AI が 作りました') + ': ' + p.ai)}">AI</i>` : '') + (p.listed === 0 ? '<i class="stk"><span>非公開</span></i>' : p.listed === 2 ? '<i class="stk lim"><span>限定公開</span></i>' : '');
     if (p.ai) { b.dataset.ai = '1'; const w = p.ai.toLowerCase().split(/[^a-z0-9\u3040-\u30ff\u4e00-\u9fff]+/).filter(Boolean); b.dataset.tags = ['#ai', ...w.map(x => '#' + x), w.length > 1 ? '#' + w.join('') : ''].join(' '); }   /* #AI #muse で さがせる (2026-12-11) */ if (p.listed === 0) b.dataset.stock = '1'; if (p.listed === 2) b.dataset.lim = '1';
     b.querySelector('.ut').textContent = p.title; b.querySelector('.bn').textContent = p.name ? (p.display || p.name) : p.ai ? p.ai : tt(p.display || '名無し'); return b; };   /* AI の 作品は AI の 名前 (名無し に しない) */
   // しぼりこみ: all すべて・human 人・ai AI・pub 公開・stock ストック (自分の ページだけ)
