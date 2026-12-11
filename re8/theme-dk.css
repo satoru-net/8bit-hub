@@ -170,7 +170,7 @@ html.fc.th-dk.dk #howto.man.big .mbig { top: 8px; }
 /* PC の 遊ぶ 画面: 題は 説明書の 上では なく、上の まん中 (ヘッダー) に 横長に 出す (2026-12-11) */
 @media (min-width: 960px) {
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) { padding-top: 18px; grid-template-rows: auto auto auto auto auto auto 1fr; }
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle { grid-column: 1 / -1; grid-row: 1; margin: 0 0 64px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle { grid-column: 1 / -1; grid-row: 1; margin: 0 0 40px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #cv { grid-row: 2 / span 2; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #howto { grid-row: 2 / -1; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > .bar { grid-row: 4; }
