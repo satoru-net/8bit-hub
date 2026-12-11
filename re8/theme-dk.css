@@ -213,3 +213,5 @@ html.fc.th-dk.dk.lab-full .wrap { left: 0 !important; right: 0 !important; top: 
 html.fc.th-dk.dk #learn a.lbtn { background: var(--acc); color: var(--accink); border-radius: 10px; box-shadow: none; transition: background .15s; }
 html.fc.th-dk.dk #learn a.lbtn:hover { background: var(--acc2); }
 html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓の わくも オレンジ (2026-12-11) */
+/* プレイした ゲーム・お気に入りの カードは 題名だけ (ソース公開・作者・AI の しるしは 出さない。2026-12-11) */
+#gfav button .oss, #gfav button .by, #gfav button .aib, #gfav button .stk { display: none !important; }
