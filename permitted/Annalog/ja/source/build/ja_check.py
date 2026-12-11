@@ -17,8 +17,8 @@ def dec(bank, addr):
     b = rom[bank * 0x2000:(bank + 1) * 0x2000]; o = []; i = addr - 0xa000
     while True:
         a = b[i]; i += 1
-        if (1 <= a < 0x1e) or (0xc0 <= a < 0xfd):
-            idx = (a + 60) if a < 0x1e else (a & 0x3f)
+        if (1 <= a < 0x1d) or (0xc0 <= a < 0xfd):
+            idx = (a + 60) if a < 0x1d else (a & 0x3f)
             p = b[tab + 2 * idx:tab + 2 * idx + 2]
             o.append(p[0]); o.append(p[1])
             if p[1] > 0xfd: break

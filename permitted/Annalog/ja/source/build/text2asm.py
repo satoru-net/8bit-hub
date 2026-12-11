@@ -45,7 +45,7 @@ MAX_LINES_FOR_UPGRADE = 3
 
 PAIR_BASE = 0xc0  # (日本語版) $80-$bf は かな
 HIGH_PAIRS = 0xfd - PAIR_BASE
-LOW_PAIRS = 0x1d  # (日本語版) $01-$1d も 2 文字の 組に 使う
+LOW_PAIRS = 0x1c  # (日本語版) $01-$1c も 2 文字の 組に 使う ($1d は ャ)
 MAX_PAIRS = HIGH_PAIRS + LOW_PAIRS
 
 def pair_code(i):

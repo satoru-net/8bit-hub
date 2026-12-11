@@ -1,6 +1,6 @@
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_check.py ja/source/build/ja_check.py
 --- original/build/ja_check.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_check.py	2026-12-08 20:05:33.121120408 +0900
++++ ja/source/build/ja_check.py	2026-12-11 17:08:21.297088674 +0900
 @@ -0,0 +1,53 @@
 +#!/usr/bin/env python3
 +# 日本語版の 検査: 組み立てた ROM から、ゲームと 同じ 手順で 全部の 文を 取り出し、ja/ の 訳と くらべる。
@@ -21,8 +21,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    b = rom[bank * 0x2000:(bank + 1) * 0x2000]; o = []; i = addr - 0xa000
 +    while True:
 +        a = b[i]; i += 1
-+        if (1 <= a < 0x1e) or (0xc0 <= a < 0xfd):
-+            idx = (a + 60) if a < 0x1e else (a & 0x3f)
++        if (1 <= a < 0x1d) or (0xc0 <= a < 0xfd):
++            idx = (a + 60) if a < 0x1d else (a & 0x3f)
 +            p = b[tab + 2 * idx:tab + 2 * idx + 2]
 +            o.append(p[0]); o.append(p[1])
 +            if p[1] > 0xfd: break
@@ -91,7 +91,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +    print(k, NAME[k.split('_')[0]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_setup.py	2026-12-11 16:50:22.343457386 +0900
++++ ja/source/build/ja_setup.py	2026-12-11 17:08:21.297610494 +0900
 @@ -0,0 +1,35 @@
 +#!/usr/bin/env python3
 +# 日本語版の 下ごしらえ: かなの タイル (ahi) を 作る。text2asm.py と 同じ 表 (build/kana.py) を 使う。
@@ -120,7 +120,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +h, p, im = read_ahi(T + 'font_lower.ahi'); assert len(im) == 32
 +write_ahi(T + 'font_lower_ja.ahi', h, p, [img(c) for c in LOW_KANA[2:]] + im[26:])  # $20-$39 (英小文字の 場所)。$3a-$3f は わくの タイル。窓の 中だけ (font_lower は 元の まま)
 +h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''.join(im[14:]).replace('\n', '')) <= {'0'}
-+write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:14] + [img(c) for c in LOW_KANA[:2]])   # $1e $1f (空いて いた 2 つ)。窓の 中だけ
++write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:13] + [img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
 +h, p, _ = read_ahi(T + 'font_upper.ahi')
 +write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
 +write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
@@ -130,8 +130,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/kana.py ja/source/build/kana.py
 --- original/build/kana.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/kana.py	2026-12-11 16:50:22.343330860 +0900
-@@ -0,0 +1,19 @@
++++ ja/source/build/kana.py	2026-12-11 17:08:21.297417337 +0900
+@@ -0,0 +1,20 @@
 +# かなと タイル番号の 表 (日本語版)。text2asm.py と ja_setup.py が 使う。
 +import unicodedata
 +BANK_KANA = list('あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょ゛゜アイウエオカキクケコサシ')
@@ -140,7 +140,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 +TILE = {c: 0x80 + i for i, c in enumerate(BANK_KANA)}
 +TILE.update({c: 0x1e + i for i, c in enumerate(LOW_KANA)})
 +TILE['ュ'] = 0x40   # 窓の 中と 地図の 画面だけ: font_upper_ja の '`' の 場所
-+ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ャ': 'ゃ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '。': '.', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
++TILE['ャ'] = 0x1d   # 窓の 中だけ: terrain_shared_1_ja の $1d (文の $1d は 組に 使わない)
++ALIAS = {'ヤ': 'や', 'ユ': 'ゆ', 'ヨ': 'よ', 'ョ': 'ょ', 'ヘ': 'へ', 'リ': 'り', 'ヌ': 'ぬ', 'ヲ': 'を', 'ー': '-', '。': '.', '、': ',', '！': '!', '？': '?', '　': ' ', '・': '.', '〜': '-', '「': "'", '」': "'", '…': '..',
 +         'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お', 'ァ': 'ア', 'ィ': 'イ', 'ゥ': 'ウ', 'ェ': 'エ', 'ォ': 'オ', 'ヴ': 'ウ゛'}
 +def norm(ch):
 +    """1 文字を、ゲームで 出せる 文字の ならびに 直す (だく点は 1 文字ぶん 使う)。"""
@@ -159,7 +160,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 \ No newline at end of file
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/build/text2asm.py ja/source/build/text2asm.py
 --- original/build/text2asm.py	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/build/text2asm.py	2026-12-08 20:02:18.244542212 +0900
++++ ja/source/build/text2asm.py	2026-12-11 17:08:21.296972803 +0900
 @@ -20,6 +20,22 @@
  import os
  import sys
@@ -190,7 +191,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/bui
 -MAX_PAIRS = 0xfd - 0x80
 +PAIR_BASE = 0xc0  # (日本語版) $80-$bf は かな
 +HIGH_PAIRS = 0xfd - PAIR_BASE
-+LOW_PAIRS = 0x1d  # (日本語版) $01-$1d も 2 文字の 組に 使う
++LOW_PAIRS = 0x1c  # (日本語版) $01-$1c も 2 文字の 組に 使う ($1d は ャ)
 +MAX_PAIRS = HIGH_PAIRS + LOW_PAIRS
 +
 +def pair_code(i):
@@ -4509,18 +4510,19 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/pause.asm ja/source/src/pause.asm
 --- original/src/pause.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/pause.asm	2026-12-11 16:50:22.343168253 +0900
-@@ -33,6 +33,9 @@
++++ ja/source/src/pause.asm	2026-12-11 17:09:12.766070191 +0900
+@@ -33,6 +33,10 @@
  .INCLUDE "room.inc"
  .INCLUDE "window.inc"
  
 +.IMPORT Ppu_ChrBgFontKana
++.IMPORT Ppu_ChrBgFontLowerJa
 +.IMPORT Ppu_ChrBgFontLower
 +.IMPORT Ppu_ChrBgFontPauseJa
  .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_0_arr
  .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_1_arr
  .IMPORT DataA_Pause_PaperLocation_eArea_arr
-@@ -66,6 +69,7 @@
+@@ -66,6 +70,7 @@
  .IMPORT MainA_Pause_RereadPaper
  .IMPORT Main_Explore_FadeIn
  .IMPORT Ppu_ChrBgFontUpper
@@ -4528,7 +4530,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .IMPORT Ppu_ChrBgMinimap
  .IMPORT Ppu_ChrBgPause
  .IMPORT Ppu_ChrObjPause
-@@ -130,9 +134,10 @@
+@@ -130,9 +135,10 @@
  ;;; Mode for fading in the pause screen after pausing the game in explore mode.
  ;;; @prereq Rendering is disabled.
  .PROC MainA_Pause_FadeIn
@@ -4540,7 +4542,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      main_chr0c_bank Ppu_ChrBgMinimap
      main_chr18_bank Ppu_ChrObjPause
      jsr FuncA_Pause_InitAndFadeIn
-@@ -159,6 +164,7 @@
+@@ -159,6 +165,7 @@
  ;;; @prereq Rendering is enabled.
  .PROC MainA_Pause_FadeOut
      jsr Func_FadeOutToBlack
@@ -4548,7 +4550,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jsr Func_SetMusicVolumeForCurrentRoom
      jmp Main_Explore_FadeIn
  .ENDPROC
-@@ -229,12 +235,12 @@
+@@ -229,12 +236,12 @@
  
  ;;; The "current area" label that is drawn on the pause screen minimap window.
  .PROC DataA_Pause_CurrentAreaLabel_u8_arr
@@ -4563,7 +4565,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  .ENDPROC
  
  ;;; Initializes pause mode, then fades in the screen.
-@@ -855,11 +861,39 @@
+@@ -855,11 +862,47 @@
      pha
      lda #bPpuMask::BgMain | bPpuMask::ObjMain
      sta Hw_PpuMask_wo
@@ -4585,7 +4587,8 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +;;; dialog box at the bottom of the pause screen papers window (used when
 +;;; re-reading a paper).  Sets the CHR08 bank to hold kana tiles for the rest
 +;;; of the frame (the paper grid above uses CHR08 tiles from Ppu_ChrBgPause).
-+;;; The NMI handler restores CHR08 from Zp_Chr08Bank_u8.  The border row here
++;;; The NMI handler restores CHR08 and CHR00 from Zp_Chr08Bank_u8 and
++;;; Zp_Chr00Bank_u8.  The border row here
 +;;; only uses CHR00 tiles, so the switch does not need exact HBlank timing.
 +;;; @thread IRQ
 +.PROC Int_PausePapersKanaIrq
@@ -4593,6 +4596,13 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +    lda #kSelectChr08
 +    sta Hw_Mmc3BankSelect_wo
 +    lda #<.bank(Ppu_ChrBgFontKana)
++    sta Hw_Mmc3BankData_wo
++    ;; Also set CHR00 to the window's copy of the lowercase font, which has the
++    ;; katakana small "ya" at $1d (the pause screen's CHR00 has a kana there).
++    ;; Its $1e-$3f tiles are the same as the pause screen's.
++    lda #kSelectChr00
++    sta Hw_Mmc3BankSelect_wo
++    lda #<.bank(Ppu_ChrBgFontLowerJa)
 +    sta Hw_Mmc3BankData_wo
 +    lda Zp_MainSelect_bMmc3Bank
 +    sta Hw_Mmc3BankSelect_wo
@@ -4650,16 +4660,17 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
      jsr Func_DirectPpuTransfer
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/text.asm	2026-12-08 20:02:18.244004362 +0900
-@@ -48,12 +48,22 @@
++++ ja/source/src/text.asm	2026-12-11 17:08:21.296749025 +0900
+@@ -48,12 +48,23 @@
      iny
      @readChar:
      lda (T1T0), y
 -    bpl @writeChar
 +    bmi @high
-+    ;; (Japanese version) $01-$1d are substring indices 61-89.
++    ;; (Japanese version) $01-$1c are substring indices 61-88 ($1d is the
++    ;; katakana small "ya", a tile in the window's CHR00 bank).
 +    beq @writeChar
-+    cmp #$1e
++    cmp #$1d
 +    bge @writeChar
 +    add #60
 +    bne @substring  ; unconditional
@@ -5478,7 +5489,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
  00000000000300000000000030000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_kana.ahi	2026-12-11 16:50:28.302794177 +0900
++++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:08:24.929665624 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6061,7 +6072,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
 --- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 16:50:28.305385608 +0900
++++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:08:24.933792400 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -6356,7 +6367,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +03033030
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
 --- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 16:50:28.302143163 +0900
++++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:08:24.928436296 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -6939,7 +6950,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 16:50:28.311384521 +0900
++++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:08:24.941670160 +0900
 @@ -0,0 +1,291 @@
 +ahi1 f0 p1 i32 w8 h8
 +
@@ -7234,7 +7245,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 16:50:28.307742101 +0900
++++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:08:24.936763759 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +
@@ -7357,14 +7368,14 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000022
 +00000212
 +
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
-+12000000
-+12200000
++00000000
++03000000
++03033300
++33300300
++00303000
++00300000
++00030000
++00000000
 +
 +00000000
 +03333300
@@ -7385,7 +7396,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 16:50:28.310957662 +0900
++++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:08:24.941086871 +0900
 @@ -0,0 +1,84 @@
 +ahi1 f0 p1 i9 w8 h8
 +
@@ -7473,7 +7484,7 @@ diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src
 +00000000
 diff -ruN '--exclude=out' '--exclude=*.nes' '--exclude=__pycache__' original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 16:50:28.310768380 +0900
++++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:08:24.940826761 +0900
 @@ -0,0 +1,147 @@
 +ahi1 f0 p1 i16 w8 h8
 +

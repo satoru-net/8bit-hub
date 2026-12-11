@@ -34,6 +34,7 @@
 .INCLUDE "window.inc"
 
 .IMPORT Ppu_ChrBgFontKana
+.IMPORT Ppu_ChrBgFontLowerJa
 .IMPORT Ppu_ChrBgFontLower
 .IMPORT Ppu_ChrBgFontPauseJa
 .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_0_arr
@@ -879,7 +880,8 @@ _YPos_u8_arr4:
 ;;; dialog box at the bottom of the pause screen papers window (used when
 ;;; re-reading a paper).  Sets the CHR08 bank to hold kana tiles for the rest
 ;;; of the frame (the paper grid above uses CHR08 tiles from Ppu_ChrBgPause).
-;;; The NMI handler restores CHR08 from Zp_Chr08Bank_u8.  The border row here
+;;; The NMI handler restores CHR08 and CHR00 from Zp_Chr08Bank_u8 and
+;;; Zp_Chr00Bank_u8.  The border row here
 ;;; only uses CHR00 tiles, so the switch does not need exact HBlank timing.
 ;;; @thread IRQ
 .PROC Int_PausePapersKanaIrq
@@ -887,6 +889,13 @@ _YPos_u8_arr4:
     lda #kSelectChr08
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontKana)
+    sta Hw_Mmc3BankData_wo
+    ;; Also set CHR00 to the window's copy of the lowercase font, which has the
+    ;; katakana small "ya" at $1d (the pause screen's CHR00 has a kana there).
+    ;; Its $1e-$3f tiles are the same as the pause screen's.
+    lda #kSelectChr00
+    sta Hw_Mmc3BankSelect_wo
+    lda #<.bank(Ppu_ChrBgFontLowerJa)
     sta Hw_Mmc3BankData_wo
     lda Zp_MainSelect_bMmc3Bank
     sta Hw_Mmc3BankSelect_wo
