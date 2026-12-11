@@ -66,8 +66,8 @@ def key_user():
         with con: con.execute('UPDATE mcp_keys SET used=? WHERE th=?', (int(time.time()), hashlib.sha256(k.encode()).hexdigest()))
     return con, r
 
-NOKEY = ('Posting needs the user\'s own key. Ask the user to log in at https://8bit-hub.satoru.net/, open their page '
-         '(their name at the top right → My games), press "Make a key" under Connect AI and give you the URL https://8bit-hub.satoru.net/mcp?k=… '
+NOKEY = ('Posting needs the user\'s own API key. Ask the user to log in at https://8bit-hub.satoru.net/, open their page '
+         '(their name at the top right → My games), press "Make an API key" under Connect AI and give you the URL https://8bit-hub.satoru.net/mcp?k=… '
          'to use as this connector. Until then use create_program (a 24-hour link) or create_game (a 7-day editor link).')
 
 def thumb_png(rom):

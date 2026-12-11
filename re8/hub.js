@@ -125,17 +125,17 @@
     const draw = async (url) => { const k = await api({ a: 'mcpkey' }); if (k.error) return;
       box.innerHTML = `<h3>🤖 <span>AI と つなぐ (Muse など)</span></h3>
         <p><span>AI が 作った ゲームは、あなたの ストック (自分だけ 見える) に 入ります。下の 一覧で 遊んで、「公開する」を えらべます。AI の 作品には 🤖 AI の しるしが つきます。</span></p>
-        <div class="aiurl" hidden><code></code> <button type="button" class="cp"><span>コピー</span></button><small><span>この URL は 今だけ 出ます。Muse の カスタム コネクタ (MCP) に 入れて ください。ほかの 人には 見せないで ください。</span></small></div>
+        <div class="aiurl" hidden><code></code> <button type="button" class="cp"><span>コピー</span></button><small><span>API キー 入りの URL です。今だけ 出ます。Muse の カスタム コネクタ (MCP) に 入れて ください。パスワードと 同じなので、ほかの 人には 見せないで ください。</span></small></div>
         <p class="aist"></p>
         <p class="aibtns"><button type="button" class="red mk"></button> <button type="button" class="off" hidden><span>つなぐのを やめる</span></button></p>
         <label class="aipub"><input type="checkbox"> <span>AI に「公開して」と たのんだ ときは、そのまま 公開して よい</span></label>`;
-      box.querySelector('.mk').innerHTML = '<span></span>'; box.querySelector('.mk span').textContent = tt(k.has ? 'かぎを 作りなおす' : 'かぎを 作る (つなぐ URL)');
+      box.querySelector('.mk').innerHTML = '<span></span>'; box.querySelector('.mk span').textContent = tt(k.has ? 'API キーを 作りなおす' : 'API キーを 作る (つなぐ URL)');
       box.querySelector('.off').hidden = !k.has; const cb = box.querySelector('.aipub input'); cb.checked = !!k.pub; cb.disabled = !k.has;
-      box.querySelector('.aist').textContent = k.has ? tt('つながる かぎが あります') + (k.used ? ' (' + tt('さいごに 使った 日') + ' ' + new Date(k.used * 1000).toISOString().slice(0, 10) + ')' : '') : tt('まだ つないで いません');
+      box.querySelector('.aist').textContent = k.has ? tt('API キーが あります') + (k.used ? ' (' + tt('さいごに 使った 日') + ' ' + new Date(k.used * 1000).toISOString().slice(0, 10) + ')' : '') : tt('まだ つないで いません');
       if (url) { const u = box.querySelector('.aiurl'); u.hidden = false; u.querySelector('code').textContent = url;
         u.querySelector('.cp').onclick = () => navigator.clipboard.writeText(url).then(() => { u.querySelector('.cp span').textContent = '✓'; }, () => {}); }
-      box.querySelector('.mk').onclick = async () => { if (k.has && !confirm(tt('前の かぎは 使えなく なります。作りなおしますか?'))) return; const r = await api({ a: 'mcpkey' }, { pub: cb.checked ? 1 : 0 }); if (r.error) return alert(tt(r.error)); draw(r.url); };
-      box.querySelector('.off').onclick = async () => { if (!confirm(tt('AI と つなぐのを やめますか? (かぎが 使えなく なります)'))) return; await api({ a: 'mcpkey' }, { off: 1 }); draw(); };
+      box.querySelector('.mk').onclick = async () => { if (k.has && !confirm(tt('前の API キーは 使えなく なります。作りなおしますか?'))) return; const r = await api({ a: 'mcpkey' }, { pub: cb.checked ? 1 : 0 }); if (r.error) return alert(tt(r.error)); draw(r.url); };
+      box.querySelector('.off').onclick = async () => { if (!confirm(tt('AI と つなぐのを やめますか? (API キーが 使えなく なります)'))) return; await api({ a: 'mcpkey' }, { off: 1 }); draw(); };
       cb.onchange = async () => { await api({ a: 'mcppub' }, { pub: cb.checked ? 1 : 0 }); }; };
     draw();
   }
