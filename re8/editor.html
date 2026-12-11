@@ -73,15 +73,13 @@
   #codeerr { color: #e9a07f; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
   #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; }
   #nbrow select { font: inherit; max-width: 7.5em; }
-  /* シーンの せってい: 押せる ボタンに 見える 帯に する。右の ▼ が ひらくと 回る (2026-12-11) */
+  /* シーンの せってい: 道具の 行の 右はしの ⚙▾ で ひらく (2026-12-11) */
   #scset { margin-bottom: 6px; font-size: 12px; border: 2px solid var(--line); border-radius: 8px; background: var(--card); }
-  #scset summary { cursor: pointer; color: var(--ink); font-weight: bold; list-style: none; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 6px; user-select: none; -webkit-user-select: none; }
-  #scset summary::-webkit-details-marker { display: none; }
-  #scset summary:hover { background: #ffffff10; }
-  #scset summary::after { content: attr(data-open); margin-left: auto; flex: none; font-weight: normal; font-size: 11px; color: var(--bg, #1e1d1b); background: #e08a5f; border-radius: 999px; padding: 2px 10px; }
-  #scset[open] summary::after { content: attr(data-close); background: #57534c; color: var(--ink); }
-  #scset[open] summary { border-bottom: 1px solid var(--line); border-radius: 6px 6px 0 0; }
+  #scset:not([open]) { display: none; } #scset summary { display: none; }
   #scset #nbrow { padding: 8px 10px 6px; }
+  #scsetb { margin-left: auto; display: inline-flex; align-items: center; gap: 3px; font-size: 13px; padding: 3px 8px; }
+  #scsetb i { display: inline-block; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid currentColor; transition: transform .15s; }
+  #scsetb[aria-expanded=true] { background: #57534c; } #scsetb[aria-expanded=true] i { transform: rotate(180deg); }
   .seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -2px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .seg button:last-child { border-radius: 0 6px 6px 0; }
   #menu { position: relative; } #menu summary { list-style: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 4px 10px; border: 2px solid #5a554b; border-radius: 6px; }
   #menu summary::-webkit-details-marker { display: none; }
@@ -187,10 +185,11 @@ header h1 a { color: #ecebe7 !important; }
     <div class="box" id="stagebox">
       <h2><span data-t>シーン (タイムライン)</span><span class="sp"></span><button id="scup" title="前へ">◀</button><button id="scdn" title="後ろへ">▶</button><button id="scdel" data-t>けす</button></h2>
       <div id="scenes"></div>
-      <details id="scset"><summary><span data-t>⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)</span></summary><div id="nbrow" class="row muted"></div></details>
       <div class="row tools" style="margin-bottom:6px">
         <span class="seg"><button data-tool="sel" data-t>選ぶ</button><button data-tool="put" data-t>置く</button><button data-tool="tile" data-t>ぬる</button><button data-tool="erase" data-t>けす</button><button data-tool="text" data-t>文字</button></span>
+        <button id="scsetb" type="button" aria-expanded="false" aria-controls="scset" title="シーンの せってい (広さ・となり・動く 背景・色・曲)">⚙<i aria-hidden="true"></i></button>
       </div>
+      <details id="scset"><summary hidden></summary><div id="nbrow" class="row muted"></div></details>
       <div id="stagewrap"><canvas id="stage" width="768" height="720"></canvas><canvas id="stsel" width="768" height="720"></canvas><button id="stx" hidden aria-label="けす" title="けす">×</button></div>
       <input type="range" id="stscroll" min="0" max="1000" value="0" hidden aria-label="scroll">
       <div id="props" class="row" style="margin-top:6px"></div>
@@ -323,7 +322,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', '▶ テス�
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
   'となりの シーン:': 'Next scenes:', '文字': 'Text', '文字は 1 画面の シーンで 使えます (横に 長い シーンでは スクリプトの print を 使って ください)': 'Text works in 1-screen scenes (use print in a script for wide scenes)', '文字 (英数字・かな・記号)。{score} の ように 書くと 変数の 数が 出る。空に すると けす': 'Text (letters, numbers, kana, symbols). Write {score} to show a variable. Empty to delete', '使えない 字が あります: ': 'These characters cannot be used: ', 'マスを タップして 文字を 入れる。文字を タップで なおす (空に すると けす)。{score} の ように 書くと 変数の 数が 出て、かわると 自動で かきなおす': 'Tap a square to type text. Tap text to edit it (empty deletes). Write {score} to show a variable; it updates by itself', '選択解除': 'Deselect', '背景の 色': 'BG color', 'いつもの 色': 'default', 'くろ': 'black', 'しろ': 'white', 'こん': 'navy', 'あお': 'blue', 'みずいろ': 'light blue', 'みどり': 'green', 'あか': 'red', 'ちゃいろ': 'brown', 'はいいろ': 'gray', '⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)': '⚙ Scene settings (size, next, moving BG, color, music)', '何も 選ばない': 'Select nothing', 'オープニングの 絵': 'Opening picture', 'ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます': 'A picture shown when the game starts. Press A, B or START to begin. A chosen image is converted to console colors (up to 13)', 'まだ ありません': 'None yet', '画像を えらぶ': 'Choose an image', 'とじる': 'Close', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
-  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', 'ドラッグで 幅を かえる (ダブルクリックで もとに もどす)': 'Drag to resize (double-click to reset)', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
+  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', 'シーンの せってい (広さ・となり・動く 背景・色・曲)': 'Scene settings (size, next, moving BG, color, music)', 'ドラッグで 幅を かえる (ダブルクリックで もとに もどす)': 'Drag to resize (double-click to reset)', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', 'なし': 'none' };
@@ -337,7 +336,7 @@ const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
 // 画面に さわれない パソコンでは、テストの 画面の ボタンを 出さない
 if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
 document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.textContent); });
-{ const q = document.querySelector('#scset summary'); if (q) { q.dataset.open = T('▼ ひらく'); q.dataset.close = T('▲ とじる'); } }
+{ const d = $('scset'), b = $('scsetb'); b.title = T(b.title); b.setAttribute('aria-label', b.title); const sync = () => b.setAttribute('aria-expanded', String(d.open)); b.onclick = () => { d.open = !d.open; }; d.addEventListener('toggle', sync); sync(); }
 
 // まん中と 右の 間の バー (2026-12-11)
 { const main = document.querySelector('main'), side = $('side'), bar = document.createElement('div'), K = 're8-ed-sidew';
