@@ -100,6 +100,8 @@ def thumb_png(rom):
     from PIL import Image
     o = io.BytesIO(); Image.open(io.BytesIO(r.stdout)).convert('RGB').save(o, 'PNG', optimize=True); return o.getvalue()
 
+STATUS = {0: 'stock', 1: 'public', 2: 'unlisted'}
+
 def do_post(a, kind):
     con, u = key_user(a)
     if not u: raise Tool(NOKEY)
@@ -133,20 +135,29 @@ def do_post(a, kind):
         if not r.get('ok'): fail(r)
         rom, nb, proj = base64.b64decode(r['rom']), int(r.get('bytes') or 0), None
     png = thumb_png(rom)
-    listed = 1 if (bound and a.get('publish') is True and u['pub']) else 0
+    # 見せ方: stock (自分だけ) / unlisted (URL を 知る 人だけ) / public
+    #   会員に 結びついた キー: その 人が「AI に まかせて よい」と した とき だけ。結びついて いない キー: 名無しで 公開 できる (30 日の きまり つき)
+    vis = a.get('visibility') or ('public' if a.get('publish') is True else 'stock')
+    want = {'public': 1, 'unlisted': 2}.get(vis, 0)
+    listed = want if (u['pub'] or not bound) else 0
+    if listed == 1 and not bound and con.execute('SELECT COUNT(*) FROM posts WHERE uid=0 AND listed=1 AND iphash=? AND created>?', (H.iphash(), now - 86400)).fetchone()[0] >= 30:
+        listed = 2   # 名無しの 公開は 回線ごとに 1 日 30 本まで。こえたら 限定公開
     con.execute('BEGIN IMMEDIATE')
     cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,created,updated,iphash,ai,listed,project,kth,pubat) VALUES(?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?)',
-                      (u['uid'] if bound else 0, title, about, genre, code, rom, nb, lic, now, now, H.iphash(), ai, listed, proj, u['th'], now if listed else 0))
+                      (u['uid'] if bound else 0, title, about, genre, code, rom, nb, lic, now, now, H.iphash(), ai, listed, proj, u['th'], now if listed == 1 else 0))
     con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
     sl = H.set_slug(con, cur.lastrowid); H.save_thumb(sl, png); con.commit()
     k = str(a.get('api_key') or '')
-    if listed: note = 'Published: everyone can play it.'
+    rule = (f' It is anonymous: anonymous public games are removed after {H.ANON_DAYS} days unless they get {H.ANON_KEEP_FAVS}+ stars or {H.ANON_KEEP_PLAYS}+ plays. '
+            'Give the user claim_url: if they log in there, the games become theirs and are kept.') if not bound else ''
+    if listed == 1: note = 'Published: everyone can play it.' + rule
+    elif listed == 2: note = 'Unlisted: anyone with the url can play it, but it is not in the lists.' + rule
     elif bound: note = ('Saved to the user\'s stock (only they can see it). They can play it and choose "Publish" on their page.'
-                        + (' (They have not allowed AI to publish directly.)' if a.get('publish') is True and not u['pub'] else ''))
+                        + (' (They have not allowed AI to publish directly.)' if want and not u['pub'] else ''))
     else: note = ('Saved to this API key\'s stock (anonymous). Give the user claim_url: opening it in their browser lets them play, publish (as "anonymous") or delete it; '
                   'if they log in or sign up, the key and its games become theirs for good. Anonymous public games are removed after '
                   f'{H.ANON_DAYS} days unless they get {H.ANON_KEEP_FAVS}+ stars or {H.ANON_KEEP_PLAYS}+ plays; members\' games are kept.')
-    d = {'ok': True, 'id': sl, 'url': SITE + '/p/' + sl, 'status': 'public' if listed else 'stock', 'bytes': nb, 'note': note,
+    d = {'ok': True, 'id': sl, 'url': SITE + '/p/' + sl, 'status': STATUS[listed], 'bytes': nb, 'note': note,
          'editor_url': SITE + '/editor.html#p=' + sl if kind == 'game' else None}
     if bound: d['my_page'] = SITE + '/u/' + u['name']
     else: d.update(claim_url=claim_url(u, k if H.kth(k) == u['th'] else None), url_with_key=SITE + '/p/' + sl + ('#k=' + k if H.kth(k) == u['th'] else ''))
@@ -160,7 +171,7 @@ def my_games(a):
                        (u['uid'] if bound else u['th'],)).fetchall()
     return json.dumps({'linked_to': u['name'] if bound else None, 'can_publish': bool(bound and u['pub']),
                        'claim_url': None if bound else claim_url(u, str(a.get('api_key') or '') if hub().kth(str(a.get('api_key') or '')) == u['th'] else None),
-                       'games': [{'id': r['slug'], 'title': r['title'], 'url': SITE + '/p/' + r['slug'], 'status': 'public' if r['listed'] else 'stock', 'by_ai': r['ai'] or None} for r in rows]},
+                       'games': [{'id': r['slug'], 'title': r['title'], 'url': SITE + '/p/' + r['slug'], 'status': STATUS[r['listed']], 'by_ai': r['ai'] or None} for r in rows]},
                       ensure_ascii=False)
 
 def read(name): return open(E + '/' + name, encoding='utf-8').read()
@@ -199,7 +210,8 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': dict(project=PROJECT, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
-                       'publish': {'type': 'boolean', 'description': 'true only if the user asked to publish it now. Works only if the user allowed it; otherwise it goes to their stock.'},
+                       'publish': {'type': 'boolean', 'description': 'same as visibility "public": only if the user asked to publish it now.'},
+                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'stock (default, private), unlisted (anyone with the URL), public (in the lists). Only if the user asked. A key linked to an account needs that person\'s permission; an unlinked key publishes anonymously.'},
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['project', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_program', 'title': 'Post a program to the user\'s list',
@@ -207,7 +219,8 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': dict(code={'type': 'string'}, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
-                       'publish': {'type': 'boolean', 'description': 'true only if the user asked to publish it now. Works only if the user allowed it; otherwise it goes to their stock.'},
+                       'publish': {'type': 'boolean', 'description': 'same as visibility "public": only if the user asked to publish it now.'},
+                       'visibility': {'type': 'string', 'enum': ['stock', 'unlisted', 'public'], 'description': 'stock (default, private), unlisted (anyone with the URL), public (in the lists). Only if the user asked. A key linked to an account needs that person\'s permission; an unlinked key publishes anonymously.'},
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['code', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'my_games', 'title': 'List the user\'s games',

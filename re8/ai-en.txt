@@ -168,4 +168,4 @@ Store (24 hours, not listed, up to 40 per hour, no login):
 Connector URL: https://8bit-hub.satoru.net/mcp  (streamable HTTP, no sign-in)
 Tools: get_guide, list_examples / get_example (full example games), check_program, create_program (a 24-hour link).
 To keep games, call get_api_key once (no sign-in) and pass the key as api_key to post_program (a connector URL with ?k=… also works).
-The game goes to that key's stock marked "made by AI". Give the user the claim_url from get_api_key: it opens in their browser, and when they log in the games become theirs. The user decides whether to publish.
+The game goes to that key's stock marked "made by AI". Give the user the claim_url from get_api_key: it opens in their browser, and when they log in the games become theirs. Use stock by default; set visibility to unlisted or public only when the user asks. A key linked to an account needs that person's permission.

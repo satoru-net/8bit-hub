@@ -584,3 +584,8 @@ html.fc #kgames button span { color: #2b2520; }
 #kgames button .stk { position: absolute; z-index: 2; bottom: 34%; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: rgba(43,37,32,.82); color: #ffd23f; font-size: 11px; font-style: normal; font-weight: 700; }
 #kgames button .stk span { color: inherit !important; margin: 0; padding: 0; display: inline; }
 #kgames button.fout { display: none !important; }
+/* 公開 / 限定公開 / 非公開 (2026-12-11) */
+.uvis { display: flex; flex-wrap: wrap; gap: 0; margin: 0 0 8px; width: 100%; }
+.uvis button { border-radius: 0; margin: 0 !important; } .uvis button:first-child { border-radius: 8px 0 0 8px; } .uvis button:last-child { border-radius: 0 8px 8px 0; }
+.uvis button.on { background: #8c1d1d !important; color: #fff !important; border-color: #8c1d1d !important; } .uvis button.on span { color: #fff !important; }
+#ugames button .stk.lim, #kgames button .stk.lim, #gtitle .gm .stk.lim { color: #9fe870; }

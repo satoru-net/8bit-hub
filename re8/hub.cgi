@@ -87,7 +87,7 @@ def db():
     if [r for r in con.execute('PRAGMA table_info(mcp_keys)') if r[1] == 'uid' and r[3]] and not con.execute('SELECT COUNT(*) FROM mcp_keys').fetchone()[0]:
         con.executescript('''DROP TABLE mcp_keys; CREATE TABLE mcp_keys(th TEXT PRIMARY KEY, uid INTEGER, created INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0,
           pub INTEGER NOT NULL DEFAULT 0, ai TEXT NOT NULL DEFAULT '', iphash TEXT NOT NULL DEFAULT '');''')
-    # 2026-12-11: ai = 作った AI の 名前 ('' は 人)。listed = 1 公開 / 0 ストック (自分だけ 見える)。project = エディタの データ (エディタで 作った とき)
+    # 2026-12-11: ai = 作った AI の 名前 ('' は 人)。listed = 1 公開 / 2 限定公開 (URL を 知る 人だけ。一覧に 出ない) / 0 ストック・非公開 (自分だけ 見える)。project = エディタの データ (エディタで 作った とき)
     cols = {r[1] for r in con.execute('PRAGMA table_info(posts)')}
     for c, d in (('ai', "TEXT NOT NULL DEFAULT ''"), ('listed', 'INTEGER NOT NULL DEFAULT 1'), ('project', 'TEXT'), ('kth', 'TEXT'),
                  ('anon', 'INTEGER NOT NULL DEFAULT 0'), ('plays', 'INTEGER NOT NULL DEFAULT 0'), ('pubat', 'INTEGER NOT NULL DEFAULT 0')):
@@ -100,6 +100,7 @@ def db():
 #   発行: AI 自身 (MCP の get_api_key)・入門の ページ (ブラウザごとに 自動)・ログインした 人。キーは ハッシュだけ 保存
 #   だれの ものでも ない キー (uid NULL) の 投稿は uid=0・kth=キーの ハッシュ・ストック。キーを 持つ 人 (ブラウザ / AI) だけ 見える
 #   ログインした 人が キーを 結びつけると (mcp_bind)、キーと その 投稿が その 人の ものに なる。結びつけるのは 1 回だけ
+LISTED = {'1': 1, '2': 2, '0': 0}
 KEY_RE = r'h8k_[A-Za-z0-9_-]{20,64}'
 ANON_DAYS, ANON_KEEP_FAVS, ANON_KEEP_PLAYS = 30, 3, 50   # 匿名の 公開作品: 30 日 たって ★ 3 未満・プレイ 50 未満なら 消す
 ANON_STOCK_DAYS = 30                                     # 匿名の ストック: キーが 30 日 使われなければ 消す
@@ -134,7 +135,7 @@ def cleanup_anon(con, now):
         if favs(r['slug']) < ANON_KEEP_FAVS and r['plays'] < ANON_KEEP_PLAYS:
             delete_post(con, r)
     for th, in con.execute('SELECT th FROM mcp_keys WHERE uid IS NULL AND MAX(created, used) < ?', (now - ANON_STOCK_DAYS * 86400,)).fetchall():
-        for r in con.execute('SELECT * FROM posts WHERE kth=? AND uid=0 AND deleted=0 AND listed=0', (th,)).fetchall():
+        for r in con.execute('SELECT * FROM posts WHERE kth=? AND uid=0 AND deleted=0 AND listed IN (0, 2)', (th,)).fetchall():
             delete_post(con, r)
         if not con.execute('SELECT 1 FROM posts WHERE kth=? AND uid=0 AND deleted=0', (th,)).fetchone():
             with con:
@@ -339,7 +340,7 @@ def summary(r, viewer=None):
             'icon': '' if hide else (r['icon'] or ''), 'anon': bool(r['anon'] or not r['uid']), 'plays': r['plays'],
             'source_public': bool(r['source_public']), 'license': r['license'] if r['source_public'] else '', 'created': r['created'], 'updated': r['updated'],
             'version': r['version'], 'bytes': r['bytes'], 'thumb': thumb_ver(r['slug']), 'desc': ' '.join((r['about'] or '').split())[:90],
-            'ai': r['ai'] or '', 'listed': bool(r['listed']), 'editor': bool(r['project'])}
+            'ai': r['ai'] or '', 'listed': r['listed'], 'editor': bool(r['project'])}
 
 
 def key_post(con, q):
@@ -355,7 +356,7 @@ def post_of(con, slug):
     if not re.fullmatch(r'[0-9a-f]{10}', slug or ''):
         return None
     r = con.execute(f'{POST_SQL} WHERE p.slug=? AND p.deleted=0', (slug,)).fetchone()
-    if r and not r['listed']:      # ストックは 作者 本人に だけ 見せる
+    if r and r['listed'] == 0:     # ストック (非公開) は 作者 本人に だけ。限定公開 (2) は URL を 知って いれば 見える
         u = me(con)
         if not (u and u['uid'] == r['uid']):
             return None
@@ -513,7 +514,7 @@ def api(con, method, q, now):
             out(d)
         if a == 'rom':
             r = con.execute('SELECT rom, updated, listed, uid FROM posts WHERE slug=? AND deleted=0', (q.get('id') or '',)).fetchone()
-            if r and not r['listed']:
+            if r and r['listed'] == 0:
                 m = me(con)
                 r = r if m and m['uid'] == r['uid'] else None
             if not r:
@@ -647,10 +648,10 @@ def api(con, method, q, now):
         if a == 'keydel':
             delete_post(con, r)
             out({'ok': True})
-        lst = 1 if q.get('listed') == '1' else 0
+        lst = LISTED.get(str(q.get('listed')), 0)
         with con:
             con.execute('UPDATE posts SET listed=?, pubat=CASE WHEN ?=1 AND pubat=0 THEN ? ELSE pubat END WHERE id=?', (lst, lst, now, r['id']))
-        out({'ok': True, 'listed': bool(lst)})
+        out({'ok': True, 'listed': lst})
     if a == 'logout':
         t = get_cookie('h8_s')
         if t:
@@ -692,10 +693,10 @@ def api(con, method, q, now):
             too_many('この 回線からの 投稿が 多すぎます。あした また 投稿 して ください', first + 86400 - now)
         rom, nb = build(con, u, code, now)
         con.execute('BEGIN IMMEDIATE')
-        listed = 0 if q.get('listed') == '0' else 1      # 0 は ストック (自分だけ 見える)
+        listed = LISTED.get(str(q.get('listed')), 1)      # 1 公開 / 2 限定公開 / 0 非公開
         anon = 1 if q.get('anon') == '1' else 0      # 名前を 出さない
         cur = con.execute('INSERT INTO posts(uid,title,about,genre,code,rom,bytes,source_public,license,from_id,created,updated,iphash,listed,anon,pubat) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed, anon, now if listed else 0))
+                          (u['uid'], title, about, genre, code, rom, nb, int(public), lic, frm['id'] if frm else None, now, now, ih, listed, anon, now if listed == 1 else 0))
         con.execute('INSERT INTO versions VALUES(?,?,?,?)', (cur.lastrowid, 1, code, now))
         sl = set_slug(con, cur.lastrowid)
         save_thumb(sl, png)      # 絵が 書けなければ 投稿も なかった ことに (commit しない)
@@ -723,7 +724,7 @@ def api(con, method, q, now):
         if n >= UPDATE_PER_DAY:
             too_many(f'かえるのは 1 日に {UPDATE_PER_DAY} 回までです', first + 86400 - now)
         changed = code != r['code']
-        listed = (q['listed'] == '1') if q.get('listed') in ('0', '1') else bool(r['listed'])      # 公開 / ストック は 人が サイトで えらぶ
+        listed = LISTED.get(str(q.get('listed')), r['listed'])      # 公開 / 限定公開 / 非公開 は 人が サイトで えらぶ
         rom, nb = build(con, u, code, now) if changed else (r['rom'], r['bytes'])
         ver = r['version'] + (1 if changed else 0)
         with con:
@@ -796,7 +797,8 @@ def page(con, uri):
         if not u:
             send(pg, '404 Not Found', 'text/html; charset=utf-8', 'Cache-Control: no-cache\r\n')
         title, desc, url, img = f"{u['display'] or u['name']} (@{u['name']}) | 8BIT-HUB", f"{u['display'] or u['name']} の ゲーム", f"{SITE}/u/{u['name']}", 'https://basic-hub.satoru.net/og/default.png'
-    meta = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
+    noidx = bool(re.fullmatch(r'/p/[0-9a-f]{10}', uri)) and r['listed'] != 1
+    meta = ('<meta name="robots" content="noindex">\n' if noidx else '') + (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n'
             f'<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
             f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n'
             f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{img}">\n'
