@@ -25,8 +25,16 @@
   header h1 { font-size: 15px; margin: 0 8px 0 0; letter-spacing: .05em; } header h1 a { color: var(--acc); text-decoration: none; }
   header input { width: 11em; }
   header .sp { flex: 1; }
-  main { display: grid; grid-template-columns: 230px minmax(0, 1fr) 360px; gap: 10px; padding: 10px; align-items: start; }
-  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr) 340px; } #lib { grid-column: 1 / -1; order: 3; } }
+  main { display: grid; grid-template-columns: 230px minmax(0, 1fr) var(--sidew, 360px); gap: 10px; padding: 10px; align-items: start; position: relative; }
+  /* まん中と 右の 間の バー: ドラッグで 右の 幅を 変える。ダブルクリックで もとに もどす (2026-12-11) */
+  #split { position: absolute; top: 10px; bottom: 10px; width: 10px; cursor: col-resize; z-index: 5; touch-action: none; }
+  #split::before { content: ''; position: absolute; left: 3px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: transparent; transition: background .15s; }
+  #split::after { content: ''; position: sticky; top: 45vh; display: block; margin: 0 auto; width: 4px; height: 40px; border-radius: 2px; background: #6b665d; }
+  #split:hover::before, #split.on::before { background: #e08a5f88; }
+  #split:hover::after, #split.on::after { background: #e08a5f; }
+  body.splitting { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+  @media (max-width: 760px) { #split { display: none; } }
+  @media (max-width: 1100px) { main { grid-template-columns: minmax(0, 1fr) var(--sidew, 340px); } #lib { grid-column: 1 / -1; order: 3; } }
   @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } #lib { order: 2; } #side { order: 3; } }
   .box { background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; }
   .box h2 { font-size: 13px; margin: 0 0 6px; display: flex; align-items: center; gap: 6px; } .box h2 .sp { flex: 1; }
@@ -310,7 +318,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', '▶ テス�
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
   'となりの シーン:': 'Next scenes:', '文字': 'Text', '文字は 1 画面の シーンで 使えます (横に 長い シーンでは スクリプトの print を 使って ください)': 'Text works in 1-screen scenes (use print in a script for wide scenes)', '文字 (英数字・かな・記号)。{score} の ように 書くと 変数の 数が 出る。空に すると けす': 'Text (letters, numbers, kana, symbols). Write {score} to show a variable. Empty to delete', '使えない 字が あります: ': 'These characters cannot be used: ', 'マスを タップして 文字を 入れる。文字を タップで なおす (空に すると けす)。{score} の ように 書くと 変数の 数が 出て、かわると 自動で かきなおす': 'Tap a square to type text. Tap text to edit it (empty deletes). Write {score} to show a variable; it updates by itself', '選択解除': 'Deselect', '背景の 色': 'BG color', 'いつもの 色': 'default', 'くろ': 'black', 'しろ': 'white', 'こん': 'navy', 'あお': 'blue', 'みずいろ': 'light blue', 'みどり': 'green', 'あか': 'red', 'ちゃいろ': 'brown', 'はいいろ': 'gray', '⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)': '⚙ Scene settings (size, next, moving BG, color, music)', '何も 選ばない': 'Select nothing', 'オープニングの 絵': 'Opening picture', 'ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます': 'A picture shown when the game starts. Press A, B or START to begin. A chosen image is converted to console colors (up to 13)', 'まだ ありません': 'None yet', '画像を えらぶ': 'Choose an image', 'とじる': 'Close', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
-  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
+  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', 'ドラッグで 幅を かえる (ダブルクリックで もとに もどす)': 'Drag to resize (double-click to reset)', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', 'なし': 'none' };
@@ -325,6 +333,20 @@ const T = s => LANG === 'en' && EN[s] ? EN[s] : s;
 if (!navigator.maxTouchPoints && matchMedia('(pointer: fine)').matches) document.documentElement.classList.add('nopad');
 document.querySelectorAll('[data-t]').forEach(e => { e.textContent = T(e.textContent); });
 { const q = document.querySelector('#scset summary'); if (q) { q.dataset.open = T('▼ ひらく'); q.dataset.close = T('▲ とじる'); } }
+
+// まん中と 右の 間の バー (2026-12-11)
+{ const main = document.querySelector('main'), side = $('side'), bar = document.createElement('div'), K = 're8-ed-sidew';
+  bar.id = 'split'; bar.title = T('ドラッグで 幅を かえる (ダブルクリックで もとに もどす)'); main.appendChild(bar);
+  const place = () => { bar.style.left = (side.offsetLeft - 10) + 'px'; };
+  const setW = w => { if (w) main.style.setProperty('--sidew', w + 'px'); else main.style.removeProperty('--sidew'); place(); dispatchEvent(new Event('resize')); };
+  try { const w = +localStorage.getItem(K); if (w) setW(w); } catch (_) {}
+  bar.addEventListener('pointerdown', e => { e.preventDefault(); bar.setPointerCapture(e.pointerId); bar.classList.add('on'); document.body.classList.add('splitting');
+    const r = main.getBoundingClientRect(), mv = ev => { const w = Math.round(Math.max(260, Math.min(r.right - 10 - ev.clientX - 5, r.width * 0.6))); main.style.setProperty('--sidew', w + 'px'); place(); },
+      up = () => { bar.classList.remove('on'); document.body.classList.remove('splitting'); bar.removeEventListener('pointermove', mv); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up);
+        const w = parseInt(main.style.getPropertyValue('--sidew')); try { if (w) localStorage.setItem(K, w); } catch (_) {} dispatchEvent(new Event('resize')); };
+    bar.addEventListener('pointermove', mv); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up); });
+  bar.addEventListener('dblclick', () => { try { localStorage.removeItem(K); } catch (_) {} setW(0); });
+  addEventListener('resize', place); new ResizeObserver(place).observe(main); place(); }
 
 // ファミコンの 64 色
 const NESRGB = ['525252', '0000b4', '0000a0', '3d00b1', '690074', '5b0000', '5f0000', '401800', '102f00', '084a08', '006700', '004212', '00286d', '000000', '000000', '000000', 'e7d5c4', '0040ff', '220edc', '6b47ff', '9f00d7', 'd70a68', 'bc1900', 'b15400', '5b6a00', '038c00', '00ab00', '00882c', '0072a4', '000000', '000000', '000000', 'f8f8f8', '3cabff', '8179ff', 'c55bff', 'f248ff', 'ff49df', 'ff6d47', 'f7b400', 'ffe000', '75e300', '2bf403', '2eb878', '18e2e5', '787878', '000000', '000000', 'ffffff', 'bef2ff', 'b8b8f8', 'd8b8f8', 'ffb6ff', 'ffc3ff', 'ffd1c7', 'ffda9a', 'f8ed88', 'ddff83', 'b8f8b8', 'acf8f5', 'b0ffff', 'f8d8f8', '000000', '000000'].map(h => '#' + h);
