@@ -118,7 +118,7 @@ Rules (the compiler refuses anything else):
 - Screen text: letters, digits, hiragana, katakana, symbols. No kanji. About 100 different characters per game at most.
 - Memory is small (1024 bytes RAM, 32KB program): keep `max` and the number of variables modest.
 - Prefer scene `texts` over print for fixed labels.
-- Make an original game: do not use the names, characters, pictures, music or levels of existing games (a box-pushing puzzle is "Box Push", never "Sokoban"). Genres and ideas are fine.
+- **IMPORTANT: copyrighted or licensed works cannot be uploaded, even if the user asks.** Make an original game: do not use the names, characters, pictures, music or levels of existing games (a box-pushing puzzle is "Box Push", never "Sokoban"). Genres and ideas are fine.
 
 ## Tips
 - Give the player move 1 (top view) or 2 (platformer) and enemies move 4/5/9: the game works with very little script.

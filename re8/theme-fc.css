@@ -589,3 +589,4 @@ html.fc #kgames button span { color: #2b2520; }
 .uvis button { border-radius: 0; margin: 0 !important; } .uvis button:first-child { border-radius: 8px 0 0 8px; } .uvis button:last-child { border-radius: 0 8px 8px 0; }
 .uvis button.on { background: #8c1d1d !important; color: #fff !important; border-color: #8c1d1d !important; } .uvis button.on span { color: #fff !important; }
 #ugames button .stk.lim, #kgames button .stk.lim, #gtitle .gm .stk.lim { color: #9fe870; }
+.aiwarn { color: #e8796f; font-weight: 700; font-size: 13px; } html.fc .aiwarn { color: #8c1d1d; }

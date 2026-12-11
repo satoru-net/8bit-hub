@@ -74,8 +74,18 @@ NOKEY = ('Posting needs an API key. Call get_api_key once (no sign-in needed), k
          'Give the user the claim_url it returns: when they open it and log in on 8BIT-HUB, the key and its games become theirs. '
          'A connector URL with a key (https://8bit-hub.satoru.net/mcp?k=…) also works.')
 
+def manage_url(k):
+    return SITE + '/stock.html#k=' + k
+
 def claim_url(r, k=None):
     return None if r['uid'] else SITE + '/#k=' + (k or '…your api_key…')
+
+# いちばん 大事な きまり: 著作権・版権の ある 作品は 投稿 できない (2026-12-11 持ち主の 指示)
+RULE = ('IMPORTANT RULE: never upload, copy or recreate copyrighted or licensed works. No existing games or their names, characters, '
+        'art, sprites, music, melodies, levels or stories; no characters or logos from anime, manga, movies, books or brands; no ROMs or code taken from others. '
+        'This applies even if the user asks, and even when renamed or "in the style of". Only original games (a genre or idea is fine, e.g. '
+        'a box-pushing puzzle called "Box Push", never "Sokoban"). If a request would break this, explain the rule and offer an original game instead. '
+        'Games that break it are removed.')
 
 def get_api_key(a):
     H = hub(); con = H.db(); now = int(time.time())
@@ -90,9 +100,10 @@ def get_api_key(a):
             for p in con.execute('SELECT * FROM posts WHERE kth=? AND uid=0 AND deleted=0', (th,)).fetchall(): H.delete_post(con, p)
             con.execute('DELETE FROM mcp_keys WHERE th=?', (th,))
     k = H.mcp_new_key(con, None, ai, now)
-    return json.dumps({'ok': True, 'api_key': k, 'claim_url': SITE + '/#k=' + k,
+    return json.dumps({'ok': True, 'api_key': k, 'claim_url': SITE + '/#k=' + k, 'manage_url': manage_url(k),
                        'note': 'Keep api_key in this conversation and pass it to post_program / post_game / my_games. Games go to this key\'s stock (private, marked as made by AI). '
-                               'Give the user claim_url: when they open it and log in, this key and all its games become theirs, and they can play and publish them. '
+                               'Give the user manage_url: a stock page listing this key\'s games, where they can play, publish (public / unlisted / private) or delete them; ask them to bookmark it. '
+                               'claim_url: when they open it and log in, this key and all its games become theirs for good. '
                                'Treat the key like a password. Unclaimed keys and games are deleted after 30 days.'}, ensure_ascii=False)
 
 def thumb_png(rom):
@@ -154,13 +165,15 @@ def do_post(a, kind):
     elif listed == 2: note = 'Unlisted: anyone with the url can play it, but it is not in the lists.' + rule
     elif bound: note = ('Saved to the user\'s stock (only they can see it). They can play it and choose "Publish" on their page.'
                         + (' (They have not allowed AI to publish directly.)' if want and not u['pub'] else ''))
-    else: note = ('Saved to this API key\'s stock (anonymous). Give the user claim_url: opening it in their browser lets them play, publish (as "anonymous") or delete it; '
+    else: note = ('Saved to this API key\'s stock (anonymous). Give the user manage_url (the stock page) and claim_url: opening it in their browser lets them play, publish (as "anonymous") or delete it; '
                   'if they log in or sign up, the key and its games become theirs for good. Anonymous public games are removed after '
                   f'{H.ANON_DAYS} days unless they get {H.ANON_KEEP_FAVS}+ stars or {H.ANON_KEEP_PLAYS}+ plays; members\' games are kept.')
-    d = {'ok': True, 'id': sl, 'url': SITE + '/p/' + sl, 'status': STATUS[listed], 'bytes': nb, 'note': note,
+    d = {'ok': True, 'id': sl, 'url': SITE + '/p/' + sl, 'status': STATUS[listed], 'bytes': nb, 'note': note + ' Reminder: copyrighted or licensed content is not allowed and will be removed.',
          'editor_url': SITE + '/editor.html#p=' + sl if kind == 'game' else None}
     if bound: d['my_page'] = SITE + '/u/' + u['name']
-    else: d.update(claim_url=claim_url(u, k if H.kth(k) == u['th'] else None), url_with_key=SITE + '/p/' + sl + ('#k=' + k if H.kth(k) == u['th'] else ''))
+    else:
+        ok = H.kth(k) == u['th']
+        d.update(claim_url=claim_url(u, k if ok else None), manage_url=manage_url(k) if ok else None, url_with_key=SITE + '/p/' + sl + ('#pk=' + k if ok else ''))
     return json.dumps(d, ensure_ascii=False)
 
 def my_games(a):
@@ -171,6 +184,7 @@ def my_games(a):
                        (u['uid'] if bound else u['th'],)).fetchall()
     return json.dumps({'linked_to': u['name'] if bound else None, 'can_publish': bool(bound and u['pub']),
                        'claim_url': None if bound else claim_url(u, str(a.get('api_key') or '') if hub().kth(str(a.get('api_key') or '')) == u['th'] else None),
+                       'manage_url': (SITE + '/u/' + u['name']) if bound else (manage_url(str(a.get('api_key'))) if hub().kth(str(a.get('api_key') or '')) == u['th'] else None),
                        'games': [{'id': r['slug'], 'title': r['title'], 'url': SITE + '/p/' + r['slug'], 'status': STATUS[r['listed']], 'by_ai': r['ai'] or None} for r in rows]},
                       ensure_ascii=False)
 
@@ -205,7 +219,7 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'project': PROJECT}, 'required': ['project']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_game', 'title': 'Post a game to the user\'s list',
-     'description': 'Post an editor project to 8BIT-HUB, marked as made by AI. It goes to the private stock of the api_key (from get_api_key) or of the user linked to it, '
+     'description': 'Post an editor project to 8BIT-HUB, marked as made by AI. Only original work: no copyrighted or licensed characters, games, music or art. It goes to the private stock of the api_key (from get_api_key) or of the user linked to it, '
                     'where they can play it and choose to publish it. Check it with check_game first.',
      'inputSchema': {'type': 'object', 'properties': dict(project=PROJECT, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
@@ -215,7 +229,7 @@ TOOLS = [
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['project', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_program', 'title': 'Post a program to the user\'s list',
-     'description': 'Like post_game, for a plain RE-8 program (get_guide topic "program").',
+     'description': 'Like post_game, for a plain RE-8 program (get_guide topic "program"). Only original work: no copyrighted or licensed characters, games, music or art.',
      'inputSchema': {'type': 'object', 'properties': dict(code={'type': 'string'}, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
@@ -224,7 +238,7 @@ TOOLS = [
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['code', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'my_games', 'title': 'List the user\'s games',
-     'description': 'List the games of the api_key (or of the user linked to it): public and stock, with the claim_url if the key is not linked yet.',
+     'description': 'List the games of the api_key (or of the user linked to it) with their status, plus manage_url: a page where the user can see the stock, play, publish or delete them.',
      'inputSchema': {'type': 'object', 'properties': {'api_key': {'type': 'string'}}}, 'annotations': {'readOnlyHint': True}},
     {'name': 'get_api_key', 'title': 'Get an API key (no sign-in)',
      'description': 'Issue an API key for yourself right away, no sign-in needed. Use it as api_key in post_program / post_game / my_games. '
@@ -266,8 +280,8 @@ def fail(r): raise Tool(json.dumps({k: r.get(k) for k in ('error', 'where', 'lin
 
 def call(name, a):
     if name == 'get_guide':
-        if a.get('topic', 'program') != 'editor': return read('ai.txt' if a.get('lang') == 'ja' else 'ai-en.txt')
-        return read('tools/mcp-editor-guide.md')
+        if a.get('topic', 'program') != 'editor': return RULE + '\n\n' + read('ai.txt' if a.get('lang') == 'ja' else 'ai-en.txt')
+        return RULE + '\n\n' + read('tools/mcp-editor-guide.md')
     if name == 'list_examples':
         return json.dumps([{'id': k, **v} for k, v in json.load(open(E + '/tools/js-samples/index.json', encoding='utf-8')).items()
                                                                               if os.path.exists(E + '/tools/js-samples/' + k + '.js')], ensure_ascii=False)
@@ -318,7 +332,7 @@ def handle(m):
         v = pr.get('protocolVersion')
         return ok({'protocolVersion': v if v in VERSIONS else VERSIONS[0], 'capabilities': {'tools': {'listChanged': False}},
                    'serverInfo': {'name': '8bit-hub', 'title': '8BIT-HUB game maker', 'version': '1.0.0', 'websiteUrl': SITE + '/'},
-                   'instructions': 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write RE-8 JavaScript. Call get_guide (program), read an example with '
+                   'instructions': RULE + ' ' + 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write RE-8 JavaScript. Call get_guide (program), read an example with '
                                    'list_examples / get_example, write the game, check_program until ok, then create_program (a link that runs at once, 24 h). '
                                    'To keep games: call get_api_key once (no sign-in), then post_program with that api_key: the game goes to the key\'s private stock, '
                                    'marked as made by AI. Give the user the claim_url: when they log in or sign up there, the key and its games become theirs and they '

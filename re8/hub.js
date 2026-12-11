@@ -122,9 +122,10 @@
   }
   H.learnKey = learnKey;
   async function claimKey() {
-    const m = /^#k=(h8k_[A-Za-z0-9_-]{20,64})$/.exec(location.hash); if (!m) return;
+    const m = /^#(p?)k=(h8k_[A-Za-z0-9_-]{20,64})$/.exec(location.hash); if (!m) return;
     try { history.replaceState(null, '', location.pathname); } catch (_) {}
-    const d = await api({ a: 'mcpclaim' }, { k: m[1] }); if (d.error) return alert(tt(d.error));
+    const d = await api({ a: 'mcpclaim' }, { k: m[2], browser: m[1] ? '1' : '0' }); if (d.error) return alert(tt(d.error));
+    if (m[1]) return;   // #pk=: ストック管理ページから 遊ぶ だけ
     if (d.bound) { alert(tt('AI の 作品を あなたの ページに 入れました') + (d.moved ? ' (' + d.moved + ')' : '')); location.href = '/u/' + d.name; return; }
     tab('play', true); keyStock(true);
   }

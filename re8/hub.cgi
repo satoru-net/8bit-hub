@@ -629,7 +629,7 @@ def api(con, method, q, now):
         r = kth(k) and con.execute('SELECT uid FROM mcp_keys WHERE th=?', (kth(k),)).fetchone()
         if not r:
             fail('その API キーは ありません', '404 Not Found')
-        m = me(con)
+        m = None if q.get('browser') == '1' else me(con)   # browser=1: この ブラウザに 入れる だけ (遊ぶ ため)
         if m:
             ok, n = mcp_bind(con, k, m['uid'])
             if ok is False:
@@ -640,6 +640,17 @@ def api(con, method, q, now):
         if k not in browser_keys():
             set_browser_keys(browser_keys() + [k])
         out({'ok': True, 'bound': False})
+    if a == 'keylist':
+        # ストック管理ページ (/stock.html#k=…): その キーの 作品。キーは URL の # に あるので サーバーの 記録に のこらない よう POST で もらう
+        k = str(q.get('k') or ''); th = kth(k)
+        kr = th and con.execute('SELECT k.uid, k.ai, k.created, u.name FROM mcp_keys k LEFT JOIN users u ON u.uid=k.uid WHERE k.th=?', (th,)).fetchone()
+        if not kr:
+            fail('その API キーは ありません', '404 Not Found')
+        if kr['uid']:
+            out({'bound': True, 'name': kr['name'], 'ai': kr['ai'], 'posts': []})
+        rows = con.execute('SELECT p.*, NULL AS name, NULL AS display, NULL AS icon FROM posts p WHERE p.kth=? AND p.uid=0 AND p.deleted=0 ORDER BY p.created DESC LIMIT 100', (th,)).fetchall()
+        out({'bound': False, 'ai': kr['ai'], 'created': kr['created'], 'posts': [summary(r) for r in rows],
+             'anon_days': ANON_DAYS, 'keep_favs': ANON_KEEP_FAVS, 'keep_plays': ANON_KEEP_PLAYS})
     if a in ('keypub', 'keydel'):
         # 匿名の 作品 (キーを 持つ ブラウザ): 公開 / ストック / 消す
         r = key_post(con, q)

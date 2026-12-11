@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><meta name="referrer" content="no-referrer">
+<title>AI の ストック | 8BIT-HUB</title>
+<!-- AI (MCP) の API キーの 作品を 見る・公開を えらぶ ページ。キーは URL の # に ある (サーバーの 記録に のこらない) -->
+<style>
+body { margin: 0; background: #efe7d6; color: #2b2520; font: 15px/1.6 system-ui, sans-serif; }
+main { max-width: 820px; margin: 0 auto; padding: 16px; }
+header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+header a.home { font-weight: 800; color: #8c1d1d; text-decoration: none; font-size: 18px; }
+h1 { font-size: 20px; margin: 8px 0 4px; color: #8c1d1d; }
+.note { font-size: 13px; color: #5a5148; margin: 4px 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+button, a.btn { font: inherit; font-size: 13px; font-weight: 700; padding: 6px 12px; border: 1px solid #b9ad97; border-radius: 8px; background: #f6f1e6; color: #2b2520; cursor: pointer; text-decoration: none; display: inline-block; }
+.red, a.btn.red { background: #8c1d1d; color: #fff; border-color: #8c1d1d; }
+.list { display: grid; gap: 12px; }
+.it { display: grid; grid-template-columns: 128px 1fr; gap: 12px; background: #f6f1e6; border: 1px solid #cfc3ac; border-radius: 12px; padding: 10px; }
+.it img { width: 128px; height: 120px; image-rendering: pixelated; border-radius: 6px; background: #000; display: block; }
+.it h2 { font-size: 16px; margin: 0 0 2px; }
+.meta { font-size: 12px; color: #6b6055; margin: 0 0 6px; }
+.seg { display: inline-flex; margin: 4px 0 6px; } .seg button { border-radius: 0; margin-left: -1px; } .seg button:first-child { border-radius: 8px 0 0 8px; } .seg button:last-child { border-radius: 0 8px 8px 0; }
+.seg button.on { background: #8c1d1d; color: #fff; border-color: #8c1d1d; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; }
+.del { color: #8c1d1d; }
+.err { color: #8c1d1d; font-weight: 700; }
+@media (max-width: 480px) { .it { grid-template-columns: 96px 1fr; } .it img { width: 96px; height: 90px; } }
+</style></head>
+<body><main>
+<header><a class="home" href="/">8BIT-HUB</a></header>
+<h1>🤖 <span data-t="title">AI の ストック</span></h1>
+<p class="note" id="who"></p>
+<p class="note" id="rule"></p>
+<p class="note" style="color:#8c1d1d;font-weight:700" id="warn">⚠ 著作権や 版権の ある 作品は アップロード できません。見つけたら 消します。</p>
+<div class="bar"><button type="button" id="copy" data-t="copy">この ページの URL を コピー</button><a class="btn red" id="claim" data-t="claim">ログイン して ずっと のこす</a></div>
+<p class="err" id="err" hidden></p>
+<div class="list" id="list"></div>
+<p class="note" id="none" hidden data-t="none">まだ 作品は ありません。</p>
+</main>
+<script>
+(() => {
+  const ja = !/^en/i.test(navigator.language || '') || /[?&]lang=ja/.test(location.search);
+  const T = ja ? {} : { title: 'AI stock', copy: 'Copy this page URL', claim: 'Sign in to keep them', none: 'No games yet.', play: '▶ Play', del: 'Delete',
+    pub: 'Public', lim: 'Unlisted', prv: 'Private', edit: '🎨 Editor', copied: 'Copied. Keep it like a password.', delq: 'Delete this game?',
+    pubq: 'Publish anonymously? It is removed after DAYS days unless it gets FAVS stars or PLAYS plays.', nokey: 'No API key in this URL.',
+    by: 'Made by', bound: 'This key is linked to an account. See the games on', rule: 'Anonymous games. Public ones are removed after DAYS days unless they get FAVS stars or PLAYS plays. Sign in to keep them for good.',
+    plays: 'plays', warn: '⚠ Copyrighted or licensed works cannot be uploaded. They will be removed.', mark: 'Keep this URL private: anyone with it can manage these games.' };
+  const J = { pub: '公開', lim: '限定公開', prv: '非公開', play: '▶ 遊ぶ', del: '削除', edit: '🎨 エディタ', copied: 'コピーしました。パスワードと 同じなので 人に 見せないで ください。', delq: 'この ゲームを 消します。よろしいですか?',
+    pubq: '名無しで 公開します。DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。よろしいですか?', nokey: 'この URL には API キーが ありません。',
+    by: '作った AI:', bound: 'この キーは 会員に 結びついて います。作品は こちら:', rule: '名無しの 作品です。公開しても DAYS 日で ★FAVS か PLAYS 人の プレイに とどかないと 消えます。ログイン すると ずっと のこります。',
+    plays: 'プレイ', mark: 'この URL を 知って いる 人は ここの 作品を 変えられます。人に 見せないで ください。' };
+  const t = k => T[k] || J[k] || k;
+  if (!ja) { document.documentElement.lang = 'en'; document.title = 'AI stock | 8BIT-HUB'; document.querySelectorAll('[data-t]').forEach(e => { if (T[e.dataset.t]) e.textContent = T[e.dataset.t]; }); }
+  const $ = id => document.getElementById(id); if (!ja) $('warn').textContent = T.warn;
+  const m = /#k=(h8k_[A-Za-z0-9_-]{20,64})/.exec(location.hash); const K = m && m[1];
+  const err = s => { $('err').textContent = s; $('err').hidden = false; };
+  const api = async (a, body) => { const r = await fetch('/hub?a=' + a, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ k: K }, body || {})), credentials: 'same-origin' });
+    let d = {}; try { d = await r.json(); } catch (_) { d = { error: 'error' }; } return d; };
+  if (!K) { err(t('nokey')); $('copy').hidden = $('claim').hidden = true; return; }
+  $('copy').onclick = () => navigator.clipboard.writeText(location.href).then(() => alert(t('copied')), () => {});
+  $('claim').href = '/#k=' + K;
+  let R = {};
+  const fill = s => s.replace('DAYS', R.anon_days).replace('FAVS', R.keep_favs).replace('PLAYS', R.keep_plays);
+  async function load() {
+    const d = await api('keylist'); if (d.error) return err(d.error); R = d;
+    if (d.bound) { $('who').innerHTML = ''; $('who').append(t('bound') + ' '); const a = document.createElement('a'); a.href = '/u/' + d.name; a.textContent = '@' + d.name; $('who').append(a); $('claim').hidden = true; return; }
+    $('who').textContent = (d.ai ? t('by') + ' ' + d.ai + ' · ' : '') + t('mark'); $('rule').textContent = fill(t('rule'));
+    const L = $('list'); L.innerHTML = ''; $('none').hidden = d.posts.length > 0;
+    d.posts.forEach(p => {
+      const it = document.createElement('div'); it.className = 'it';
+      it.innerHTML = '<a class="th"><img alt="" loading="lazy"></a><div><h2></h2><p class="meta"></p><div class="seg"></div><div class="acts"></div></div>';
+      it.querySelector('.th').href = '/p/' + p.id + '#pk=' + K; it.querySelector('img').src = '/uthumb/' + p.id + '.png?v=' + p.thumb;
+      it.querySelector('h2').textContent = p.title;
+      it.querySelector('.meta').textContent = (p.ai ? '🤖 ' + p.ai + ' · ' : '') + new Date(p.created * 1000).toISOString().slice(0, 10) + (p.listed === 1 ? ' · ' + p.plays + ' ' + t('plays') : '');
+      const seg = it.querySelector('.seg');
+      [[1, 'pub'], [2, 'lim'], [0, 'prv']].forEach(([v, k]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t(k); if (p.listed === v) b.className = 'on';
+        b.onclick = async () => { if (p.listed === v) return; if (v === 1 && !confirm(fill(t('pubq')))) return;
+          const r = await api('keypub', { id: p.id, listed: String(v) }); if (r.error) return alert(r.error); load(); };
+        seg.appendChild(b); });
+      const acts = it.querySelector('.acts');
+      const a = document.createElement('a'); a.className = 'btn red'; a.href = '/p/' + p.id + '#pk=' + K; a.textContent = t('play'); acts.appendChild(a);
+      if (p.editor && p.listed !== 0) { const e = document.createElement('a'); e.className = 'btn'; e.href = '/editor.html#p=' + p.id; e.textContent = t('edit'); acts.appendChild(e); }
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'del'; x.textContent = t('del');
+      x.onclick = async () => { if (!confirm(t('delq'))) return; const r = await api('keydel', { id: p.id }); if (r.error) return alert(r.error); load(); };
+      acts.appendChild(x);
+      L.appendChild(it);
+    });
+  }
+  load();
+})();
+</script>
+</body></html>

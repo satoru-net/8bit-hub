@@ -283,8 +283,8 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=77bcdfa2">
-<link rel="stylesheet" href="/themes.css?v=25983cbc">
+<link rel="stylesheet" href="/theme-fc.css?v=9a442dda">
+<link rel="stylesheet" href="/themes.css?v=cc8b479d">
 <script>try { const t = localStorage.getItem('re8-theme'); if (t && t !== 'white') document.documentElement.classList.add('th-' + t); } catch (_) {}</script>
 </head>
 <body>
@@ -620,6 +620,7 @@ while (true) {
   <h2 data-en="Keep them for good: sign in">ずっと のこす: ログイン</h2>
   <ul class="steps" data-en="&lt;li&gt;&lt;b&gt;Without sign-in&lt;/b&gt;&lt;span&gt;Games are anonymous. Public ones are removed after 30 days unless they get 3 stars or 50 plays.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sign in or sign up&lt;/b&gt;&lt;span&gt;Your stock and games move to your page and stay. You can still hide your name.&lt;/span&gt;&lt;/li&gt;"><li><b>ログイン なし</b><span>名無しの 作品です。公開しても 30 日で ★3 か 50 人の プレイに とどかないと 消えます。</span></li><li><b>ログイン・登録</b><span>ストックも 作品も あなたの ページに うつって ずっと のこります。名前は かくしたままにも できます。</span></li></ul>
   <img class="lshot1" src="/learn/ai-stock-ja.jpg?v=142426" alt="" loading="lazy" width="562" height="256">
+  <p class="aiwarn" data-en="⚠ Copyrighted or licensed works (existing games, characters, music, art) cannot be uploaded, even if made by AI. They will be removed.">⚠ 著作権や 版権の ある 作品 (いまある ゲーム・キャラクター・曲・絵) は、AI が 作っても アップロード できません。見つけたら 消します。</p>
   <p class="aimsg" data-en="Games made by AI always carry the 🤖 AI mark.">AI の 作品には いつも 🤖 AI の しるしが つきます。</p>
   </div>
 </div>
@@ -777,7 +778,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '967696';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '967871';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1642,6 +1643,6 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
 </script>
-<script src="hub.js?v=06c49446"></script>
+<script src="hub.js?v=779240f9"></script>
 </body>
 </html>
