@@ -33,6 +33,7 @@
 .INCLUDE "room.inc"
 .INCLUDE "window.inc"
 
+.IMPORT Ppu_ChrBgFontKana
 .IMPORT Ppu_ChrBgFontLower
 .IMPORT Ppu_ChrBgFontPauseJa
 .IMPORT DataA_Pause_AreaNames_u8_arr12_ptr_0_arr
@@ -859,11 +860,39 @@ _YPos_u8_arr4:
     pha
     lda #bPpuMask::BgMain | bPpuMask::ObjMain
     sta Hw_PpuMask_wo
+    ;; (Japanese version) Instead of stopping IRQs here, set up one more IRQ
+    ;; at the top of the dialog box's top border (17 tile rows further down:
+    ;; the area label row, the 15 paper grid rows, and one blank row).
+    lda #kTileHeightPx * 17 - 1  ; param: latch value
+    jsr Func_AckIrqAndSetLatch  ; preserves X and Y
+    lda #<Int_PausePapersKanaIrq
+    sta Zp_NextIrq_int_ptr + 0
+    lda #>Int_PausePapersKanaIrq
+    sta Zp_NextIrq_int_ptr + 1
+    ;; Restore the A register and finish.
+    pla
+    rti
+.ENDPROC
+
+;;; (Japanese version) HBlank IRQ handler function for the top edge of the
+;;; dialog box at the bottom of the pause screen papers window (used when
+;;; re-reading a paper).  Sets the CHR08 bank to hold kana tiles for the rest
+;;; of the frame (the paper grid above uses CHR08 tiles from Ppu_ChrBgPause).
+;;; The NMI handler restores CHR08 from Zp_Chr08Bank_u8.  The border row here
+;;; only uses CHR00 tiles, so the switch does not need exact HBlank timing.
+;;; @thread IRQ
+.PROC Int_PausePapersKanaIrq
+    pha
+    lda #kSelectChr08
+    sta Hw_Mmc3BankSelect_wo
+    lda #<.bank(Ppu_ChrBgFontKana)
+    sta Hw_Mmc3BankData_wo
+    lda Zp_MainSelect_bMmc3Bank
+    sta Hw_Mmc3BankSelect_wo
     ;; No more IRQs for the rest of this frame.
     lda #$ff
     sta Hw_Mmc3IrqLatch_wo
     sta Hw_Mmc3IrqReload_wo
-    ;; Restore the A register and finish.
     pla
     jmp Int_NoopIrq
 .ENDPROC

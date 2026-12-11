@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+# Annalog 日本語版 (非公式) の 英語と 日本語の 対照表 (compare.html) を 作る。
+# 作者の Matthew Steele さんが 訳を 確かめやすい ように、英語の ページに する。
+# 中身: 名前と ことば (GLOSSARY.md)・場所の 名前・アップグレード・題名と メニュー・会話 (495)・英語の まま 残した 文。
+# 読み方の ローマ字は この スクリプトが かなから 機械的に 作る。
+# usage: python3 ja/compare.py [out.html]
+import os, re, sys, html, unicodedata
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOP = os.path.dirname(HERE)
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'compare.html')
+SRC_EN = os.path.join(TOP, 'original')
+SRC_JA = os.path.join(HERE, 'source')
+sys.path.insert(0, os.path.join(SRC_JA, 'build'))
+from kana import BANK_KANA, LOW_KANA
+
+# ---- かなの タイル番号 → 文字 ----
+setup = open(os.path.join(SRC_JA, 'build', 'ja_setup.py'), encoding='utf-8').read()
+TITLE_OBJ = re.search(r"TITLE_OBJ = '([^']*)'", setup).group(1)
+TITLE_BG = re.search(r"TITLE_BG = '([^']*)'", setup).group(1)
+PAUSE_KANA = re.search(r"PAUSE_KANA = '([^']*)'", setup).group(1)
+
+def tile(b, ctx):
+    if ctx == 'title-obj': return TITLE_OBJ[b]
+    if ctx == 'pause' and 0x01 <= b <= 0x1d: return PAUSE_KANA[b - 1]
+    if 0x1e <= b <= 0x39: return LOW_KANA[b - 0x1e]
+    if ctx == 'title-bg' and 0xb0 <= b <= 0xb6: return TITLE_BG[b - 0xb0]
+    if 0x80 <= b <= 0xbf: return BANK_KANA[b - 0x80]
+    raise ValueError(hex(b))
+
+def compose(s):
+    # ゲームでは だく点 (゛゜) が 1 文字。読む ための 表では 前の 字と 合わせる
+    s = s.replace('゛', '゙').replace('゜', '゚')
+    return unicodedata.normalize('NFC', s).replace('゙', '゛').replace('゚', '゜')
+
+def decode(args, ctx):
+    out = ''
+    for a in re.findall(r'"[^"]*"|\$[0-9a-fA-F]{2}', args):
+        out += a[1:-1] if a.startswith('"') else tile(int(a[1:], 16), ctx)
+    return re.sub(r'(?<=[ァ-ヶ゛゜])-', 'ー', compose(out))
+
+# ---- ローマ字 (ヘボン式に 近い 形。読む 手がかり だけ) ----
+R = {}
+for row_ in ('あいうえお a i u e o', 'かきくけこ ka ki ku ke ko', 'さしすせそ sa shi su se so', 'たちつてと ta chi tsu te to',
+             'なにぬねの na ni nu ne no', 'はひふへほ ha hi fu he ho', 'まみむめも ma mi mu me mo', 'やゆよ ya yu yo',
+             'らりるれろ ra ri ru re ro', 'わをん wa o n', 'がぎぐげご ga gi gu ge go', 'ざじずぜぞ za ji zu ze zo',
+             'だぢづでど da ji zu de do', 'ばびぶべぼ ba bi bu be bo', 'ぱぴぷぺぽ pa pi pu pe po', 'ぁぃぅぇぉ a i u e o'):
+    k, *r = row_.split()
+    for c, x in zip(k, r): R[c] = x
+YOON = {'ゃ': 'a', 'ゅ': 'u', 'ょ': 'o'}
+PART = {'': ' wa', '': ' e', '': ' o'}   # 助詞は 前を あけて 読みやすく
+def romaji(s):
+    s = re.sub(r'(?<=[ぁ-んァ-ヶー゛])は(?=[ .,!?\n]|$)', '', s)
+    s = re.sub(r'(?<=[ぁ-んァ-ヶー゛])へ(?=[ .,!?\n]|$)', '', s)
+    s = re.sub(r'(?<=[ぁ-んァ-ヶー゛])を', '', s)
+    s = ''.join(chr(ord(c) - 0x60) if 'ァ' <= c <= 'ヶ' else c for c in s).replace('ヴ', 'ゔ')
+    s = s.replace('゛', '').replace('゜', '')   # 合わせられ なかった だく点
+    out, i, sokuon = [], 0, False
+    while i < len(s):
+        c = s[i]
+        if c == 'っ': sokuon = True; i += 1; continue
+        if c in PART: syl = PART[c]
+        elif c == 'ゔ': syl = 'vu'
+        elif c in R:
+            syl = R[c]
+            if i + 1 < len(s) and s[i + 1] in YOON and syl.endswith('i') and len(syl) > 1:
+                base = syl[:-1]; v = YOON[s[i + 1]]
+                syl = {'sh': 'sh' + v, 'ch': 'ch' + v, 'j': 'j' + v}.get(base, base + 'y' + v); i += 1
+            elif i + 1 < len(s) and s[i + 1] in 'ぁぃぅぇぉ' and syl[-1] in 'aiueo' and len(syl) > 1:
+                syl = syl[:-1] + R[s[i + 1]]; i += 1
+        elif c in YOON: syl = 'y' + YOON[c]
+        elif c == 'ー' or (c == '-' and out and out[-1][-1:] in 'aiueo'):
+            syl = out[-1][-1] if out and out[-1][-1:] in 'aiueo' else '-'
+        else:
+            syl = c
+        if sokuon and syl[:1].isalpha() and syl[0] not in 'aiueo':
+            syl = ('t' if syl.startswith('ch') else syl[0]) + syl
+        sokuon = False
+        if out and out[-1] == 'n' and syl[:1] in ('a', 'i', 'u', 'e', 'o', 'y'): out[-1] = "n'"
+        out.append(syl); i += 1
+    return ''.join(out)
+
+# ---- 会話 (text*.txt) ----
+def entries(path):
+    d, name, lines = {}, None, []
+    for raw in open(path, encoding='utf-8'):
+        line = raw.rstrip('\n')
+        if line.startswith('@'):
+            name, lines = line[1:].strip(), []; d[name] = lines
+        elif name is not None:
+            if line.strip() == '' and lines and lines[-1][-1:] in '#%': continue
+            lines.append(line)
+    return d
+SYM = {'kTileIdBgArrowDown': '↓', 'kTileIdBgArrowUp': '↑', 'kTileIdBgArrowLeft': '←', 'kTileIdBgArrowRight': '→',
+       'kTileIdBgCmpNe': '≠', 'kTileIdBgCmpGe': '≥', 'kTileIdBgCmpLe': '≤'}
+def show_lines(lines):
+    lines = list(lines)
+    while lines and not lines[-1].strip(): lines.pop()
+    q = bool(lines) and lines[-1].endswith('%')
+    if lines: lines[-1] = lines[-1][:-1] if lines[-1][-1:] in '#%' else lines[-1]
+    t = '\n'.join(lines)
+    t = re.sub(r'\{(\w+)\}', lambda m: SYM.get(m.group(1), '{' + m.group(1) + '}'), t)
+    t = re.sub(r'\[[0-9a-fA-F]{4}\]', '▪', t)
+    return t, q
+
+EN, JA, ORDER = {}, {}, []
+for f in ('text0.txt', 'text1.txt', 'text2.txt'):
+    e = entries(os.path.join(SRC_EN, 'src', 'text', f)); j = entries(os.path.join(SRC_JA, 'ja', f))
+    assert set(e) == set(j), f
+    EN.update(e); JA.update(j); ORDER += list(e)
+assert len(ORDER) == 495, len(ORDER)
+
+def esc(s): return html.escape(s, quote=True)
+def pre(s): return '<div class="t">' + esc(s) + '</div>'
+def row(cells, cls=''):
+    return '<tr' + (f' class="{cls}"' if cls else '') + '>' + ''.join(f'<td class="{c}">{v}</td>' for c, v in cells) + '</tr>'
+def ja_cell(s): return pre(s)
+def ro_cell(s): return '<div class="t r">' + esc(romaji(s)) + '</div>'
+
+sections = []   # (id, title, intro, head, rows)
+
+# 1. 名前と ことば (GLOSSARY.md)
+gl = []
+for line in open(os.path.join(SRC_JA, 'ja', 'GLOSSARY.md'), encoding='utf-8'):
+    line = line.strip()
+    if not line.startswith('- '): continue
+    line = line[len('- 名前:'):] if line.startswith('- 名前:') else line[2:]
+    for part in line.split(' / '):
+        part = part.strip().rstrip('/').strip()
+        m = re.match(r"^([A-Za-z][A-Za-z .'\-]*?)\s+([ぁ-ヶー].*)$", part)
+        if m: gl.append((m.group(1).strip(), m.group(2).strip()))
+seen, glr = set(), []
+for en, ja in gl:
+    if (en.lower(), ja) in seen: continue
+    seen.add((en.lower(), ja)); glr.append((en, ja))
+sections.append(('names', 'Names and terms', 'How names and recurring words are translated (from the translation glossary, ja/GLOSSARY.md).',
+                 ('English', 'Japanese', 'Reading'), [row([('en', esc(en)), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]) for en, ja in glr]))
+
+# 2. 場所の 名前 (ソースの 中の 訳)
+def src_rows(fname, ctx):
+    rows = []
+    for line in open(os.path.join(SRC_JA, 'src', fname), encoding='utf-8'):
+        if '(Japanese version)' not in line: continue
+        code, _, comment = line.partition(';')
+        m = re.search(r'\(Japanese version\)\s*"?([^"]+?)"?\s*$', comment)
+        if not m or ('.byte' not in code and 'd_xfer_data' not in code): continue
+        args = code.split('.byte', 1)[1] if '.byte' in code else code.split('d_xfer_data', 1)[1]
+        rows.append((m.group(1).strip(), decode(args, ctx).strip()))
+    return rows
+areas = src_rows('area.asm', 'pause')
+sections.append(('places', 'Area names', 'Shown on the pause screen map.', ('English', 'Japanese', 'Reading'),
+                 [row([('en', esc(en.title())), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]) for en, ja in areas]))
+
+# 3. アップグレード (アイテム)
+ups = [n for n in ORDER if n.startswith('Upgrade')]
+def dlg_rows(names):
+    out = []
+    for n in names:
+        en, q = show_lines(EN[n]); ja, _ = show_lines(JA[n])
+        yn = '<span class="yn">Yes / No</span>' if q else ''
+        out.append(row([('id', esc(n)), ('en', pre(en) + yn), ('ja', ja_cell(ja) + yn), ('ro', ro_cell(ja))]))
+    return out
+sections.append(('upgrades', 'Upgrades (items)', 'The text shown when Anna collects an upgrade.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(ups)))
+
+# 4. 題名・メニュー・画面
+menu = []
+ti = open(os.path.join(SRC_JA, 'src', 'title.asm'), encoding='utf-8').read()
+for m in re.finditer(r'\.byte ([^;\n]+);\s*\(Japanese version\) (\w[\w ]*)', ti):
+    menu.append(('Title menu', m.group(2).strip(), decode(m.group(1), 'title-obj')))
+m = re.search(r'\.byte (\$1f[^\n]*)', ti)
+menu.append(('Title menu', 'DELETE EXISTING SAVE DATA?', decode(m.group(1), 'title-bg')))
+pro = open(os.path.join(SRC_JA, 'src', 'prologue.asm'), encoding='utf-8').read()
+pro_en = re.findall(r'd_xfer_text_row \d+, "([^"]+)"', pro)
+pro_ja = [decode(a, 'window') for a in re.findall(r'^\s*\.byte (\$[^\n]+)$', pro, re.M)]
+for en, ja in zip(pro_en, pro_ja): menu.append(('Prologue (English is also shown)', en.capitalize(), ja))
+for en, ja in src_rows('pause.asm', 'pause'): menu.append(('Pause screen', en.strip().rstrip(':').capitalize(), ja.rstrip(': ').strip()))
+for en, ja in src_rows('paper.asm', 'pause'): menu.append(('Pause screen', en.strip().rstrip(':'), ja.split(':')[0]))
+for en, ja in src_rows('console.asm', 'window'): menu.append(('Program console', en.strip(), ja))
+for en, ja in src_rows('menus/opcode.asm', 'window'): menu.append(('Instruction menu', en.strip(), ja))
+for en, ja in src_rows('menus/erase.asm', 'window'): menu.append(('Erase program menu', en.strip(), ja))
+for en, ja in src_rows('menus/debug.asm', 'window'): menu.append(('Debug menu', en.strip(), ja))
+mrows, last = [], None
+for grp, en, ja in menu:
+    if grp != last: mrows.append(f'<tr class="g"><th colspan="3">{esc(grp)}</th></tr>'); last = grp
+    mrows.append(row([('en', pre(en)), ('ja', ja_cell(ja)), ('ro', ro_cell(ja))]))
+sections.append(('menus', 'Title, menus and screens', 'Text that is written in the assembly source instead of the text files. Instruction names in the program listing itself stay in English capitals.',
+                 ('English', 'Japanese', 'Reading'), mrows))
+
+# 5. 会話 (場所ごと)
+AREA = [('Town', 'Bartik Town'), ('Prison', 'Prison Caves'), ('Mermaid', 'Mermaid Vale'), ('Garden', 'Vine Garden'), ('Temple', 'Lost Temple'),
+        ('Crypt', 'Hidden Crypt'), ('City', 'Ancient City'), ('Factory', 'Rust Factory'), ('Lava', 'Volcanic Pit'), ('Mine', 'Salt Mines'),
+        ('Sewer', 'Old Waterway'), ('Shadow', 'Shadow Labs'), ('Core', 'Power Core'), ('Paper', 'Papers (notes found around the world)')]
+used = set(ups)
+for pre_, title in AREA:
+    names = [n for n in ORDER if n.startswith(pre_) and n not in used]
+    used.update(names)
+    if names: sections.append(('d-' + pre_.lower(), title, f'{len(names)} messages.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(names)))
+rest = [n for n in ORDER if n not in used]
+if rest: sections.append(('d-other', 'Other messages', f'{len(rest)} messages.', ('ID', 'English', 'Japanese', 'Reading'), dlg_rows(rest)))
+
+# 6. 英語の まま (大文字に した) もの
+kept = []
+for fname in ('credits.asm', 'epilogue.asm', 'finale.asm', 'fake.asm'):
+    a = open(os.path.join(SRC_EN, 'src', fname), encoding='utf-8').read().split('\n')
+    b = open(os.path.join(SRC_JA, 'src', fname), encoding='utf-8').read().split('\n')
+    if len(a) != len(b): continue
+    for x, y in zip(a, b):
+        if x != y:
+            sx = ' '.join(re.findall(r'"([^"]*)"', x)).strip(); sy = ' '.join(re.findall(r'"([^"]*)"', y)).strip()
+            if sx and sy and sx.upper() == sy: kept.append((fname[:-4].capitalize(), sx, sy))
+krows, last = [], None
+for grp, en, up in kept:
+    if grp != last: krows.append(f'<tr class="g"><th colspan="2">{esc({"Fake": "Corrupted console screens", "Finale": "Ending"}.get(grp, grp))}</th></tr>'); last = grp
+    krows.append(row([('en', pre(en)), ('ja', pre(up))]))
+sections.append(('kept', 'Kept in English (changed to capitals)', 'The tiles for lowercase letters now hold katakana, so English text that stays in the game uses capital letters. '
+                 'Note: on the corrupted console screens this also removes the stray lowercase letters (for example "MOzE" is now "MOZE").',
+                 ('Original', 'Japanese version'), krows))
+
+# ---- HTML ----
+n_dlg = len(ORDER)
+toc = '<option value="">Jump to section…</option>' + ''.join(f'<option value="{sid}">{esc(t)}</option>' for sid, t, *_ in sections)
+body = ''
+for sid, title, intro, head, rows in sections:
+    cols = ''.join(f'<th>{esc(h)}</th>' for h in head)
+    n = len([r for r in rows if not r.startswith('<tr class="g')])
+    body += (f'<section id="{sid}"><h2>{esc(title)} <small>{n}</small></h2>'
+             f'<p class="i">{esc(intro)}</p><table class="c{len(head)}"><thead><tr>{cols}</tr></thead><tbody>{"".join(rows)}</tbody></table></section>')
+
+page = f'''<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annalog — Japanese translation side by side</title>
+<meta name="robots" content="noindex">
+<style>
+:root {{ --bg: #f7f4ec; --card: #fff; --ink: #24211c; --dim: #6d665a; --line: #e2dccd; --accent: #8c1d1d; }}
+* {{ box-sizing: border-box; }}
+body {{ margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }}
+header {{ max-width: 1180px; margin: 0 auto; padding: 28px 20px 8px; }}
+h1 {{ font-size: 26px; margin: 0 0 6px; }} h1 span {{ color: var(--accent); }}
+.lead {{ color: var(--dim); max-width: 760px; margin: 0 0 12px; }}
+.lead a {{ color: var(--accent); }}
+nav {{ position: sticky; top: 0; z-index: 5; background: rgba(247,244,236,.96); backdrop-filter: blur(4px); border-bottom: 1px solid var(--line); }}
+nav .in {{ max-width: 1180px; margin: 0 auto; padding: 8px 20px; display: flex; gap: 10px; align-items: center; font-size: 14px; }}
+nav select, nav input {{ padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; color: var(--ink); }}
+nav select {{ min-width: 260px; cursor: pointer; }} nav input {{ width: 260px; }}
+main {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 60px; }}
+section {{ margin-top: 30px; scroll-margin-top: 70px; }}
+h2 {{ font-size: 19px; margin: 0 0 2px; }} h2 small {{ color: var(--dim); font-weight: 400; font-size: 13px; }}
+.i {{ color: var(--dim); margin: 0 0 10px; font-size: 13.5px; }}
+table {{ width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; table-layout: fixed; }}
+th, td {{ text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--line); }}
+thead th {{ background: #efe9db; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--dim); border-top: 0; }}
+table.c4 th:nth-child(1) {{ width: 19%; }} table.c4 th:nth-child(2), table.c4 th:nth-child(3) {{ width: 28%; }}
+table.c3 th:nth-child(1), table.c3 th:nth-child(2) {{ width: 34%; }} table.c2 th:nth-child(1) {{ width: 50%; }}
+tr.g th {{ background: #f6f1e4; color: var(--accent); font-size: 13px; }}
+td.id {{ font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--dim); overflow-wrap: anywhere; }}
+.t {{ white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }}
+td.ja .t {{ font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; }}
+.t.r {{ color: #4d473d; font-size: 13px; }}
+.yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
+tr.hide {{ display: none; }}
+footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--dim); font-size: 13px; }}
+@media (max-width: 760px) {{
+  table, thead, tbody, tr, td {{ display: block; width: 100% !important; }} thead {{ display: none; }}
+  tr {{ border-top: 1px solid var(--line); padding: 6px 0; }} td {{ border: 0; padding: 3px 12px; }}
+  nav .in {{ flex-wrap: wrap; gap: 8px; }} nav select, nav input {{ width: 100%; min-width: 0; }}
+  section {{ scroll-margin-top: 110px; }}
+}}
+</style></head><body>
+<header>
+<h1>Annalog <span>—</span> Japanese translation, side by side</h1>
+<p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation
+(<a href="https://8bit-hub.satoru.net/run/annalog_ja">play it</a>, <a href="https://git.satoru.net/8bit-hub/source/tree/permitted/Annalog/">source</a>).
+All {n_dlg} messages from the text files, plus names, places, upgrades and menus.</p>
+<p class="lead">The translation uses only kana (no kanji), with spaces between phrases. The <b>Reading</b> column is a rough romaji
+reading generated automatically from the kana, so you can hear how it sounds. Line breaks are the same as on screen.</p>
+</header>
+<nav><div class="in"><select id="toc" aria-label="Jump to section">{toc}</select><input id="q" type="search" placeholder="Search English, Japanese or ID…" aria-label="Search"></div></nav>
+<main>{body}</main>
+<footer>Generated from the source by <code>permitted/Annalog/ja/compare.py</code>. Annalog is GPL v3; this translation is unofficial and is not made by the original author.</footer>
+<script>
+const toc = document.getElementById('toc');
+toc.addEventListener('change', () => {{ if (toc.value) location.hash = toc.value; }});
+const syncToc = () => {{ const id = location.hash.slice(1); toc.value = [...toc.options].some(o => o.value === id) ? id : ''; }};
+addEventListener('hashchange', syncToc); syncToc();
+const q = document.getElementById('q');
+q.addEventListener('input', () => {{ const v = q.value.trim().toLowerCase();
+  document.querySelectorAll('tbody tr:not(.g)').forEach(tr => tr.classList.toggle('hide', !!v && !tr.textContent.toLowerCase().includes(v))); }});
+</script>
+</body></html>
+'''
+open(OUT, 'w', encoding='utf-8').write(page)
+print(OUT, len(page), 'bytes;', 'glossary', len(glr), 'areas', len(areas), 'upgrades', len(ups), 'menus', len(menu), 'kept', len(kept))
