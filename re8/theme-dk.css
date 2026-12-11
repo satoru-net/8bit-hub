@@ -177,11 +177,11 @@ html.fc.th-dk.dk #howto.man.big .mbig { top: 8px; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #pad { grid-row: 5; }
   html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #err { grid-row: 6; }
 }
-/* PC: 題名・原題・ひとこと (サブタイトル) を 横 1 列に、それぞれ 別の 列で (線で 区切る。2026-12-11) */
+/* PC: 題名の 下の 行に 原題と ひとこと (サブタイトル) を 横に 並べる (線なし。2026-12-11) */
 @media (min-width: 960px) {
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 0; }
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle h2 { margin: 0 !important; padding-right: 18px; }
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm { display: contents; }
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > * { margin: 0 !important; padding: 0 18px; border-left: 1px solid var(--line); line-height: 1.6; }
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > .gg { background: none !important; border: 0 !important; border-left: 1px solid var(--line) !important; box-shadow: none !important; border-radius: 0 !important; color: var(--ink2) !important; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle { display: block; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle h2 { margin: 0 !important; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm { display: flex; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > * { margin: 0 !important; line-height: 1.6; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) > #gtitle .gm > .gg { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: var(--ink2) !important; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 }
