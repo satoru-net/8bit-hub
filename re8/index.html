@@ -285,7 +285,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=e8f24fac">
+<link rel="stylesheet" href="/theme-dk.css?v=ed18ae8f">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '989007';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '989212';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1672,6 +1672,25 @@ async function cartSave() { if (!lastRom) { $('err').textContent = 'さきに �
 // 画面に ファイルを 落としても 開ける (ROM も 写真も)
 document.addEventListener('dragover', e => { if (ROMIO && e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
 document.addEventListener('drop', e => { const f = ROMIO && e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; e.preventDefault(); openFile(f); });
+// PC: 説明書を アイコンに する・もどす とき、ゲーム画面の 幅を なめらかに 変える (列の 幅を アニメーション。2026-12-11)
+//   とじる ときは 押した すぐ あとから、説明書が ちぢむ のと いっしょに 画面が 広がる (中身は うすく 消す)
+{ const pl = document.getElementById('player'), hw = document.getElementById('howto');
+  if (pl && hw && pl.animate) { const cols = () => getComputedStyle(pl).gridTemplateColumns; let last = cols(), was = hw.classList.contains('mini'), an = null, pre = false, fades = [];
+    const ok = () => matchMedia('(min-width: 960px)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clear = () => { fades.forEach(f => f.cancel()); fades = []; hw.style.overflow = ''; pl.classList.remove('mgrow'); if (typeof tapPlace === 'function') tapPlace(); };
+    const run = (from, to, fill) => { if (an) an.cancel(); if (from === to || from.split(' ').length !== to.split(' ').length) return;
+      an = pl.animate([{ gridTemplateColumns: from }, { gridTemplateColumns: to }], { duration: 320, easing: 'cubic-bezier(.4,0,.2,1)', fill: fill ? 'forwards' : 'none' });
+      const me = an, follow = () => { if (typeof tapPlace === 'function') tapPlace(); if (an === me && me.playState === 'running') requestAnimationFrame(follow); }; requestAnimationFrame(follow);   // 「タップで スタート」の 絵も 画面に ついて いく
+      an.onfinish = () => { if (!fill && an === me) { an = null; pl.classList.remove('mgrow'); last = cols(); } }; };
+    addEventListener('resize', () => { if (!an) last = cols(); });
+    // とじる: 押した とき (説明書の 処理より 先) に 行き先の 幅を はかって 動かし はじめる
+    hw.addEventListener('click', e => { const b = e.target.closest('.mmin'); if (!b || hw.classList.contains('mini') || !ok()) return;
+      const from = cols(); hw.classList.add('mini'); const to = cols(); hw.classList.remove('mini');
+      pre = true; pl.classList.add('mgrow'); hw.style.overflow = 'hidden'; fades = [...hw.children].map(c => c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: 'forwards' })); run(from, to, true);
+      setTimeout(() => { if (pre && !hw.classList.contains('mini')) { pre = false; if (an) an.cancel(); an = null; clear(); last = cols(); } }, 900); }, true);
+    new MutationObserver(() => { const m = hw.classList.contains('mini'); if (m === was) { if (!an) last = cols(); return; } was = m;
+      if (pre && m) { pre = false; if (an) an.cancel(); an = null; clear(); last = cols(); return; }   // 先に 動かして いた 分は ここで 本物に おきかえる
+      const to = cols(), from = last; last = to; if (ok()) { if (!m) pl.classList.add('mgrow'); run(from, to, false); } }).observe(hw, { attributes: true, attributeFilter: ['class'] }); } }
 </script>
 <script src="hub.js?v=779240f9"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
