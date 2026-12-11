@@ -104,6 +104,7 @@
   .unselrow { display: flex; justify-content: flex-end; margin: 0 0 6px; } #unsel:disabled { opacity: .45; }
   .items .item.none b { display: grid; place-items: center; width: 40px; height: 40px; font-size: 18px; color: #77736c; border: 2px dashed var(--line); border-radius: 4px; box-sizing: border-box; }
   #libd { width: min(96vw, 640px); } #libl { margin: 8px 0; max-height: 60vh; overflow-y: auto; } #libl .blank { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; border: 2px dashed var(--line); border-radius: 4px; }
+  #newd .smp .blank { grid-column: 1 / -1; border-style: dashed; }
   #newd .smp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; } #newd .smp button { text-align: left; padding: 8px 10px; } #newd .smp small { display: block; color: #a9a59d; font-size: 11px; }
   #help { font-size: 12px; } #help pre { background: #262523; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
   #help code { background: #262523; padding: 0 3px; border-radius: 3px; }
@@ -322,7 +323,7 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', '▶ テス�
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
   'となりの シーン:': 'Next scenes:', '文字': 'Text', '文字は 1 画面の シーンで 使えます (横に 長い シーンでは スクリプトの print を 使って ください)': 'Text works in 1-screen scenes (use print in a script for wide scenes)', '文字 (英数字・かな・記号)。{score} の ように 書くと 変数の 数が 出る。空に すると けす': 'Text (letters, numbers, kana, symbols). Write {score} to show a variable. Empty to delete', '使えない 字が あります: ': 'These characters cannot be used: ', 'マスを タップして 文字を 入れる。文字を タップで なおす (空に すると けす)。{score} の ように 書くと 変数の 数が 出て、かわると 自動で かきなおす': 'Tap a square to type text. Tap text to edit it (empty deletes). Write {score} to show a variable; it updates by itself', '選択解除': 'Deselect', '背景の 色': 'BG color', 'いつもの 色': 'default', 'くろ': 'black', 'しろ': 'white', 'こん': 'navy', 'あお': 'blue', 'みずいろ': 'light blue', 'みどり': 'green', 'あか': 'red', 'ちゃいろ': 'brown', 'はいいろ': 'gray', '⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)': '⚙ Scene settings (size, next, moving BG, color, music)', '何も 選ばない': 'Select nothing', 'オープニングの 絵': 'Opening picture', 'ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます': 'A picture shown when the game starts. Press A, B or START to begin. A chosen image is converted to console colors (up to 13)', 'まだ ありません': 'None yet', '画像を えらぶ': 'Choose an image', 'とじる': 'Close', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
-  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', 'シーンの せってい (広さ・となり・動く 背景・色・曲)': 'Scene settings (size, next, moving BG, color, music)', 'ドラッグで 幅を かえる (ダブルクリックで もとに もどす)': 'Drag to resize (double-click to reset)', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
+  '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '□ 空っぽ から 作る': '□ Start from blank', 'キャラ・タイル・シーンが 1 つずつ。絵も スクリプトも 白紙です': 'One sprite, one tile and one scene, all empty', 'シーンの せってい (広さ・となり・動く 背景・色・曲)': 'Scene settings (size, next, moving BG, color, music)', 'ドラッグで 幅を かえる (ダブルクリックで もとに もどす)': 'Drag to resize (double-click to reset)', '▼ ひらく': '▼ Open', '▲ とじる': '▲ Close', '🏠 ホームに もどる': '🏠 Back to home', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
   '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', 'なし': 'none' };
@@ -683,7 +684,7 @@ const code = $('code');
 // 行の 番号と しるし (タブ →、全角スペース □、改行 ↵) を かきなおす
 const cesc = t => t.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // なおした 行: ひらいた ときの 文と くらべ、前と 後ろから 同じ 行を のぞいた あいだを「なおした」と する
-const codeBase = {}; let codeKey = '';
+const codeBase = {}; let codeKey = ''; const codeReset = () => { for (const k in codeBase) delete codeBase[k]; };   // 別の 作品を ひらいたら くらべる 元を わすれる
 const editedRange = (v) => { const b = codeBase[codeKey]; if (b == null || b === v) return null; const A = b.split('\n'), B = v.split('\n'); let i = 0; while (i < A.length && i < B.length && A[i] === B[i]) i++;
   let j = 0; while (j < A.length - i && j < B.length - i && A[A.length - 1 - j] === B[B.length - 1 - j]) j++; return [i + 1, Math.max(i + 1, B.length - j)]; };
 function codeSync() { const v = code.value, n = v.split('\n').length, ed = editedRange(v); let g = ''; for (let i = 1; i <= n; i++) g += ed && i >= ed[0] && i <= ed[1] ? '<span class="ed">' + i + '</span>\n' : i + '\n'; $('cgut').innerHTML = g + ' ';
@@ -932,16 +933,24 @@ $('jsb').onclick = () => { let g; try { g = NGE.gen(P); } catch (e) { showErr({ 
 $('jsx').onclick = () => $('jsd').close();
 $('saveb').onclick = () => { const b = new Blob([JSON.stringify(P)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = (P.name || 'game').replace(/[\\/:*?"<>|\s]+/g, '_') + '.re8ed.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
 $('openb').onclick = () => $('openf').click();
-$('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
+$('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j || j.v !== 1 || !Array.isArray(j.syms) || !Array.isArray(j.scenes)) throw 0; P = j; codeReset(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); } catch (_) { alert(LANG === 'en' ? 'This file cannot be opened.' : 'この ファイルは ひらけません'); } $('openf').value = ''; };
 // 見本を えらんで 新しく
 const SMPD = { first: ['ネコと コインを あつめる。ドア・カギドア・敵を たおす タマ', 'Collect coins. Doors, a locked door, shooting'], action: ['横スクロール。ジャンプで カニを ふむ、ゴールの 旗', 'Side scroll. Jump on crabs, reach the flag'],
   shooter: ['上へ うつ。宇宙が 流れる (動く 背景)。おいかけて くる 敵も', 'Shoot up over scrolling space. Some enemies chase you'],
   side: ['右へ うつ。雲が 流れる (動く 背景)。トリと フウセン', 'Shoot right over drifting clouds. Birds and balloons'], rpg: ['むらと そと、ついてくる なかま、menu で たたかう', 'Town and field, a follower, menu battles'],
   puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], fall: ['3 つ ぶんの ブロックが おちて くる。よこ 1 れつ そろうと きえる (tile.put と 配列)', 'Falling 3-block pieces. Fill a row to clear it (tile.put and arrays)'], adv: ['いどう・みる・とる・つかう を えらんで すすむ。もちものは フラグ', 'Pick commands (go, look, take, use). Items are flags'] };
 $('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.textContent = '';
+  // 空っぽ から 作る: キャラ 1 つ・タイル 1 つ (どちらも 白紙)・シーン 1 つ だけ (2026-12-11)
+  const blank = () => { const en = LANG === 'en', base = NGE.samples[0].make();
+    return { v: 1, name: en ? 'New game' : '新しい ゲーム', max: base.max || 20, pal: base.pal,
+      tiles: [{ name: en ? 'Tile 1' : 'タイル1', px: '0'.repeat(64), wall: true }],
+      syms: [{ name: en ? 'Sprite 1' : 'キャラ1', size: 16, pal: 0, anim: 8, frames: ['0'.repeat(256)], move: 0, speed: 2, script: '' }],
+      scenes: [{ name: en ? 'Scene 1' : 'シーン1', bgm: '-', map: new Array(960).fill(0), objs: [], script: '' }], songs: [], global: '' }; };
+  { const b = document.createElement('button'); b.className = 'blank'; b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = T('□ 空っぽ から 作る'); b.lastChild.textContent = T('キャラ・タイル・シーンが 1 つずつ。絵も スクリプトも 白紙です');
+    b.onclick = () => { $('newd').close(); P = blank(); codeReset(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); }; box.appendChild(b); }
   NGE.samples.forEach(sm => { const b = document.createElement('button'), d = SMPD[sm.id] || ['', ''];
     b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = LANG === 'en' ? sm.en : sm.name; b.lastChild.textContent = LANG === 'en' ? d[1] : d[0];
-    b.onclick = () => { $('newd').close(); P = sm.make(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); }; box.appendChild(b); });
+    b.onclick = () => { $('newd').close(); P = sm.make(); codeReset(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); }; box.appendChild(b); });
   $('newd').showModal(); };
 $('newx').onclick = () => $('newd').close();
 // 選択解除: キャラも タイルも 選ばない (選ぶ モードに もどる)
@@ -995,7 +1004,7 @@ setTool('sel'); renderAll();
     const q = k === 't' ? (en ? 'Open the game "' + (p.name || '') + '" made by AI? (Ctrl+Z brings back what you had)' : 'AI が 作った「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)')
       : (en ? 'Open "' + (p.name || '') + '"? (Ctrl+Z brings back what you had)' : '「' + (p.name || '') + '」を ひらきますか? (Ctrl+Z で 今の 作品に もどせます)');
     if (!confirm(q)) return;
-    hist.push(hNow); fut = []; P = p; hNow = JSON.stringify(P); try { localStorage.setItem(KEY, hNow); } catch (_) {}
+    hist.push(hNow); fut = []; P = p; codeReset(); hNow = JSON.stringify(P); try { localStorage.setItem(KEY, hNow); } catch (_) {}
     cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; setTool('sel'); renderAll();
   } catch (_) { alert(k === 't' ? (en ? 'This game was not found (it is kept for 7 days).' : 'この ゲームは 見つかりません (7 日で 消えます)') : (en ? 'This game was not found.' : 'この ゲームは 見つかりません')); } })();
 </script>
