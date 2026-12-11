@@ -216,6 +216,49 @@ sections.append(('kept', 'Kept in English (changed to capitals)', 'The tiles for
                  'Note: on the corrupted console screens this also removes the stray lowercase letters (for example "MOzE" is now "MOZE").',
                  ('Original', 'Japanese version'), krows))
 
+# 7. 文字の 絵 (CHR タイル): 元と 日本語版で ちがう 1K の まとまりを 並べる。ちがう タイルは 赤い 枠
+import zlib, struct, base64
+def chr_of(path):
+    d = open(path, 'rb').read(); prg = d[4] * 16384
+    return d[16 + prg:16 + prg + d[5] * 8192]
+def png(w, h, px):   # px: [(r,g,b)] * w*h
+    raw = b''.join(b'\0' + bytes(c for p_ in px[y * w:(y + 1) * w] for c in p_) for y in range(h))
+    ch = lambda t, d: struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw, 9)) + ch(b'IEND', b'')
+PAL = [(0, 0, 0), (96, 96, 96), (255, 255, 255), (170, 170, 170)]
+def bank_png(c, b, mark=None):
+    W, H = 16 * 9 + 1, 4 * 9 + 1   # タイルの 間に 1 ドットの すきま
+    px = [(40, 40, 40)] * (W * H)
+    for t in range(64):
+        off = b * 1024 + t * 16; tx, ty = (t % 16) * 9 + 1, (t // 16) * 9 + 1
+        if mark and mark[t]:
+            for i in range(-1, 9):
+                for (x, y) in ((tx + i, ty - 1), (tx + i, ty + 8), (tx - 1, ty + i), (tx + 8, ty + i)):
+                    if 0 <= x < W and 0 <= y < H: px[y * W + x] = (220, 40, 40)
+        for y in range(8):
+            lo, hi = c[off + y], c[off + y + 8]
+            for x in range(8):
+                px[(ty + y) * W + tx + x] = PAL[((lo >> (7 - x)) & 1) | (((hi >> (7 - x)) & 1) << 1)]
+    return '<img class="chr" alt="" src="data:image/png;base64,' + base64.b64encode(png(W, H, px)).decode() + '">'
+CHR_NOTE = {
+    0: 'Common text tiles. The lowercase letters a–z are replaced by 26 katakana; capital letters, numbers and terrain stay the same.',
+    24: 'Was empty. The kana font for text windows (dialog, consoles, papers): all hiragana, dakuten marks, and more katakana. An IRQ switches to this bank only inside the window.',
+    25: 'Was empty. The pause screen: 29 kana used by the area names on the map, plus the same katakana as bank 0.',
+    52: 'Free tiles in the title screen bank: the kana for the "erase save data?" question.',
+    114: 'Free tiles in a sprite bank: the kana for the title menu (CONTINUE / NEW GAME / CREDITS, YES / ERASE).',
+}
+try:
+    co = chr_of(os.path.join(TOP, 'original', 'annalog.nes')); cj = chr_of(os.path.join(HERE, 'annalog_ja.nes'))
+    trows = []
+    for b in range(len(cj) // 1024):
+        mark = [co[b * 1024 + t * 16:b * 1024 + t * 16 + 16] != cj[b * 1024 + t * 16:b * 1024 + t * 16 + 16] for t in range(64)]
+        note = (esc(CHR_NOTE.get(b, '')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>') if any(mark) else '<span class="same">same</span>'
+        trows.append(row([('id', f'CHR bank {b} (1 KB)<br>' + note), ('en', bank_png(co, b)), ('ja', bank_png(cj, b, mark))]))
+    sections.append(('tiles', 'Tiles (CHR)', f'The whole CHR ROM ({len(cj) // 1024} banks of 1 KB), original and Japanese version side by side. Tiles that changed have a red frame. Colors are only for viewing. Search for "changed" to show only the changed banks.',
+                     ('Bank', 'Original', 'Japanese version'), trows))
+except FileNotFoundError:
+    pass
+
 # ---- HTML ----
 n_dlg = len(ORDER)
 toc = '<option value="">Jump to section…</option>' + ''.join(f'<option value="{sid}">{esc(t)}</option>' for sid, t, *_ in sections)
@@ -224,7 +267,7 @@ for sid, title, intro, head, rows in sections:
     cols = ''.join(f'<th>{esc(h)}</th>' for h in head)
     n = len([r for r in rows if not r.startswith('<tr class="g')])
     body += (f'<section id="{sid}"><h2>{esc(title)} <small>{n}</small></h2>'
-             f'<p class="i">{esc(intro)}</p><table class="c{len(head)}"><thead><tr>{cols}</tr></thead><tbody>{"".join(rows)}</tbody></table></section>')
+             f'<p class="i">{esc(intro)}</p><table id="t-{sid}" class="c{len(head)}"><thead><tr>{cols}</tr></thead><tbody>{"".join(rows)}</tbody></table></section>')
 
 page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -256,6 +299,10 @@ td.id {{ font: 12px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--d
 .t {{ white-space: pre-wrap; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13.5px; }}
 td.ja .t {{ font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif; font-size: 15px; }}
 .t.r {{ color: #4d473d; font-size: 13px; }}
+img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
+.same {{ color: var(--dim); font-size: 12px; }}
+table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
+table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
 tr.hide {{ display: none; }}
 footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--dim); font-size: 13px; }}
@@ -270,7 +317,7 @@ footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--
 <h1>Annalog <span>—</span> Japanese translation, side by side</h1>
 <p class="lead">Every piece of English text in <a href="https://mdsteele.games/annalog/">Annalog</a> by Matthew D. Steele, next to the unofficial Japanese translation, made with the original author's permission
 (<a href="https://8bit-hub.satoru.net/run/annalog_ja">play it</a>, <a href="https://git.satoru.net/8bit-hub/source/tree/permitted/Annalog/">source</a>).
-All {n_dlg} messages from the text files, plus names, places, upgrades and menus.</p>
+All {n_dlg} messages from the text files, plus names, places, upgrades, menus, and the changed tiles.</p>
 <p class="lead">The translation uses only kana (no kanji), with spaces between phrases.
 Line breaks are the same as on screen.</p>
 </header>
