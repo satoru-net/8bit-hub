@@ -283,9 +283,9 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=1648a81e">
+<link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=186e6b47">
+<link rel="stylesheet" href="/theme-dk.css?v=cd28ce11">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -779,7 +779,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '982002';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '985102';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1083,6 +1083,19 @@ $('gtabs').onclick = e => { const b = e.target.closest('button'); if (b) showGen
   gt.addEventListener('click', () => set(false));
   document.addEventListener('click', e => { if (!w.contains(e.target)) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); }); }
+// 左メニュー (PC) に ジャンルの 一覧を 出す (2026-12-11)。中身は #gtabs と 同じ (数・えらんだ もの・かくす を うつす)
+{ const gt = $('gtabs'), box = document.createElement('div'); box.id = 'sgen'; $('tabs').after(box);
+  const draw = () => { const h = '<div class="sgh">' + (window.T ? T('ジャンル') : 'ジャンル') + '</div>' + [...gt.querySelectorAll('button')].map(b => '<button type="button" data-g="' + b.dataset.g + '"' + (b.classList.contains('tag') ? ' class="tag"' : '') + (b.hidden ? ' hidden' : '') + (b.getAttribute('aria-selected') === 'true' && document.body.classList.contains('t-play') ? ' aria-current="true"' : '') + '>' + b.innerHTML + '</button>').join('');
+    if (box.innerHTML !== h) box.innerHTML = h; };
+  new MutationObserver(draw).observe(gt, { attributes: true, subtree: true, childList: true, characterData: true });
+  new MutationObserver(draw).observe(document.body, { attributes: true, attributeFilter: ['class'] }); draw();
+  box.onclick = e => { const b = e.target.closest('button[data-g]'); if (!b) return; if (!document.body.classList.contains('t-play')) tab('play', true); showGenre(b.dataset.g); const gh = document.querySelector('.gh'); if (gh) gh.scrollIntoView({ block: 'start', behavior: 'smooth' }); }; }
+// PC の 左メニューには ≡ の 中身 (マイ リスト・メニュー・姉妹サイト・言語) も 最初から 出す (2026-12-11)。遊ぶ・入門・作る は 上に あるので はぶく
+{ const sn = document.querySelector('#sidenav .sd'); if (sn) { const box = document.createElement('div'); box.id = 'sside';
+  [...sn.children].forEach(x => { if (x.classList.contains('sd-x') || (x.tagName === 'A' && /^\/(#learn|#make)?$/.test(x.getAttribute('href')))) return; box.appendChild(x.cloneNode(true)); });
+  const lh = box.querySelector('h3'), ld = box.querySelector('.sd-lang'); if (lh && ld) box.append(lh, ld);   // 言語は いちばん 下
+  $('sgen').after(box);
+  box.onclick = e => { const l = e.target.closest('[data-lang]'); if (l && l.dataset.lang !== window.LANG) { try { localStorage.setItem('re8-lang', l.dataset.lang); } catch (_) {} location.reload(); } }; } }
 // 検索窓は ふだん しまって おき、虫めがねを 押すと 出す (2026-12-10)。ことばが 入って いる 間は 出した まま
 { const w = $('gqw'), q = $('gq'), qb = document.createElement('button'); qb.type = 'button'; qb.id = 'gqbtn'; qb.setAttribute('aria-label', window.T ? T('ゲームを 探す') : 'ゲームを 探す'); qb.title = qb.getAttribute('aria-label');
   qb.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';

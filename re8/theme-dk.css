@@ -28,7 +28,7 @@ html.fc.th-dk.dk #acct a.login, html.fc.th-dk.dk #acct .login { background: var(
   html.fc.th-dk.dk .logo { padding: 2px 8px 18px; }
   html.fc.th-dk.dk .mast nav { margin: 0 !important; display: flex !important; flex-direction: column; gap: 2px; width: auto; }
   html.fc.th-dk.dk .mast nav > a { display: flex !important; justify-content: flex-start !important; gap: 10px; padding: 9px 12px !important; font-size: 14px !important; text-align: left; }
-  html.fc.th-dk.dk .mast nav > a.post { order: -1; margin-bottom: 10px; background: var(--panel2) !important; box-shadow: inset 0 0 0 1px var(--line) !important; }
+  html.fc.th-dk.dk .mast nav > a.post { background: none !important; box-shadow: none !important; }
   html.fc.th-dk.dk .mast #acct { position: fixed; top: auto; left: 0; bottom: 0; right: auto; width: 220px; box-sizing: border-box; padding: 12px 10px; border-top: 1px solid var(--line); background: var(--side); justify-content: space-between; z-index: 41; }
   html.fc.th-dk.dk .mast { padding-bottom: 64px; }
   html.fc.th-dk.dk .wrap { max-width: 1180px; padding: 20px 32px 40px; }
@@ -123,4 +123,32 @@ html.fc.th-dk.dk #sec-fav .fsw a span { color: inherit !important; }
   html.fc.th-dk.dk body { padding-bottom: 0; }
   html.fc.th-dk.dk .mast nav { transform: translateY(110%); transition: transform .25s ease; }
   html.fc.th-dk.dk.navon .mast nav { transform: none; }
+}
+
+/* 左メニューの ジャンル (PC だけ、2026-12-11) */
+#sgen { display: none; }
+@media (min-width: 960px) {
+  html.fc.th-dk.dk #sgen { display: flex; flex-direction: column; gap: 1px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  html.fc.th-dk.dk #sgen .sgh { font: 600 11px/1 system-ui, sans-serif; color: var(--ink3); letter-spacing: .04em; padding: 0 12px 8px; }
+  html.fc.th-dk.dk #sgen button { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; color: var(--ink2); font: 500 13.5px/1.2 system-ui, sans-serif; padding: 7px 12px; cursor: pointer; box-shadow: none; }
+  html.fc.th-dk.dk #sgen button[hidden] { display: none; }
+  html.fc.th-dk.dk #sgen button:hover { background: var(--panel); color: var(--ink); }
+  html.fc.th-dk.dk #sgen button[aria-current] { background: var(--panel2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  html.fc.th-dk.dk #sgen button small { margin-left: auto; color: var(--ink3); font-size: 11px; }
+  html.fc.th-dk.dk #sgen button.tag { color: var(--ink3); }
+  html.fc.th-dk.dk #sgen .gi { background-color: #4a4843; }
+  html.fc.th-dk.dk #gcatw { display: none; }
+}
+/* PC の 左メニュー: ≡ の 中身も 最初から 出す (2026-12-11) */
+#sside { display: none; }
+@media (min-width: 960px) {
+  html.fc.th-dk.dk #langb { display: none !important; }
+  html.fc.th-dk.dk #sside { display: flex; flex-direction: column; gap: 1px; }
+  html.fc.th-dk.dk #sside h3 { font: 600 11px/1 system-ui, sans-serif; color: var(--ink3); letter-spacing: .04em; margin: 14px 0 0; padding: 12px 12px 8px; border-top: 1px solid var(--line); }
+  html.fc.th-dk.dk #sside a { display: flex; align-items: center; flex-wrap: wrap; color: var(--ink2); text-decoration: none; font: 500 13.5px/1.2 system-ui, sans-serif; padding: 7px 12px; border-radius: 8px; }
+  html.fc.th-dk.dk #sside a:hover { background: var(--panel); color: var(--ink); }
+  html.fc.th-dk.dk #sside a small { flex-basis: 100%; font-size: 11px; color: var(--ink3); margin: 3px 0 0 19px; }
+  html.fc.th-dk.dk #sside .sd-lang { display: flex; gap: 6px; padding: 0 12px; }
+  html.fc.th-dk.dk #sside .sd-lang button { flex: 1; background: var(--panel); color: var(--ink2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 0; font: 600 12.5px system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  html.fc.th-dk.dk #sside .sd-lang button[aria-pressed="true"] { background: var(--panel2); color: var(--ink); border-color: var(--ink3); }
 }
