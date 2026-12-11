@@ -339,9 +339,9 @@ _AvatarFlags_bObj_arr:
     ;; (Japanese version) The English line (as in the original), followed by
     ;; the Japanese line.
     d_xfer_text_row 13, "Seven years later..."
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 15 + (kScreenWidthTiles - 7) / 2
-    .byte 7
-    .byte "7", $97, $ad, $89, $b2, ".", "."
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 15 + (kScreenWidthTiles - 8) / 2
+    .byte 8
+    .byte "7", $97, $ad, $89, $b2, ".", ".", "."
     d_xfer_terminator
 .ENDPROC
 
