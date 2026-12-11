@@ -235,6 +235,30 @@ TP2: CLC
   LDA #0
   STA QBUSY
   RTS
+; 色を かえる: VRAM の キューに $3F00 + A0 へ A2 を 書く
+COLPUT:
+  LDA QLEN
+  CMP #40
+  BCC CP1
+  JSR VSYNC
+CP1: LDA #1
+  STA QBUSY
+  LDA QLEN
+  ASL A
+  CLC
+  ADC QLEN
+  TAX
+  LDA #$3F
+  STA QUE,X
+  LDA A0
+  AND #31
+  STA QUE+1,X
+  LDA A2
+  STA QUE+2,X
+  INC QLEN
+  LDA #0
+  STA QBUSY
+  RTS
 SPRPUT:
   LDA A0
   ASL A
@@ -835,6 +859,104 @@ MSTL2: JSR MSOFF
   BPL MSTL2
   JMP XSTOP
 `;
+  // オープニング: 絵を 出す 間は NMI を 止めて 書く。CHR を 2 ばんめに して、ボタンで もとに もどす
+  const OPENING_ASM = `OPENING:
+  LDA #0
+  STA $2000
+  STA $2001
+  LDA #1
+  STA CNTB+1
+  BIT $2002
+  LDA #$3F
+  STA $2006
+  LDA #0
+  STA $2006
+  LDX #0
+OP1: LDA OPPAL,X
+  STA $2007
+  INX
+  CPX #32
+  BNE OP1
+  LDA #$20
+  STA $2006
+  LDA #0
+  STA $2006
+  LDA #<OPNT
+  STA PTR
+  LDA #>OPNT
+  STA PTR+1
+  LDX #4
+  LDY #0
+OP2: LDA (PTR),Y
+  STA $2007
+  INY
+  BNE OP2
+  INC PTR+1
+  DEX
+  BNE OP2
+  LDX #0
+  LDA #$FF
+OP3: STA OAM,X
+  INX
+  BNE OP3
+  LDA #0
+  STA SCRX
+  STA SCRX+1
+  STA SCRY
+  STA HUDR
+  BIT $2002
+  STA $2005
+  STA $2005
+  LDA #$88
+  STA $2000
+  JSR VSYNC
+  LDA #$1E
+  STA $2001
+OP4: JSR VSYNC
+  LDA PADS
+  BNE OP4
+OP5: JSR VSYNC
+  LDA PADS
+  AND #$D0
+  BEQ OP5
+OP6: JSR VSYNC
+  LDA PADS
+  BNE OP6
+  LDA #0
+  STA $2000
+  STA $2001
+  STA CNTB
+  BIT $2002
+  LDA #$3F
+  STA $2006
+  LDA #0
+  STA $2006
+  LDX #0
+OP7: LDA PALDATA,X
+  STA $2007
+  INX
+  CPX #32
+  BNE OP7
+  LDA #$20
+  STA $2006
+  LDA #0
+  STA $2006
+  LDX #8
+  LDY #0
+OP8: STA $2007
+  INY
+  BNE OP8
+  DEX
+  BNE OP8
+  BIT $2002
+  STA $2005
+  STA $2005
+  LDA #$88
+  STA $2000
+  JSR VSYNC
+  LDA #$1E
+  STA $2001
+  RTS`;
   // menu(よこ, たて, "A,B,C"): カーソル (十字キーと A、タッチ) で えらぶ メニュー → 0 から 数えた 番号。
   // ゲーム機の 中で 動く ふつうの 関数を 作って 足す (ページの 側は 何も しない)
   function menus(src, env) {
@@ -888,7 +1010,7 @@ MSTL2: JSR MSOFF
     const acorn = env.acorn, asm = env.asm, font = env.font;
     src = menus(src, env);
     const ast = acorn.parse(src, { ecmaVersion: 2022, locations: true });
-    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false, hudUsed = false;
+    const out = [], strs = [], utexts = [], vars = {}, arrs = {}, funcs = {}, romt = {}; let next = 0x0400, lab = 0, fn = '', xused = false, hudUsed = false, opUsed = false;
     // 拡張音源 (カセットの 中の 音の 部品): sound.chip("n163" | "vrc6" | "vrc7" | "none")。書かなければ n163
     const XCH = { n163: 4, vrc6: 3, vrc7: 6, fds: 1, none: 0 }, XID = { n163: 0, vrc6: 2, vrc7: 3, none: 4, fds: 5 }, chips = new Set();
     for (const m of src.matchAll(/sound\.chip\(\s*["'](\w+)["']/g)) if (m[1] in XCH) chips.add(m[1]);
@@ -1028,6 +1150,10 @@ MSTL2: JSR MSOFF
       const kname = x => { const b = [...new TextEncoder().encode(x.value)]; if (!b.length || b.length > 32) err(n, '保存の なまえは 1〜32 バイトです'); const id = utexts.push(b) - 1; E('LDA #<U' + id); E('STA $4018'); E('LDA #>U' + id); E('STA $4019'); E('LDA #19'); E('STA $401C'); };
       switch (f) {
         case 'vsync': return E('JSR VSYNC');
+        // color(番号, 色): 色を とちゅうで かえる (0〜15 背景、16〜31 スプライト)。0 は ぜんたいの 背景色
+        case 'color': if (a.length !== 2) err(n, 'color(番号, 色) と 書きます'); ev(a[0]); push(); ev(a[1]); E('LDA R0'); E('STA A2'); popTo('A0'); return E('JSR COLPUT');
+        // opening(): オープニングの 絵 (env.opening) を 出して、A・B・START を おすまで まつ
+        case 'opening': if (!env.opening) err(n, 'オープニングの 絵が ありません'); opUsed = true; return E('JSR OPENING');
         case 'stick': return E(two(a) ? 'JSR STICK2' : 'JSR STICK');
         case 'strig': return E(two(a) ? 'JSR STRIG2' : 'JSR STRIG');
         case 'pad': E(two(a) ? 'LDA PADS2' : 'LDA PADS'); E('STA R0'); E('LDA #0'); E('STA R0+1'); return;
@@ -1250,6 +1376,9 @@ MSTL2: JSR MSOFF
     tail.unshift(...X);
     const defs = Object.values(vars).map(a => 'V' + a.toString(16) + ' = $' + a.toString(16)).concat('NTOP = ' + (xused ? 2 + XMAX : 2));
     peep(out);
+    if (opUsed) { const o = env.opening, b = s => typeof s === 'string' ? (typeof atob === 'function' ? Uint8Array.from(atob(s), c => c.charCodeAt(0)) : new Uint8Array(Buffer.from(s, 'base64'))) : s;
+      const nt = [...b(o.nt)], pal = o.pal.slice(0, 16); while (pal.length < 16) pal.push(0x0F);
+      tail.push(...chunk('OPNT', nt), 'OPPAL: .byte ' + pal.concat(pal).join(','), 'CNTB: .byte 0,1', ...OPENING_ASM.split('\n')); }
     const text = defs.join('\n') + KERNEL + out.join('\n') + '\n' + tail.join('\n') + '\n.org $FFFA\n.word NMI, RESET, IRQ\n';
     // hud: 区切りの 線 (背景 $FF の 下の 行) と、スプライト 0 用の 絵 ($FF の 上の 行)
     if (hudUsed) { chr[0xFF * 16 + 7] = 0xFF; chr[0x1000 + 0xFF * 16] = 0xFF; chr[0x1000 + 0xFF * 16 + 8] = 0xFF; }
@@ -1257,7 +1386,10 @@ MSTL2: JSR MSOFF
     if (maxUser > nextCh) throw new Error('タイルと 字が 多すぎます (合わせて 240 まで)');
     if (r.sym.PALDATA + 32 + strs.reduce((t, x) => t + x.length + 1, 0) + utexts.reduce((t, x) => t + x.length + 1, 0) > 0xFFFA) throw new Error('プログラムが 大きすぎます');
     // 絵 (CHR) は CHR-ROM (8 KB) に。プログラムは $8000〜 の 32 KB ぜんぶ 使える (2026-12-11 から。前は CHR-RAM で $A000〜)
-    const rom = new Uint8Array(16 + 32768 + 8192); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, 1, 1, 0]); rom.set(r.mem.subarray(0x8000, 0x10000), 16); rom.set(chr, 16 + 32768);
+    // オープニングが ある ときは CNROM (mapper 3): CHR の 2 ばんめ (オープニング中だけ) の 背景側に その 絵
+    const nb = opUsed ? 2 : 1, rom = new Uint8Array(16 + 32768 + 8192 * nb); rom.set([0x4E, 0x45, 0x53, 0x1A, 2, nb, opUsed ? 0x31 : 1, 0]); rom.set(r.mem.subarray(0x8000, 0x10000), 16); rom.set(chr, 16 + 32768);
+    if (opUsed) { const o = env.opening, c2 = typeof o.chr === 'string' ? (typeof atob === 'function' ? Uint8Array.from(atob(o.chr), c => c.charCodeAt(0)) : new Uint8Array(Buffer.from(o.chr, 'base64'))) : o.chr;
+      rom.set(c2.subarray(0, 4096), 16 + 32768 + 8192); rom.set(chr.subarray(4096, 8192), 16 + 32768 + 8192 + 4096); }
     return { rom, asm: text, vars: (next - 0x400) / 2, code: r.sym.MSX - r.sym.MAIN, music: r.sym.PALDATA - r.sym.PERL - 384 };
   }
   root.fcjs = { build };

@@ -252,6 +252,8 @@ function Q_enter() {
     scenes.forEach((sc, k) => {
       add('function Q_scene' + k + '() {');
       add('  Q_mo = ' + sceneBase[k] + '; Q_cols = ' + sceneCols[k] + '; Q_xmax = ' + (sceneCols[k] * 8 - 1) + ';');
+      // シーンの 背景色 (bgc)。どれかの シーンに あれば、ほかの シーンは いつもの 色に もどす
+      if (scenes.some(x => x.bgc != null && x.bgc !== '')) add('  color(0, ' + ((sc.bgc != null && sc.bgc !== '' ? +sc.bgc : (p.pal && p.pal.bg ? p.pal.bg[0] : 15)) & 63) + ');');
       add('  Q_bgm = ' + bgOf(sc) + '; Q_bgs = ' + BGS[Math.max(1, Math.min(4, sc.bgspd | 0 || 2))] + '; Q_sx = 0; Q_sy = 0; Q_sf = 0; Q_hud = ' + Math.max(0, Math.min(4, sc.hud | 0)) + '; Q_nw = ' + (bgOf(sc) ? 0 : sceneWall[k]) + ';');
       (sc.objs || []).forEach(o => { if (syms[o.s]) add('  Q_spawn(' + (o.s + 1) + ', ' + (o.x | 0) + ', ' + (o.y | 0) + ');'); });
       const w = 'シーン「' + sc.name + '」';
@@ -337,7 +339,7 @@ function Q_draw() {
   Q_last = Q_n;
   return 0;
 }
-Q_goto(0);
+@OPEN@Q_goto(0);
 while (true) {
   Q_padw = Q_pad; Q_pad = pad();@FINDPL@
   for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { if (IL[Q_k]) { IL[Q_k] = 0; Q_load(Q_k); } Q_w = IS[Q_k]; if (Q_w) {@PHCALL@ if (HE[Q_w - 1]) Q_enterFrame(Q_k); } }
@@ -355,6 +357,7 @@ while (true) {
       .replace('@PHCLR@', (PG ? ' IVY[j] = 0; IYS[j] = 0; IG[j] = 0;' : '') + (PW ? ' IAI[j] = rnd(5);' : ''))
       .replace('@FINDFN@', PH ? '// キーで 動く キャラ (プレイヤー) を さがす\nfunction Q_findpl() {\n  Q_pi = -1; for (Q_k = 0; Q_k < Q_top; Q_k++) if (IS[Q_k]) { Q_w = SM[IS[Q_k] - 1]; if (Q_w > 0) if (Q_w <= 2) { Q_pi = Q_k; return 0; } }\n  return 0;\n}\n' : '')
       .replace('@HUDSHOW@', HU ? '  if (Q_hud) for (let y = 0; y < Q_hud; y++) for (let x = 32; x < 64; x++) tile.put(x, y, 0);\n  hud(Q_hud);' : '')
+      .replace('@OPEN@', p.opening && p.opening.chr ? 'opening(); ' : '')
       .replace('@HUD0@', HU ? ' if (Q_hud) { Q_hud = 0; hud(0); }' : '')
       .replace('@BGSTEP@', MV ? ' if (Q_bgm) Q_bgStep();' : '')
       .replace('@FINDPL@', PH ? ' Q_findpl();' : '').replace('@FINDPL2@', PH ? 'Q_findpl(); ' : '')
@@ -385,7 +388,7 @@ while (true) {
         .replace('@MV1@', PA ? ' Q_mvx = Q_dx; Q_mvy = 0;' : '').replace('@MV2@', PA ? ' Q_mvy = Q_dy;' : '');
       if (!PG) code = code.slice(0, code.indexOf('@G1@')) + code.slice(code.indexOf('@G2@') + 4); else code = code.replace('@G1@', '').replace('@G2@', ''); }
     if (PH && pl.length) code = code.replace('let Q_tn = -1,', 'let ' + pl.map(k => 'Q_tp_' + k + ' = 0').join(', ') + ';\nlet Q_tn = -1,');
-    return { code, map };
+    return { code, map, opening: p.opening && p.opening.chr ? p.opening : null };
   }
   // fcjs の エラー (「12 行目: …」) を、もとの スクリプトの 場所に 直す
   function where(msg, map) {
@@ -605,7 +608,7 @@ on(enterFrame) {
   const WAIT = `
 // メッセージ: 下の まどを けす
 function mclear() {
-  for (let y = 22; y < 28; y++) print(1, y, "                              ");
+  for (let y = 22; y < 29; y++) print(1, y, "                              ");
   return 0;
 }
 // A を おして はなすまで まつ (その あいだ ゲームは 止まる)
@@ -969,13 +972,17 @@ let py = 100;   // ヒコウキの 高さ (フウセンが 追う)
     let r = 3; for (let k = 0; k < 40; k++) { r = (r * 97 + 13) % 997; const x = 6 + r % 54, y = 5 + (r >> 4) % 13; if (y < 10 || y > 13) F.rect(x, y, x + 1, y, 1); }
     F.rect(2, 11, 20, 12, 2);
     const bigSlime = big2(slime);
+    const chest0 = g(["0000000000000000","0000000000000000","0033333333333300","0311111111111130","3111111111111113","3111111111111113","3333333333333333","3122222332222213",
+      "3111111223111113","3111111333111113","3111111111111113","3111111111111113","3111111111111113","3333333333333333","0000000000000000","0000000000000000"]);
+    const chest1 = g(["0033333333333300","0311111111111130","3111111111111113","3122222222222213","3133333333333313","3333333333333333","0000000000000000","3333333333333333",
+      "3111111223111113","3111111333111113","3111111111111113","3111111111111113","3111111111111113","3333333333333333","0000000000000000","0000000000000000"]);
     return {
       v: 1, name: 'ちいさな ぼうけん', max: 16,
       pal: { bg: [0x2A, 0x0A, 0x17, 0x30], spr: [[0x2A, 0x16, 0x36, 0x0F], [0x2A, 0x12, 0x36, 0x0F], [0x2A, 0x21, 0x36, 0x0F], [0x2A, 0x30, 0x36, 0x0F]] },
       tiles: [{ name: 'き', px: tree, wall: true }, { name: 'みち', px: path }, { name: 'かべ', px: brick, wall: true }],
       syms: [
         { name: 'ユウシャ', size: 16, pal: 0, anim: 10, frames: [human, human1], move: 1, speed: 2, script:
-`// スライムに ぶつかると たたかい
+`// スライムに ぶつかると たたかい。A で コマンド (はなす・どうぐ・しらべる・つよさ)
 on(load) {
   // たたかいから もどった ときは、もとの 場所へ
   if (back == 1) {
@@ -986,6 +993,43 @@ on(load) {
   }
 }
 on(enterFrame) {
+  px = this.x;
+  py = this.y;
+  // まえの コマで だれも こたえなかった (cmd が のこって いる)
+  if (cmd == 1) {
+    cmd = 0;
+    mclear();
+    print(2, 23, "まわりに だれも いない。");
+    waitA();
+    mclear();
+  }
+  if (cmd == 3) {
+    cmd = 0;
+    mclear();
+    print(2, 23, "なにも みつからなかった。");
+    waitA();
+    mclear();
+  }
+  if (Key.isPressed(Key.A)) {
+    mclear();
+    c = menu(2, 22, "はなす,どうぐ,しらべる,つよさ");
+    mclear();
+    // はなす・しらべる は まわりの キャラが こたえる (cmd を みる)
+    if (c == 0) cmd = 1;
+    if (c == 1) useItem();
+    if (c == 2) cmd = 3;
+    if (c == 3) {
+      print(2, 23, "HP");
+      print(6, 23, hp);
+      print(9, 23, "/ 20");
+      print(2, 25, "たおした かず");
+      print(16, 25, win);
+      print(2, 27, "やくそう");
+      print(11, 27, herb);
+      waitA();
+      mclear();
+    }
+  }
   if (muteki > 0) muteki -= 1;
   if (muteki == 0) if (this.hitTest("スライム")) {
     rx = this.x;
@@ -996,20 +1040,21 @@ on(enterFrame) {
 }` },
         { name: 'なかま', size: 16, pal: 1, anim: 10, frames: [human, human1], move: 7, speed: 2, script: '' },
         { name: 'むらびと', size: 16, pal: 2, anim: 12, frames: [human, human1], move: 9, speed: 1, script:
-`// となりで A を おすと 話す
+`// ちかくで「はなす」を えらぶと 話す (near は ゲーム全体に ある 関数)
 on(enterFrame) {
-  if (this.hitTest("ユウシャ")) if (Key.isPressed(Key.A)) {
-    mclear();
+  if (cmd == 1) if (near(this.x, this.y) == 1) {
+    cmd = 0;
     print(2, 23, "みぎの そとには");
     print(2, 25, "スライムが いるよ。");
+    print(2, 27, "たからばこも さがしてみて。");
     waitA();
     mclear();
   }
 }` },
         { name: 'ちょうろう', size: 16, pal: 3, anim: 0, frames: [human], script:
 `on(enterFrame) {
-  if (this.hitTest("ユウシャ")) if (Key.isPressed(Key.A)) {
-    mclear();
+  if (cmd == 1) if (near(this.x, this.y) == 1) {
+    cmd = 0;
     if (win >= 3) {
       print(2, 23, "スライムを 3 びき たおしたか!");
       print(2, 25, "おまえこそ ゆうしゃじゃ!");
@@ -1026,17 +1071,42 @@ on(enterFrame) {
     }
   }
 }` },
+        { name: 'たからばこ', size: 16, pal: 0, anim: 0, frames: [chest0, chest1], script:
+`// ちかくで「しらべる」を えらぶと あく (いちど だけ)
+on(load) {
+  if (box == 1) this.gotoAndStop(2);
+}
+on(enterFrame) {
+  if (cmd == 3) if (near(this.x, this.y) == 1) {
+    cmd = 0;
+    if (box == 0) {
+      box = 1;
+      herb += 2;
+      this.gotoAndStop(2);
+      beep(150);
+      mclear();
+      print(2, 23, "やくそうを 2 こ みつけた!");
+      waitA();
+      mclear();
+    } else {
+      mclear();
+      print(2, 23, "からっぽだ。");
+      waitA();
+      mclear();
+    }
+  }
+}` },
         { name: 'スライム', size: 16, pal: 2, anim: 0, frames: [slime], move: 9, speed: 1, script: '' },
         { name: 'おおスライム', size: 32, pal: 2, anim: 0, frames: [bigSlime], script: '' }],
       scenes: [
-        titleScene('タイトル', 'ちいさな ぼうけん', 'じゅうじキーで あるく、A で はなす', 'むら'),
-        { name: 'むら', bgm: 'テーマ', map: V.m, next: { r: 'そと' }, objs: [{ s: 0, x: 120, y: 120 }, { s: 1, x: 96, y: 120 }, { s: 2, x: 40, y: 80 }, { s: 2, x: 200, y: 140 }, { s: 3, x: 176, y: 72 }], script:
+        titleScene('タイトル', 'ちいさな ぼうけん', 'じゅうじキーで あるく、A で コマンド', 'むら'),
+        { name: 'むら', bgm: 'テーマ', map: V.m, next: { r: 'そと' }, objs: [{ s: 0, x: 120, y: 120 }, { s: 1, x: 96, y: 120 }, { s: 2, x: 40, y: 80 }, { s: 2, x: 200, y: 140 }, { s: 3, x: 176, y: 72 }, { s: 4, x: 40, y: 144 }], script:
 `// 右の はしから「そと」へ (となりの シーン)
 on(load) {
   print(2, 1, "むら");
 }` },
-        { name: 'そと', bgm: 'テーマ', w: 2, map: F.m, next: { l: 'むら' }, objs: [{ s: 0, x: 24, y: 88 }, { s: 1, x: 8, y: 88 }, { s: 4, x: 160, y: 64 }, { s: 4, x: 260, y: 130 }, { s: 4, x: 380, y: 70 }, { s: 4, x: 440, y: 140 }], script: '' },
-        { name: 'たたかい', bgm: '-', map: new Array(960).fill(0), objs: [{ s: 5, x: 112, y: 56 }], script:
+        { name: 'そと', bgm: 'テーマ', w: 2, map: F.m, next: { l: 'むら' }, objs: [{ s: 0, x: 24, y: 88 }, { s: 1, x: 8, y: 88 }, { s: 5, x: 160, y: 64 }, { s: 5, x: 260, y: 130 }, { s: 5, x: 380, y: 70 }, { s: 5, x: 440, y: 140 }], script: '' },
+        { name: 'たたかい', bgm: '-', bgc: 0x0F, map: new Array(960).fill(0), objs: [{ s: 6, x: 112, y: 56 }], script:
 `// menu(x, y, "えらぶ もの") で えらぶ。何番めを えらんだか (0 から) が かえる
 on(load) {
   ehp = 4 + rnd(4);
@@ -1049,14 +1119,20 @@ on(enterFrame) {
     bt = 1;
     return;
   }
-  print(2, 17, "HP");
-  print(5, 17, "   ");
-  print(5, 17, hp);
-  print(20, 17, "てき");
-  print(25, 17, "   ");
-  print(25, 17, ehp);
-  sel = menu(3, 19, "たたかう,にげる");
+  print(2, 15, "HP");
+  print(5, 15, "   ");
+  print(5, 15, hp);
+  print(20, 15, "てき");
+  print(25, 15, "   ");
+  print(25, 15, ehp);
+  sel = menu(3, 17, "たたかう,どうぐ,にげる");
+  // えらんだら メニューを けす
+  for (let y = 17; y < 22; y++) print(3, y, "            ");
   mclear();
+  if (sel == 1) {
+    useItem();
+    return;
+  }
   if (sel == 0) {
     d = 1 + rnd(3);
     ehp -= d;
@@ -1118,6 +1194,46 @@ let ehp = 0;     // てきの HP
 let d = 0;
 let sel = 0;
 let bt = 0;
+let px = 0;      // ユウシャの 場所 (near で つかう)
+let py = 0;
+let cmd = 0;     // 1 はなす 3 しらべる (まわりの キャラが こたえると 0 に もどす)
+let c = 0;
+let herb = 1;    // やくそうの かず
+let box = 0;     // たからばこを あけた
+
+// ユウシャの ちかく (たて よこ 24 ドット いない) なら 1
+function near(x, y) {
+  if (Math.abs(x - px) < 24 && Math.abs(y - py) < 24) return 1;
+  return 0;
+}
+// どうぐ: やくそうで HP を 10 かいふく
+function useItem() {
+  mclear();
+  print(2, 23, "やくそう");
+  print(11, 23, herb);
+  print(14, 23, "こ");
+  t = menu(18, 23, "つかう,やめる");
+  mclear();
+  if (t == 0) {
+    if (herb > 0) {
+      herb -= 1;
+      hp += 10;
+      if (hp > 20) hp = 20;
+      beep(200);
+      mclear();
+      print(2, 23, "HP が かいふく した!");
+      waitA();
+      mclear();
+    } else {
+      mclear();
+      print(2, 23, "やくそうが ない。");
+      waitA();
+      mclear();
+    }
+  }
+  return 0;
+}
+let t = 0;
 ` + WAIT };
   }
 
@@ -1457,6 +1573,71 @@ function mclear() {
     for (const list of [syms, tiles]) { const n = {}; list.forEach(o => { n[o.name] = (n[o.name] || 0) + 1; if (n[o.name] > 1) o.name += n[o.name]; }); }
     return { syms, tiles };
   }
-  const NGE = { gen, where, handlers, sample, songMML, samples, library };
+
+  // オープニングの 絵: 256×240 の RGBA を ゲーム機の 絵に する。
+  // 色は 背景 1 色 + 3 色 × 4 くみ (16×16 ごとに くみを えらぶ)。8×8 の 絵は 256 まいまで (にて いる 絵は まとめる)
+  // rgbHex: NES の 64 色 ('rrggbb')。かえすのは { pal: [16], chr: base64 (4096), nt: base64 (1024) }
+  function makeOpening(rgba, rgbHex) {
+    const W = 256, H = 240, cand = []; for (let i = 0; i < 64; i++) if ((i & 15) < 13 && i !== 0x20) cand.push(i); cand.push(0x0F);
+    rgbHex = rgbHex.map(h => String(h).replace('#', '')); const rgb = rgbHex.map(h => [0, 2, 4].map(k => parseInt(h.substr(k, 2), 16)));
+    const D = (a, b) => { const p = rgb[a], q = rgb[b], r = (p[0] + q[0]) / 2; return (2 + r / 256) * (p[0] - q[0]) ** 2 + 4 * (p[1] - q[1]) ** 2 + (2 + (255 - r) / 256) * (p[2] - q[2]) ** 2; };
+    // 1. いちばん 近い 色に
+    const near = new Map(), q = new Uint8Array(W * H);
+    // ゲーム機の 色は くすんだ 色が 少ないので、あざやかに してから えらぶ (灰色に ならない ように)
+    const sat = v => Math.max(0, Math.min(255, Math.round(v)));
+    for (let i = 0; i < W * H; i++) { const r0 = rgba[i * 4], g0 = rgba[i * 4 + 1], b0 = rgba[i * 4 + 2], L = 0.3 * r0 + 0.59 * g0 + 0.11 * b0;
+      const r = sat(L + (r0 - L) * 1.7), g = sat(L + (g0 - L) * 1.7), b = sat(L + (b0 - L) * 1.7), k = (r >> 2) << 12 | (g >> 2) << 6 | (b >> 2);
+      let c = near.get(k); if (c === undefined) { let bd = 1e18; for (const j of cand) { const p = rgb[j], rr = (p[0] + r) / 2, d = (2 + rr / 256) * (p[0] - r) ** 2 + 4 * (p[1] - g) ** 2 + (2 + (255 - rr) / 256) * (p[2] - b) ** 2; if (d < bd) { bd = d; c = j; } } near.set(k, c); }
+      q[i] = c; }
+    // 2. 背景の 色 = いちばん 多い 色
+    const cnt = new Array(64).fill(0); q.forEach(c => cnt[c]++); const bg = cnt.indexOf(Math.max(...cnt));
+    // 3. 16×16 ごとの 色の 数
+    const BW = 16, BH = 15, hist = [];
+    for (let by = 0; by < BH; by++) for (let bx = 0; bx < BW; bx++) { const h = new Array(64).fill(0); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) h[q[(by * 16 + y) * W + bx * 16 + x]]++; hist.push(h); }
+    const err = (h, pal) => { let e = 0; for (let c = 0; c < 64; c++) if (h[c]) { let m = D(c, bg); for (const p of pal) m = Math.min(m, D(c, p)); e += m * h[c]; } return e; };
+    const pick3 = h => { const pal = []; for (let k = 0; k < 3; k++) { let best = -1, be = 1e30; for (let c = 0; c < 64; c++) if (h[c] && c !== bg && !pal.includes(c)) { const e = err(h, pal.concat(c)); if (e < be) { be = e; best = c; } } if (best < 0) best = pal[0] ?? bg; pal.push(best); } return pal; };
+    // 4 くみの 色: 散らばった ブロックから はじめて、なおす (k-means)
+    const tot = new Array(64).fill(0); hist.forEach(h => h.forEach((v, c) => tot[c] += v));
+    // はじめ: いちばん 合わない ブロックの 色を 足して いく。何回か やりなおして いちばん よい もの
+    const total = (ps, as) => hist.reduce((t, h, i) => t + err(h, ps[as[i]]), 0);
+    let pals = [pick3(tot)]; while (pals.length < 4) { const sc = hist.map(h => Math.min(...pals.map(p => err(h, p)))); const ord = sc.map((e, i) => [e, i]).sort((a, b) => b[0] - a[0]);
+      // 合わない ブロック 上位を まとめた 色から
+      const h2 = new Array(64).fill(0); ord.slice(0, 20).forEach(([, i]) => hist[i].forEach((v, c) => h2[c] += v)); pals.push(pick3(h2)); }
+    let asg = [];
+    for (let it = 0; it < 10; it++) { asg = hist.map(h => { let b = 0, be = 1e30; pals.forEach((p, k) => { const e = err(h, p); if (e < be) { be = e; b = k; } }); return b; });
+      pals = pals.map((p, k) => { const h = new Array(64).fill(0); hist.forEach((hh, i) => { if (asg[i] === k) hh.forEach((v, c) => h[c] += v); }); return h.some((v, c) => v && c !== bg) ? pick3(h) : p; }); }
+    // 4. 0〜3 の 番号に
+    const idx = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = q[y * W + x], cols = [bg].concat(pals[asg[(y >> 4) * BW + (x >> 4)]]); let b = 0, bd = 1e30; cols.forEach((cc, k) => { const d = D(c, cc); if (d < bd) { bd = d; b = k; } }); idx[y * W + x] = b; }
+    // 5. 8×8 の 絵を 256 まいに
+    const tiles = []; for (let ty = 0; ty < 30; ty++) for (let tx = 0; tx < 32; tx++) { const t = new Uint8Array(64); for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) t[y * 8 + x] = idx[(ty * 8 + y) * W + tx * 8 + x]; tiles.push(t); }
+    const key = t => t.join(''), uniq = new Map(); tiles.forEach(t => { const k = key(t); uniq.set(k, (uniq.get(k) || 0) + 1); });
+    let cents = [...uniq.keys()].map(k => Uint8Array.from(k, c => +c)), map;
+    const dist = (a, b) => { let d = 0; for (let i = 0; i < 64; i++) if (a[i] !== b[i]) d++; return d; };
+    if (cents.length > 256) {
+      // よく 出る 絵から、はなれた ものを えらぶ
+      const ks = [...uniq.entries()].sort((a, b) => b[1] - a[1]).map(e => Uint8Array.from(e[0], c => +c)); cents = [ks[0]]; const md = ks.map(t => dist(t, ks[0]));
+      while (cents.length < 256) { let w = 0; for (let i = 1; i < ks.length; i++) if (md[i] > md[w]) w = i; cents.push(ks[w]); for (let i = 0; i < ks.length; i++) md[i] = Math.min(md[i], dist(ks[i], ks[w])); }
+      for (let it = 0; it < 4; it++) { map = tiles.map(t => { let b = 0, bd = 99; for (let k = 0; k < cents.length; k++) { const d = dist(t, cents[k]); if (d < bd) { bd = d; b = k; if (!d) break; } } return b; });
+        cents = cents.map((c, k) => { const v = []; for (let i = 0; i < 64; i++) v.push([0, 0, 0, 0]); let n = 0; tiles.forEach((t, j) => { if (map[j] === k) { n++; for (let i = 0; i < 64; i++) v[i][t[i]]++; } }); if (!n) return c; return Uint8Array.from(v, a => a.indexOf(Math.max(...a))); }); }
+    }
+    map = tiles.map(t => { let b = 0, bd = 99; for (let k = 0; k < cents.length; k++) { const d = dist(t, cents[k]); if (d < bd) { bd = d; b = k; if (!d) break; } } return b; });
+    const chr = new Uint8Array(4096); cents.forEach((t, k) => { for (let y = 0; y < 8; y++) { let lo = 0, hi = 0; for (let x = 0; x < 8; x++) { const v = t[y * 8 + x]; lo |= (v & 1) << (7 - x); hi |= (v >> 1) << (7 - x); } chr[k * 16 + y] = lo; chr[k * 16 + 8 + y] = hi; } });
+    const nt = new Uint8Array(1024); map.forEach((v, i) => nt[i] = v);
+    for (let ay = 0; ay < 8; ay++) for (let ax = 0; ax < 8; ax++) { let a = 0; for (let k = 0; k < 4; k++) { const bx = ax * 2 + (k & 1), by = ay * 2 + (k >> 1); const pk = by < BH ? asg[by * BW + bx] : 0; a |= pk << (k * 2); } nt[960 + ay * 8 + ax] = a; }
+    const pal = []; pals.forEach(p => pal.push(bg, ...p));
+    const b64 = a => { let t = ''; for (const v of a) t += String.fromCharCode(v); return typeof btoa === 'function' ? btoa(t) : Buffer.from(a).toString('base64'); };
+    return { pal, chr: b64(chr), nt: b64(nt) };
+  }
+  const unb64 = s => { if (typeof atob === 'function') { const t = atob(s); return Uint8Array.from(t, c => c.charCodeAt(0)); } return new Uint8Array(Buffer.from(s, 'base64')); };
+  // オープニングの 絵を キャンバスに かく (見本の 表示用)。rgbHex は NES の 64 色
+  function drawOpening(op, ctx, rgbHex) {
+    rgbHex = rgbHex.map(h => String(h).replace('#', '')); const chr = unb64(op.chr), nt = unb64(op.nt), img = ctx.createImageData(256, 240);
+    for (let ty = 0; ty < 30; ty++) for (let tx = 0; tx < 32; tx++) { const t = nt[ty * 32 + tx], a = nt[960 + (ty >> 2) * 8 + (tx >> 2)], pk = (a >> ((((ty >> 1) & 1) * 2 + ((tx >> 1) & 1)) * 2)) & 3;
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const v = ((chr[t * 16 + y] >> (7 - x)) & 1) | (((chr[t * 16 + 8 + y] >> (7 - x)) & 1) << 1), c = rgbHex[op.pal[v ? pk * 4 + v : 0]], o = ((ty * 8 + y) * 256 + tx * 8 + x) * 4;
+        img.data[o] = parseInt(c.substr(0, 2), 16); img.data[o + 1] = parseInt(c.substr(2, 2), 16); img.data[o + 2] = parseInt(c.substr(4, 2), 16); img.data[o + 3] = 255; } }
+    ctx.putImageData(img, 0, 0);
+  }
+  const NGE = { gen, where, handlers, sample, songMML, samples, library, makeOpening, drawOpening, unb64 };
   if (typeof module === 'object' && module.exports) module.exports = NGE; else root.NGE = NGE;
 })(typeof self !== 'undefined' ? self : this);

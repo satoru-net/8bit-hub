@@ -50,13 +50,16 @@
   #cback .tb, #cback .nl { position: relative; } #cback .tb::before { content: '→'; position: absolute; left: 0; color: #cfc3ab; }
   #cback .nl::before { content: '↵'; position: absolute; left: 1px; color: #ddd3bf; } #cback .zs { box-shadow: inset 0 0 0 1px #e0a0a0; border-radius: 2px; }
   #codeerr { color: #b3261e; font: 12px ui-monospace, monospace; white-space: pre-wrap; min-height: 1em; margin-top: 4px; }
-  #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; } .mvwarn { font-size: 12px; margin-top: 4px; color: #b3261e; }
+  #moverow { margin: 4px 0 6px; } #moverow select { font: inherit; } .mvhint { font-size: 11px; margin-top: 2px; }
   #nbrow select { font: inherit; max-width: 7.5em; }
   #scset { margin-bottom: 6px; font-size: 12px; } #scset summary { cursor: pointer; color: #776c5c; } #scset #nbrow { padding: 4px 0 2px; }
   .seg { display: inline-flex; } .seg button { border-radius: 0; margin-left: -2px; } .seg button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; } .seg button:last-child { border-radius: 0 6px 6px 0; }
   #menu { position: relative; } #menu summary { list-style: none; cursor: pointer; font-size: 20px; line-height: 1; padding: 4px 10px; border: 2px solid #5a554b; border-radius: 6px; }
   #menu summary::-webkit-details-marker { display: none; }
   #menu .mpanel { position: absolute; left: 0; top: calc(100% + 6px); display: flex; flex-direction: column; gap: 6px; background: var(--card); border: 2px solid var(--line); border-radius: 8px; padding: 8px; z-index: 20; min-width: 13em; box-shadow: 0 6px 18px #0006; }
+  #opd { width: min(96vw, 560px); } #opc { display: block; width: 100%; max-width: 512px; aspect-ratio: 256 / 240; image-rendering: pixelated; margin: 8px auto; background: #222; }
+  .unselrow { display: flex; justify-content: flex-end; margin: 0 0 6px; } #unsel:disabled { opacity: .45; }
+  .items .item.none b { display: grid; place-items: center; width: 40px; height: 40px; font-size: 18px; color: #a89c86; border: 2px dashed var(--line); border-radius: 4px; box-sizing: border-box; }
   #libd { width: min(96vw, 640px); } #libl { margin: 8px 0; max-height: 60vh; overflow-y: auto; } #libl .blank { width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; border: 2px dashed var(--line); border-radius: 4px; }
   #newd .smp { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin: 8px 0; } #newd .smp button { text-align: left; padding: 8px 10px; } #newd .smp small { display: block; color: #776c5c; font-size: 11px; }
   #help { font-size: 12px; } #help pre { background: #fffdf6; border: 1px solid var(--line); border-radius: 4px; padding: 6px; overflow-x: auto; margin: 4px 0; }
@@ -97,6 +100,7 @@
     <button id="newb" data-t>＋ 新しく (見本から)</button>
     <button id="openb" data-t>ファイルを ひらく</button>
     <button id="saveb" data-t>ファイルに 保存</button>
+    <button id="opb" data-t>オープニングの 絵</button>
     <button id="jsb" data-t>JS を 見る</button>
   </div></details>
   <h1><a href="/">8BIT-HUB</a> <span data-t>エディタ</span></h1>
@@ -108,9 +112,14 @@
   <input type="file" id="openf" accept=".json,application/json" hidden>
 </header>
 <dialog id="libd"><b id="libt"></b><div class="muted" data-t>えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます</div><div class="items" id="libl"></div><div class="row"><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>やめる</button></div></dialog>
+<dialog id="opd"><b data-t>オープニングの 絵</b><div class="muted" data-t>ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます</div>
+  <canvas id="opc" width="256" height="240"></canvas><div class="muted" id="opnone" data-t>まだ ありません</div>
+  <div class="row"><button id="oppick" data-t>画像を えらぶ</button><button id="opdel" data-t>けす</button><span style="flex:1"></span><button onclick="this.closest('dialog').close()" data-t>とじる</button></div>
+  <input type="file" id="opf" accept="image/*" hidden></dialog>
 <dialog id="newd"><b data-t>新しく 作る: 見本を えらぶ</b><div class="muted" data-t>今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存</div><div class="smp" id="smpl"></div><div class="row"><span class="sp" style="flex:1"></span><button id="newx" data-t>やめる</button></div></dialog>
 <main>
   <section id="lib">
+    <div class="unselrow"><button id="unsel" data-t>選択解除</button></div>
     <div class="box"><h2><span data-t>キャラ</span><span class="sp"></span><button id="editsym" data-t>✎ 絵</button></h2><div class="items" id="syms"></div></div>
     <div class="box"><h2><span data-t>背景の タイル</span><span class="sp"></span><button id="edittile" data-t>✎ 絵</button></h2><div class="items" id="tiles"></div></div>
   </section>
@@ -118,7 +127,7 @@
     <div class="box" id="stagebox">
       <h2><span data-t>シーン (タイムライン)</span><span class="sp"></span><button id="scup" title="前へ">◀</button><button id="scdn" title="後ろへ">▶</button><button id="scdel" data-t>けす</button></h2>
       <div id="scenes"></div>
-      <details id="scset"><summary data-t>⚙ シーンの せってい (広さ・となり・動く 背景・曲)</summary><div id="nbrow" class="row muted"></div></details>
+      <details id="scset"><summary data-t>⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)</summary><div id="nbrow" class="row muted"></div></details>
       <div class="row tools" style="margin-bottom:6px">
         <span class="seg"><button data-tool="sel" data-t>選ぶ</button><button data-tool="put" data-t>置く</button><button data-tool="tile" data-t>ぬる</button><button data-tool="erase" data-t>けす</button></span>
         <label class="muted"><input type="checkbox" id="snap" checked> <span data-t>8 ドット</span></label>
@@ -137,7 +146,6 @@
           <label id="mvspl"><span data-t>速さ</span> <select id="mvsp"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
           <label id="mvjl"><span data-t>ジャンプ</span> <select id="mvj"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></div>
         <div class="muted mvhint" data-t>「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。</div>
-        <div class="mvwarn" id="mvwarn" hidden data-t>⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。</div>
       </div>
       <div id="codewrap"><div id="cgut" aria-hidden="true"></div><div id="cbox"><pre id="cback" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea></div></div>
       <div id="codeerr"></div>
@@ -236,8 +244,8 @@ on(enterFrame) {
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=4bed13a1"></script>
-<script src="nge.js?v=c97df669"></script>
+<script src="fcjs.js?v=79c58974"></script>
+<script src="nge.js?v=d2ec377c"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -253,11 +261,11 @@ const EN = { 'エディタ': 'Editor', '▶ テスト': '▶ Test', 'JS を 見�
   '作った JS': 'Generated JS', '「作る」で ひらく': 'Open in Make',
   '動き方': 'Movement', '速さ': 'Speed', 'ジャンプ': 'Jump', 'かべ (キャラが 通れない)': 'Wall (sprites cannot pass)',
   '「かべ」の タイルで 止まります。キーで 動く キャラは、画面の はしから となりの シーンへ 行けます。': 'Stops at wall tiles. Sprites moved by keys can walk off the screen edge into the next scene.',
-  'となりの シーン:': 'Next scenes:', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
+  'となりの シーン:': 'Next scenes:', '選択解除': 'Deselect', '背景の 色': 'BG color', 'いつもの 色': 'default', 'くろ': 'black', 'しろ': 'white', 'こん': 'navy', 'あお': 'blue', 'みずいろ': 'light blue', 'みどり': 'green', 'あか': 'red', 'ちゃいろ': 'brown', 'はいいろ': 'gray', '⚙ シーンの せってい (広さ・となり・動く 背景・色・曲)': '⚙ Scene settings (size, next, moving BG, color, music)', '何も 選ばない': 'Select nothing', 'オープニングの 絵': 'Opening picture', 'ゲームの さいしょに 出る 1 まいの 絵です。A・B・START を おすと ゲームが はじまります。画像を えらぶと ゲーム機の 色 (13 色まで) に かえます': 'A picture shown when the game starts. Press A, B or START to begin. A chosen image is converted to console colors (up to 13)', 'まだ ありません': 'None yet', '画像を えらぶ': 'Choose an image', 'とじる': 'Close', 'くり返す': 'Loop', '1 回で 止まる (ドアが ひらく など)': 'Play once and stop (door opening, etc.)', '1 回で きえる (はじける・ばくはつ など)': 'Play once and vanish (pop, explosion, etc.)', '動く 背景': 'Moving BG', '← 左へ 流れる': '← left', '→ 右へ 流れる': '→ right', '↑ 上へ 流れる': '↑ up', '↓ 下へ 流れる': '↓ down', '流れる 速さ': 'speed', '止める 行 (上から)': 'Fixed rows (top)', '⚙ シーンの せってい (広さ・となり・動く 背景・曲)': '⚙ Scene settings (size, next, moving BG, music)', 'キャラを 足す': 'Add a sprite', 'タイルを 足す': 'Add a tile', '空っぽ (自分で かく)': 'Blank (draw it yourself)', 'えらぶと 足せます。色は 今の パレットに 合わせます (■ は かべ)。あとで ✎ 絵 で 直せます': 'Pick one to add it. Colors are matched to your palette (■ = wall). Edit later with ✎ Draw', '＋ 新しく (見本から)': '+ New (from a sample)', '⚙ シーンの せってい (広さ・となり・曲)': '⚙ Scene settings (width, next scenes, music)', '選ぶ': 'Select', '置く': 'Place', 'ぬる': 'Paint', '8 ドット': '8 px grid',
   '新しく 作る: 見本を えらぶ': 'New game: pick a sample', '今の ゲームは きえます (↶ もどす で もどせます)。残すなら 先に ≡ → ファイルに 保存': 'This replaces the current game (↶ undo brings it back). To keep it, use ≡ → Save to file first', 'やめる': 'Cancel', '広さ': 'Width', '1 画面': '1 screen', '画面 (横スクロール)': 'screens (side scroll)', '♪ 作曲': '♪ Music', '作曲': 'Music', '＋ 新しい 曲': '+ New song', '▶ 聞く': '▶ Play', '■ 止める': '■ Stop', 'テンポ': 'Tempo', '小節': 'Bars',
   'パート': 'Part', '1 メロディ': '1 Melody', '2 ベース': '2 Bass', '3 ハモリ': '3 Harmony', '長さ': 'Length', 'そのまま': 'keep', '止める': 'stop',
   'マスを タップで 音を 置く。音を タップで けす。左の けんばんで 音を 聞ける。シーンの「♪」で 曲を えらぶと、そのシーンで 鳴ります。': 'Tap a cell to place a note, tap a note to delete it. Tap the keys on the left to hear a note. Pick a song with ♪ under the scenes to play it in that scene.',
-  '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', '⚠ スクリプトでも 動かして います (this.x = / this.y = / Key.isDown の 行)。動き方と ぶつかって うまく 動かない ときは、その 行を けして ください。': '⚠ The script also moves this sprite (this.x = / this.y = / Key.isDown lines). If it does not move right, delete those lines.', 'なし': 'none' };
+  '✏ ペン': '✏ Pen', '／ 線': '／ Line', '□ 四角': '□ Rect', '■ 四角': '■ Box', 'スポイト': 'Pick color', 'コピー': 'Copy', 'はりつけ': 'Paste', 'なし': 'none' };
 const MOVES = LANG === 'en' ? ['None (script only)', 'Walk with the D-pad (top view)', 'Platformer (left/right, A to jump)', 'Falls (gravity only)', 'Walks back and forth',
     'CPU: chases the player', 'CPU: runs away from the player', 'CPU: follows the player (keeps a little apart)', 'CPU: copies the player\'s moves', 'CPU: wanders around',
     'Goes straight down (gone at a wall or edge)', 'Goes straight up (gone at a wall or edge)', 'Goes the way it faces (gone at a wall or edge)']
@@ -334,6 +342,7 @@ function openLib(kind) { const L = NGE.library(), box = $('libl'); box.textConte
 // ライブラリ (キャラ・タイル)
 function renderLib() {
   const box = $('syms'); box.textContent = '';
+  $('unsel').disabled = cur.tool !== 'put' && cur.tool !== 'tile';
   P.syms.forEach((s, i) => { const b = document.createElement('button'); b.className = 'item' + (i === cur.sym && cur.tool === 'put' ? ' cur' : ''); b.appendChild(thumb(s.frames[0], s.size, sprCols(s))); b.append(s.name);
     b.onclick = () => { if (cur.sym === i && cur.tool === 'put') { setTool('sel'); return renderLib(); } cur.sym = i; setTool('put'); cur.tab = 'sym'; renderAll(); }; b.ondblclick = () => openPx('sym', i); box.appendChild(b); });
   const a = document.createElement('button'); a.className = 'item add'; a.innerHTML = '<b>＋</b>'; a.append(LANG === 'en' ? 'New' : '新しい キャラ');
@@ -377,6 +386,11 @@ function renderScenes() {
   mk(T('動く 背景'), [['', T('なし')], ['l', T('← 左へ 流れる')], ['r', T('→ 右へ 流れる')], ['u', T('↑ 上へ 流れる')], ['d', T('↓ 下へ 流れる')]], me.bgmove || '', v => { if (v) me.bgmove = v; else delete me.bgmove; });
   mk(T('流れる 速さ'), [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(me.bgspd || 2), v => { me.bgspd = +v; });
   mk(T('止める 行 (上から)'), [['0', '0'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']], String(me.hud | 0), v => { if (+v) me.hud = +v; else delete me.hud; });
+  // シーンの 背景色 (たたかいの 画面を 黒く する など)
+  { const l = document.createElement('label'), sl = document.createElement('select'); l.append(T('背景の 色') + ' ');
+    [['', T('いつもの 色')], [0x0F, T('くろ')], [0x30, T('しろ')], [0x01, T('こん')], [0x11, T('あお')], [0x21, T('みずいろ')], [0x1A, T('みどり')], [0x16, T('あか')], [0x07, T('ちゃいろ')], [0x00, T('はいいろ')]]
+      .forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sl.appendChild(o); });
+    sl.value = me.bgc != null && me.bgc !== '' ? String(me.bgc) : ''; sl.onchange = () => { if (sl.value === '') delete me.bgc; else me.bgc = +sl.value; save(); renderStage(); }; l.appendChild(sl); nb.appendChild(l); }
   // シーンの 曲
   const bl = document.createElement('label'), bs = document.createElement('select'); bl.append('♪ ');
   [['', T('そのまま')], ['-', T('止める')]].concat((P.songs || []).map(sg => [sg.name, sg.name])).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; bs.appendChild(o); });
@@ -409,6 +423,7 @@ const SCW = () => Math.max(1, P.scenes[cur.scene].w | 0), SCC = () => SCW() * 32
 function renderStage() {
   const sc = P.scenes[cur.scene], bc = bgCols(), C = SCC(), PW = C * 24;
   if (stg.width !== PW) { stg.width = PW; stg.style.width = (SCW() * 100) + '%'; stg.style.maxWidth = (768 * SCW()) + 'px'; stg.style.aspectRatio = (256 * SCW()) + ' / 240'; $('stscroll').hidden = SCW() < 2; }
+  if (sc.bgc != null && sc.bgc !== '') bc[0] = NESRGB[sc.bgc & 63];
   sg.fillStyle = bc[0]; sg.fillRect(0, 0, PW, 720);
   for (let y = 0; y < 30; y++) for (let x = 0; x < C; x++) { const v = sc.map[y * C + x] | 0, t = v & 255, q = v >> 8; if (t && P.tiles[t - 1]) { const o = P.tiles[t - 1];
     if (o.size === 16) drawSub(sg, o.px, 16, (q & 1) * 8, (q >> 1) * 8, bc, x * 8 * SC, y * 8 * SC, SC); else drawPx(sg, o.px, 8, bc, x * 8 * SC, y * 8 * SC, SC);
@@ -545,8 +560,7 @@ function renderCode() {
   if (sy) { const m = sy.move | 0; $('mvsel').value = m; $('mvsp').value = sy.speed || 2; $('mvj').value = sy.jump || 3; $('mvspl').hidden = !m || m === 3; $('mvjl').hidden = m !== 2; }
   mvWarn();
 }
-function mvWarn() { const sy = cur.tab === 'sym' && P.syms[cur.sym];
-  $('mvwarn').hidden = !(sy && (sy.move | 0) && /\bthis\s*\.\s*_?[xy]\s*(=[^=]|[-+]=|\+\+|--)|Key\s*\.\s*isDown\s*\(\s*Key\s*\.\s*(LEFT|RIGHT|UP|DOWN)/.test(sy.script || '')); }
+function mvWarn() { }
 MOVES.forEach((t, k) => { const o = document.createElement('option'); o.value = k; o.textContent = t; $('mvsel').appendChild(o); });
 for (const [id, k] of [['mvsel', 'move'], ['mvsp', 'speed'], ['mvj', 'jump']]) $(id).onchange = () => { const sy = P.syms[cur.sym]; if (!sy) return; sy[k] = $(id).value | 0; save(); renderCode(); };
 code.addEventListener('input', () => { if (cur.tab === 'sym') { if (P.syms[cur.sym]) P.syms[cur.sym].script = code.value; } else if (cur.tab === 'scene') P.scenes[cur.scene].script = code.value; else P.global = code.value; save(); mvWarn(); });
@@ -646,7 +660,7 @@ $('edittile').onclick = () => openPx('tile', cur.tile);
 function build() {
   $('codeerr').textContent = '';
   let g; try { g = NGE.gen(P); } catch (e) { return { err: e.message, where: e.where, line: e.line }; }
-  try { const r = fcjs.build(g.code, { acorn, asm: asm6502, font: FONT8 }); return { rom: r.rom, code: g.code }; }
+  try { const r = fcjs.build(g.code, { acorn, asm: asm6502, font: FONT8, opening: g.opening }); return { rom: r.rom, code: g.code }; }
   catch (e) { const w = NGE.where(e.message, g.map); return { err: w.msg, where: w.where, line: w.line, code: g.code }; }
 }
 function showErr(r) {
@@ -763,6 +777,17 @@ $('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.t
     b.onclick = () => { $('newd').close(); P = sm.make(); cur = { sym: 0, tile: 0, scene: 0, tool: 'sel', obj: -1, tab: 'sym' }; save(); renderAll(); }; box.appendChild(b); });
   $('newd').showModal(); };
 $('newx').onclick = () => $('newd').close();
+// 選択解除: キャラも タイルも 選ばない (選ぶ モードに もどる)
+$('unsel').onclick = () => { setTool('sel'); renderLib(); };
+// オープニングの 絵: 画像を 256×240 に (まん中で 切りぬく) して ゲーム機の 絵に かえる
+function opShow() { const op = P.opening, c = $('opc'); $('opnone').hidden = !!op; c.hidden = !op; $('opdel').disabled = !op; if (op) NGE.drawOpening(op, c.getContext('2d'), NESRGB); }
+$('opb').onclick = () => { $('menu').open = false; opShow(); $('opd').showModal(); };
+$('oppick').onclick = () => $('opf').click();
+$('opdel').onclick = () => { delete P.opening; save(); opShow(); };
+$('opf').onchange = () => { const f = $('opf').files[0]; if (!f) return; const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { URL.revokeObjectURL(u); const c = document.createElement('canvas'); c.width = 256; c.height = 240; const g = c.getContext('2d'), k = Math.max(256 / img.width, 240 / img.height), w = img.width * k, h = img.height * k;
+    g.imageSmoothingQuality = 'high'; g.drawImage(img, (256 - w) / 2, (240 - h) / 2, w, h); P.opening = NGE.makeOpening(g.getImageData(0, 0, 256, 240).data, NESRGB); save(); opShow(); };
+  img.onerror = () => { URL.revokeObjectURL(u); alert(LANG === 'en' ? 'Could not read the image' : '画像を 読めませんでした'); }; img.src = u; $('opf').value = ''; };
 $('saveb').addEventListener('click', () => { $('menu').open = false; }); $('openb').addEventListener('click', () => { $('menu').open = false; }); $('jsb').addEventListener('click', () => { $('menu').open = false; });
 document.addEventListener('click', e => { if ($('menu').open && !$('menu').contains(e.target)) $('menu').open = false; });
 
