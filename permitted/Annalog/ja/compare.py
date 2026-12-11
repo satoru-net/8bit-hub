@@ -254,7 +254,7 @@ try:
     for b in range(len(cj) // 1024):
         if co[b * 1024:(b + 1) * 1024] == cj[b * 1024:(b + 1) * 1024]: continue
         mark = [co[b * 1024 + t * 16:b * 1024 + t * 16 + 16] != cj[b * 1024 + t * 16:b * 1024 + t * 16 + 16] for t in range(64)]
-        note = esc(CHR_NOTE.get(b, '')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>'
+        note = esc(CHR_NOTE.get(b, 'Machine diagram pictures (and other tiles in the same bank): the machine name at the top is redrawn in katakana.')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>'
         trows.append(row([('id', f'CHR bank {b} (1 KB)<br>' + note), ('en', bank_png(co, b)), ('ja', bank_png(cj, b, mark))]))
     sections.append(('tiles', 'Tiles (CHR)', 'Every 1 KB CHR bank that differs from the original. Tiles that changed have a red frame. Colors are only for viewing.',
                      ('Bank', 'Original', 'Japanese version'), trows))
@@ -286,22 +286,21 @@ def ahi_png(path, k=3):
     w, h = len(L[0]), len(L)
     px = [DPAL[int(L[y // k][x // k], 16) & 3] for y in range(h * k) for x in range(w * k)]
     return '<img class="dg" alt="" src="data:image/png;base64,' + base64.b64encode(png(w * k, h * k, px)).decode() + '">'
-DNAME = {   # 絵の 中の 名前と、日本語に する なら (案)
-    'ammo': ('AMMORACK', 'たまの たな (弾薬棚)'), 'blaster': ('BLASTER', 'ブラスター (光線を うつ)'), 'boiler': ('BOILER', 'ボイラー'),
-    'bridge': ('BRIDGE', 'はし (橋)'), 'cannon': ('CANNON', 'たいほう (大砲)'), 'carriage': ('CARRIAGE', 'だいしゃ (台車)'),
-    'conveyor': ('CONVEYOR', 'コンベア'), 'crane': ('CRANE', 'クレーン'), 'debugger': ('DEBUGGER', 'デバッガ'), 'drums': ('DRUMS', 'ドラム (たいこ)'),
-    'emitter': ('EMITTER', 'はっしゃき (発射器)'), 'field': ('FIELD', 'フィールド (ば)'), 'hoist': ('HOIST', 'まきあげき (巻き上げ機)'),
-    'jet': ('JET', 'ジェット'), 'laser': ('LASER', 'レーザー'), 'launcher': ('LAUNCHER', 'はっしゃだい (発射台)'), 'lift': ('LIFT', 'リフト'),
-    'minigun': ('MINIGUN', 'ミニガン'), 'multiplexer': ('MULTIPLEX', 'きりかえき (切りかえ機)'), 'organ': ('ORGAN', 'オルガン'), 'pump': ('PUMP', 'ポンプ'),
-    'reloader': ('RELOADER', 'たまこめき (たまを こめる 機械)'), 'rotor': ('ROTOR', 'かいてんき (回転機)'), 'semaphore': ('SEMAPHORE', 'しんごうき (信号機)'),
-    'trolley': ('TROLLEY', 'トロッコ'), 'trombone': ('TROMBONE', 'トロンボーン'), 'winch': ('WINCH', 'ウインチ (まきあげ)')}
+DNAME = {   # 絵の 中の 名前 (英語 → 日本語版)。build/ja_diagrams.py と 同じ
+    'ammo': ('AMMORACK', 'ダンヤク'), 'blaster': ('BLASTER', 'ブラスター'), 'boiler': ('BOILER', 'ボイラー'), 'bridge': ('BRIDGE', 'ハシ'),
+    'cannon': ('CANNON', 'タイホウ'), 'carriage': ('CARRIAGE', 'ダイシャ'), 'conveyor': ('CONVEYOR', 'コンベア'), 'crane': ('CRANE', 'クレーン'),
+    'debugger': ('DEBUGGER', 'デバッガ'), 'drums': ('DRUMS', 'ドラム'), 'emitter': ('EMITTER', 'ハッシャキ'), 'field': ('FIELD', 'フィールド'),
+    'hoist': ('HOIST', 'マキアゲ'), 'jet': ('JET', 'ジェット'), 'laser': ('LASER', 'レーザー'), 'launcher': ('LAUNCHER', 'ランチャー'), 'lift': ('LIFT', 'リフト'),
+    'minigun': ('MINIGUN', 'ミニガン'), 'multiplexer': ('MULTIPLEX', 'キリカエ'), 'organ': ('ORGAN', 'オルガン'), 'pump': ('PUMP', 'ポンプ'),
+    'reloader': ('RELOADER', 'タマコメ'), 'rotor': ('ROTOR', 'ローター'), 'semaphore': ('SEMAPHORE', 'シンゴウキ'), 'trolley': ('TROLLEY', 'トロッコ'),
+    'trombone': ('TROMBONE', 'ラッパ'), 'winch': ('WINCH', 'ウインチ')}
 drows = []
 for f in sorted(glob.glob(os.path.join(SRC_JA, 'src', 'tiles', 'diagram_*.ahi'))):
     k = os.path.basename(f)[8:-4]; en, ja = DNAME[k.split('_')[0]]
-    drows.append(row([('id', esc(k)), ('en', ahi_png(f)), ('ja', pre(f'{en}\n{ja}'))]))
+    drows.append(row([('id', esc(k) + '<br>' + esc(f'{en} → {ja}')), ('en', ahi_png(os.path.join(SRC_EN, 'src', 'tiles', os.path.basename(f)))), ('ja', ahi_png(f))]))
 if drows:
-    sections.insert(1, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name (CARRIAGE, LIFT, ...) is drawn inside this 32x32 picture in a tiny font, not written as text, so it is the same in both versions. Shown 3x.',
-                        ('File', 'Picture (same in both versions)', 'Name in the picture / in Japanese (idea, not in the game)'), drows))
+    sections.insert(1, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name is drawn inside this 32x32 picture in a tiny font. In the Japanese version the name is redrawn in katakana with the 5x5 Nostalgia (TEN in) font by Rwi (booth.pm/ja/items/4442315, M+ font license), by build/ja_diagrams.py. Shown 3x.',
+                        ('File', 'Original', 'Japanese version'), drows))
 
 # ---- HTML ----
 n_dlg = len(ORDER)
@@ -347,7 +346,7 @@ img.shot {{ width: 100%; max-width: 512px; image-rendering: pixelated; display: 
 table#t-shots th:nth-child(1) {{ width: 20%; }} table#t-shots th:nth-child(2), table#t-shots th:nth-child(3) {{ width: 40%; }}
 table#t-shots td.id {{ font: 14px/1.5 system-ui, sans-serif; color: var(--ink); }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
-img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 24%; }}
+img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 30%; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
 table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); }}
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}

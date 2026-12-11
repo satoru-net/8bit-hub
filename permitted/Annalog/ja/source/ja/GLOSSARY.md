@@ -33,3 +33,9 @@
 - Jerome ジェローム / Day N Nにちめ / CPU FIELD MANUAL p.N CPU マニュアル P.N / register レジスタ / value あたい
 - instruction・opcode めいれい / condition じょうけん / debugger デバッガ / error エラー / loop ループ / Dad とうさん
 - society しゃかい / culture ぶんか / wisdom ちえ / knowledge ちしき / desires よく / tools どうぐ / expedition たび / relic いぶつ
+
+## 機械の 図の 名前 (src/tiles/diagram_*.ahi)
+
+- 図の 上の 小さい 名前は カタカナに 描きかえた (build/ja_diagrams.py)。
+- フォント: 「5x5 ノスタルジア 点中」 Rwi さん (https://booth.pm/ja/items/4442315)。M+ FONT LICENSE と 同じ 自由な ライセンス。
+- 例: CARRIAGE ダイシャ / LIFT リフト / CRANE クレーン / CANNON タイホウ / SEMAPHORE シンゴウキ / LAUNCHER ランチャー / TROMBONE ラッパ
