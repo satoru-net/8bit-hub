@@ -290,7 +290,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=70b10e6c">
+<link rel="stylesheet" href="/theme-dk.css?v=a0712e75">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -640,7 +640,7 @@ while (true) {
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
 <div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
 <script src="en.js?v=d164af8f"></script>
-<script src="lang.js?v=0801474e"></script>
+<script src="lang.js?v=0f4a1275"></script>
 <script src="acorn.js?v=ab4da577"></script>
 <script src="jsnes.min.js?v=9fe49cf9"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
@@ -785,7 +785,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '998469';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '999004';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -993,7 +993,7 @@ const padFig = (keys, narrow) => { const m = { dp: [], A: [], B: [], SE: [], ST:
     no = 0; const lg = '<ol class="mleg">' + P.map(q => '<li><b>' + (++no) + '</b><span><em>' + esc(T2(q[1])) + '</em>' + m[q[0]].map(esc).join('<br>') + '</span></li>').join('') + '</ol>';
     return '<div class="mctl"><svg viewBox="50 120 460 160" role="img" aria-label="' + esc(T2('操作方法')) + '">' + PADSVG(m) + mk + '</svg></div>' + lg + xl; }
   const F = 15, LH = F + 4, W = 1;
-  const wrap = (t, n) => { n = Math.max(4, Math.round(n * W * (window.T ? 1.9 : 1))); const out = []; let cur = ''; for (const w of t.split(/(?<=[ 、・,])/)) { if ((cur + w).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += w; } if (cur.trim()) out.push(cur.trim()); return out; };
+  const wrap = (t, n) => { n = Math.max(4, Math.round(n * W * (window.T ? 1.9 : 1))); const out = []; let cur = ''; for (const w of t.match(/[^ 、・,]*[ 、・,]|[^ 、・,]+$/g) || [''])  /* 後読みは iOS 16.3 以前で ページごと 止まるので 使わない */ { if ((cur + w).length > n && cur) { out.push(cur.trim()); cur = ''; } cur += w; } if (cur.trim()) out.push(cur.trim()); return out; };
   const lab = (x, y, title, arr, anc, n, up) => { if (!arr.length) return ''; const L = []; arr.forEach(a => wrap(a, n).forEach(l => L.push(l))); if (up) y -= LH * L.length;
     return '<text x="' + x + '" y="' + y + '" text-anchor="' + anc + '" class="lb" font-size="' + (F - 2) + '">' + esc(T2(title)) + '</text>' + L.map((l, i) => '<text x="' + x + '" y="' + (y + LH + 1 + LH * i) + '" text-anchor="' + anc + '" font-size="' + F + '">' + esc(l) + '</text>').join(''); };
   const off = a => a.length ? '' : ' class="off"', dot = (on, x, y) => on ? '<circle cx="' + x + '" cy="' + y + '" r="4"/>' : '', ln = (on, pts) => on ? '<polyline points="' + pts + '"/>' : '';

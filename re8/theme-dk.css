@@ -222,3 +222,7 @@ html.fc.th-dk.dk #gqw:focus-within { outline-color: var(--acc); }   /* 検索窓
 /* 新着順: サイトの ゲームと みんなの ゲームを まぜて 1 つの 新しい 順 (見出しは 出さない) */
 #games.bynew > button, #games.bynew > #ugames > button { order: var(--no, 0); }
 #games.bynew > .gsec:not(#gfavw):not(:has(#gfav)) { display: none !important; }
+
+/* アプリ (iPhone): <html class="in-app">。初版は ログイン なし: ログイン・投稿・AI と つなぐ (MCP キー) を 出さない。★ は 端末の 中だけ (2026-12-11) */
+html.in-app #acct .who, html.in-app #umenu, html.in-app #postbtn, html.in-app .upost, html.in-app .upost2, html.in-app .upost3, html.in-app .knote,
+html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="ai"], html.in-app #pdlg { display: none !important; }
