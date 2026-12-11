@@ -203,5 +203,6 @@ html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
 }
 /* PC: 説明書を 本の アイコンに した ときは、その 分 ゲーム画面を 大きく (画面の 高さに 入る まで。2026-12-11) */
 @media (min-width: 960px) {
-  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])):has(> #howto.man.mini) { grid-template-columns: minmax(0, max(620px, calc((100vh - 250px) * 256 / 240))) 52px; justify-content: space-between; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])):has(> #howto.man.mini) { grid-template-columns: minmax(0, 1fr) 52px; }
+  html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])):has(> #howto.man.mini) > :is(#cv, .bar, #pad, #err) { width: 100%; max-width: max(620px, calc((100vh - 24px) * 1.14)); justify-self: center; box-sizing: border-box; }
 }
