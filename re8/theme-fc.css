@@ -53,6 +53,9 @@ html.fc #savewin .sw { background: #f6f1e4; border-color: #8c1d1d; color: #2b252
 html.fc #sndb[aria-pressed=true] { color: #8c1d1d; }
 html.fc #howto .vswap { background: #8c1d1d; color: #f4eedd; border-color: #5e1212; }
 html.fc .steps li { background: #f6f1e4; border-color: #b8ab90; color: #2b2520; }
+html.fc .steps b { color: #2b2520; }
+html.fc .lcard { background: #f6f1e4; border-color: #b8ab90; color: #2b2520; } html.fc .lcard p, html.fc .lcard .aimsg { color: #4a4238; } html.fc .lcard .steps li { background: #fffaf0; }
+html.fc .mcpurl code { background: #1b1a18; color: #9fe870; }
 /* ヘッダーの メニュー: えらんで いない ものにも 線を つけて ボタンと わかる ように */
 html.fc .mast nav > a:not(.post) { background: #6e1515 !important; color: #f4eedd !important; border: 1.5px solid #e8d9a8 !important; box-shadow: inset 0 -2px 0 #4a0e0e !important; }
 html.fc .mast nav > a:not(.post):hover { background: #7d1a1a !important; }

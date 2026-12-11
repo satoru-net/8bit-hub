@@ -228,6 +228,10 @@
   .steps { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 0 !important; counter-reset: st; } .steps li { counter-increment: st; background: #2b2924; border: 1px solid #5a554b; border-radius: 10px; padding: 10px 12px; } .steps b { display: block; font-size: 15px; color: #f1ecdf; } .steps b::before { content: counter(st) '. '; color: #ffd23f; } .steps span { font-size: 13px; }
   .pbox { position: relative; margin: 8px 0 16px; } .pbox pre { white-space: pre-wrap !important; overflow-wrap: anywhere !important; max-height: 300px; overflow: auto; font-family: system-ui, sans-serif !important; font-size: 13px !important; line-height: 1.7; } .pbox .pcopy { display: block; margin: 6px 0 0 auto; font-size: 12px; padding: 6px 14px; }
   .aimsg { color: #9fe870; font-size: 13px; }
+  /* 入門の「エディタで 作る」「Muse と 作る」 (2026-12-11) */
+  .lcard { background: #2b2924; border: 1px solid #5a554b; border-radius: 12px; padding: 12px 14px; margin: 14px 0; } .lcard h2 { margin-top: 0 !important; } .lcard p { margin: 6px 0; }
+  #learn a.lbtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: #ffd23f; color: #000; text-decoration: none; font-weight: 700; }
+  .mcpurl { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .mcpurl code { flex: 1; background: #10131a; border: 1px solid #5a554b; border-radius: 8px; padding: 8px 10px; color: #9fe870; font-size: 14px; -webkit-user-select: all; user-select: all; }
   @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .mtabs button { flex: 1; } }
   /* スマホの 入門: 字の 自動拡大を 止め、表は 2 段に、コードは 小さめの 字で 横に スクロール */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -271,8 +275,8 @@
   .ft-btm { max-width: 1100px; margin: 0 auto; padding-top: 16px; font-size: 12.5px; border-top: 1px solid #3d3a34; } .ft-btm ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .ft-btm li { margin: 0; } .ft-btm a { color: #f1ecdf; font-weight: 700; text-decoration: none; }
   @media (max-width: 760px) { .ft { grid-template-columns: 1fr 1fr; gap: 26px 18px; } .ft-about { grid-column: 1 / -1; } .ft-btm { flex-direction: column; } }
 </style>
-<link rel="stylesheet" href="/theme-fc.css?v=f0fe4593">
-<link rel="stylesheet" href="/themes.css?v=dccad980">
+<link rel="stylesheet" href="/theme-fc.css?v=d127c90f">
+<link rel="stylesheet" href="/themes.css?v=5a91b8f6">
 <script>try { const t = localStorage.getItem('re8-theme'); if (t && t !== 'white') document.documentElement.classList.add('th-' + t); } catch (_) {}</script>
 </head>
 <body>
@@ -352,6 +356,8 @@
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
 </div>
 <div id="learn">
+  <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="code" aria-selected="true" data-en="⌨ Write code">⌨ コードで 書く</button><button type="button" role="tab" data-p="editor" aria-selected="false" data-en="🎨 Use the editor">🎨 エディタで 作る</button><button type="button" role="tab" data-p="ai" aria-selected="false" data-en="🤖 Join with AI">🤖 AI で 参加</button></div>
+  <div class="lpane" data-p="code">
   <div class="tourcall"><span class="tc-face" aria-hidden="true">🔰</span><div><b data-en="Want to try it first? Take a tour">まずは さわって みたい 人は、ツアーで</b><small data-en="On the Make screen, a character guides you one step at a time. Faster than reading.">「＋ 作る」の 画面で、キャラクターが 1 歩ずつ 案内します。読むより はやい。</small>
     <p><button type="button" class="tbtn red" data-tour="basic" data-en="Beginner (3 min)">初級 (3 分)</button> <button type="button" class="tbtn" data-tour="mid" data-en="Intermediate (5 min)">中級 (5 分)</button> <button type="button" class="tbtn" data-tour="adv" data-en="Advanced (5 min)">上級 (5 分)</button></p></div></div>
   <h2 data-en="Make a game in 3 steps">3 つの 手順で ゲームを 作る</h2>
@@ -580,6 +586,24 @@ while (true) {
   <h2 data-en="Learn from the samples">見本から 学ぶ</h2>
   <p data-en="Every sample game on the Play tab has its program. Choose a game and open the source link under How to play.">遊ぶ タブの サンプルの ゲームは、どれも プログラムが 見られます。ゲームを えらんで、遊び方の 下の ソースの リンクから 開きます。</p>
   <a class="go" href="/#make" data-en="＋ Start making">＋ 作って みる</a>
+  </div>
+  <div class="lpane" data-p="editor" hidden>
+  <div class="lcard">
+    <h2 data-en="Make it with the 8BIT-HUB editor">8BIT-HUB エディタで 作る</h2>
+    <p data-en="Place characters and backgrounds on a stage, draw pixel art and pick how they move: like the old Flash builder. Short scripts add the rules. Start from a sample (action, shooter, RPG, puzzle …).">ステージに キャラや 背景を 置いて、ドット絵を かき、動き方を えらぶ。Flash の ような 作り方です。こまかい きまりは 短い スクリプトで。見本 (アクション・シューティング・RPG・パズル など) から はじめられます。</p>
+    <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Pick a sample&lt;/b&gt;&lt;span&gt;≡ → New, then choose action, shooter, RPG, puzzle and more.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Draw and place&lt;/b&gt;&lt;span&gt;Draw sprites and tiles, then place them on the scene (stage).&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Choose movement&lt;/b&gt;&lt;span&gt;Walk, jump, chase … Short scripts add the rules (hit a coin → score).&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Test&lt;/b&gt;&lt;span&gt;Play it right away. ≡ → Save file keeps a copy.&lt;/span&gt;&lt;/li&gt;"><li><b>見本を えらぶ</b><span>≡ → 新しく で、アクション・シューティング・RPG・パズル などから。</span></li><li><b>絵を かいて 置く</b><span>キャラと 背景の タイルを かいて、シーン (ステージ) に 置きます。</span></li><li><b>動き方を えらぶ</b><span>歩く・ジャンプ・おいかける など。きまりは 短い スクリプトで (コインに さわったら 点 など)。</span></li><li><b>▶ テスト</b><span>すぐ 遊べます。≡ → ファイルに 保存 で 手元に のこせます。</span></li></ol>
+    <a class="lbtn" href="/editor.html" data-en="Open the editor ▶">エディタを ひらく ▶</a>
+  </div>
+  </div>
+  <div class="lpane" data-p="ai" hidden>
+  <div class="lcard" id="muse">
+    <h2 data-en="Make it with AI (Meta Muse)">AI (Meta の Muse) と 作る</h2>
+    <p data-en="Connect 8BIT-HUB to Muse and just say what game you want. Muse makes it in the editor format and gives you a link.">Muse に 8BIT-HUB を つなぐと、「こんな ゲームを 作って」と 言うだけで、エディタの 形で ゲームを 作って リンクを くれます。</p>
+    <ol class="steps" data-en="&lt;li&gt;&lt;b&gt;Add a connector&lt;/b&gt;&lt;span&gt;In Muse, add a custom connector (MCP) with the URL below. Or ask Muse in chat: “add this MCP server”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ask for a game&lt;/b&gt;&lt;span&gt;e.g. “Use 8BIT-HUB to make a side-scrolling game where a cat collects fish”.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Open the link&lt;/b&gt;&lt;span&gt;The game opens in the editor. Press ▶ Test to play.&lt;/span&gt;&lt;/li&gt;&lt;li&gt;&lt;b&gt;Make it yours&lt;/b&gt;&lt;span&gt;Change the pictures and scripts, or ask Muse for more. ≡ → Save file keeps a copy.&lt;/span&gt;&lt;/li&gt;"><li><b>コネクタを 足す</b><span>Muse で カスタム コネクタ (MCP) を 足して、下の URL を 入れます。チャットで「この MCP サーバーを 足して」と たのんでも できます。</span></li><li><b>ゲームを たのむ</b><span>たとえば「8BIT-HUB で、ネコが 魚を あつめる 横スクロールの ゲームを 作って」。</span></li><li><b>リンクを ひらく</b><span>エディタで ゲームが ひらきます。▶ テスト で 遊べます。</span></li><li><b>じぶんの ゲームに する</b><span>絵や スクリプトを 直したり、Muse に もっと たのんだり。≡ → ファイルに 保存 で 手元に のこせます。</span></li></ol>
+    <div class="mcpurl"><code id="mcpu">https://8bit-hub.satoru.net/mcp</code><button type="button" class="tbtn" id="mcpcopy" data-en="Copy">コピー</button></div>
+    <p class="aimsg" data-en="No sign-in needed. Games made by AI are kept for 7 days; open the link before then. Other AI tools that support MCP (Claude etc.) can use the same URL.">ログインは いりません。AI が 作った ゲームは 7 日 のこります。その 間に リンクを ひらいて ください。MCP が 使える ほかの AI (Claude など) でも 同じ URL で つなげます。</p>
+  </div>
+  </div>
 </div>
 </div>
 <footer class="sitefoot"><div class="ft">
@@ -735,7 +759,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '965288';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '965563';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1193,7 +1217,7 @@ function tab(t, push) {
   if (push) { try { history.pushState(null, '', t === 'play' ? '/' : '/#' + t); } catch (_) {} }
   if (push) scrollTo(0, 0);
 }
-const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : location.hash === '#learn' ? 'learn' : 'play';
+const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : /^#learn(-(code|editor|ai))?$/.test(location.hash) ? 'learn' : 'play';
 document.querySelectorAll('#tabs a, #learn a.go').forEach(a => a.onclick = e => { e.preventDefault(); tab(a.dataset.t || 'make', true); });
 addEventListener('popstate', () => tab(tabOf()));
 tab(tabOf());
@@ -1245,6 +1269,11 @@ $('samplemenu').onclick = async e => { const b = e.target.closest('button'); if 
   if (!code) return; $('src').value = lastLoaded = code; showErr(''); $('src').scrollTop = 0; srcN(); tgl('samplemenu', 'samplebtn', false); };
 let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
+// 入門の 3 つの 作り方: コードで 書く・エディタで 作る・AI で 参加 (えらんだ ものを おぼえる。#learn-editor・#learn-ai でも ひらける)
+const lpane = k => { document.querySelectorAll('#ltabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === k))); document.querySelectorAll('#learn .lpane').forEach(d => { d.hidden = d.dataset.p !== k; }); try { localStorage.setItem('re8-lpane', k); } catch (_) {} };
+document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => lpane(b.dataset.p));
+{ const h = /^#learn-(code|editor|ai)$/.exec(location.hash); let k = h ? h[1] : ''; try { k = k || localStorage.getItem('re8-lpane') || ''; } catch (_) {} if (/^(code|editor|ai)$/.test(k)) lpane(k); }
+$('mcpcopy').onclick = () => { const b = $('mcpcopy'), t = b.textContent; navigator.clipboard.writeText($('mcpu').textContent).then(() => { b.textContent = '✓'; setTimeout(() => { b.textContent = t; }, 1500); }, () => {}); };
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
 // 検索の ページ (/search?q=…): 一覧を その ことばで しぼって 出す
 const searchPage = () => { if (location.pathname !== '/search') return false; const q = new URLSearchParams(location.search).get('q') || ''; showGenre('all'); $('gq').value = q; $('gq').oninput(); if (window.gqSync) gqSync(); requestAnimationFrame(() => $('gq').scrollIntoView({ block: 'start' })); return true; };
