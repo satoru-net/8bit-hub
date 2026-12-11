@@ -245,7 +245,7 @@ on(enterFrame) {
 <script src="font8.js?v=ba1bb1a4"></script>
 <script src="asm.js?v=ccd60ea8"></script>
 <script src="fcjs.js?v=bafb8975"></script>
-<script src="nge.js?v=95bcc5d7"></script>
+<script src="nge.js?v=df1cdd50"></script>
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
@@ -770,7 +770,7 @@ $('openf').onchange = async () => { const f = $('openf').files[0]; if (!f) retur
 const SMPD = { first: ['ネコと コインを あつめる。ドア・カギドア・敵を たおす タマ', 'Collect coins. Doors, a locked door, shooting'], action: ['横スクロール。ジャンプで カニを ふむ、ゴールの 旗', 'Side scroll. Jump on crabs, reach the flag'],
   shooter: ['上へ うつ。宇宙が 流れる (動く 背景)。おいかけて くる 敵も', 'Shoot up over scrolling space. Some enemies chase you'],
   side: ['右へ うつ。雲が 流れる (動く 背景)。トリと フウセン', 'Shoot right over drifting clouds. Birds and balloons'], rpg: ['むらと そと、ついてくる なかま、menu で たたかう', 'Town and field, a follower, menu battles'],
-  puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], adv: ['いどう・みる・とる・つかう を えらんで すすむ。もちものは フラグ', 'Pick commands (go, look, take, use). Items are flags'] };
+  puzzle: ['ハコを おして ゴールへ。1 マスずつ 動く', 'Push boxes onto goals, one square at a time'], fall: ['3 つ ぶんの ブロックが おちて くる。よこ 1 れつ そろうと きえる (tile.put と 配列)', 'Falling 3-block pieces. Fill a row to clear it (tile.put and arrays)'], adv: ['いどう・みる・とる・つかう を えらんで すすむ。もちものは フラグ', 'Pick commands (go, look, take, use). Items are flags'] };
 $('newb').onclick = () => { $('menu').open = false; const box = $('smpl'); box.textContent = '';
   NGE.samples.forEach(sm => { const b = document.createElement('button'), d = SMPD[sm.id] || ['', ''];
     b.innerHTML = '<b></b><small></small>'; b.firstChild.textContent = LANG === 'en' ? sm.en : sm.name; b.lastChild.textContent = LANG === 'en' ? d[1] : d[0];
