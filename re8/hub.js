@@ -180,7 +180,7 @@
     const by = p.name ? `<a class="uby" href="/u/${ea(p.name)}">${avatar(p.name, 16, p.icon)}<span class="bn"></span></a>` : '<span class="uby"><span class="bn"></span></span>';
     const kmine = p.mine && p.unbound;   // この ブラウザの 匿名の 作品 (API キーで 持って いる)
     box.innerHTML = '<h3 class="uh"></h3><p class="ua"></p>' +
-      `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` + (p.ai ? '<span class="ln aiw">🤖 <span>AI が 作りました:</span> <b class="ain"></b></span>' : '') +
+      `<p class="s"><span class="ln"><span>作者:</span> ${by}</span>` + (p.ai ? '<span class="ln aiw">🤖 <span>AI が 作りました:</span> <b class="ain"></b></span><span class="ln"><span>タグ:</span> ' + ['AI', ...p.ai.split(/[^A-Za-z0-9\u3040-\u30ff\u4e00-\u9fff]+/).filter(Boolean)].map(t => `<a href="/search?q=${encodeURIComponent('#' + t)}">#${ea(t)}</a>`).join(' ') + '</span>' : '') +
       (p.mine ? `<span class="ln"><span>見える 人:</span> <b><span>${VIS[p.listed]}</span></b></span>` : '') +
       (p.from ? (p.from.deleted ? '<span class="ln"><span>元の 作品:</span> <span>(消されました)</span></span>' : `<span class="ln"><span>元の 作品:</span> <a href="/p/${ea(p.from.id)}" class="ufrom"></a> <small>@${ea(p.from.name)}</small></span>`) : '') +
       (p.source_public ? `<span class="ln"><span>ライセンス:</span> <a href="${LICURL[p.license] || '#'}" target="_blank" rel="noopener noreferrer">${ea(lic)}</a></span>` : '<span class="ln"><span>ソースは 非公開です (ROM だけ 遊べます)</span></span>') + '</p>' +
@@ -219,9 +219,9 @@
   };
   const showTitle = p => { const g = document.getElementById('gtitle'), pp = document.querySelector('#player > p'); if (!g) return;
     g.querySelector('h2').textContent = p.title;
-    g.querySelector('.gm').innerHTML = `<span class="gg"></span><span class="ub">${avatar(p.name, 14, p.icon)} <span class="bn"></span></span>` + (p.source_public ? `<span class="oss"><span>ソース公開</span> ${ea(LIC[p.license] || '')}</span>` : '') +
-      (p.ai ? ' <span class="aib">🤖 AI</span>' : '') + (p.listed === 0 ? ' <span class="stk"><span>非公開</span></span>' : p.listed === 2 ? ' <span class="stk lim"><span>限定公開</span></span>' : '');
-    g.querySelector('.gg').textContent = tt(GEN[p.genre] || ''); g.querySelector('.bn').textContent = p.name ? (p.display || p.name) : p.ai ? p.ai : tt(p.display || '名無し');
+    // 題の 下は ジャンルだけ。作者・AI・ライセンス・公開の 状態は 下の 説明に 書く (2026-12-11)
+    g.querySelector('.gm').innerHTML = '<span class="gg"></span>';
+    g.querySelector('.gg').textContent = tt(GEN[p.genre] || '');
     g.hidden = false; if (pp) pp.hidden = true; };
   async function pickPost(id, b, fly = true) {
     const playing = !!(LAB.started && nes);
@@ -383,8 +383,8 @@
     markFavs(); markHist(); }
   { const gt = document.getElementById('gtitle'); if (gt) new MutationObserver(() => { drawStar(); if (window.h8favSec) h8favSec(); }).observe(gt, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); }
   // ───── プレイ履歴 (この 端末だけ、新しい 順に 100 本) ─────
-  const HKEY = 'h8-hist', hist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]'); } catch (_) { return []; } };
-  const played = k => { if (!k) return; const a = [k, ...hist().filter(x => x !== k)].slice(0, 100); try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (_) {} markHist(); };
+  const HKEY = 'h8-hist', hist = () => { try { return JSON.parse(localStorage.getItem(HKEY) || '[]').slice(0, 99); } catch (_) { return []; } };   /* 数は 2 けたまで (99 本。2026-12-11) */
+  const played = k => { if (!k) return; const a = [k, ...hist().filter(x => x !== k)].slice(0, 99); try { localStorage.setItem(HKEY, JSON.stringify(a)); } catch (_) {} markHist(); };
   function markHist() { const a = hist(); document.querySelectorAll('#games > button, #ugames button').forEach(b => { const i = a.indexOf(favKey(b)); if (i >= 0) { b.dataset.hist = '1'; b.style.setProperty('--ho', String(i - 1000)); } else { delete b.dataset.hist; b.style.removeProperty('--ho'); } });
     if (typeof countTabs === 'function') { countTabs(); if (curGenre === 'hist') showGenre('hist'); } if (window.h8favSec) h8favSec(); }
   if (typeof window.pickGame === 'function') { const pg = window.pickGame; window.pickGame = function (b, ...r) { played(favKey(b)); return pg.call(this, b, ...r); }; }
