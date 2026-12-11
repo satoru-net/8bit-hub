@@ -301,8 +301,7 @@ function Q_draw() {
     if (Q_x < 0) continue; if (Q_x > 256 - SW[Q_s]) continue;
     if (SQ[Q_s] === 1) { Q_t += SB[Q_s]; if (IFL[j]) Q_c += 64; if (Q_n < 64) { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; } }
 @BIGDRAW@    else if (Q_n < 61) { Q_t = SB[Q_s] + (Q_t << 2);
-      if (IFL[j]) { Q_c += 64; sprite.put(Q_n, Q_t + 1, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_y += 8; sprite.put(Q_n, Q_t + 3, Q_x, Q_y, Q_c); Q_n++; sprite.put(Q_n, Q_t + 2, Q_x + 8, Q_y, Q_c); Q_n++; }
-      else { sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; Q_t++; Q_y += 8; sprite.put(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n++; Q_t++; sprite.put(Q_n, Q_t, Q_x + 8, Q_y, Q_c); Q_n++; }
+      if (IFL[j]) Q_c += 64; sprite.put16(Q_n, Q_t, Q_x, Q_y, Q_c); Q_n += 4;
     }
   } }
   for (let j = Q_n; j < Q_last; j++) sprite.hide(j);
@@ -365,6 +364,9 @@ while (true) {
       "0221222222231220","0221222222221220","0221111111111220","0221222222221220","0221222222221220","0221222222221220","0221111111111220","0222222222222220"]);
     const door1 = g(["0002222222222000","0022222222222200","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220",
       "0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0223333333333220","0222222222222220"]);
+    const star = g(["0000000110000000","0000001221000000","0000001221000000","0000012332100000","1111112332111111","1222222332222221","0122223333222210","0012223333222100",
+      "0001223333221000","0001222332221000","0012222112222100","0012221001222100","0122210000122210","0122100000012210","0111000000001110","0000000000000000"]);
+    const shot = g(["00111100","01233210","12333321","13333331","13333331","12333321","01233210","00111100"]);
     const block = g(["33333332","31111112","31111112","31111112","31111112","31111112","31111112","22222222"]);
     const grass = g(["11111111","11111111","22122212","22222222","22222222","22222222","22222222","22222222"]);
     const map = new Array(960).fill(0);
@@ -392,6 +394,19 @@ on(enterFrame) {
     score += 1;
     print(8, 1, score);
     beep(80);
+  }
+  // スター (アイテム) を とると B で タマが うてる
+  if (this.hitTest("スター")) {
+    other.remove();
+    power = 1;
+    print(16, 1, "B で タマ!");
+    beep(120);
+  }
+  if (Key.isDown(Key.LEFT)) dir = -1;
+  if (Key.isDown(Key.RIGHT)) dir = 1;
+  if (power == 1 && Key.isPressed(Key.B) && count("タマ") == 0) {
+    spawn("タマ", this.x + 4, this.y + 4);
+    beep(60);
   }
   if (this.hitTest("オバケ")) {
     beep(900);
@@ -435,6 +450,23 @@ on(enterFrame) {
   this.y += this.vy;
   if (this.x < 8 || this.x > 232) this.vx = -this.vx;
   if (this.y < 32 || this.y > 200) this.vy = -this.vy;
+}` },
+        { name: 'スター', size: 16, pal: 1, anim: 0, frames: [star], script: '' },
+        { name: 'タマ', size: 8, pal: 3, anim: 0, frames: [shot], script:
+`// ネコが うつ タマ。オバケに 当たると たおす
+on(load) {
+  this.vx = dir * 4;
+}
+on(enterFrame) {
+  this.x += this.vx;
+  if (this.x < 8 || this.x > 240) this.remove();
+  if (this.hitTest("オバケ")) {
+    other.remove();
+    this.remove();
+    score += 5;
+    print(8, 1, score);
+    beep(400);
+  }
 }` }],
       scenes: [
         { name: 'タイトル', bgm: '-', map: tmap, objs: [{ s: 0, x: 120, y: 200 }], script:
@@ -445,9 +477,10 @@ on(enterFrame) {
 on(enterFrame) {
   if (Key.isPressed(Key.A) || Key.isPressed(Key.START)) gotoScene("ステージ1");
 }` },
-        { name: 'ステージ1', bgm: 'テーマ', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 4, x: 150, y: 80 }, { s: 2, x: 216, y: 200 }], script:
+        { name: 'ステージ1', bgm: 'テーマ', map, objs: [{ s: 0, x: 40, y: 180 }, { s: 1, x: 80, y: 60 }, { s: 1, x: 120, y: 60 }, { s: 1, x: 200, y: 120 }, { s: 1, x: 160, y: 180 }, { s: 1, x: 60, y: 140 }, { s: 4, x: 150, y: 80 }, { s: 2, x: 216, y: 200 }, { s: 5, x: 96, y: 72 }], script:
 `on(load) {
   score = 0;
+  power = 0;
   print(2, 1, "コイン");
   print(8, 1, score);
 }` },
@@ -472,6 +505,8 @@ on(enterFrame) {
       songs: [theme()],
       global: `// ゲーム全体の 変数と 関数
 let score = 0;
+let power = 0;  // 1 に なると タマが うてる
+let dir = 1;    // ネコの 向き (-1 左、1 右)
 ` };
   }
   const NGE = { gen, where, handlers, sample, songMML };
