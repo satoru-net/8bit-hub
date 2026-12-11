@@ -433,7 +433,7 @@ _EndThis5_u8_arr19:
 :   .byte "5:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 13, ":", $84, $ab, $a7, "    "  ; (Japanese version) "END"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis6_u8_arr19:
-:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $93, $b2, $82, $85, ",, "  ; (Japanese version) "END", "THIS,"
+:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":", $89, $a9, $ac, ",   "  ; (Japanese version) "END", "THIS,"
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis7_u8_arr19:
 :   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":", $84, $97, $85, $b2, $81, "  "  ; (Japanese version) "END", "PLEASE"
