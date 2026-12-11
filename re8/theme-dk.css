@@ -209,3 +209,6 @@ html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
 /* 全画面 (ズーム): 画面 全体を おおう。右に 下の フッターや 説明書の 列を 出さない (2026-12-11) */
 html.fc.th-dk.dk.lab-full .sitefoot, html.fc.th-dk.dk.lab-full #howto, html.fc.th-dk.dk.lab-full #gtitle { display: none !important; }
 html.fc.th-dk.dk.lab-full .wrap { left: 0 !important; right: 0 !important; top: 0 !important; bottom: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; background: #000 !important; }
+/* 入門の ボタン (エディタを ひらく など): 昔の 黄色を やめて、ダークの オレンジに (2026-12-11) */
+html.fc.th-dk.dk #learn a.lbtn { background: var(--acc); color: var(--accink); border-radius: 10px; box-shadow: none; transition: background .15s; }
+html.fc.th-dk.dk #learn a.lbtn:hover { background: var(--acc2); }
