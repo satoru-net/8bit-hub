@@ -1,14 +1,14 @@
 # Rainfall 日本語版 (非公式)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語を 足した 版です。
 
 - 元の ゲーム: **Rainfall** — 作者 **Benjamin Bossa** さん、おんがく **Thomas PONS** さん (ゲームの クレジットの 表記の まま)
   - ソース: https://github.com/bbossa/rainfall_nes
-  - 作者が 元の ゲームに つけた ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
+  - 作者が 元の ゲームに つけた ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - ヨーロッパ向け (PAL) の ROM です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/rainfall_ja (8BIT-HUB)
@@ -52,7 +52,7 @@ python3 ja/rainfall_ja.py ja/rainfall_ja.nes
 
 ## ライセンス
 
-元の ゲームは **CC0 1.0** (パブリック ドメイン) です (`LICENSE`)。この サイトで 足した 部分 (日本語版の スクリプト) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
+元の ゲームは **CC0 1.0** (パブリック ドメイン) です (`LICENSE`)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---

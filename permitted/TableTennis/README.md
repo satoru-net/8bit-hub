@@ -1,15 +1,15 @@
 # 8-Bit Table Tennis CPU たいせん版 (非公式の 改造・しさく)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CPU と あそべる ように した **非公式の 改造** です。
 まだ ためしの 版です。
 
 - 元の ゲーム: **8-Bit Table Tennis** — 作者 **Michael Billington** さん
   - ソース: https://github.com/mike42/8bit-table-tennis
-  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 改造は 作者が 作った ものでは ありません。作者の Michael Billington さんに 許可を頂いています (2026-12-09)。
 
 ## あそびかた
@@ -89,7 +89,7 @@ python3 cpu/table_tennis_cpu.py cpu/table_tennis_cpu.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (改造の スクリプト) は MIT では ありません。Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
 
 ---
 

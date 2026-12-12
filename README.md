@@ -89,11 +89,11 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
 - Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)
-- `permitted/`: **not free to use as is. You must have the permission of each game's author.** The permission given to this site does not extend to you. Each folder's `LICENSE` states what its author permits (see [permitted/README.md](permitted/README.md))
+- `permitted/`: **all rights, including the right to license, belong to the original authors.** This site only has permission to show and translate the games. They are not free to use as is: you must have the original author's permission (see [permitted/README.md](permitted/README.md) and each folder's `LICENSE`)
 
 ## permitted/
 
-> **These games are not free to use as is.** They belong to their authors, and you must have the permission of each author to use them. The permission given to 8BIT-HUB does not extend to you, and we cannot give it for the authors.
+> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author.
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 

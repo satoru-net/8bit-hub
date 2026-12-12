@@ -1,14 +1,14 @@
 # Codemaster 日本語版 (非公式)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語を 足した 版です。
 
 - 元の ゲーム: **Codemaster** — 作者 **Daniel Vukelich** さん
   - ソース: https://github.com/DanielVukelich/Codemaster-NES-homebrew
-  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (`LICENSE`)。日本語版も 同じ GPL です
+  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (`LICENSE`)。日本語版も、作者が 決めた この GPL に したがって 配ります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者の 希望で GPL に したがいます。元の ソース ぜんぶと、日本語版を 作る ための もの ぜんぶを ここに 置いて います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/codemaster_ja (8BIT-HUB)

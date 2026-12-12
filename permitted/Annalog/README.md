@@ -1,14 +1,14 @@
 # Annalog 日本語版 (非公式)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の アクション パズル **Annalog** の 会話や メニューを、かなの 日本語に した 版です。
 
 - 元の ゲーム: **Annalog** — 作者 **Matthew D. Steele** さん
   - ソース: https://github.com/mdsteele/annalog
-  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)。日本語版も 同じ GPL です
+  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)。日本語版も、作者が 決めた この GPL に したがって 配ります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)

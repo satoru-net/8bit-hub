@@ -1,19 +1,21 @@
 # permitted/
 
-## そのまま 利用できる ものでは ありません
+## 権利は すべて 元の 作者に あります
 
-ここに ある ゲームは、それぞれの 作者の ものです。作者が 8BIT-HUB に 許可を くれたので 置いて います。**その 許可は、あなたには 及びません。**
+ここに ある ゲームの 著作権と、ライセンスを 決める 権利は、**すべて 元の 作者の もの** です。
 
-- 利用 (コピー・改造・再配布・ほかの サイトや 作品での 使用など) には、**その ゲームの 作者の 許可が かならず 必要** です
-- 8BIT-HUB (satorunet) が 代わりに 許可する ことは できません
-- 各 フォルダの `LICENSE` は、作者が 何を どんな 条件で 許可して いるかを 書いた ものです。かならず 読み、はっきり 許可されて いない ことは 作者に 聞いて ください。ここの 文は、作者が 決めた 条件を 変える ものでは ありません
-- 日本語版・改造・スクリプトなど この サイトで 足した 部分は、Copyright (c) 2026 satorunet, all rights reserved です (元の ゲームが GPL の ときは、足した 部分も GPL)
+- 8BIT-HUB (satorunet) が もらって いるのは、サイトに のせる 許可と、翻訳する 許可だけです (許可を もらった ゲームでは 改造も)。それだけで、ゲームの 権利は 持って いません
+- 日本語版や 改造版に ついても、8BIT-HUB は 自分の 権利を 主張しません。元の ゲームの 権利は、元の 作者に あります
+- 8BIT-HUB には、ライセンスを 決めたり 変えたり、だれかに 利用を 許可したり する 権利は ありません
 
-## Not free to use as is
+**そのまま 利用できる ものでは ありません。** 利用 (コピー・改造・再配布・ほかの サイトや 作品での 使用など) には、**元の 作者の 許可が かならず 必要** です。8BIT-HUB が もらった 許可は、あなたには 及びません。作者が 許可して いる ことと その 条件は、各 フォルダの `LICENSE` に あります。書いて いない ことは、元の 作者に 聞いて ください。
 
-The games here belong to their authors. They are here because each author gave permission to 8BIT-HUB. **That permission does not extend to you.**
+## All rights belong to the original authors
 
-- To use them (copy, modify, redistribute, or include them in another site or work), **you must have the permission of the author of that game**
-- 8BIT-HUB (satorunet) cannot give that permission for them
-- The `LICENSE` in each folder is the author's own statement of what is permitted and on what conditions. Read it, and contact the author about anything it does not clearly permit. This notice does not change the authors' terms
-- The parts we added (Japanese versions, mods, scripts) are Copyright (c) 2026 satorunet, all rights reserved (under the GPL where the original game is under the GPL)
+The copyright in these games, and the right to decide how they are licensed, belong **entirely to their original authors**.
+
+- 8BIT-HUB (satorunet) only has permission to show the games on the site and to translate them (and to modify them, where the author allowed it). It holds no rights in the games
+- 8BIT-HUB claims no rights of its own in the Japanese versions or mods either. The rights in the original games stay with their authors
+- 8BIT-HUB has no right to set or change a license, or to give anyone permission to use the games
+
+**Not free to use as is.** To use a game (copy, modify, redistribute, or include it in another site or work), **you must have the permission of its original author**. The permission given to 8BIT-HUB does not extend to you. The `LICENSE` in each folder states what the author permits and on what conditions. For anything it does not cover, ask the original author.

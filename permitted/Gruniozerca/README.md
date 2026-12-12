@@ -1,14 +1,14 @@
 # Gruniożerca 日本語版 (非公式)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の 落ち物 アクション **Gruniożerca** の ポーランド語の 文字を、かなの 日本語に した 版です。
 
 - 元の ゲーム: **Gruniożerca** — 作者 **Łukasz Kur** さん・**Ryszard Brzukała** さん (emunes.pl)
   - ソース: https://github.com/arhneu/gruniozerca
-  - 作者が 元の ゲームに つけた ライセンス: The Unlicense (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
+  - 作者が 元の ゲームに つけた ライセンス: The Unlicense (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
   - おんがく: **Ozzed** さん。ライセンスは CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)。
     この 日本語版でも おんがくの データは 1 バイトも 変えて いません
 - この 日本語版は、リポジトリ (arhneu/gruniozerca) の 持ち主 **Arkadiusz Kamiński** さんから 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
@@ -64,7 +64,7 @@ python3 ja/gruniozerca_ja.py ja/gruniozerca_ja.nes
 
 ## ライセンス
 
-元の ゲームは **The Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
+元の ゲームは **The Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
 おんがく (Ozzed さん) は **CC BY-SA 3.0** の まま です。かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---

@@ -1,14 +1,14 @@
 # 2048 日本語版 (非公式)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる 途中の 動きを 足した 版です。
 
 - 元の ゲーム: **2048** — 作者 **mmuszkow** (Maciek) さん
   - ソース: https://github.com/mmuszkow/2048-nes (コミット `d0b2841`、2019-02-21)
-  - 作者が 元の ゲームに つけた ライセンス: Unlicense (パブリックドメイン、`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
+  - 作者が 元の ゲームに つけた ライセンス: Unlicense (パブリックドメイン、`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 版です。
 - この 版も Unlicense (パブリックドメイン) と して 置きます。かなの 字形は 美咲フォント (門真なむ氏) です。
 
@@ -61,4 +61,4 @@ CC65=/path/to/cc65 MOD_LANG=en python3 ja/2048_ja.py ja/2048_mod.nes   # 英語�
 
 ## ライセンス
 
-元の ゲームは **Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版と 改造) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
+元の ゲームは **Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。

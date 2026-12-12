@@ -1,8 +1,8 @@
 # Vaadivasal (வாடிவாசல்) 日本語版 (非公式の 訳)
 
-> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
 >
-> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
 
 タミル語の NES ゲーム **Vaadivasal (வாடிவாசல்)** の 文字を、かなの 日本語に した **非公式の 日本語訳** です。
 タミルの 牛の まつり 「ジャッリカットゥ」の ゲームです。
@@ -10,7 +10,7 @@
 - 元の ゲーム: **Vaadivasal** — 作者 **Dinesh Richard** さん
   - ソース: https://github.com/DineshRichard/Vaadivasal-NES
   - 作者の サイト: https://simulatedsphere.com
-  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、**非公式の 日本語訳** です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/vaadivasal_ja (8BIT-HUB)
 
@@ -50,7 +50,7 @@ python3 ja/vaadivasal_ja.py ja/vaadivasal_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。`original/android/` の 中の Android アプリは GPL v2 の 部分を ふくみます (`original/android/NOTICE.md`)。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。`original/android/` の 中の Android アプリは GPL v2 の 部分を ふくみます (`original/android/NOTICE.md`)。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---
