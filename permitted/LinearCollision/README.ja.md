@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります (`LICENSE`)。8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります ([`LICENSE`](LICENSE))。8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。
 
 NES の めいろの アクション **Linear Collision** (Photon in a Gauntlet of Doom) の 紹介と、作者の ソースへの リンクです。8BIT-HUB では 元の ゲームを そのまま のせて います (日本語版は ありません)。
 
@@ -22,8 +22,8 @@ ROM の ファイル (`*.nes`) は この リポジトリに 入れて いませ
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の ページへの リンクだけ (使った 版は GitHub の いちばん 新しい コミット `c8cb8af`、2018-01-21) |
+| [`original/`](original/) | 作者の ページへの リンクだけ (使った 版は GitHub の いちばん 新しい コミット `c8cb8af`、2018-01-21) |
 | `original/Main.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの と 同じ、md5 `38c7e1e370d2ec0dad835154e873c9d9`) |
-| `LICENSE` | GNU GPL v3 |
+| [`LICENSE`](LICENSE) | GNU GPL v3 |
 
 組み立てには NESASM 3.1 を 使います (作者の ソースの `compile.sh`、`compile.bat`)。
