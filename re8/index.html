@@ -87,6 +87,12 @@
     background: radial-gradient(circle at 35% 28%, #c65a4c 0%, #9a3429 45%, #6e1f18 100%);
     box-shadow: 0 6px 0 #45130e, 0 8px 10px rgba(0,0,0,.55), inset 0 2px 2px rgba(255,255,255,.28), inset 0 -3px 5px rgba(0,0,0,.35);
     transform: translateY(0); transition: transform .04s, box-shadow .04s; }
+  /* 画面に「スタートで はじめる」などが 出て いる 間、その ボタンが ぴかん ぴかーん と 光る (hint.js) */
+  #pad button.hintk { position: relative; z-index: 2; }
+  #pad button.hintk::after { content: ""; position: absolute; inset: -5px; border-radius: inherit; pointer-events: none; opacity: 0;
+    background: rgba(255,244,190,.5); box-shadow: 0 0 0 3px #ffe27a, 0 0 18px 8px rgba(255,210,63,.85); animation: hintk 2s ease-out infinite; }
+  @keyframes hintk { 0% { opacity: 0; transform: scale(1); } 8% { opacity: 1; } 24% { opacity: 0; transform: scale(1.04); } 25% { transform: scale(1); } 38% { opacity: 1; } 80%, 100% { opacity: 0; transform: scale(1.14); } }
+  @media (prefers-reduced-motion: reduce) { #pad button.hintk::after { animation: none; opacity: .6; } }
   /* 押して いる ときは 沈んで、少し 暗く (立体感) */
   .ab button.on { color: #f6e7e2; transform: translateY(5px);
     background: radial-gradient(circle at 40% 35%, #a8443a 0%, #82291f 50%, #5c1912 100%);
@@ -651,6 +657,7 @@ while (true) {
 <script src="tour.js?v=ba33830e"></script>
 <script src="howto.js?v=ef8b72ee"></script>
 <script src="fit.js?v=eedbbf44"></script>
+<script src="hint.js?v=4a2aff94"></script>
 <script>
 'use strict';
 const DEMO = `// よこスクロールの アクション (じっけん機の サンプル)
@@ -785,7 +792,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '061953';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '062884';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1452,6 +1459,8 @@ if (TAPSTART) { let t0 = null; const tapStart = () => { btn('START', 1); lit('ST
   cv.addEventListener('pointerdown', e => { t0 = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; });
   cv.addEventListener('pointerup', e => { const s = t0; t0 = null; if (s && s.id === e.pointerId && nes && performance.now() - s.t < 500 && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 12 && !(window.RE8CHIP && RE8CHIP.usesTouch())) tapStart(); });
   cv.addEventListener('pointercancel', () => { t0 = null; }); }
+// 画面の「スタートで はじめる」「PRESS START」「A か タップで スタート」などを 読んで、その ボタンを 光らせる (2026-12-12)
+RE8HINT.drive({ pad: $('pad'), px, nes: () => nes, paused: () => paused, pausable, id: () => { const b = curRom && document.querySelector('#games > button.cur'); return b && b.dataset.rom ? gameId(b.dataset.rom) : ''; } });
 const typing = e => e.target.closest && e.target.closest('textarea, input, select');
 addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k, 0); } });
