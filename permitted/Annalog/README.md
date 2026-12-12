@@ -18,7 +18,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 | `ja/source/` | 日本語版の ソース 全部 (`original/` に 日本語の 変更を 足した もの) |
 | `ja/annalog-ja.patch` | `original/` と `ja/source/` の ちがい (`diff -ruN`) |
 | `ja/annalog_ja.py` | 組み立てる スクリプト |
-| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `408c0db6a3c2e3a5a1846041940de08e`) |
+| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `849e1a20d7296d5d7ab137aa7654c421`) |
 | `ja/kana8.json` | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏)。`ja/source/build/misaki8.json` と 同じ |
 
 ## 作り方
@@ -30,7 +30,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. `original/` を `GIT_REV=v1.0.0` で 組み立て、元の ROM と 1 バイトも ちがわない ことを 確かめます。
-2. `ja/source/` を 組み立てて、日本語版の ROM を 作ります (md5 `408c0db6…` に なる ことを 確かめます)。
+2. `ja/source/` を 組み立てて、日本語版の ROM を 作ります (md5 `849e1a20…` に なる ことを 確かめます)。
 3. `build/ja_check.py` で、ROM の 中の 495 の 文が 訳と 合うか 調べます。
 
 どちらも 一時 フォルダで 組み立てるので、この フォルダは よごれません。cc65 が PATH に ない ときは `CC65_BIN=/path/to/cc65/bin` を つけます。
@@ -52,14 +52,14 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 
 題の メニューの「せってい」で、言葉を えらべます。えらんだ ものは セーブの 場所に のこります (`src/settings.asm`、`src/lang.inc`)。
 
-| かいわ・メニュー | コード | どうなるか |
-|---|---|---|
-| にほんご | にほんご | ぜんぶ 日本語 (はじめは これ) |
-| にほんご | えいご | 命令の 名前だけ 元の 英語 (COPY, GOTO, IF …) |
-| えいご | (えいご) | ぜんぶ 元の 英語 |
+| えらぶ もの | どうなるか |
+|---|---|
+| にほんご | ぜんぶ 日本語 (はじめは これ) |
+| えいご | ぜんぶ 元の 英語 |
+| コードだけ えいご | 命令の 名前だけ 元の 英語 (COPY, GOTO, IF …) |
 
 - ROM を 384KB から 768KB に 大きく した (PRG 512KB、CHR 256KB)。文は 3 とおり 入って いる (`build/text2asm.py` の Ja / En / Jx)。
-- 「コード: えいご」の ときの 文は `ja/source/ja/text2_code.txt`。
+- 「コードだけ えいご」の ときの 文は `ja/source/ja/text2_code.txt`。
 - 元の 英語の 図や 字の 絵は、日本語の 絵の バンクの 番号 + $80 に ある。
 
 ## 訳した 文 (おもな もの)
@@ -104,7 +104,7 @@ This Japanese version is also licensed under the **GPL v3 or later**, and the co
 - `original/`: the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
   `original/annalog.nes` (v1.0.0, md5 `d84005749c8c64650bdb21df8e7956ae`, the one used on 8BIT-HUB).
 - `ja/source/`: the complete modified source of the Japanese version. `ja/annalog-ja.patch` is the full diff against `original/`.
-- `ja/annalog_ja.nes`: the Japanese ROM, md5 `408c0db6a3c2e3a5a1846041940de08e`.
+- `ja/annalog_ja.nes`: the Japanese ROM, md5 `849e1a20d7296d5d7ab137aa7654c421`.
 - Build (needs cc65 V2.19, make, gcc, python3): `python3 ja/annalog_ja.py ja/annalog_ja.nes`.
   It builds `original/` with `GIT_REV=v1.0.0` and checks that it matches the original ROM byte for byte, then builds `ja/source/`,
   checks the md5 above, and runs `build/ja_check.py` (all 495 messages in the ROM match the translation). Builds run in a temporary directory.
@@ -114,8 +114,8 @@ This Japanese version is also licensed under the **GPL v3 or later**, and the co
   English is uppercase; the text compressor uses $C0–$FC and $01–$1D as pair codes. Title menu, erase confirmation, prologue (English kept
   with Japanese below), pause screen labels and area names, console instruction names and the erase/debug menus are translated.
   Modified places are marked `(Japanese version)`. Game logic is unchanged.
-- Settings (2026-12-12): the title menu has a settings screen (せってい) that switches everything (かいわ・メニュー), or only the machine instruction
-  names (コード), between Japanese (にほんご) and the original English (えいご). The choice is kept in SRAM. The ROM is now 512K PRG + 256K CHR and
+- Settings (2026-12-12): the title menu has a settings screen (せってい) with three choices: Japanese (にほんご), the
+  original English (えいご), or Japanese with the original machine instruction names (コードだけ えいご). The choice is kept in SRAM. The ROM is now 512K PRG + 256K CHR and
   holds the text three times (Japanese, English, and Japanese with the original instruction names); see `src/settings.asm` and `build/text2asm.py`.
 - Kept in English: the logo, credits and names, ending stats, boss names, "SEVEN YEARS LATER...", the deliberately corrupted console text, register names.
 - Play it at https://8bit-hub.satoru.net/run/annalog_ja .

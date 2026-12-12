@@ -3204,9 +3204,9 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text1.txt ja/source/ja/te
 +あった。 とおって よい。#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/ja/text2_code.txt
 --- original/ja/text2_code.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2_code.txt	2026-12-12 16:04:54.858858157 +0900
++++ ja/source/ja/text2_code.txt	2026-12-12 16:12:52.372685668 +0900
 @@ -0,0 +1,109 @@
-+# 「コード: えいご」の ときの 文。命令の 名前だけ 元の 英語。text2.txt の 同じ 名前の 文と 入れかわる。
++# 「コードだけ えいご」の ときの 文。命令の 名前だけ 元の 英語。text2.txt の 同じ 名前の 文と 入れかわる。
 +
 +@PaperManual3_Page1
 +CPU マニュアル P.3:
@@ -4256,8 +4256,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/area.asm ja/source/src/a
  
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/chr.asm	2026-12-12 16:10:41.483128167 +0900
-@@ -526,6 +526,76 @@
++++ ja/source/src/chr.asm	2026-12-12 16:12:18.823669896 +0900
+@@ -526,6 +526,63 @@
  
  ;;;=========================================================================;;;
  
@@ -4305,19 +4305,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
 +
 +;;;=========================================================================;;;
 +
-+.SEGMENT "CHR_BgSettings"
-+
-+;;; The "・" tile ($c0) for the language settings screen.
-+.EXPORT Ppu_ChrBgSettings
-+.PROC Ppu_ChrBgSettings
-+    CHR1_BANK $c0
-+    chr_inc "settings_dot"
-+    chr_res $3f
-+    END_CHR_BANK
-+.ENDPROC
-+
-+;;;=========================================================================;;;
-+
 +.SEGMENT "CHR_BgFontKana"
 +
 +;;; Japanese kana tiles ($80-$bf), only mapped inside the window (see
@@ -4334,7 +4321,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
  .SEGMENT "CHR_BgGarden"
  
  .EXPORT Ppu_ChrBgGarden
-@@ -1158,7 +1228,8 @@
+@@ -1158,7 +1215,8 @@
      chr_res $08
      chr_inc "font_percent",   kTileIdBgFontPercent
      chr_inc "font_copyright", kTileIdBgFontCopyrightFirst
@@ -4344,7 +4331,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
      END_CHR_BANK
  .ENDPROC
  
-@@ -1538,9 +1609,10 @@
+@@ -1538,9 +1596,10 @@
  .EXPORT Ppu_ChrObjPause
  .PROC Ppu_ChrObjPause
      CHR2_BANK $80
@@ -4357,7 +4344,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
      chr_inc "circuit_wave",    kTileIdObjCircuitWaveFirst
      chr_res $0d
      chr_inc "pause",           kTileIdObjPauseFirst
-@@ -1703,4 +1775,422 @@
+@@ -1703,4 +1762,422 @@
      END_CHR_BANK
  .ENDPROC
  
@@ -5533,7 +5520,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/l
 +;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-12 16:10:18.898656341 +0900
++++ ja/source/src/linker.cfg	2026-12-12 16:12:18.823669896 +0900
 @@ -66,6 +66,40 @@
    PRGA_1B: bank=$1b, start=$a000, size=$2000, type=ro, file=%O, fill=yes;
    PRGC_1C: bank=$1c, start=$c000, size=$2000, type=ro, file=%O, fill=yes;
@@ -5726,19 +5713,18 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
    PRGA_Actor:        load=PRGA_07, type=ro;
    PRGA_Avatar:       load=PRGA_09, type=ro;
    PRGA_Pause:        load=PRGA_09, type=ro;
-@@ -269,6 +440,11 @@
+@@ -269,6 +440,10 @@
    CHR_BgPortrait17:  load=CHR1_17, type=ro;
    # (There's room for 7 more single banks here.)
    CHR_BgFontUpper:   load=CHR1_1F, type=ro;
 +  CHR_BgFontKana:    load=CHR1_18, type=ro;
 +  CHR_BgFontPauseJa: load=CHR1_19, type=ro;
 +  CHR_BgFontLowerJa: load=CHR1_1A, type=ro;
-+  CHR_BgSettings:    load=CHR1_1C, type=ro;
 +  CHR_BgFontUpperJa: load=CHR1_1B, type=ro;
    CHR_BgBossCity:    load=CHR1_20, type=ro;
    CHR_BgBuilding:    load=CHR1_21, type=ro;
    CHR_BgCity:        load=CHR1_22, type=ro;
-@@ -333,4 +509,30 @@
+@@ -333,4 +508,30 @@
    CHR_ObjTemple:     load=CHR2_7A, type=ro;
    CHR_ObjTown:       load=CHR2_7C, type=ro;
    CHR_ObjVillage:    load=CHR2_7E, type=ro;
@@ -6502,8 +6488,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 16:10:18.900644147 +0900
-@@ -0,0 +1,492 @@
++++ ja/source/src/settings.asm	2026-12-12 16:12:25.513688569 +0900
+@@ -0,0 +1,368 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6511,16 +6497,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +
 +.INCLUDE "charmap.inc"
 +.INCLUDE "cpu.inc"
-+.INCLUDE "cursor.inc"
 +.INCLUDE "joypad.inc"
 +.INCLUDE "lang.inc"
 +.INCLUDE "macros.inc"
 +.INCLUDE "mmc3.inc"
-+.INCLUDE "oam.inc"
 +.INCLUDE "ppu.inc"
 +
 +.IMPORT FuncC_Title_ClearNametableTiles
-+.IMPORT Func_AllocOneObject
 +.IMPORT Func_BufferPpuTransfer
 +.IMPORT Func_ClearRestOfOam
 +.IMPORT Func_ClearRestOfOamAndProcessFrame
@@ -6528,7 +6511,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.IMPORT Func_FadeInFromBlackToNormal
 +.IMPORT Func_FadeOutToBlack
 +.IMPORT Func_FillUpperAttributeTable
-+.IMPORT Func_PlaySfxMenuCancel
 +.IMPORT Func_PlaySfxMenuConfirm
 +.IMPORT Func_PlaySfxMenuMove
 +.IMPORT Func_Window_Disable
@@ -6537,9 +6519,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.IMPORT Ppu_ChrBgFontLower
 +.IMPORT Ppu_ChrBgFontLowerJa
 +.IMPORT Ppu_ChrBgFontUpperJa
-+.IMPORT Ppu_ChrBgSettings
-+.IMPORT Ppu_ChrObjAnnaNormal
-+.IMPORT Ram_Oam_sObj_arr64
 +.IMPORT Ram_PpuTransfer_arr
 +.IMPORT Sram_Language_u8
 +.IMPORTZP Zp_Chr04Bank_u8
@@ -6554,37 +6533,33 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +
 +;;;=========================================================================;;;
 +
-+;;; The items (rows) on the settings screen.
++;;; The language choices (rows) on the settings screen.
 +.ENUM eSetting
-+    Whole
-+    Code
-+    Back
++    Japanese  ; everything is in Japanese
++    English   ; everything is in the original English
++    CodeOnly  ; only the instruction names are in the original English
 +    NUM_VALUES
 +.ENDENUM
 +
-+;;; The nametable tile row for the first item, and the number of tile rows
-+;;; between items.
-+kSettingsFirstRow  = 9
-+kSettingsRowStride = 4
++;;; The nametable tile row for the first choice, and the number of tile rows
++;;; between choices.
++kSettingsFirstRow  = 10
++kSettingsRowStride = 3
 +
-+;;; The nametable tile column for the arrow that points at the current item.
-+kSettingsArrowCol = 4
-+
-+;;; The screen X-positions and widths (in tiles) of the two choices.
-+kSettingsJapaneseObjX  = 16 * kTileWidthPx
-+kSettingsJapaneseWidth = 5
-+kSettingsOriginalObjX  = 24 * kTileWidthPx
-+kSettingsOriginalWidth = 4
++;;; The nametable tile column for the arrow that points at the current choice.
++kSettingsArrowCol = 9
 +
 +;;; The nametable tile row for the example instruction names (just below the
-+;;; item for the instruction names), and the tile columns for the two names.
-+kExampleRow         = kSettingsFirstRow + kSettingsRowStride + 2
++;;; CodeOnly choice), and the tile columns for the two names and the arrow
++;;; between them.
++kExampleRow         = kSettingsFirstRow + kSettingsRowStride * 2 + 2
 +kExampleJapaneseCol = 16
-+kExampleOriginalCol = 24
++kExampleArrowCol    = 21
++kExampleOriginalCol = 23
 +kExampleNameLength  = 4
 +;;; The number of tiles from the start of the first name to the end of the
 +;;; second one.
-+.DEFINE kExampleTotalLength 12
++.DEFINE kExampleTotalLength 11
 +.ASSERT kExampleOriginalCol - kExampleJapaneseCol + kExampleNameLength = kExampleTotalLength, error
 +
 +;;; How long to show each example, in frames.
@@ -6593,8 +6568,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +;;; State data for the settings screen.
 +.STRUCT sState
 +    Current_eSetting .byte
-+    ;; The bLang value that is being edited.
-+    Lang_bLang       .byte
 +    ;; The instruction name that is currently shown as an example, and the
 +    ;; number of frames until the next one is shown.
 +    ExampleIndex_u8  .byte
@@ -6648,39 +6621,33 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
 +    .byte 12
 +    .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 6
-+    .byte 8
-+    .byte $85, $81, $ab, $c0, $31, $27, $40, "-"  ; "かいわ・メニュー"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 10 + 11
 +    .byte 5
 +    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 24
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 11
 +    .byte 4
 +    .byte $83, $81, $89, $b2  ; "えいご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 6
-+    .byte 4
-+    .byte $bd, "-", $25, $b2  ; "コード"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
-+    .byte 5
-+    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 24
-+    .byte 4
-+    .byte $83, $81, $89, $b2  ; "えいご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 7
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 16 + 11
++    .byte 12
++    .byte $bd, "-", $25, $b2, $8f, $b2, $88, " ", $83, $81, $89, $b2  ; "コードだけ えいご"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 18 + 12
 +    .byte 3
 +    .byte $a9, $81, ":"  ; "れい:"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 6
-+    .byte 4
-+    .byte $a2, $93, $b2, $a8  ; "もどる"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 4
-+    .byte 15
-+    .byte $bd, "-", $25, $b2, ":", " ", $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "コード: きかいの めいれい"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
-+    .byte 23
-+    .byte $85, $81, $ab, $85, $b2, " ", $83, $81, $89, $b2, $94, $a6, " ", $bd, "-", $25, $b2, $a2, " ", $83, $81, $89, $b2  ; "かいわが えいごなら コードも えいご"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 12
++    .byte 7
++    .byte "A", ":", " ", $88, $ae, $92, $81  ; "A: けってい"
 +    d_xfer_terminator
 +.ENDPROC
 +.ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
++
++;;; The bLang value for each language choice.
++.PROC DataC_Title_SettingsLang_bLang_arr
++    D_ARRAY .enum, eSetting
++    d_byte Japanese, 0
++    d_byte English,  bLang::WholeOriginal | bLang::CodeOriginal
++    d_byte CodeOnly, bLang::CodeOriginal
++    D_END
++.ENDPROC
 +
 +;;; The examples of instruction names: Japanese, then original.
 +.PROC DataC_Title_SettingsExamples_u8_arr8_arr
@@ -6711,42 +6678,30 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    jsr FuncC_Title_TickExample
 +    jsr FuncC_Title_DrawSettings
 +    jsr Func_ClearRestOfOamAndProcessFrame
-+    ;; Check B button and START button.
++    ;; Check A, B, and START buttons.
 +    lda Zp_P1ButtonsPressed_bJoypad
-+    and #bJoypad::BButton | bJoypad::Start
++    and #bJoypad::AButton | bJoypad::BButton | bJoypad::Start
 +    bne _Exit
 +    ;; Check Up button.
++    ldx Zp_Settings_sState + sState::Current_eSetting
 +    lda Zp_P1ButtonsPressed_bJoypad
 +    and #bJoypad::Up
 +    beq @noUp
-+    lda Zp_Settings_sState + sState::Current_eSetting
-+    beq @noUp
-+    dec Zp_Settings_sState + sState::Current_eSetting
-+    jsr Func_PlaySfxMenuMove
++    dex
++    bpl _Select
++    bmi _GameLoop  ; unconditional
 +    @noUp:
 +    ;; Check Down button.
 +    lda Zp_P1ButtonsPressed_bJoypad
 +    and #bJoypad::Down
-+    beq @noDown
-+    lda Zp_Settings_sState + sState::Current_eSetting
-+    cmp #eSetting::NUM_VALUES - 1
-+    bge @noDown
-+    inc Zp_Settings_sState + sState::Current_eSetting
++    beq _GameLoop
++    inx
++    cpx #eSetting::NUM_VALUES
++    bge _GameLoop
++_Select:
++    stx Zp_Settings_sState + sState::Current_eSetting
 +    jsr Func_PlaySfxMenuMove
-+    @noDown:
-+    ;; Check A button (toggle, or go back) and Left/Right buttons (choose).
-+    lda Zp_Settings_sState + sState::Current_eSetting
-+    cmp #eSetting::Back
-+    beq @onBack
-+    lda Zp_P1ButtonsPressed_bJoypad
-+    and #bJoypad::AButton | bJoypad::Left | bJoypad::Right
-+    beq _GameLoop
-+    jsr FuncC_Title_ChangeSetting
 +    jmp _GameLoop
-+    @onBack:
-+    lda Zp_P1ButtonsPressed_bJoypad
-+    and #bJoypad::AButton
-+    beq _GameLoop
 +_Exit:
 +    jsr Func_PlaySfxMenuConfirm
 +    jsr FuncC_Title_SaveLanguage
@@ -6755,9 +6710,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    jmp MainC_Title_Menu
 +.ENDPROC
 +
-+;;; Saves the language settings in SRAM.
++;;; Applies the current language choice, and saves it in SRAM.
 +.PROC FuncC_Title_SaveLanguage
-+    lda Zp_Settings_sState + sState::Lang_bLang
++    ldx Zp_Settings_sState + sState::Current_eSetting
++    lda DataC_Title_SettingsLang_bLang_arr, x  ; param: bLang value
++    pha  ; bLang value
++    jsr FuncC_Title_SetLanguage
++    pla  ; bLang value
 +    ora #kLangMagic
 +    ;; Enable writes to SRAM.
 +    ldy #bMmc3PrgRam::Enable
@@ -6769,75 +6728,26 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    rts
 +.ENDPROC
 +
-+;;; Changes the current setting, depending on which buttons are pressed.
-+;;; @prereq The current eSetting is Whole or Code.
-+.PROC FuncC_Title_ChangeSetting
-+    ldx Zp_Settings_sState + sState::Current_eSetting
-+    ;; When everything is original, the code is always original too.
-+    beq @canChange
-+    bit Zp_LangWhole_u8
-+    bmi @cannotChange
-+    @canChange:
-+    lda Zp_Settings_sState + sState::Lang_bLang
-+    sta T0  ; old bLang value
-+    lda Zp_P1ButtonsPressed_bJoypad
-+    and #bJoypad::Left
-+    bne @japanese
-+    lda Zp_P1ButtonsPressed_bJoypad
-+    and #bJoypad::Right
-+    bne @original
-+    @toggle:
-+    lda T0  ; old bLang value
-+    eor _Bit_bLang_arr, x
-+    jmp @set
-+    @japanese:
-+    lda _Bit_bLang_arr, x
-+    eor #$ff
-+    and T0  ; old bLang value
-+    jmp @set
-+    @original:
-+    lda T0  ; old bLang value
-+    ora _Bit_bLang_arr, x
-+    @set:
-+    cmp T0  ; old bLang value
-+    beq @done  ; no change
-+    sta Zp_Settings_sState + sState::Lang_bLang
-+    jsr FuncC_Title_SetLanguage
-+    jmp Func_PlaySfxMenuConfirm
-+    @cannotChange:
-+    jmp Func_PlaySfxMenuCancel
-+    @done:
-+    rts
-+_Bit_bLang_arr:
-+    D_ARRAY .enum, eSetting, 1
-+    d_byte Whole, bLang::WholeOriginal
-+    d_byte Code,  bLang::CodeOriginal
-+    d_byte Back,  0
-+    D_END
-+.ENDPROC
-+
 +;;; Initializes the settings screen, then fades it in.
 +;;; @prereq Rendering is disabled.
 +.PROC FuncC_Title_InitSettingsAndFadeIn
 +    jsr Func_Window_Disable
 +    jsr Func_ClearRestOfOam
 +    ;; Initialize state.
-+    lda #eSetting::Whole
-+    sta Zp_Settings_sState + sState::Current_eSetting
++    lda #0
 +    sta Zp_Settings_sState + sState::ExampleIndex_u8
-+    .assert eSetting::Whole = 0, error
 +    lda #kExampleFrames
 +    sta Zp_Settings_sState + sState::ExampleTimer_u8
-+    ldy #0
-+    lda Sram_Language_u8
-+    and #kLangMagicMask
-+    cmp #kLangMagic
-+    bne @setLang
-+    lda Sram_Language_u8
-+    and #<~kLangMagicMask
-+    tay  ; bLang value
-+    @setLang:
-+    sty Zp_Settings_sState + sState::Lang_bLang
++    ;; Start at the current language.
++    ldx #eSetting::English
++    bit Zp_LangWhole_u8
++    bmi @setCurrent
++    ldx #eSetting::CodeOnly
++    bit Zp_LangCode_u8
++    bmi @setCurrent
++    ldx #eSetting::Japanese
++    @setCurrent:
++    stx Zp_Settings_sState + sState::Current_eSetting
 +    ;; Draw the screen.
 +    ldxy #Ppu_Nametable0_sName  ; param: nametable addr
 +    jsr FuncC_Title_ClearNametableTiles
@@ -6850,12 +6760,10 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    sta Zp_Chr04Bank_u8
 +    main_chr00_bank Ppu_ChrBgFontLowerJa
 +    main_chr08_bank Ppu_ChrBgFontKana
-+    main_chr0c_bank Ppu_ChrBgSettings
-+    main_chr10_bank Ppu_ChrObjAnnaNormal  ; for the cursor tiles
 +    ;; Fade in.
 +    jsr FuncC_Title_DrawSettings
 +    jsr Func_ClearRestOfOam
-+    lda #bPpuMask::BgMain | bPpuMask::ObjMain
++    lda #bPpuMask::BgMain
 +    sta Zp_Render_bPpuMask
 +    lda #0
 +    sta Zp_PpuScrollX_u8
@@ -6909,14 +6817,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +        kScreenWidthTiles * kExampleRow + kExampleJapaneseCol
 +    .linecont -
 +    .byte kExampleTotalLength
-+    .res kExampleTotalLength, ' '
++    .assert kExampleArrowCol - kExampleJapaneseCol = 5, error
++    .byte "     ", kTileIdBgArrowRight, "     "
 +    d_xfer_terminator
 +.ENDPROC
 +
-+;;; Draws the arrow that points at the current item, the example, and the bars behind the
-+;;; current choices.
++;;; Draws the arrow that points at the current choice, and the example.
 +.PROC FuncC_Title_DrawSettings
-+_DrawArrow:
 +    ldax #_Arrows_sXfer_arr  ; param: data pointer
 +    ldy Zp_Settings_sState + sState::Current_eSetting
 +    beq @transfer
@@ -6926,62 +6833,17 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    ldax #_Arrows_sXfer_arr + kArrowsSize * 2
 +    @transfer:
 +    jsr Func_BufferPpuTransfer
-+    jsr FuncC_Title_TransferExample
-+_DrawBars:
-+    lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
-+    ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
-+    jsr _DrawBar
-+    lda #(kSettingsFirstRow + kSettingsRowStride) * kTileHeightPx - 1
-+    ldy Zp_LangCode_u8  ; param: $00 for Japanese, $80 for original
-+_DrawBar:
-+    sta T0  ; Y-position
-+    lda #kSettingsJapaneseObjX
-+    ldx #kSettingsJapaneseWidth - 1
-+    cpy #0
-+    beq @setPos
-+    lda #kSettingsOriginalObjX
-+    ldx #kSettingsOriginalWidth - 1
-+    @setPos:
-+    sta T1  ; X-position
-+    stx T2  ; width - 1
-+    @loop:
-+    jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
-+    txa
-+    beq @side  ; right side
-+    cpx T2  ; width - 1
-+    beq @side  ; left side
-+    lda #kTileIdObjCursorSolidMiddle
-+    bne @setTileId  ; unconditional
-+    @side:
-+    lda #kTileIdObjCursorSolidLeft
-+    @setTileId:
-+    sta Ram_Oam_sObj_arr64 + sObj::Tile_u8, y
-+    lda #bObj::Pri | kPaletteObjCursor
-+    cpx #0
-+    bne @noFlip
-+    eor #bObj::FlipH
-+    @noFlip:
-+    sta Ram_Oam_sObj_arr64 + sObj::Flags_bObj, y
-+    lda T0  ; Y-position
-+    sta Ram_Oam_sObj_arr64 + sObj::YPos_u8, y
-+    lda T1  ; X-position
-+    sta Ram_Oam_sObj_arr64 + sObj::XPos_u8, y
-+    add #kTileWidthPx
-+    sta T1  ; X-position
-+    dex
-+    bpl @loop
-+    rts
++    jmp FuncC_Title_TransferExample
 +    .linecont +
 +_kArrowStart = Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsFirstRow \
 +    + kSettingsArrowCol
 +    .linecont -
-+    ;; The "もどる" item is 2 rows further down, below the example.
 +_Arrows_sXfer_arr:
 +    .linecont +
 +    .repeat eSetting::NUM_VALUES, current
 +    .repeat eSetting::NUM_VALUES, item
 +    d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + \
-+        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 2)
++        kScreenWidthTiles * kSettingsRowStride * item
 +    .byte 1
 +    .if current = item
 +    .byte kTileIdBgArrowRight
@@ -11289,22 +11151,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/pause_ja.ahi ja/so
 +00300300
 +00300000
 +00333330
-+00000000
-diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/settings_dot.ahi ja/source/src/tiles/settings_dot.ahi
---- original/src/tiles/settings_dot.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/settings_dot.ahi	2026-12-12 16:10:18.898431787 +0900
-@@ -0,0 +1,12 @@
-+ahi1 f0 p1 i1 w8 h8
-+
-+0;FF0;54;ECEEEC;FF0;FF0;982220;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
-+
-+00000000
-+00000000
-+00330000
-+00330000
-+00000000
-+00000000
-+00000000
 +00000000
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
