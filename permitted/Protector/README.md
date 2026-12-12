@@ -23,7 +23,7 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 python3 ja/protector_ja.py ja/protector_ja.nes
 ```
 
-文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。できる ROM の md5 は `580da9a19e70c65ae142c8ead90d2964` です。
+文字の 部分だけを 書きかえます。ゲームの 動きは 変えて いません。できる ROM の md5 は `be4a239dc0da7ed4fa3ba0eb5c13be98` です。
 
 ## 訳した 文
 

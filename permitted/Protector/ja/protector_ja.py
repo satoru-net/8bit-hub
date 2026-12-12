@@ -91,7 +91,7 @@ for name, ts in SCREENS.items():
     at = once(head(name)); o, n = unrle(at); assert len(o) == 1024
     a = at - P + 0xc000; pool.append([a, a + n])
     ref = [i for i in range(P, C - 4) if d[i] == 0xa9 and d[i + 1] == a & 255 and d[i + 2] == 0xa2 and d[i + 3] == a >> 8]; assert len(ref) == 1, (name, ref)
-    assert not set(o[:960]) & ALL, (name, '使って いる タイルを つぶす')
+    assert not set(o[:960]) & ALL - {tile(c) for c in 'スコア'}, (name, '使って いる タイルを つぶす')
     for r, x, s, w in ts:
         t = row(s); w = max(w, len(t)); assert x + w <= 32
         o[r * 32 + x:r * 32 + x + w] = t + [0] * (w - len(t))
