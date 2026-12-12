@@ -5,6 +5,7 @@
 > **The copyright belongs to the original author, who released this game under the GNU GPL v3 or later.** The source is kept here (`LICENSE`).
 
 NES の アクション パズル **Annalog** の 会話や メニューを、かなの 日本語に した 版です。
+題の メニューに、元の ゲームには ない **設定メニュー「せってい」** を 足しました。「メニューや かいわ」と「きかいの めいれい」の 言葉を、べつべつに 日本語か 英語に できます。
 
 - 元の ゲーム: **Annalog** — 作者 **Matthew D. Steele** さん
   - ソース: https://github.com/mdsteele/annalog
@@ -106,6 +107,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 
 A Japanese (kana) version of the NES action-puzzle game **Annalog** by **Matthew D. Steele**
 (https://github.com/mdsteele/annalog, GNU GPL v3 or later).
+It also adds a **settings menu** (せってい) to the title screen, which the original game does not have: menus/dialog and machine instruction names can each be set to Japanese or English.
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 This Japanese version is also licensed under the **GPL v3 or later**, and the complete modified source is in this folder.
 
