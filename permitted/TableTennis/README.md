@@ -85,7 +85,7 @@ python3 cpu/table_tennis_cpu.py cpu/table_tennis_cpu.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。この 改造の スクリプトも MIT ライセンスです。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (改造の スクリプト) は MIT では ありません。Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
 
 ---
 

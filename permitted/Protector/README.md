@@ -54,7 +54,7 @@ python3 ja/protector_ja.py ja/protector_ja.nes
 
 ## ライセンス
 
-元の ゲームも この 日本語版も **MIT** です (`LICENSE`)。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は MIT では ありません。Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---

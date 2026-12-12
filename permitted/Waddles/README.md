@@ -78,7 +78,7 @@ python3 ja/waddles_ja.py ja/waddles_ja.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。この 日本語版の スクリプトも 同じ MIT ライセンスです。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は MIT では ありません。Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---

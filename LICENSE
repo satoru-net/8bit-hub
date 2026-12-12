@@ -12,8 +12,10 @@ This repository as a whole is NOT under an open-source license.
 
 2. permitted/ (games by other authors)
    These games belong to their authors. satorunet does not license them to
-   you. Each folder has its own LICENSE, chosen by the author of the game, and
-   only that license applies.
+   you. Each folder has its own LICENSE, chosen by the author of the game.
+   The parts we added (Japanese versions, mods, scripts) follow the README in
+   each folder. Where the original is under the GPL, they are under the GPL too.
+   Where a README does not say otherwise, our parts are all rights reserved.
 
 3. Third-party parts
    re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License), the
@@ -35,7 +37,10 @@ Copies obtained earlier under the MIT License keep the terms they came with.
 
 2. permitted/ (ほかの 作者の ゲーム)
    それぞれの 作者の ものです。satorunet が 使用を 許可する ものでは ありません。
-   各 フォルダの LICENSE (作者が 決めた もの) だけが 適用されます。
+   各 フォルダの LICENSE (作者が 決めた もの) に したがって ください。
+   この サイトで 足した 部分 (日本語版・改造・スクリプト) は、各 フォルダの
+   README に 書いた とおりです。元が GPL の ゲームでは、足した 部分も GPL です。
+   README に 書いて いない ときは all rights reserved です。
 
 3. 他の 人が 作った 部品
    re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (MIT License)、

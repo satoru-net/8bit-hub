@@ -89,7 +89,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
 - Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)
-- `permitted/`: the games belong to their authors. Only the license chosen by each author applies (see each folder's `LICENSE`)
+- `permitted/`: the games belong to their authors. They are under the license each author chose (each folder's `LICENSE`). For the parts we added, see each folder's `README.md`
 
 ## permitted/
 
