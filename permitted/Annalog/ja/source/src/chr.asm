@@ -570,6 +570,19 @@ _chr_begin:
 
 ;;;=========================================================================;;;
 
+.SEGMENT "CHR_BgSettings"
+
+;;; The "・" tile ($c0) for the language settings screen.
+.EXPORT Ppu_ChrBgSettings
+.PROC Ppu_ChrBgSettings
+    CHR1_BANK $c0
+    chr_inc "settings_dot"
+    chr_res $3f
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
 .SEGMENT "CHR_BgFontKana"
 
 ;;; Japanese kana tiles ($80-$bf), only mapped inside the window (see

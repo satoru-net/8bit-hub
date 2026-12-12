@@ -31,6 +31,7 @@
 .IMPORT Ppu_ChrBgFontLower
 .IMPORT Ppu_ChrBgFontLowerJa
 .IMPORT Ppu_ChrBgFontUpperJa
+.IMPORT Ppu_ChrBgSettings
 .IMPORT Ppu_ChrObjAnnaNormal
 .IMPORT Ram_Oam_sObj_arr64
 .IMPORT Ram_PpuTransfer_arr
@@ -64,16 +65,16 @@ kSettingsRowStride = 4
 kSettingsArrowCol = 4
 
 ;;; The screen X-positions and widths (in tiles) of the two choices.
-kSettingsJapaneseObjX  = 14 * kTileWidthPx
+kSettingsJapaneseObjX  = 16 * kTileWidthPx
 kSettingsJapaneseWidth = 5
-kSettingsOriginalObjX  = 22 * kTileWidthPx
+kSettingsOriginalObjX  = 24 * kTileWidthPx
 kSettingsOriginalWidth = 4
 
 ;;; The nametable tile row for the example instruction names (just below the
 ;;; item for the instruction names), and the tile columns for the two names.
 kExampleRow         = kSettingsFirstRow + kSettingsRowStride + 2
-kExampleJapaneseCol = 14
-kExampleOriginalCol = 22
+kExampleJapaneseCol = 16
+kExampleOriginalCol = 24
 kExampleNameLength  = 4
 ;;; The number of tiles from the start of the first name to the end of the
 ;;; second one.
@@ -142,21 +143,21 @@ Zp_Settings_sState := Zp_RoomState
     .byte 12
     .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 6
-    .byte 5
-    .byte $8d, $b2, $ad, $8f, $81  ; "ぜんたい"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 14
+    .byte 8
+    .byte $85, $81, $ab, $c0, $31, $27, $40, "-"  ; "かいわ・メニュー"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
     .byte 5
     .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 22
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 24
     .byte 4
     .byte $83, $81, $89, $b2  ; "えいご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 6
     .byte 4
     .byte $bd, "-", $25, $b2  ; "コード"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 14
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
     .byte 5
     .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 22
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 24
     .byte 4
     .byte $83, $81, $89, $b2  ; "えいご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 7
@@ -166,11 +167,11 @@ Zp_Settings_sState := Zp_RoomState
     .byte 4
     .byte $a2, $93, $b2, $a8  ; "もどる"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 4
-    .byte 16
-    .byte $8d, $b2, $ad, $8f, $81, ": ", $85, $81, $ab, $a3, " ", $31, $27, $40, "-"  ; "ぜんたい: かいわや メニュー"
+    .byte 15
+    .byte $bd, "-", $25, $b2, ":", " ", $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "コード: きかいの めいれい"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
-    .byte 16
-    .byte $bd, "-", $25, $b2, ":  ", $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "コード:  きかいの めいれい"
+    .byte 23
+    .byte $85, $81, $ab, $85, $b2, " ", $83, $81, $89, $b2, $94, $a6, " ", $bd, "-", $25, $b2, $a2, " ", $83, $81, $89, $b2  ; "かいわが えいごなら コードも えいご"
     d_xfer_terminator
 .ENDPROC
 .ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
@@ -343,6 +344,7 @@ _Bit_bLang_arr:
     sta Zp_Chr04Bank_u8
     main_chr00_bank Ppu_ChrBgFontLowerJa
     main_chr08_bank Ppu_ChrBgFontKana
+    main_chr0c_bank Ppu_ChrBgSettings
     main_chr10_bank Ppu_ChrObjAnnaNormal  ; for the cursor tiles
     ;; Fade in.
     jsr FuncC_Title_DrawSettings
