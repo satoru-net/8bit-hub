@@ -4,7 +4,7 @@
 The original source is **not kept here**. Please see the author's pages below.
 
 - 作者 / Author: Daniel Vukelich さん
-- 作者の GitHub / Author's GitHub: **https://github.com/DanielVukelich/Codemaster-NES-homebrew**
+- 作者の GitHub / Author's GitHub: [https://github.com/DanielVukelich/Codemaster-NES-homebrew](https://github.com/DanielVukelich/Codemaster-NES-homebrew)
 - 使った 版の ソース / Source at the version we used: [`db5405b` (2016-12-28)](https://github.com/DanielVukelich/Codemaster-NES-homebrew/tree/db5405b2860af7f6238dca13f398c505f4a4529d)
 - 元の ROM / Original ROM: `Game/ROM/CodeMaster_Main.nes` (md5 `d13ce58d2b18b1fe2040658a80a9d436`) — 上の ソースに 入って います / included in the source above
 

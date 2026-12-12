@@ -4,7 +4,7 @@
 The original source is **not kept here**. Please see the author's pages below.
 
 - 作者 / Author: Adam Gastineau さん (おんがく: Erithe さん)
-- 作者の GitHub / Author's GitHub: **https://github.com/agg23/FINes**
+- 作者の GitHub / Author's GitHub: [https://github.com/agg23/FINes](https://github.com/agg23/FINes)
 - 使った 版の ソース / Source at the version we used: [`1e7bc43` (2021-02-28)](https://github.com/agg23/FINes/tree/1e7bc43bfeee67198d2dc21dcbf625552ce8866c)
 - 元の ROM / Original ROM: `fines.nes` (md5 `ee6d6e24e0dcf659da8b919fda3eb853`) — 上の ソースには 入って いません / not included in the source above
 

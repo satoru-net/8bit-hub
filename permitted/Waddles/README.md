@@ -15,7 +15,7 @@ NES の アクションゲーム **Waddles the Duck** に、かなの 日本語�
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/waddles-the-duck/tree/e093e4980058970444d6661cb3fec8bc4ecd7d4c** (日本語版などを 作る ときに 使った 版、2025-08-06)
+- [https://github.com/potatolain/waddles-the-duck/tree/e093e4980058970444d6661cb3fec8bc4ecd7d4c](https://github.com/potatolain/waddles-the-duck/tree/e093e4980058970444d6661cb3fec8bc4ecd7d4c) (日本語版などを 作る ときに 使った 版、2025-08-06)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

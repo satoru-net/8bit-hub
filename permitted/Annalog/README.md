@@ -17,7 +17,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79** (日本語版などを 作る ときに 使った 版、2026-11-27)
+- [https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79](https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79) (日本語版などを 作る ときに 使った 版、2026-11-27)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

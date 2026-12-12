@@ -17,7 +17,7 @@ NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語�
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301** (日本語版などを 作る ときに 使った 版、2026-03-06)
+- [https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301](https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301) (日本語版などを 作る ときに 使った 版、2026-03-06)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

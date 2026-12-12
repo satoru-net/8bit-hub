@@ -18,7 +18,7 @@ NES の 落ち物 アクション **Gruniożerca** の ポーランド語の 文
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/arhneu/gruniozerca/tree/42e94aa976af2230b43876f8c7aebd34a70a9149** (日本語版などを 作る ときに 使った 版、2017-02-08)
+- [https://github.com/arhneu/gruniozerca/tree/42e94aa976af2230b43876f8c7aebd34a70a9149](https://github.com/arhneu/gruniozerca/tree/42e94aa976af2230b43876f8c7aebd34a70a9149) (日本語版などを 作る ときに 使った 版、2017-02-08)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

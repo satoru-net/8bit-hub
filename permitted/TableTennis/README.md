@@ -16,7 +16,7 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/mike42/8bit-table-tennis/tree/21dae94d845ee527ebe40a42e41f8a0a0c8f25dd** (日本語版などを 作る ときに 使った 版、2026-07-12)
+- [https://github.com/mike42/8bit-table-tennis/tree/21dae94d845ee527ebe40a42e41f8a0a0c8f25dd](https://github.com/mike42/8bit-table-tennis/tree/21dae94d845ee527ebe40a42e41f8a0a0c8f25dd) (日本語版などを 作る ときに 使った 版、2026-07-12)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

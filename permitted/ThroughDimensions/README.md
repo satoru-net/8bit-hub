@@ -17,7 +17,7 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478** (日本語版などを 作る ときに 使った 版、2026-12-09)
+- [https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478](https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478) (日本語版などを 作る ときに 使った 版、2026-12-09)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

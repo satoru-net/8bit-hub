@@ -15,7 +15,7 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b** (日本語版などを 作る ときに 使った 版、2026-09-06)
+- [https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b](https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b) (日本語版などを 作る ときに 使った 版、2026-09-06)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

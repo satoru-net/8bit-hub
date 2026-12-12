@@ -15,7 +15,7 @@ NES の アクションゲーム **Closing In: Barney's Daring Escape** に、�
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/daring-escape/tree/88efb873cd6bc2e6d8f8dea8a100576e7c3a232d** (日本語版などを 作る ときに 使った 版、2024-01-26)
+- [https://github.com/potatolain/daring-escape/tree/88efb873cd6bc2e6d8f8dea8a100576e7c3a232d](https://github.com/potatolain/daring-escape/tree/88efb873cd6bc2e6d8f8dea8a100576e7c3a232d) (日本語版などを 作る ときに 使った 版、2024-01-26)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

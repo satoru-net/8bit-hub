@@ -17,7 +17,7 @@ NES の 水そう ゲーム **FINes** を、かなの 日本語に した 版で
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/agg23/FINes/tree/1e7bc43bfeee67198d2dc21dcbf625552ce8866c** (日本語版などを 作る ときに 使った 版、2021-02-28)
+- [https://github.com/agg23/FINes/tree/1e7bc43bfeee67198d2dc21dcbf625552ce8866c](https://github.com/agg23/FINes/tree/1e7bc43bfeee67198d2dc21dcbf625552ce8866c) (日本語版などを 作る ときに 使った 版、2021-02-28)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

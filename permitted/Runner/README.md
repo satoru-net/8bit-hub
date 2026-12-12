@@ -15,7 +15,7 @@ NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を �
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac** (日本語版などを 作る ときに 使った 版、2019-06-25)
+- [https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac](https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac) (日本語版などを 作る ときに 使った 版、2019-06-25)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

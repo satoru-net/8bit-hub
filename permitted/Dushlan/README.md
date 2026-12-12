@@ -16,7 +16,7 @@ NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した �
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa** (日本語版などを 作る ときに 使った 版、2017-03-22)
+- [https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa](https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa) (日本語版などを 作る ときに 使った 版、2017-03-22)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

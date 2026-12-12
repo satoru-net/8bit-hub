@@ -17,7 +17,7 @@ NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に �
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/AnthonyBongers/GhostsAndGraves/tree/73551ab5cfc3414f4227f156762ebaf5aa87b8b4** (日本語版などを 作る ときに 使った 版、2025-11-21)
+- [https://github.com/AnthonyBongers/GhostsAndGraves/tree/73551ab5cfc3414f4227f156762ebaf5aa87b8b4](https://github.com/AnthonyBongers/GhostsAndGraves/tree/73551ab5cfc3414f4227f156762ebaf5aa87b8b4) (日本語版などを 作る ときに 使った 版、2025-11-21)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

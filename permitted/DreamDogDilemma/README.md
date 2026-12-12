@@ -15,7 +15,7 @@
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/dream-dog-dilemma/tree/e573a6544895084fb48811733731361f2fa76717** (日本語版などを 作る ときに 使った 版、2025-08-06)
+- [https://github.com/potatolain/dream-dog-dilemma/tree/e573a6544895084fb48811733731361f2fa76717](https://github.com/potatolain/dream-dog-dilemma/tree/e573a6544895084fb48811733731361f2fa76717) (日本語版などを 作る ときに 使った 版、2025-08-06)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

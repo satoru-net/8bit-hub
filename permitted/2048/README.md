@@ -16,7 +16,7 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd** (日本語版などを 作る ときに 使った 版、2019-02-21)
+- [https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd](https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd) (日本語版などを 作る ときに 使った 版、2019-02-21)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

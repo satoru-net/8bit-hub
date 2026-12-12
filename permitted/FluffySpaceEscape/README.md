@@ -15,7 +15,7 @@
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/ld40/tree/902369363a1f539f193f9f858297e7ec8616d21d** (日本語版などを 作る ときに 使った 版、2024-01-26)
+- [https://github.com/potatolain/ld40/tree/902369363a1f539f193f9f858297e7ec8616d21d](https://github.com/potatolain/ld40/tree/902369363a1f539f193f9f858297e7ec8616d21d) (日本語版などを 作る ときに 使った 版、2024-01-26)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

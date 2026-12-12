@@ -17,7 +17,7 @@ NES の ゲーム **Depths** に、かなの 日本語を 足した 版です。
 
 作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
 
-- **https://github.com/potatolain/depths/tree/301b3be4d9f681545907c0bae76916cde70afe00** (日本語版などを 作る ときに 使った 版、2024-02-08)
+- [https://github.com/potatolain/depths/tree/301b3be4d9f681545907c0bae76916cde70afe00](https://github.com/potatolain/depths/tree/301b3be4d9f681545907c0bae76916cde70afe00) (日本語版などを 作る ときに 使った 版、2024-02-08)
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 

@@ -4,7 +4,7 @@
 The original source is **not kept here**. Please see the author's pages below.
 
 - 作者 / Author: Michael Billington さん
-- 作者の GitHub / Author's GitHub: **https://github.com/mike42/8bit-table-tennis**
+- 作者の GitHub / Author's GitHub: [https://github.com/mike42/8bit-table-tennis](https://github.com/mike42/8bit-table-tennis)
 - 使った 版の ソース / Source at the version we used: [`21dae94` (2026-07-12)](https://github.com/mike42/8bit-table-tennis/tree/21dae94d845ee527ebe40a42e41f8a0a0c8f25dd)
 - 元の ROM / Original ROM: `table_tennis.nes` (md5 `be098f06a6f4e428b7bcc06b077a6922`) — 上の ソースには 入って いません / not included in the source above
 
