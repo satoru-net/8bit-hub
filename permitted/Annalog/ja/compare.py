@@ -180,6 +180,18 @@ for en, ja in src_rows('console.asm', 'window'): menu.append(('Program console',
 for en, ja in src_rows('menus/opcode.asm', 'window'): menu.append(('Instruction menu', en.strip(), ja))
 for en, ja in src_rows('menus/erase.asm', 'window'): menu.append(('Erase program menu', en.strip(), ja))
 for en, ja in src_rows('menus/debug.asm', 'window'): menu.append(('Debug menu', en.strip(), ja))
+menu.append(('Pause screen', 'Time', 'タイム'))
+# 設定の 画面: 日本語と 英語の 文が 同じ 順に ならんで いる (src/settings.asm)
+se = open(os.path.join(SRC_JA, 'src', 'settings.asm'), encoding='utf-8').read()
+def set_block(name): return re.findall(r'^    \.byte ("[^;\n]*|\$[^;\n]*)(?:; "([^"]*)")?$', se.split(f'.PROC {name}\n')[1].split('.ENDPROC')[0], re.M)
+sj = [c.strip() for _, c in set_block('DataC_Title_SettingsTextJa_sXfer_arr')]; sn = [a.strip().strip('"').strip() for a, _ in set_block('DataC_Title_SettingsTextEn_sXfer_arr')]
+assert len(sj) == len(sn) == 7, (sj, sn)
+set_text = []
+for en, ja in zip(sn, sj):
+    for x in zip(re.split(r' {2,}', en), re.split(r' {2,}', ja)):
+        if x not in set_text: set_text.append(x)
+menu += [('Settings screen (new)', en, ja) for en, ja in set_text]
+menu.sort(key=lambda m, o=list(dict.fromkeys(g for g, *_ in menu)): o.index(m[0]))
 mrows, last = [], None
 for grp, en, ja in menu:
     if grp != last: mrows.append(f'<tr class="g"><th colspan="2">{esc(grp)}</th></tr>'); last = grp
@@ -204,7 +216,14 @@ kept = []
 for fname in ('credits.asm', 'epilogue.asm', 'finale.asm', 'fake.asm'):
     a = open(os.path.join(SRC_EN, 'src', fname), encoding='utf-8').read().split('\n')
     b = open(os.path.join(SRC_JA, 'src', fname), encoding='utf-8').read().split('\n')
-    if len(a) != len(b): continue
+    if len(a) != len(b):
+        if fname != 'fake.asm': continue
+        # 設定で 3 とおり ある: 「日本語 + 元の 命令名」の 表の 行と、元の 行を くらべる
+        jx = '\n'.join(b).split('.PROC DataA_Console_FakeMessageJx')[1].split('.ENDPROC')[0].split('\n')
+        txt = lambda l: ' '.join(re.findall(r'"([^"]*)"', l)).strip()
+        up = {txt(l) for l in jx}
+        kept += [('Fake', txt(x), txt(x).upper()) for x in a if '.byte' in x and txt(x) != txt(x).upper() and txt(x).upper() in up]
+        continue
     for x, y in zip(a, b):
         if x != y:
             sx = ' '.join(re.findall(r'"([^"]*)"', x)).strip(); sy = ' '.join(re.findall(r'"([^"]*)"', y)).strip()
@@ -214,7 +233,7 @@ for grp, en, up in kept:
     if grp != last: krows.append(f'<tr class="g"><th colspan="2">{esc({"Fake": "Corrupted console screens", "Finale": "Ending"}.get(grp, grp))}</th></tr>'); last = grp
     krows.append(row([('en', pre(en)), ('ja', pre(up))]))
 sections.append(('kept', 'Kept in English (changed to capitals)', 'Inside text windows the lowercase letter tiles are swapped for katakana, so English text that is shown in a window uses capital letters. '
-                 'This is only the corrupted console screens: their stray lowercase letters become capitals (for example "MOzE" is now "MOZE"). Everywhere else (credits, ending, prologue) the original lowercase English is kept.',
+                 'This is only the corrupted console screens, when "Menu,Talk" is Japanese and "ProgramCode" is English (see Settings): their stray lowercase letters become capitals (for example "MOzE" is now "MOZE"). Everywhere else (credits, ending, prologue) the original lowercase English is kept.',
                  ('Original', 'Japanese version'), krows))
 
 # 7. 文字の 絵 (CHR タイル): 元と 日本語版で ちがう 1K の まとまりを 並べる。ちがう タイルは 赤い 枠
@@ -247,17 +266,17 @@ CHR_NOTE = {
     26: 'Was empty. A copy of bank 0 with 28 katakana in place of the lowercase letters (and two free tiles). The window IRQ maps it into CHR00 only inside the window, so bank 0 itself is unchanged and lowercase English still works elsewhere.',
     27: 'Was empty. A copy of the uppercase font (bank 0x40 tiles) with the katakana small yu (ュ) in place of the backtick. Mapped into CHR04 inside the window and on the pause screen.',
     52: 'Free tiles in the title screen bank: the kana for the "erase save data?" question.',
-    114: 'Free tiles in a sprite bank: the kana for the title menu (CONTINUE / NEW GAME / CREDITS, YES / ERASE).',
+    114: 'Free tiles in a sprite bank: the kana for the title menu (CONTINUE / NEW GAME / SETTINGS / CREDITS, YES / ERASE).',
 }
 try:
     co = chr_of(os.path.join(TOP, 'original', 'annalog.nes')); cj = chr_of(os.path.join(HERE, 'annalog_ja.nes'))
     trows = []
-    for b in range(len(cj) // 1024):
+    for b in range(len(co) // 1024):   # 後ろの 半分 (バンク + 128) は 元の 絵の 写し (設定で 英語に した とき 用)
         if co[b * 1024:(b + 1) * 1024] == cj[b * 1024:(b + 1) * 1024]: continue
         mark = [co[b * 1024 + t * 16:b * 1024 + t * 16 + 16] != cj[b * 1024 + t * 16:b * 1024 + t * 16 + 16] for t in range(64)]
         note = esc(CHR_NOTE.get(b, 'Machine diagram pictures (and other tiles in the same bank): the machine name at the top is redrawn in katakana.')) + f'<br><span class="yn">{sum(mark)} tiles changed</span>'
         trows.append(row([('id', f'CHR bank {b} (1 KB)<br>' + note), ('en', bank_png(co, b)), ('ja', bank_png(cj, b, mark))]))
-    sections.append(('tiles', 'Tiles (CHR)', 'Every 1 KB CHR bank that differs from the original. Tiles that changed have a red frame. Colors are only for viewing.',
+    sections.append(('tiles', 'Tiles (CHR)', 'Every 1 KB CHR bank that differs from the original. Tiles that changed have a red frame. Colors are only for viewing. The ROM now has 256 KB of CHR: banks 128 and up hold copies of the original tiles, used when the language is set to English.',
                      ('Bank', 'Original', 'Japanese version'), trows))
 except FileNotFoundError:
     pass
@@ -280,6 +299,18 @@ if srows:
     sections.insert(0, ('shots', 'Screenshots', 'The same scenes in the original and the Japanese version, taken in an emulator with the same button presses (ja/shots.mjs). Later scenes start from the debug start menu built into the game.',
                         ('Scene', 'Original', 'Japanese version'), srows))
 
+# 0a. せってい: 4 とおりの 言葉の 設定で 同じ 場面 (shots.mjs の lang つき)
+LANGS = [('a8', 'JPN', 'JPN'), ('aa', 'JPN', 'ENG'), ('a9', 'ENG', 'JPN'), ('ab', 'ENG', 'ENG')]
+SSHOTS = [('settings', 'Settings screen'), ('title', 'Title screen'), ('dialog', 'Dialog window'), ('manual', 'CPU manual p.3 (instruction names in a text)'),
+          ('program', 'Console: a short program'), ('opcodes', 'Console: instruction menu'), ('fake2', 'Corrupted console screen')]
+lrows = []
+for key, label in SSHOTS:
+    lrows.append(f'<tr class="g"><th colspan="4">{esc(label)}</th></tr>')
+    lrows.append(row([('ja', f'<div class="cap">Menu,Talk: <b>{w}</b> / ProgramCode: <b>{c}</b></div>' + im(os.path.join(HERE, 'shots', f'set_{l}_{key}.png'))) for l, w, c in LANGS]))
+sections.insert(0, ('settings', 'Settings (language)', 'The title menu has a new Settings screen. It sets the language of the menus and dialog (Menu,Talk) and of the machine instruction names (ProgramCode) separately, so there are four combinations. '
+                    'The same scenes in each one, taken in an emulator. The settings screen itself also changes language. Everything is Japanese at first; ENG + ENG shows the original English text and tiles.',
+                    tuple(f'Menu,Talk: {w} ProgramCode: {c}' for _, w, c in LANGS), lrows))
+
 # 0b. 機械の 図 (ダイアグラム)。名前の 字も 絵の 一部なので 元の まま
 DPAL = [(0, 0, 0), (96, 96, 96), (170, 170, 170), (255, 255, 255)]
 def ahi_png(path, k=3):
@@ -300,7 +331,7 @@ for f in sorted(glob.glob(os.path.join(SRC_JA, 'src', 'tiles', 'diagram_*.ahi'))
     k = os.path.basename(f)[8:-4]; en, ja = DNAME[k.split('_')[0]]
     drows.append(row([('id', esc(k) + '<br>' + esc(f'{en} → {ja}')), ('en', ahi_png(os.path.join(SRC_EN, 'src', 'tiles', os.path.basename(f)))), ('ja', ahi_png(f))]))
 if drows:
-    sections.insert(1, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name is drawn inside this 32x32 picture in a tiny font. In the Japanese version the name is redrawn in katakana with the 5x5 Nostalgia (TEN in) font by Rwi (booth.pm/ja/items/4442315, M+ font license), by build/ja_diagrams.py. Shown 3x.',
+    sections.insert(2, ('diagrams', 'Machine diagrams (pictures)', 'The picture on the right side of a console. The machine name is drawn inside this 32x32 picture in a tiny font. In the Japanese version the name is redrawn in katakana with the 5x5 Nostalgia (TEN in) font by Rwi (booth.pm/ja/items/4442315, M+ font license), by build/ja_diagrams.py. Shown 3x.',
                         ('File', 'Original', 'Japanese version'), drows))
 
 # ---- HTML ----
@@ -346,6 +377,9 @@ td.ja .t {{ font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic
 img.shot {{ width: 100%; max-width: 512px; image-rendering: pixelated; display: block; border-radius: 4px; }}
 table#t-shots th:nth-child(1) {{ width: 20%; }} table#t-shots th:nth-child(2), table#t-shots th:nth-child(3) {{ width: 40%; }}
 table#t-shots td.id {{ font: 14px/1.5 system-ui, sans-serif; color: var(--ink); }}
+table#t-settings thead {{ display: none; }} table#t-settings, table#t-settings tbody, table#t-settings tr.g, table#t-settings tr.g th {{ display: block; width: 100%; }}
+table#t-settings tr:not(.g):not(.hide) {{ display: grid; grid-template-columns: repeat(4, 1fr); }}
+table#t-settings td {{ padding: 8px; border: 0; }} table#t-settings img.shot {{ width: 256px; }} .cap {{ font-size: 12px; color: var(--dim); margin-bottom: 4px; }} .cap b {{ color: var(--accent); }}
 img.chr {{ width: 100%; image-rendering: pixelated; display: block; border-radius: 4px; }}
 img.dg {{ width: 96px; image-rendering: pixelated; display: block; }} table#t-diagrams th:nth-child(1) {{ width: 30%; }}
 table#t-tiles th:nth-child(1) {{ width: 24%; }} table#t-tiles th:nth-child(2), table#t-tiles th:nth-child(3) {{ width: 38%; }}
@@ -353,9 +387,11 @@ table#t-tiles td.id {{ font: 13px/1.5 system-ui, sans-serif; color: var(--ink); 
 .yn {{ display: inline-block; margin-top: 4px; font-size: 11px; color: var(--accent); border: 1px solid #e6c9c9; border-radius: 999px; padding: 0 8px; }}
 tr.hide {{ display: none; }}
 footer {{ max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; color: var(--dim); font-size: 13px; }}
+@media (max-width: 1170px) {{ table#t-settings tr:not(.g):not(.hide) {{ grid-template-columns: repeat(2, 1fr); }} }}
 @media (max-width: 760px) {{
   table, thead, tbody, tr, td {{ display: block; width: 100% !important; }} thead {{ display: none; }}
   tr {{ border-top: 1px solid var(--line); padding: 6px 0; }} td {{ border: 0; padding: 3px 12px; }}
+  table#t-settings img.shot {{ width: 100%; }} table#t-settings tr:not(.g):not(.hide) {{ grid-template-columns: 1fr; }}
   nav .in {{ flex-wrap: wrap; gap: 8px; }} nav select, nav input {{ width: 100%; min-width: 0; }}
   section {{ scroll-margin-top: 110px; }}
 }}
