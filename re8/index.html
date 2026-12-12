@@ -296,7 +296,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=13a8f243">
+<link rel="stylesheet" href="/theme-dk.css?v=24a8f3d4">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -308,7 +308,6 @@
 <div id="player">
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="8" y="0" width="2" height="1"/><rect x="7" y="1" width="4" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="3" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="1" y="8" width="3" height="1"/><rect x="0" y="9" width="4" height="1"/></svg><span>編集</span></button><button type="button" role="tab" data-m="run" aria-selected="false"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="1" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="2" y="3" width="5" height="1"/><rect x="2" y="4" width="7" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="2" y="6" width="7" height="1"/><rect x="2" y="7" width="5" height="1"/><rect x="2" y="8" width="4" height="1"/><rect x="2" y="9" width="2" height="1"/><rect x="2" y="10" width="1" height="1"/></svg><span>実行</span></button></div>
   <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
-  <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
   <div class="bar"><button id="go">▶ 実行</button><button id="shareb" type="button" aria-label="共有" title="共有" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V2.5M5.5 6 9 2.5 12.5 6"/><path d="M6 8.5H4v7h10v-7h-2"/></svg></button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="224" style="aspect-ratio: 256 / 224"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
@@ -625,6 +624,7 @@ while (true) {
 </div>
 <footer class="sitefoot"><div class="ft">
   <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>8bit-hub.satoru.net</small></span></a>
+    <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
     <p data-en="A place to play and make games on RE-8, an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic-hub.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機 RE-8 で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic-hub.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/rainfall"><img src="thumb/rainfall.png?v=6ee13302" alt="" width="34" height="32" loading="lazy"><span data-en="Rainfall">レインフォール 〜雨ふり雲〜</span></a><a href="/run/ghostsgraves"><img src="thumb/ghostsgraves.png?v=b49bcf02" alt="" width="34" height="32" loading="lazy"><span data-en="Ghosts And Graves">おばけとお墓</span></a><a href="/run/gruniozerca"><img src="thumb/gruniozerca.png?v=4c29c824" alt="" width="34" height="32" loading="lazy"><span data-en="Gruniożerca">グルニオ 〜ニンジンキャッチ〜</span></a><a href="/run/annalog"><img src="thumb/annalog.png?v=f4188ace" alt="" width="34" height="32" loading="lazy"><span data-en="Annalog">アナログ ― 地下の機械と遺跡</span></a><a href="/run/twindragons"><img src="thumb/twindragons.png?v=fe5c673c" alt="" width="34" height="32" loading="lazy"><span data-en="Twin Dragons Alpha">双子の竜 α版</span></a><a href="/run/table_tennis"><img src="thumb/table_tennis_cpu.png?v=d0ff352f" alt="" width="34" height="32" loading="lazy"><span data-en="8-Bit Table Tennis">8ビット卓球</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
@@ -777,7 +777,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '073266';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '082775';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす

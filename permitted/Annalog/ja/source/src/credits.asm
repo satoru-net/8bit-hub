@@ -22,6 +22,7 @@
 .INCLUDE "macros.inc"
 .INCLUDE "mmc3.inc"
 .INCLUDE "ppu.inc"
+.INCLUDE "staff_ja.inc"
 
 .IMPORT FuncA_Pause_DirectDrawBlankTiles
 .IMPORT FuncA_Pause_DirectDrawWindowBottomBorder
@@ -35,9 +36,11 @@
 .IMPORT Func_Window_Disable
 .IMPORT Func_WriteToUpperAttributeTable
 .IMPORT MainC_Title_Menu
+.IMPORT Ppu_ChrBgFontStaffJa
 .IMPORT Ppu_ChrBgFontUpper
 .IMPORT Ppu_ChrBgTitle
 .IMPORTZP Zp_Chr04Bank_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
 .IMPORTZP Zp_PpuScrollX_u8
 .IMPORTZP Zp_PpuScrollY_u8
@@ -106,6 +109,11 @@ _DrawTopBorder:
     jsr FuncA_Pause_DirectDrawWindowTopBorder
 _DrawWindowContents:
     ldya #DataA_Pause_CreditsText
+    bit Zp_LangWhole_u8
+    bmi @setText
+    main_chr08_bank Ppu_ChrBgFontStaffJa  ; (Japanese version)
+    ldya #DataA_Pause_CreditsTextJa
+    @setText:
     stya T1T0  ; param: text pointer
     ldx #0
     @loop:
@@ -158,6 +166,46 @@ _FadeIn:
     .byte "gpag1", $c6, "Walter Odington"
     .byte $c0 | kNumCreditsCols
     .byte $c4, "Thanks for playing!", $c3
+    .byte $c0 | kNumCreditsCols
+_Version:
+    ;; This last row appears just below the window border:
+    .include "../out/version"
+    .assert (* - _Version) <= kMaxVersionWidth, error
+    ;; Pad the version string with literal spaces out to its max width; this
+    ;; ensures that the size of this data block doesn't change when the version
+    ;; number changes.
+    .repeat kMaxVersionWidth - (* - _Version)
+    .byte " "
+    .endrepeat
+    .byte $c0 | (kNumCreditsCols - kMaxVersionWidth)
+.ENDPROC
+
+;;; (Japanese version) The same, but with Japanese headings.
+.PROC DataA_Pause_CreditsTextJa
+    .byte $c0 | kNumCreditsCols
+    .byte $c7, "- ANNALOG -", $c8
+    .byte $c0 | kNumCreditsCols
+    .assert kTileIdBgFontCopyrightFirst = $ae, error
+    .byte " ", $ae, $af, "2025 Matthew D. Steele "
+    .byte $c2, "https://mdsteele.games/ "
+    .byte $c0 | kNumCreditsCols
+    d_staff_ja_published
+    .byte $c6, "The Retro Room", $c6
+    .byte $c3, "TheRetroRoomGames.com", $c2
+    .byte $c0 | kNumCreditsCols
+    d_staff_ja_music
+    .byte $c8, "Jon Moran", $c9
+    .byte $c6, "Matthew Steele", $c6
+    .byte $c0 | kNumCreditsCols
+    d_staff_ja_assets
+    .byte "Adam Saltsman", $c8, "Hyell"
+    .byte "CobraLad", $cd, "KJose"
+    .byte "Daivuk", $c7, "Luke Sharples"
+    .byte "drotzruhn", $ca, "qubodup"
+    .byte "Exuin", $c7, "SamsterBirdies"
+    .byte "gpag1", $c6, "Walter Odington"
+    .byte $c0 | kNumCreditsCols
+    d_staff_ja_thanks
     .byte $c0 | kNumCreditsCols
 _Version:
     ;; This last row appears just below the window border:

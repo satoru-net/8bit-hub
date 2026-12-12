@@ -9,6 +9,7 @@ Matthew D. Steele 氏の Annalog (GPL v3, https://github.com/mdsteele/annalog) �
 - `build/text2asm.py`: 訳を 読みこむ。$80-$bf を かな、$c0-$fc と $01-$1d を 2 文字の 組に。
 - `src/text.asm` `src/window.asm` `src/nmi.asm` `src/mmc3.inc` `src/chr.asm` `src/linker.cfg`: わくの 中だけ CHR08 を かなの バンクに 切りかえる。
 - 英小文字の 場所を カタカナに 使ったので、プログラムの 中の 英語は 大文字に した。
+- `build/ja_epilogue.py`: エンディングと スタッフの 画面の 訳。`src/epilogue_ja.asm` `src/staff_ja.inc` と かなの タイルを 作る。
 - `build/ja_check.py`: 組み立てた ROM の 文が 訳と 合うか 調べる。
 
 組み立て: cc65 を 入れて `python3 build/ja_setup.py && make && python3 build/ja_check.py`

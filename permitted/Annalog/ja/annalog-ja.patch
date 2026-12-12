@@ -104,6 +104,184 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_diagrams.py ja/sour
 +    L[first:first + 32] = [''.join(r) for r in px]
 +    open(path, 'w').write('\n'.join(L))
 +    print(k, NAME[k.split('_')[0]])
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_epilogue.py ja/source/build/ja_epilogue.py
+--- original/build/ja_epilogue.py	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/build/ja_epilogue.py	2026-12-12 22:38:22.764158739 +0900
+@@ -0,0 +1,174 @@
++#!/usr/bin/env python3
++# エンディングと スタッフの 画面の 訳 (日本語版)。走らせると つぎの 3 つを 作る:
++#   src/tiles/font_boss_ja.ahi   ボスの 紹介の かな (CHR0C、$c0-)
++#   src/tiles/font_staff_ja.ahi  見出しと 記録の かな (CHR08、$80-。$ad-$af は 元の % と (C) の 場所)
++#   src/epilogue_ja.asm          表示の データ
++# だく点は 1 文字ぶん 使う。字形は 美咲ゴシック第2。
++import json, os, unicodedata
++os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
++FONT = json.load(open('build/misaki8.json', encoding='utf-8'))
++BOSS = [  # (説明, 名前, 元の 英語)
++    ('にくを たべる しょくぶつ', 'ポリクロプス', 'Carnivorous Overgrowth / POLYCLOPS'),
++    ('へんいした かいぶつ', 'アウトブレイク', 'Mutant Abomination / OUTBREAK'),
++    ('はかに ひそむ まもの', 'ドゥームゲイズ', 'Cryptic Fiend / DOOMGAZE'),
++    ('ようがん うまれの クモ', 'パイロフュージ', 'Lavaborn Spider / PYROFUGE'),
++    ('きょだいな ミミズ', 'ソルトワーム', 'Gargantuan Annelid / SALTWYRM'),
++    ('ちゅうに うく にまいがい', 'ボムシェル', 'Antigravity Bivalve / BOMBSHELL'),
++    ('わすれられた ぼうれい', 'アルダ エゴ', 'Forgotten Phantom / ALDA EGO'),
++    ('くっしない しょうぐん', 'おさ グロンタ', 'Defiant Warlord / CHIEF GRONTA'),
++]
++SUPER = (9, 'スーパー しえんしゃ', 'SUPER BACKERS')
++HEAD = {  # 場面: (行, 訳, 元の 英語)。人の 名前は 元の まま
++    'Credit1': (14, 'デザインと プログラム', 'DESIGN/PROGRAMMING'),
++    'Credit2': (13, 'おんがく', 'MUSIC'),
++    'Credit3': (12, 'ついかの えと デザイン', 'ADDITIONAL ART/DESIGN'),
++    'Credit4': (10, 'ベータばんの かんそう', 'BETA FEEDBACK'),
++    'Credit5': SUPER, 'Credit6': SUPER, 'Credit7': SUPER, 'Credit8': SUPER,
++    'Credit9': (12, 'スペシャル サンクス', 'SPECIAL THANKS'),
++    'Credit10': (14, 'はつばい', 'PUBLISHED BY'),
++}
++STATS = [  # (行, 左の 列, 幅, 訳, 元の 英語)。数字の 場所は 元の まま
++    (15, 8, 12, 'たっせいりつ:', 'Completion:'),
++    (17, 8, 10, 'たおれた かず:', 'Deaths:'),
++    (19, 8, 6, 'タイム:', 'Time:'),
++]
++END = (23, 'スタートを おして ください', 'PRESS START')
++STAFF = {  # 題名の メニューの「スタッフ」の 画面
++    'Published': ('はつばい:', 'PUBLISHED BY:'),
++    'Music': ('おんがく:', 'MUSIC:'),
++    'Assets': ('クリエイティブ コモンズ そざい', 'CREATIVE COMMONS ASSETS:'),
++    'Thanks': ('あそんで くれて ありがとう!', 'Thanks for playing!'),
++}
++FIXED = {' ': 0x00, '!': 0x41, ':': 0x44}  # 元の 字の タイル
++def split(t):
++    return unicodedata.normalize('NFD', t).replace('゙', '゛').replace('゚', '゜')
++class Font:
++    def __init__(self, base, holes=()):
++        self.base, self.ids, self.free = base, {}, [i for i in range(64) if i not in holes]
++    def enc(self, t):
++        out = []
++        for c in split(t):
++            if c in FIXED: out.append(FIXED[c]); continue
++            if c not in self.ids: self.ids[c] = self.free.pop(0)
++            out.append(self.base + self.ids[c])
++        return out
++    def write(self, path, extra={}):
++        blank = '\n'.join(['00000000'] * 8); im = [blank] * 64
++        for c, i in self.ids.items():
++            im[i] = '\n'.join(''.join('3' if row >> (7 - x) & 1 else '0' for x in range(8)) for row in FONT[c])
++        for i, t in extra.items(): im[i] = t
++        h, p = open('src/tiles/font_upper.ahi').read().split('\n\n')[:2]
++        assert 'i64' in h.split()
++        open(path, 'w').write('\n\n'.join([h, p] + im) + '\n')
++def ahi(name): return open('src/tiles/%s.ahi' % name).read().rstrip('\n').split('\n\n')[2:]
++def by(b): return '.byte ' + ', '.join('$%02x' % x for x in b)
++def center(b, w=32): l = (w - len(b)) // 2; return [0] * l + b + [0] * (w - l - len(b))
++def xfer(row, col, b): return ['    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * %d + %d' % (row, col), '    .byte %d' % len(b), '    ' + by(b)]
++# 人の 名前の “ ” é ï ( ) などは core_pipes2 ($90-$9f) の 中に ある。場所を あけて 写す
++NAME_MARKS = (0x16, 0x17, 0x18, 0x19, 0x1d, 0x1e, 0x1f)
++HOLES = NAME_MARKS + (0x2d, 0x2e, 0x2f)
++boss, staff = Font(0xc0), Font(0x80, HOLES)
++names = ['Title', 'Credit1']
++for i in range(1, 9): names += ['Boss%d' % i] + (['Credit%d' % (i + 1)] if i < 8 else [])
++names += ['Dedication', 'Credit9', 'Credit10']
++body, kind, ptr = [], [], []
++for n in names:
++    if n.startswith('Boss'):
++        d, m, e = BOSS[int(n[4:]) - 1]; rows = [(9, boss.enc(d)), (20, boss.enc(m))]; kind.append('kJaFontBoss')
++    elif n in HEAD:
++        r, t, e = HEAD[n]; rows = [(r, staff.enc(t))]; kind.append('kJaFontStaff')
++    else: kind.append('kJaFontNone'); ptr.append('0'); continue   # ANNALOG と 献辞 (人の 名前の しゃれ) は 元の まま
++    ptr.append('_%s_sXfer' % n); body += ['_%s_sXfer:  ; "%s"' % (n, e)]
++    for r, b in rows: body += xfer(r, 0, center(b))
++    body += ['    d_xfer_terminator']
++stats = []
++for r, c, w, t, e in STATS:
++    b = staff.enc(t); stats += ['    ;; "%s"' % e] + xfer(r, c, b + [0] * (w - len(b)))
++b = staff.enc(END[1]); l = (32 - 2 - len(b) + 1) // 2
++stats += ['    ;; "%s"' % END[2]] + xfer(END[0], 0, [0x7b] * l + [0] + b + [0] + [0x7b] * (32 - 2 - l - len(b)))
++def pack(b, w=26):
++    b = center(b, w); out = []; n = 0
++    for x in b + [None]:
++        if x == 0: n += 1; continue
++        if n: out.append(0xc0 | n); n = 0
++        if x is not None: out.append(x)
++    return out
++macros = []
++for n, (t, e) in STAFF.items(): macros += ['.MACRO d_staff_ja_%s  ; "%s"' % (n.lower(), e), '    ' + by(pack(staff.enc(t))), '.ENDMACRO']
++RULE = ';;;' + '=' * 73 + ';;;'
++LIC = open('src/credits.asm').read().split('\n\n')[0]
++gen = ';;; (Japanese version) Generated by build/ja_epilogue.py.  Do not edit by hand.'
++open('src/staff_ja.inc', 'w').write('\n'.join([LIC, '', gen, '', ';;; Packed text rows for DataA_Pause_CreditsTextJa.'] + macros + ['', RULE]) + '\n')
++open('src/epilogue_ja.asm', 'w').write('\n'.join([LIC, '', gen, '''
++.INCLUDE "charmap.inc"
++.INCLUDE "macros.inc"
++.INCLUDE "mmc3.inc"
++.INCLUDE "ppu.inc"
++
++.IMPORT Func_DirectPpuTransfer
++.IMPORT Ppu_ChrBgFontBossJa
++.IMPORT Ppu_ChrBgFontStaffJa
++.IMPORT Ppu_ChrBgTitle
++.IMPORTZP Zp_LangWhole_u8
++
++''' + RULE + '''
++
++;;; Which kana font (if any) an epilogue scene needs.
++kJaFontNone  = 0
++kJaFontBoss  = 1  ; Ppu_ChrBgFontBossJa in CHR0C
++kJaFontStaff = 2  ; Ppu_ChrBgFontStaffJa in CHR08
++
++''' + RULE + '''
++
++.SEGMENT "PRGA_Epilogue"
++
++;;; If the game is set to Japanese, draws the Japanese text for an epilogue
++;;; scene over the original English text, and sets the CHR bank it needs.
++;;; Otherwise, does nothing.
++;;; @prereq Rendering is disabled.
++;;; @param X The eEpiScene value.
++.EXPORT FuncA_Epilogue_DrawSceneJa
++.PROC FuncA_Epilogue_DrawSceneJa
++    bit Zp_LangWhole_u8
++    bmi @done
++    lda _Font_u8_arr, x
++    beq @done
++    .assert kJaFontNone = 0, error
++    cmp #kJaFontBoss
++    bne @staff
++    main_chr0c_bank Ppu_ChrBgFontBossJa
++    jmp @transfer
++    @staff:
++    main_chr08_bank Ppu_ChrBgFontStaffJa
++    @transfer:
++    lda _Transfer_sXfer_ptr_0_arr, x
++    ldy _Transfer_sXfer_ptr_1_arr, x
++    stya T1T0
++    ldax T1T0  ; param: data pointer
++    jmp Func_DirectPpuTransfer
++    @done:
++    rts
++;; These tables are indexed by eEpiScene (see src/epilogue.asm).
++_Font_u8_arr:'''] + ['    .byte %-12s ; %s' % (k, n) for k, n in zip(kind, names)]
++ + ['    .assert * - _Font_u8_arr = %d, error' % len(names), '_Transfer_sXfer_ptr_0_arr:'] + ['    .byte <%s' % p for p in ptr]
++ + ['_Transfer_sXfer_ptr_1_arr:'] + ['    .byte >%s' % p for p in ptr] + body + ['''.ENDPROC
++
++;;; Sets the CHR08 bank for the post-game stats screen.  If the game is set to
++;;; Japanese, also draws the Japanese labels over the original English ones.
++;;; @prereq Rendering is disabled.
++.EXPORT FuncA_Epilogue_DrawStatsJa
++.PROC FuncA_Epilogue_DrawStatsJa
++    main_chr08_bank Ppu_ChrBgTitle
++    bit Zp_LangWhole_u8
++    bmi @done
++    main_chr08_bank Ppu_ChrBgFontStaffJa
++    ldax #_Transfer_sXfer  ; param: data pointer
++    jmp Func_DirectPpuTransfer
++    @done:
++    rts
++_Transfer_sXfer:'''] + stats + ['    d_xfer_terminator', '.ENDPROC', '', RULE]) + '\n')
++boss.write('src/tiles/font_boss_ja.ahi')
++pc, cr = ahi('font_percent')[0], ahi('font_copyright')[0].split('\n')   # (C) は 横 16 の 絵
++pipes = ahi('core_pipes2'); assert len(pipes) == 16
++staff.write('src/tiles/font_staff_ja.ahi', {**{i: pipes[i - 0x10] for i in NAME_MARKS}, 0x2d: pc, 0x2e: '\n'.join(r[:8] for r in cr), 0x2f: '\n'.join(r[8:] for r in cr)})
++print('boss', len(boss.ids), 'staff', len(staff.ids))
 diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/ja_setup.py	2026-12-12 09:52:27.983639698 +0900
@@ -358,8 +536,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
  #=============================================================================#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
 --- original/ja/GLOSSARY.md	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/GLOSSARY.md	2026-12-11 17:50:47.701176893 +0900
-@@ -0,0 +1,41 @@
++++ ja/source/ja/GLOSSARY.md	2026-12-12 22:38:57.375578314 +0900
+@@ -0,0 +1,47 @@
 +# 訳の きまり (Annalog 日本語版)
 +- ひらがなと カタカナだけ。漢字は 使えない。文節の あいだに 半角の 空白を 入れる (分かち書き)。
 +- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字、それと「。」「、」(窓の 中だけの 字)。文の 終わりは「。」、区切りは「、」。「..」(…) と P.1・No. の 点は . の まま。長音「ー」は 書いて よい。
@@ -401,6 +579,12 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/GLOSSARY.md ja/source/ja/
 +- 図の 上の 小さい 名前は カタカナに 描きかえた (build/ja_diagrams.py)。
 +- フォント: 「5x5 ノスタルジア 点中」 Rwi さん (https://booth.pm/ja/items/4442315)。M+ FONT LICENSE と 同じ 自由な ライセンス。
 +- 例: CARRIAGE ダイシャ / LIFT リフト / CRANE クレーン / CANNON タイホウ / SEMAPHORE シンゴウキ / LAUNCHER ランチャー / TROMBONE ラッパ
++
++## エンディングと スタッフの 画面 (build/ja_epilogue.py、2026-12-12)
++- 訳は build/ja_epilogue.py の 中の 表。直したら `python3 build/ja_epilogue.py` を 走らせて から make。
++- ボスの 名前は カタカナ (POLYCLOPS ポリクロプス など)、CHIEF GRONTA は おさ グロンタ。人の 名前・会社・サイトの 名前は 元の まま。
++- FOR GREAT JUSTIN は 人の 名前の しゃれ なので 元の まま。
++- 電源の ない 機械の 文 (ERROR: NO POWER / ON CIRCUIT N) は src/diagram.asm の 中。
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/orig-tiles/font_lower.ahi ja/source/ja/orig-tiles/font_lower.ahi
 --- original/ja/orig-tiles/font_lower.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/orig-tiles/font_lower.ahi	2026-12-10 07:26:34.723150474 +0900
@@ -3207,7 +3391,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text1.txt ja/source/ja/te
 +あった。 とおって よい。#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/ja/text2_code.txt
 --- original/ja/text2_code.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2_code.txt	2026-12-12 16:23:19.416068937 +0900
++++ ja/source/ja/text2_code.txt	2026-12-12 22:38:57.372007531 +0900
 @@ -0,0 +1,109 @@
 +# 「きかいの めいれい: えいご」の ときの 文。命令の 名前だけ 元の 英語。text2.txt の 同じ 名前の 文と 入れかわる。
 +
@@ -3252,7 +3436,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/
 +しらべられる。#
 +
 +@PaperManual8_Page2
-+れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
++れい: A{kTileIdBgCmpGe}3 かつ A{kTileIdBgCmpLe}7:
 + :IF A{kTileIdBgCmpGe}3
 + :IF A>7
 + :IF 0=1#
@@ -3435,7 +3619,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_en_code.txt ja/sour
 +tones.#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2.txt	2026-12-12 06:45:48.785624531 +0900
++++ ja/source/ja/text2.txt	2026-12-12 22:38:57.371576845 +0900
 @@ -0,0 +1,773 @@
 +@PaperJerome01_Page1
 +1にちめ: わたしは
@@ -3943,7 +4127,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2.txt ja/source/ja/te
 +しらべられる。#
 +
 +@PaperManual8_Page2
-+れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
++れい: A{kTileIdBgCmpGe}3 かつ A{kTileIdBgCmpLe}7:
 + :もし A{kTileIdBgCmpGe}3
 + :もし A>7
 + :もし 0=1#
@@ -4246,8 +4430,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/Makefile ja/source/Makefile
  $(TSET_ASM_FILES): $(TSET_OUT_DIR)/%.asm: \
 diff -ruN -x __pycache__ -x '*.nes' -x out original/README-ja.md ja/source/README-ja.md
 --- original/README-ja.md	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/README-ja.md	2026-12-08 20:06:05.073549805 +0900
-@@ -0,0 +1,14 @@
++++ ja/source/README-ja.md	2026-12-12 22:38:57.387073144 +0900
+@@ -0,0 +1,15 @@
 +# Annalog 日本語版 (非公式)
 +
 +Matthew D. Steele 氏の Annalog (GPL v3, https://github.com/mdsteele/annalog) を 日本語に した 改造版です。
@@ -4259,6 +4443,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/README-ja.md ja/source/READM
 +- `build/text2asm.py`: 訳を 読みこむ。$80-$bf を かな、$c0-$fc と $01-$1d を 2 文字の 組に。
 +- `src/text.asm` `src/window.asm` `src/nmi.asm` `src/mmc3.inc` `src/chr.asm` `src/linker.cfg`: わくの 中だけ CHR08 を かなの バンクに 切りかえる。
 +- 英小文字の 場所を カタカナに 使ったので、プログラムの 中の 英語は 大文字に した。
++- `build/ja_epilogue.py`: エンディングと スタッフの 画面の 訳。`src/epilogue_ja.asm` `src/staff_ja.inc` と かなの タイルを 作る。
 +- `build/ja_check.py`: 組み立てた ROM の 文が 訳と 合うか 調べる。
 +
 +組み立て: cc65 を 入れて `python3 build/ja_setup.py && make && python3 build/ja_check.py`
@@ -4374,8 +4559,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/area.asm ja/source/src/a
  
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/chr.asm	2026-12-12 16:44:40.938904596 +0900
-@@ -526,6 +526,63 @@
++++ ja/source/src/chr.asm	2026-12-12 22:37:12.508031832 +0900
+@@ -526,6 +526,89 @@
  
  ;;;=========================================================================;;;
  
@@ -4436,10 +4621,36 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
 +
 +;;;=========================================================================;;;
 +
++.SEGMENT "CHR_BgFontBossJa"
++
++;;; (Japanese version) Kana for the boss names in the epilogue.
++;;; See build/ja_epilogue.py.
++.EXPORT Ppu_ChrBgFontBossJa
++.PROC Ppu_ChrBgFontBossJa
++    CHR1_BANK $c0
++    chr_inc "font_boss_ja"
++    END_CHR_BANK
++.ENDPROC
++
++;;;=========================================================================;;;
++
++.SEGMENT "CHR_BgFontStaffJa"
++
++;;; (Japanese version) Kana for the credits and the post-game stats.
++;;; See build/ja_epilogue.py.
++.EXPORT Ppu_ChrBgFontStaffJa
++.PROC Ppu_ChrBgFontStaffJa
++    CHR1_BANK $80
++    chr_inc "font_staff_ja"
++    END_CHR_BANK
++.ENDPROC
++
++;;;=========================================================================;;;
++
  .SEGMENT "CHR_BgGarden"
  
  .EXPORT Ppu_ChrBgGarden
-@@ -1158,7 +1215,8 @@
+@@ -1158,7 +1241,8 @@
      chr_res $08
      chr_inc "font_percent",   kTileIdBgFontPercent
      chr_inc "font_copyright", kTileIdBgFontCopyrightFirst
@@ -4449,7 +4660,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
      END_CHR_BANK
  .ENDPROC
  
-@@ -1538,9 +1596,10 @@
+@@ -1538,9 +1622,10 @@
  .EXPORT Ppu_ChrObjPause
  .PROC Ppu_ChrObjPause
      CHR2_BANK $80
@@ -4462,7 +4673,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
      chr_inc "circuit_wave",    kTileIdObjCircuitWaveFirst
      chr_res $0d
      chr_inc "pause",           kTileIdObjPauseFirst
-@@ -1703,4 +1762,422 @@
+@@ -1703,4 +1788,422 @@
      END_CHR_BANK
  .ENDPROC
  
@@ -5058,6 +5269,88 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
      bne @loop
      rts
  _WriteBinop:
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/credits.asm ja/source/src/credits.asm
+--- original/src/credits.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/credits.asm	2026-12-12 22:37:12.507905042 +0900
+@@ -22,6 +22,7 @@
+ .INCLUDE "macros.inc"
+ .INCLUDE "mmc3.inc"
+ .INCLUDE "ppu.inc"
++.INCLUDE "staff_ja.inc"
+ 
+ .IMPORT FuncA_Pause_DirectDrawBlankTiles
+ .IMPORT FuncA_Pause_DirectDrawWindowBottomBorder
+@@ -35,9 +36,11 @@
+ .IMPORT Func_Window_Disable
+ .IMPORT Func_WriteToUpperAttributeTable
+ .IMPORT MainC_Title_Menu
++.IMPORT Ppu_ChrBgFontStaffJa
+ .IMPORT Ppu_ChrBgFontUpper
+ .IMPORT Ppu_ChrBgTitle
+ .IMPORTZP Zp_Chr04Bank_u8
++.IMPORTZP Zp_LangWhole_u8
+ .IMPORTZP Zp_P1ButtonsPressed_bJoypad
+ .IMPORTZP Zp_PpuScrollX_u8
+ .IMPORTZP Zp_PpuScrollY_u8
+@@ -106,6 +109,11 @@
+     jsr FuncA_Pause_DirectDrawWindowTopBorder
+ _DrawWindowContents:
+     ldya #DataA_Pause_CreditsText
++    bit Zp_LangWhole_u8
++    bmi @setText
++    main_chr08_bank Ppu_ChrBgFontStaffJa  ; (Japanese version)
++    ldya #DataA_Pause_CreditsTextJa
++    @setText:
+     stya T1T0  ; param: text pointer
+     ldx #0
+     @loop:
+@@ -161,6 +169,46 @@
+     .byte $c0 | kNumCreditsCols
+ _Version:
+     ;; This last row appears just below the window border:
++    .include "../out/version"
++    .assert (* - _Version) <= kMaxVersionWidth, error
++    ;; Pad the version string with literal spaces out to its max width; this
++    ;; ensures that the size of this data block doesn't change when the version
++    ;; number changes.
++    .repeat kMaxVersionWidth - (* - _Version)
++    .byte " "
++    .endrepeat
++    .byte $c0 | (kNumCreditsCols - kMaxVersionWidth)
++.ENDPROC
++
++;;; (Japanese version) The same, but with Japanese headings.
++.PROC DataA_Pause_CreditsTextJa
++    .byte $c0 | kNumCreditsCols
++    .byte $c7, "- ANNALOG -", $c8
++    .byte $c0 | kNumCreditsCols
++    .assert kTileIdBgFontCopyrightFirst = $ae, error
++    .byte " ", $ae, $af, "2025 Matthew D. Steele "
++    .byte $c2, "https://mdsteele.games/ "
++    .byte $c0 | kNumCreditsCols
++    d_staff_ja_published
++    .byte $c6, "The Retro Room", $c6
++    .byte $c3, "TheRetroRoomGames.com", $c2
++    .byte $c0 | kNumCreditsCols
++    d_staff_ja_music
++    .byte $c8, "Jon Moran", $c9
++    .byte $c6, "Matthew Steele", $c6
++    .byte $c0 | kNumCreditsCols
++    d_staff_ja_assets
++    .byte "Adam Saltsman", $c8, "Hyell"
++    .byte "CobraLad", $cd, "KJose"
++    .byte "Daivuk", $c7, "Luke Sharples"
++    .byte "drotzruhn", $ca, "qubodup"
++    .byte "Exuin", $c7, "SamsterBirdies"
++    .byte "gpag1", $c6, "Walter Odington"
++    .byte $c0 | kNumCreditsCols
++    d_staff_ja_thanks
++    .byte $c0 | kNumCreditsCols
++_Version:
++    ;; This last row appears just below the window border:
+     .include "../out/version"
+     .assert (* - _Version) <= kMaxVersionWidth, error
+     ;; Pad the version string with literal spaces out to its max width; this
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/debug.asm ja/source/src/debug.asm
 --- original/src/debug.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/debug.asm	2026-12-12 09:52:27.920215374 +0900
@@ -5094,6 +5387,112 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/debug.asm ja/source/src/
  _ResetBgAttributes:
      ldax #DataA_Console_UndoDebugAttr_sXfer_arr  ; param: data pointer
      jsr Func_BufferPpuTransfer
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/diagram.asm ja/source/src/diagram.asm
+--- original/src/diagram.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/diagram.asm	2026-12-12 22:32:33.111704511 +0900
+@@ -55,6 +55,7 @@
+ .IMPORTZP Zp_ConsoleNumInstRows_u8
+ .IMPORTZP Zp_Current_sMachine_ptr
+ .IMPORTZP Zp_PpuTransferLen_u8
++.IMPORTZP Zp_LangWhole_u8
+ 
+ ;;;=========================================================================;;;
+ 
+@@ -314,58 +315,55 @@
+     sta T1  ; num leading blank rows
+     tya
+     sub T1  ; num leading blank rows
+-    ;; If the message row is negative, or more than the number of diagram rows,
++    ;; If the message row is negative, or more than the number of message rows,
+     ;; then transfer a blank row.
+-    beq _WriteMessageRow0
++    beq _WriteMessageRow
+     cmp #1
+-    beq _WriteMessageRow1
+     .assert kNumNoPowerRows = 2, error
+-_WriteBlankRow:
+-    ldy #kNoPowerWidthTiles
+-_WriteYSpaces:
+-    lda #' '
++    bne _WriteBlankRow
++    lda #kNoPowerWidthTiles
++_WriteMessageRow:
++    ;; At this point, A is the byte offset of the row within the message.
++    ;; (Settings version) Choose the message for the current language.
++    bit Zp_LangWhole_u8
++    bpl @japanese
++    add #_MessageEn_u8_arr - _MessageJa_u8_arr
++    @japanese:
++    tay  ; message byte offset
++    lda #kNoPowerWidthTiles
++    sta T1  ; num tiles left
+     @loop:
++    lda _MessageJa_u8_arr, y
++    ;; Replace the '0' placeholder with the circuit number.
++    cmp #'0'
++    bne @write
++    .assert '0' & $0f = 0, error
++    ora T0  ; circuit number (1-7)
++    @write:
+     sta Ram_PpuTransfer_arr, x
+     inx
+-    dey
++    iny
++    dec T1  ; num tiles left
+     bne @loop
+     rts
+-_WriteMessageRow0:
+-    ldy #0
++_WriteBlankRow:
++    ldy #kNoPowerWidthTiles
++    lda #' '
+     @loop:
+-    lda _MessageString0_u8_arr, y
+     sta Ram_PpuTransfer_arr, x
+     inx
+-    iny
+-    cpy #kNoPowerWidthTiles
+-    blt @loop
++    dey
++    bne @loop
+     rts
+-_WriteMessageRow1:
+-    ;; Write the first portion of the row.
+-    ldy #0
+-    @loop:
+-    lda _MessageString1_u8_arr15, y
+-    sta Ram_PpuTransfer_arr, x
+-    inx
+-    iny
+-    cpy #15
+-    blt @loop
+-    ;; Write the tile ID for the circuit number.
+-    lda T0  ; circuit number (1-7)
+-    .assert '0' & $0f = 0, error
+-    ora #'0'
+-    sta Ram_PpuTransfer_arr, x
+-    inx
+-    ;; Write the last few spaces.
+-    ldy #kNoPowerWidthTiles - 16
+-    .assert kNoPowerWidthTiles - 16 > 0, error
+-    bne _WriteYSpaces  ; unconditional
+-_MessageString0_u8_arr:
++_MessageJa_u8_arr:
++    ;; (Japanese version) "ERROR: NO POWER", "ON CIRCUIT 0"
++    .byte "  ", $b7, $33, "-: ", $92, $b2, $ad, $88, $b2, $ad, " ", $94, $8b, "   "
++    .byte "      ", $85, $81, $aa, " 0        "
++    .assert * - _MessageJa_u8_arr = kNoPowerWidthTiles * 2, error
++_MessageEn_u8_arr:
+     .byte "  ERROR: NO POWER  "
+-    .assert * - _MessageString0_u8_arr = kNoPowerWidthTiles, error
+-_MessageString1_u8_arr15:
+-    .byte "    ON CIRCUIT "
+-    .assert * - _MessageString1_u8_arr15 = 15, error
++    .byte "    ON CIRCUIT 0   "
++    .assert * - _MessageEn_u8_arr = kNoPowerWidthTiles * 2, error
+ .ENDPROC
+ 
+ ;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/dialog.asm ja/source/src/dialog.asm
 --- original/src/dialog.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/dialog.asm	2026-12-12 09:52:27.925108336 +0900
@@ -5156,6 +5555,334 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/dialog.asm ja/source/src
      stx T1  ; width - 1
  _Loop:
      jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue.asm ja/source/src/epilogue.asm
+--- original/src/epilogue.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/epilogue.asm	2026-12-12 22:38:02.876787207 +0900
+@@ -53,6 +53,8 @@
+ .IMPORT DataA_Room_Shadow_sTileset
+ .IMPORT DataA_Room_Temple_sTileset
+ .IMPORT DataA_Terrain_GardenUpperLeft_u8_arr
++.IMPORT FuncA_Epilogue_DrawSceneJa
++.IMPORT FuncA_Epilogue_DrawStatsJa
+ .IMPORT FuncA_Objects_DrawShapeTiles
+ .IMPORT FuncC_Title_ClearNametableTiles
+ .IMPORT Func_ClearRestOfOam
+@@ -72,7 +74,6 @@
+ .IMPORT Ppu_ChrBgAnimB4
+ .IMPORT Ppu_ChrBgBossCity
+ .IMPORT Ppu_ChrBgFontUpper
+-.IMPORT Ppu_ChrBgTitle
+ .IMPORT Ppu_ChrObjBoss1
+ .IMPORT Ppu_ChrObjBoss2
+ .IMPORT Ppu_ChrObjBoss3
+@@ -386,6 +387,9 @@
+     jsr FuncC_Title_LoadEpilogueScene
+     main_prga_bank DataA_Terrain_GardenUpperLeft_u8_arr
+     jsr FuncC_Title_InitEpilogueScene
++    ;; (Japanese version) Draw any Japanese text over the English text.
++    ldx Zp_Current_eEpiScene  ; param: eEpiScene
++    jsr_prga FuncA_Epilogue_DrawSceneJa
+ _GameLoop:
+     main_prga_bank FuncA_Objects_DrawShapeTiles
+     jsr FuncC_Title_DrawEpilogueScene
+@@ -494,7 +498,8 @@
+ _FadeIn:
+     lda #<.bank(Ppu_ChrBgFontUpper)
+     sta Zp_Chr04Bank_u8
+-    main_chr08_bank Ppu_ChrBgTitle
++    ;; (Japanese version) Set the CHR08 bank, and draw any Japanese labels.
++    jsr_prga FuncA_Epilogue_DrawStatsJa
+     main_chr0c_bank Ppu_ChrBgFontUpper
+     main_chr18_bank Ppu_ChrObjParley
+     lda #bPpuMask::BgMain | bPpuMask::ObjMain
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/source/src/epilogue_ja.asm
+--- original/src/epilogue_ja.asm	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/epilogue_ja.asm	2026-12-12 22:38:22.789341126 +0900
+@@ -0,0 +1,284 @@
++;;;=========================================================================;;;
++;;; Copyright 2022 Matthew D. Steele <mdsteele@alum.mit.edu>                ;;;
++;;;                                                                         ;;;
++;;; This file is part of Annalog.                                           ;;;
++;;;                                                                         ;;;
++;;; Annalog is free software: you can redistribute it and/or modify it      ;;;
++;;; under the terms of the GNU General Public License as published by the   ;;;
++;;; Free Software Foundation, either version 3 of the License, or (at your  ;;;
++;;; option) any later version.                                              ;;;
++;;;                                                                         ;;;
++;;; Annalog is distributed in the hope that it will be useful, but WITHOUT  ;;;
++;;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or   ;;;
++;;; FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License   ;;;
++;;; for more details.                                                       ;;;
++;;;                                                                         ;;;
++;;; You should have received a copy of the GNU General Public License along ;;;
++;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
++;;;=========================================================================;;;
++
++;;; (Japanese version) Generated by build/ja_epilogue.py.  Do not edit by hand.
++
++.INCLUDE "charmap.inc"
++.INCLUDE "macros.inc"
++.INCLUDE "mmc3.inc"
++.INCLUDE "ppu.inc"
++
++.IMPORT Func_DirectPpuTransfer
++.IMPORT Ppu_ChrBgFontBossJa
++.IMPORT Ppu_ChrBgFontStaffJa
++.IMPORT Ppu_ChrBgTitle
++.IMPORTZP Zp_LangWhole_u8
++
++;;;=========================================================================;;;
++
++;;; Which kana font (if any) an epilogue scene needs.
++kJaFontNone  = 0
++kJaFontBoss  = 1  ; Ppu_ChrBgFontBossJa in CHR0C
++kJaFontStaff = 2  ; Ppu_ChrBgFontStaffJa in CHR08
++
++;;;=========================================================================;;;
++
++.SEGMENT "PRGA_Epilogue"
++
++;;; If the game is set to Japanese, draws the Japanese text for an epilogue
++;;; scene over the original English text, and sets the CHR bank it needs.
++;;; Otherwise, does nothing.
++;;; @prereq Rendering is disabled.
++;;; @param X The eEpiScene value.
++.EXPORT FuncA_Epilogue_DrawSceneJa
++.PROC FuncA_Epilogue_DrawSceneJa
++    bit Zp_LangWhole_u8
++    bmi @done
++    lda _Font_u8_arr, x
++    beq @done
++    .assert kJaFontNone = 0, error
++    cmp #kJaFontBoss
++    bne @staff
++    main_chr0c_bank Ppu_ChrBgFontBossJa
++    jmp @transfer
++    @staff:
++    main_chr08_bank Ppu_ChrBgFontStaffJa
++    @transfer:
++    lda _Transfer_sXfer_ptr_0_arr, x
++    ldy _Transfer_sXfer_ptr_1_arr, x
++    stya T1T0
++    ldax T1T0  ; param: data pointer
++    jmp Func_DirectPpuTransfer
++    @done:
++    rts
++;; These tables are indexed by eEpiScene (see src/epilogue.asm).
++_Font_u8_arr:
++    .byte kJaFontNone  ; Title
++    .byte kJaFontStaff ; Credit1
++    .byte kJaFontBoss  ; Boss1
++    .byte kJaFontStaff ; Credit2
++    .byte kJaFontBoss  ; Boss2
++    .byte kJaFontStaff ; Credit3
++    .byte kJaFontBoss  ; Boss3
++    .byte kJaFontStaff ; Credit4
++    .byte kJaFontBoss  ; Boss4
++    .byte kJaFontStaff ; Credit5
++    .byte kJaFontBoss  ; Boss5
++    .byte kJaFontStaff ; Credit6
++    .byte kJaFontBoss  ; Boss6
++    .byte kJaFontStaff ; Credit7
++    .byte kJaFontBoss  ; Boss7
++    .byte kJaFontStaff ; Credit8
++    .byte kJaFontBoss  ; Boss8
++    .byte kJaFontNone  ; Dedication
++    .byte kJaFontStaff ; Credit9
++    .byte kJaFontStaff ; Credit10
++    .assert * - _Font_u8_arr = 20, error
++_Transfer_sXfer_ptr_0_arr:
++    .byte <0
++    .byte <_Credit1_sXfer
++    .byte <_Boss1_sXfer
++    .byte <_Credit2_sXfer
++    .byte <_Boss2_sXfer
++    .byte <_Credit3_sXfer
++    .byte <_Boss3_sXfer
++    .byte <_Credit4_sXfer
++    .byte <_Boss4_sXfer
++    .byte <_Credit5_sXfer
++    .byte <_Boss5_sXfer
++    .byte <_Credit6_sXfer
++    .byte <_Boss6_sXfer
++    .byte <_Credit7_sXfer
++    .byte <_Boss7_sXfer
++    .byte <_Credit8_sXfer
++    .byte <_Boss8_sXfer
++    .byte <0
++    .byte <_Credit9_sXfer
++    .byte <_Credit10_sXfer
++_Transfer_sXfer_ptr_1_arr:
++    .byte >0
++    .byte >_Credit1_sXfer
++    .byte >_Boss1_sXfer
++    .byte >_Credit2_sXfer
++    .byte >_Boss2_sXfer
++    .byte >_Credit3_sXfer
++    .byte >_Boss3_sXfer
++    .byte >_Credit4_sXfer
++    .byte >_Boss4_sXfer
++    .byte >_Credit5_sXfer
++    .byte >_Boss5_sXfer
++    .byte >_Credit6_sXfer
++    .byte >_Boss6_sXfer
++    .byte >_Credit7_sXfer
++    .byte >_Boss7_sXfer
++    .byte >_Credit8_sXfer
++    .byte >_Boss8_sXfer
++    .byte >0
++    .byte >_Credit9_sXfer
++    .byte >_Credit10_sXfer
++_Credit1_sXfer:  ; "DESIGN/PROGRAMMING"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $80, $81, $82, $81, $83, $84, $85, $00, $86, $87, $88, $89, $81, $8a, $8b, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss1_sXfer:  ; "Carnivorous Overgrowth / POLYCLOPS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $c0, $c1, $c2, $00, $c3, $c4, $c5, $c6, $00, $c7, $c8, $c1, $c9, $c5, $ca, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $cb, $cc, $cd, $ce, $cf, $d0, $cc, $d1, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit2_sXfer:  ; "MUSIC"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $8c, $8d, $8e, $81, $8f, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss2_sXfer:  ; "Mutant Abomination / OUTBREAK"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $c4, $d2, $d3, $c7, $c3, $00, $d4, $d3, $c9, $c5, $ca, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $d5, $d6, $d7, $d0, $c5, $d8, $d9, $ce, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit3_sXfer:  ; "ADDITIONAL ART/DESIGN"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 12 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $90, $91, $8e, $92, $00, $93, $85, $00, $80, $81, $82, $81, $83, $84, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss3_sXfer:  ; "Cryptic Fiend / DOOMGAZE"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $da, $d4, $c0, $00, $db, $dc, $dd, $00, $de, $df, $e0, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $d7, $c5, $e1, $e2, $e3, $e4, $c5, $d9, $d1, $c5, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit4_sXfer:  ; "BETA FEEDBACK"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 10 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $94, $81, $95, $9a, $9b, $81, $8d, $92, $00, $8e, $8d, $9c, $a0, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss4_sXfer:  ; "Lavaborn Spider / PYROFUGE"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $e5, $e6, $d4, $c5, $d2, $00, $e6, $de, $e7, $e0, $00, $ce, $e8, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $e9, $cc, $d9, $cf, $d0, $ea, $e2, $eb, $c5, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit5_sXfer:  ; "SUPER BACKERS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $95, $a2, $87, $95, $00, $a3, $93, $8d, $a3, $a4, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss5_sXfer:  ; "Gargantuan Annelid / SALTWYRM"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $ec, $c8, $c3, $c5, $d3, $ed, $00, $ee, $ee, $d1, $c5, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $ef, $f0, $d7, $f1, $e2, $e3, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit6_sXfer:  ; "SUPER BACKERS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $95, $a2, $87, $95, $00, $a3, $93, $8d, $a3, $a4, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss6_sXfer:  ; "Antigravity Bivalve / BOMBSHELL"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $f2, $f3, $e6, $c0, $00, $e6, $c1, $00, $c0, $de, $d3, $d4, $c5, $d3, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $cb, $c5, $e3, $eb, $f4, $f0, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit7_sXfer:  ; "SUPER BACKERS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $95, $a2, $87, $95, $00, $a3, $93, $8d, $a3, $a4, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss7_sXfer:  ; "Forgotten Phantom / ALDA EGO"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $f5, $f6, $e7, $f7, $e7, $c3, $00, $f8, $c5, $e6, $e7, $d3, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $d5, $f0, $f9, $c5, $00, $fa, $fb, $c5, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit8_sXfer:  ; "SUPER BACKERS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $95, $a2, $87, $95, $00, $a3, $93, $8d, $a3, $a4, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Boss8_sXfer:  ; "Defiant Warlord / CHIEF GRONTA"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $c1, $fc, $c7, $ed, $d3, $00, $c7, $c8, $e6, $c1, $c5, $d2, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 20 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $fd, $fe, $00, $ce, $c5, $cf, $ff, $f9, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit9_sXfer:  ; "SPECIAL THANKS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 12 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $94, $87, $a5, $a6, $a7, $00, $82, $84, $89, $a1, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++_Credit10_sXfer:  ; "PUBLISHED BY"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
++    .byte 32
++    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $9b, $90, $9b, $81, $91, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
++    d_xfer_terminator
++.ENDPROC
++
++;;; Sets the CHR08 bank for the post-game stats screen.  If the game is set to
++;;; Japanese, also draws the Japanese labels over the original English ones.
++;;; @prereq Rendering is disabled.
++.EXPORT FuncA_Epilogue_DrawStatsJa
++.PROC FuncA_Epilogue_DrawStatsJa
++    main_chr08_bank Ppu_ChrBgTitle
++    bit Zp_LangWhole_u8
++    bmi @done
++    main_chr08_bank Ppu_ChrBgFontStaffJa
++    ldax #_Transfer_sXfer  ; param: data pointer
++    jmp Func_DirectPpuTransfer
++    @done:
++    rts
++_Transfer_sXfer:
++    ;; "Completion:"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 15 + 8
++    .byte 12
++    .byte $a8, $a9, $aa, $91, $ab, $90, $44, $00, $00, $00, $00, $00
++    ;; "Deaths:"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 17 + 8
++    .byte 10
++    .byte $a8, $8c, $ac, $a8, $00, $8e, $b0, $81, $44, $00
++    ;; "Time:"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 8
++    .byte 6
++    .byte $9a, $83, $8b, $44, $00, $00
++    ;; "PRESS START"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 0
++    .byte 32
++    .byte $7b, $7b, $7b, $7b, $7b, $7b, $7b, $7b, $00, $a1, $9a, $95, $b1, $b2, $00, $8c, $a3, $b3, $00, $8f, $a8, $81, $b4, $91, $00, $7b, $7b, $7b, $7b, $7b, $7b, $7b
++    d_xfer_terminator
++.ENDPROC
++
++;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/fake.asm	2026-12-12 16:27:51.052558702 +0900
@@ -5689,7 +6416,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/l
 +;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-12 16:44:40.939904640 +0900
++++ ja/source/src/linker.cfg	2026-12-12 22:37:12.508540389 +0900
 @@ -66,6 +66,40 @@
    PRGA_1B: bank=$1b, start=$a000, size=$2000, type=ro, file=%O, fill=yes;
    PRGC_1C: bank=$1c, start=$c000, size=$2000, type=ro, file=%O, fill=yes;
@@ -5866,10 +6593,11 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
  }
  
  # Segments for this particular NES ROM.
-@@ -219,6 +381,18 @@
+@@ -219,6 +381,19 @@
    PRGA_Text0:        load=PRGA_01, type=ro;
    PRGA_Text1:        load=PRGA_03, type=ro;
    PRGA_Text2:        load=PRGA_05, type=ro;
++  PRGA_Epilogue:     load=PRGA_05, type=ro;
 +  PRGA_Text0Ja:      load=PRGA_21, type=ro;
 +  PRGA_Text1Ja:      load=PRGA_23, type=ro;
 +  PRGA_Text2Ja:      load=PRGA_25, type=ro;
@@ -5885,7 +6613,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
    PRGA_Actor:        load=PRGA_07, type=ro;
    PRGA_Avatar:       load=PRGA_09, type=ro;
    PRGA_Pause:        load=PRGA_09, type=ro;
-@@ -269,6 +443,10 @@
+@@ -269,6 +444,12 @@
    CHR_BgPortrait17:  load=CHR1_17, type=ro;
    # (There's room for 7 more single banks here.)
    CHR_BgFontUpper:   load=CHR1_1F, type=ro;
@@ -5893,10 +6621,12 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
 +  CHR_BgFontPauseJa: load=CHR1_19, type=ro;
 +  CHR_BgFontLowerJa: load=CHR1_1A, type=ro;
 +  CHR_BgFontUpperJa: load=CHR1_1B, type=ro;
++  CHR_BgFontBossJa:  load=CHR1_1C, type=ro;
++  CHR_BgFontStaffJa: load=CHR1_9C, type=ro;
    CHR_BgBossCity:    load=CHR1_20, type=ro;
    CHR_BgBuilding:    load=CHR1_21, type=ro;
    CHR_BgCity:        load=CHR1_22, type=ro;
-@@ -333,4 +511,30 @@
+@@ -333,4 +514,30 @@
    CHR_ObjTemple:     load=CHR2_7A, type=ro;
    CHR_ObjTown:       load=CHR2_7C, type=ro;
    CHR_ObjVillage:    load=CHR2_7E, type=ro;
@@ -7332,6 +8062,46 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/sram.asm ja/source/src/s
  ;;;=========================================================================;;;
  
  .ZEROPAGE
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/staff_ja.inc ja/source/src/staff_ja.inc
+--- original/src/staff_ja.inc	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/staff_ja.inc	2026-12-12 22:38:22.789171522 +0900
+@@ -0,0 +1,36 @@
++;;;=========================================================================;;;
++;;; Copyright 2022 Matthew D. Steele <mdsteele@alum.mit.edu>                ;;;
++;;;                                                                         ;;;
++;;; This file is part of Annalog.                                           ;;;
++;;;                                                                         ;;;
++;;; Annalog is free software: you can redistribute it and/or modify it      ;;;
++;;; under the terms of the GNU General Public License as published by the   ;;;
++;;; Free Software Foundation, either version 3 of the License, or (at your  ;;;
++;;; option) any later version.                                              ;;;
++;;;                                                                         ;;;
++;;; Annalog is distributed in the hope that it will be useful, but WITHOUT  ;;;
++;;; ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or   ;;;
++;;; FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License   ;;;
++;;; for more details.                                                       ;;;
++;;;                                                                         ;;;
++;;; You should have received a copy of the GNU General Public License along ;;;
++;;; with Annalog.  If not, see <http://www.gnu.org/licenses/>.              ;;;
++;;;=========================================================================;;;
++
++;;; (Japanese version) Generated by build/ja_epilogue.py.  Do not edit by hand.
++
++;;; Packed text rows for DataA_Pause_CreditsTextJa.
++.MACRO d_staff_ja_published  ; "PUBLISHED BY:"
++    .byte $ca, $9b, $90, $9b, $81, $91, $44, $ca
++.ENDMACRO
++.MACRO d_staff_ja_music  ; "MUSIC:"
++    .byte $ca, $8c, $8d, $8e, $81, $8f, $44, $ca
++.ENDMACRO
++.MACRO d_staff_ja_assets  ; "CREATIVE COMMONS ASSETS:"
++    .byte $c3, $89, $b5, $b6, $83, $80, $b7, $86, $81, $c1, $b8, $b9, $84, $a1, $81, $c1, $9c, $b4, $81, $91, $c4
++.ENDMACRO
++.MACRO d_staff_ja_thanks  ; "Thanks for playing!"
++    .byte $c4, $ba, $9c, $8d, $b3, $81, $c1, $8f, $ac, $b3, $c1, $ba, $ab, $8e, $81, $85, $a0, $41, $c5
++.ENDMACRO
++
++;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/text.asm	2026-12-12 16:28:02.297716650 +0900
@@ -9863,6 +10633,589 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_winch.a
 +00300030000000000300030000000000
 +00030300000000000000003333333330
 +00003000000000000300000000000000
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_boss_ja.ahi ja/source/src/tiles/font_boss_ja.ahi
+--- original/src/tiles/font_boss_ja.ahi	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/tiles/font_boss_ja.ahi	2026-12-12 22:38:22.790046198 +0900
+@@ -0,0 +1,579 @@
++ahi1 f0 p1 i64 w8 h8
++
++0;FF0;54;ECEEEC;FF0;FF0;982220;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
++
++30000000
++30033300
++30000000
++30000000
++30030000
++30300000
++30033330
++00000000
++
++00000300
++00033000
++03300000
++30000000
++03300000
++00033000
++00000300
++00000000
++
++00030000
++33333300
++00300000
++03330330
++30033000
++00303000
++00333330
++00000000
++
++00300000
++33330000
++00303330
++03000000
++03003000
++30030000
++30003330
++00000000
++
++00000000
++00300000
++03030000
++03003000
++30000300
++00000030
++00000000
++00000000
++
++30300000
++03030000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++03333300
++00030000
++00333300
++03000030
++30330030
++03003030
++00333300
++00000000
++
++03000000
++03000000
++03000000
++03000000
++03000030
++03000300
++00333000
++00000000
++
++00000000
++00030000
++00033000
++00030000
++03330000
++30033000
++03300300
++00000000
++
++00330000
++00003000
++00030000
++00030000
++03003300
++03003030
++30330030
++00000000
++
++00000000
++00333300
++33000030
++00000030
++00000030
++00000300
++00333000
++00000000
++
++00030000
++33333330
++00030000
++03030300
++03030030
++30030030
++00330000
++00000000
++
++03000000
++30300000
++03000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++03000300
++03000300
++03000300
++03000300
++00000300
++00003000
++00330000
++00000000
++
++00300000
++00333330
++03000030
++30000030
++00000300
++00033000
++03300000
++00000000
++
++00000000
++33333330
++30000030
++30000030
++30000030
++30000030
++33333330
++00000000
++
++00000000
++33333330
++00000030
++00000030
++00000300
++00033000
++03300000
++00000000
++
++00000000
++03333300
++00000300
++00000300
++00003000
++00330300
++33000030
++00000000
++
++00030000
++00030000
++00300000
++00330000
++03003030
++03003030
++30000300
++00000000
++
++00000000
++30000300
++30000030
++30000030
++30000030
++30300000
++03000000
++00000000
++
++00300000
++33330300
++00303030
++03003030
++03003000
++30003000
++30330000
++00000000
++
++33333330
++00000030
++00030300
++00033000
++00030000
++00030000
++03300000
++00000000
++
++00030000
++33333330
++30000030
++30000030
++00000300
++00003000
++00330000
++00000000
++
++00300000
++00300000
++00300000
++00333000
++00300330
++00300000
++00300000
++00000000
++
++03000000
++03000000
++03000000
++03000030
++03000300
++03033000
++03300000
++00000000
++
++00000030
++00000300
++00003000
++00333000
++33003000
++00003000
++00003000
++00000000
++
++30003000
++30333330
++30003000
++30003000
++30333000
++33003300
++30333030
++00000000
++
++33303000
++00300300
++03000330
++03000300
++03000300
++03000300
++00333000
++00000000
++
++03333300
++00030000
++00300000
++33333330
++00030000
++00300000
++00033300
++00000000
++
++00300000
++33330330
++00300000
++03300000
++30300030
++33300030
++00333300
++00000000
++
++00030000
++33333330
++00030000
++33333330
++03030000
++30033000
++03330330
++00000000
++
++00030000
++33333300
++00300000
++33333300
++00300030
++00300030
++00033300
++00000000
++
++00000000
++03333300
++30030030
++30030030
++30300030
++33000030
++00033300
++00000000
++
++00000000
++00030000
++33333300
++30000300
++00000300
++00003000
++00330000
++00000000
++
++00000000
++00000000
++30000000
++03333330
++00000000
++00000000
++00000000
++00000000
++
++00030000
++00030000
++00300000
++00300000
++03003000
++30000300
++33333030
++00000000
++
++03000000
++03333330
++03003000
++30003000
++00003000
++00030000
++00300000
++00000000
++
++00030000
++00033300
++00030000
++00030000
++03333000
++30030300
++03300030
++00000000
++
++03333300
++00000000
++03333300
++30000030
++00000030
++00003300
++00330000
++00000000
++
++00300000
++33303300
++00330300
++00300300
++03300300
++30300300
++00300330
++00000000
++
++03333300
++00300000
++00300000
++33333330
++00300000
++00300000
++00033330
++00000000
++
++00303000
++00300300
++00300300
++03000300
++03000030
++03000030
++30000030
++00000000
++
++00000000
++00000000
++00000000
++03333000
++00003000
++00003000
++33333300
++00000000
++
++03300000
++00030000
++33000000
++00300030
++00000300
++00033000
++03300000
++00000000
++
++00030000
++03333300
++00003000
++33333330
++00300300
++03000000
++00333300
++00000000
++
++00300000
++33330330
++00300300
++03000300
++30033300
++30300330
++00033300
++00000000
++
++03330000
++00003300
++03300000
++00033300
++00000000
++33330000
++00003330
++00000000
++
++30000030
++03000030
++03000300
++00000300
++00003000
++00030000
++00300000
++00000000
++
++00003000
++00303000
++00303000
++00303000
++00303030
++03003030
++30003300
++00000000
++
++00000000
++33333330
++30000030
++30000030
++00000300
++00003000
++00330000
++00000000
++
++00300000
++33333330
++00300000
++03033300
++03300030
++00000300
++00333000
++00000000
++
++00000000
++00300000
++30333000
++33030300
++30030300
++30333000
++00300000
++00000000
++
++00000000
++00000000
++03333300
++00030000
++00030000
++00030000
++03333300
++00000000
++
++00300000
++33303300
++00330030
++00300030
++03300030
++30300030
++00303300
++00000000
++
++00003000
++33333330
++00303000
++03003000
++00333000
++00003000
++00330000
++00000000
++
++03330000
++00003000
++03000000
++30333300
++33000030
++00000300
++00333000
++00000000
++
++30333330
++30003000
++30333330
++30003000
++30333000
++33003300
++30333030
++00000000
++
++00300000
++00333330
++03000030
++30333030
++00000300
++00033000
++03300000
++00000000
++
++00000000
++33333330
++00030000
++00030000
++00030000
++00030000
++33333330
++00000000
++
++00000000
++33333330
++00000030
++00000030
++00000030
++00000030
++33333330
++00000000
++
++00000000
++00000000
++00333000
++33000300
++00000300
++00003000
++00330000
++00000000
++
++00300000
++33330330
++00300000
++00333300
++03300030
++30300030
++03303300
++00000000
++
++00003000
++33333330
++00003000
++03330300
++30003300
++03000000
++00333000
++00000000
++
++33000000
++00300000
++00000000
++00000030
++00000300
++00033000
++03300000
++00000000
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:50:52.793421484 +0900
@@ -10741,6 +12094,589 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_lower_ja.ahi 
 +03033030
 +03033030
 +03033030
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_staff_ja.ahi ja/source/src/tiles/font_staff_ja.ahi
+--- original/src/tiles/font_staff_ja.ahi	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/src/tiles/font_staff_ja.ahi	2026-12-12 22:38:22.790689226 +0900
+@@ -0,0 +1,579 @@
++ahi1 f0 p1 i64 w8 h8
++
++0;FF0;54;ECEEEC;FF0;FF0;982220;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0;FF0
++
++03333300
++00000000
++33333330
++00030000
++00030000
++00030000
++03300000
++00000000
++
++30300000
++03030000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++03000300
++33333330
++03000300
++03000300
++00000300
++00003000
++00330000
++00000000
++
++00000030
++00000300
++00003000
++00333000
++33003000
++00003000
++00003000
++00000000
++
++33000000
++00300000
++00000000
++00000030
++00000300
++00033000
++03300000
++00000000
++
++00300000
++00300000
++00303300
++00330000
++03000000
++30000000
++03333330
++00000000
++
++00000000
++33333330
++00000030
++00000030
++00000300
++00033000
++03300000
++00000000
++
++03000000
++30300000
++03000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++33333330
++30000030
++30000030
++30000030
++30000030
++33333330
++00000000
++
++00300000
++00333330
++03000030
++30000030
++00000300
++00033000
++03300000
++00000000
++
++03333300
++00000000
++33333330
++00000030
++00000030
++00003300
++00330000
++00000000
++
++00030000
++00030000
++00300000
++00300000
++03003000
++30000300
++33333030
++00000000
++
++00300000
++33330330
++00300000
++00333300
++03300030
++30300030
++03303300
++00000000
++
++00030000
++00030000
++00300000
++00330000
++03003030
++03003030
++30000300
++00000000
++
++00300000
++33330300
++00303030
++03003030
++03003000
++30003000
++30330000
++00000000
++
++00000300
++00033000
++03300000
++30000000
++03300000
++00033000
++00000300
++00000000
++
++00000000
++00333300
++33000030
++00000030
++00000030
++00000300
++00333000
++00000000
++
++00000000
++30000300
++30000030
++30000030
++30000030
++30300000
++03000000
++00000000
++
++00000000
++03333300
++30030030
++30030030
++30300030
++33000030
++00033300
++00000000
++
++03333300
++00000000
++33333300
++00030000
++00333000
++03003000
++30003330
++00000000
++
++00000000
++00300000
++03030000
++30003000
++00000300
++00000030
++00000000
++00000000
++
++00000000
++00000000
++30000000
++03333330
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00320320
++03203200
++03323320
++00000000
++00000000
++00000000
++00000000
++
++00000000
++03323320
++00320320
++03203200
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00003200
++
++00032000
++00000000
++00333200
++03200320
++03333320
++03200000
++00333320
++00000000
++
++00300000
++00333330
++03000030
++30333030
++00000300
++00033000
++03300000
++00000000
++
++30003000
++30333330
++30003000
++30003000
++30333000
++33003300
++30333030
++00000000
++
++03333300
++00030000
++00300000
++33333330
++00030000
++00300000
++00033300
++00000000
++
++00000000
++00323200
++00000000
++00332000
++00032000
++00032000
++00333200
++00000000
++
++00000032
++00000320
++00003200
++00003200
++00003200
++00003200
++00000320
++00000032
++
++00003200
++00000320
++00000032
++00000032
++00000032
++03320032
++03320320
++00003200
++
++03333300
++00000000
++03333300
++30000030
++00000030
++00003300
++00330000
++00000000
++
++00000000
++03333300
++00000300
++00000300
++00003000
++00330300
++33000030
++00000000
++
++00303000
++00300300
++00300300
++03000300
++03000030
++03000030
++30000030
++00000000
++
++03000000
++03000000
++03000000
++03000000
++03000030
++03000300
++00333000
++00000000
++
++00000000
++03030000
++03033000
++33300300
++00303000
++00300000
++00030000
++00000000
++
++03300000
++00030000
++33000000
++00300030
++00000300
++00033000
++03300000
++00000000
++
++00000000
++03000000
++03033300
++33300300
++00303000
++00300000
++00030000
++00000000
++
++00003000
++00303000
++00303000
++00303000
++00303030
++03003030
++30003300
++00000000
++
++00300000
++33330000
++00303330
++03000000
++03003000
++30030000
++30003330
++00000000
++
++00000000
++00000000
++00333000
++33000300
++00000300
++00003000
++00330000
++00000000
++
++03000300
++03000300
++33333330
++03000300
++03003300
++03000000
++00333300
++00000000
++
++03033000
++03300300
++03000300
++03000300
++00000300
++00003000
++00330000
++00000000
++
++00300000
++33303300
++00330300
++00300300
++03300300
++30300300
++00300330
++00000000
++
++00000000
++03320320
++03320320
++00003200
++00032000
++00320332
++00320332
++00000000
++
++00000000
++00000003
++00000030
++00000030
++00000030
++00000030
++00000003
++00000000
++
++33332000
++00003200
++03320320
++32000320
++32000320
++03320320
++00003200
++33332000
++
++00003000
++33333330
++00303000
++03003000
++00333000
++00003000
++00330000
++00000000
++
++00300000
++00300000
++00300000
++00333000
++00300330
++00300000
++00300000
++00000000
++
++00030000
++33333300
++00300000
++03330330
++30033000
++00303000
++00333330
++00000000
++
++00000000
++33333330
++00030000
++00300000
++00300000
++00300000
++00033300
++00000000
++
++00003000
++33333330
++00003000
++03330300
++30003300
++03000000
++00333000
++00000000
++
++03000300
++03000300
++03000300
++03000300
++00000300
++00003000
++00330000
++00000000
++
++00000000
++33333330
++00030000
++00030000
++00030000
++00030000
++33333330
++00000000
++
++00000000
++00000300
++00003000
++00330000
++33030000
++00030000
++00030000
++00000000
++
++00000000
++33333330
++00000030
++00000030
++00000030
++00000030
++33333330
++00000000
++
++03333300
++00300000
++00300000
++33333330
++00300000
++00300000
++00033330
++00000000
++
++00300000
++03333300
++00300000
++03333300
++30303030
++30330030
++03300300
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
 --- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:50:52.792726910 +0900

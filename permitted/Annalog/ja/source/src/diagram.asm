@@ -55,6 +55,7 @@
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_Current_sMachine_ptr
 .IMPORTZP Zp_PpuTransferLen_u8
+.IMPORTZP Zp_LangWhole_u8
 
 ;;;=========================================================================;;;
 
@@ -314,15 +315,39 @@ _Finish:
     sta T1  ; num leading blank rows
     tya
     sub T1  ; num leading blank rows
-    ;; If the message row is negative, or more than the number of diagram rows,
+    ;; If the message row is negative, or more than the number of message rows,
     ;; then transfer a blank row.
-    beq _WriteMessageRow0
+    beq _WriteMessageRow
     cmp #1
-    beq _WriteMessageRow1
     .assert kNumNoPowerRows = 2, error
+    bne _WriteBlankRow
+    lda #kNoPowerWidthTiles
+_WriteMessageRow:
+    ;; At this point, A is the byte offset of the row within the message.
+    ;; (Settings version) Choose the message for the current language.
+    bit Zp_LangWhole_u8
+    bpl @japanese
+    add #_MessageEn_u8_arr - _MessageJa_u8_arr
+    @japanese:
+    tay  ; message byte offset
+    lda #kNoPowerWidthTiles
+    sta T1  ; num tiles left
+    @loop:
+    lda _MessageJa_u8_arr, y
+    ;; Replace the '0' placeholder with the circuit number.
+    cmp #'0'
+    bne @write
+    .assert '0' & $0f = 0, error
+    ora T0  ; circuit number (1-7)
+    @write:
+    sta Ram_PpuTransfer_arr, x
+    inx
+    iny
+    dec T1  ; num tiles left
+    bne @loop
+    rts
 _WriteBlankRow:
     ldy #kNoPowerWidthTiles
-_WriteYSpaces:
     lda #' '
     @loop:
     sta Ram_PpuTransfer_arr, x
@@ -330,42 +355,15 @@ _WriteYSpaces:
     dey
     bne @loop
     rts
-_WriteMessageRow0:
-    ldy #0
-    @loop:
-    lda _MessageString0_u8_arr, y
-    sta Ram_PpuTransfer_arr, x
-    inx
-    iny
-    cpy #kNoPowerWidthTiles
-    blt @loop
-    rts
-_WriteMessageRow1:
-    ;; Write the first portion of the row.
-    ldy #0
-    @loop:
-    lda _MessageString1_u8_arr15, y
-    sta Ram_PpuTransfer_arr, x
-    inx
-    iny
-    cpy #15
-    blt @loop
-    ;; Write the tile ID for the circuit number.
-    lda T0  ; circuit number (1-7)
-    .assert '0' & $0f = 0, error
-    ora #'0'
-    sta Ram_PpuTransfer_arr, x
-    inx
-    ;; Write the last few spaces.
-    ldy #kNoPowerWidthTiles - 16
-    .assert kNoPowerWidthTiles - 16 > 0, error
-    bne _WriteYSpaces  ; unconditional
-_MessageString0_u8_arr:
+_MessageJa_u8_arr:
+    ;; (Japanese version) "ERROR: NO POWER", "ON CIRCUIT 0"
+    .byte "  ", $b7, $33, "-: ", $92, $b2, $ad, $88, $b2, $ad, " ", $94, $8b, "   "
+    .byte "      ", $85, $81, $aa, " 0        "
+    .assert * - _MessageJa_u8_arr = kNoPowerWidthTiles * 2, error
+_MessageEn_u8_arr:
     .byte "  ERROR: NO POWER  "
-    .assert * - _MessageString0_u8_arr = kNoPowerWidthTiles, error
-_MessageString1_u8_arr15:
-    .byte "    ON CIRCUIT "
-    .assert * - _MessageString1_u8_arr15 = 15, error
+    .byte "    ON CIRCUIT 0   "
+    .assert * - _MessageEn_u8_arr = kNoPowerWidthTiles * 2, error
 .ENDPROC
 
 ;;;=========================================================================;;;

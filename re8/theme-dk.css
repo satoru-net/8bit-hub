@@ -233,3 +233,21 @@ html.in-app #learn [role="tab"][data-p="ai"], html.in-app #learn .lpane[data-p="
 @media (max-width: 640px) { html, body { overflow-x: clip; } }
 /* スマホ: 遊んで いる 間の × は 消す (タップで 出る) */
 #gclose { transition: opacity .4s; } #gclose.xoff { opacity: 0; pointer-events: none; }
+/* 一覧の 上を つめる (2026-12-12)。PC: 見出し・ならび・検索を 1 行に。スマホ: 見出し・ジャンル・検索で 1 行、ならびで 1 行 */
+html.fc.th-dk.dk body.t-play #player:has(> #gtitle[hidden]) > #err:empty { display: none; }   /* 何も 出て いない エラー欄の 空き */
+html.fc.th-dk.dk body.t-play #playlist { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+html.fc.th-dk.dk #playlist > * { flex: 0 0 100%; min-width: 0; box-sizing: border-box; }
+html.fc.th-dk.dk #playlist > :is(.gh, #gcatw, #gqbtn, #gsort) { flex: none; margin: 0; }
+html.fc.th-dk.dk #playlist > .gh { margin-right: auto !important; }
+html.fc.th-dk.dk #playlist > #gqw { margin: 0; }
+@media (min-width: 960px) {
+  html.fc.th-dk.dk #playlist > :is(.gh, #gsort) { order: -2; }
+  html.fc.th-dk.dk #playlist > :is(#gqbtn, #gqw) { order: -1; }
+  html.fc.th-dk.dk #playlist > #gqw { flex: 0 1 300px; width: auto; }
+}
+@media (max-width: 959px) {
+  html.fc.th-dk.dk #playlist > #gcatw > #gtabs.dd { left: auto; right: 0; }   /* ジャンルの 一覧が 右に はみ出さない ように */
+}
+html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { margin-top: 28px; }   /* 遊んで いる とき: 上の 説明書と はなす */
+/* スマホ: 下タブが 出て いても フッターが 下まで 読める ように、タブの 高さ ぶん 空ける (2026-12-12) */
+@media (max-width: 959px) { html.fc.th-dk.dk footer.sitefoot { padding-bottom: calc(90px + env(safe-area-inset-bottom)); } }

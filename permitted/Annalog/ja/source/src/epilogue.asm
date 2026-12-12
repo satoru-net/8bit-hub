@@ -53,6 +53,8 @@
 .IMPORT DataA_Room_Shadow_sTileset
 .IMPORT DataA_Room_Temple_sTileset
 .IMPORT DataA_Terrain_GardenUpperLeft_u8_arr
+.IMPORT FuncA_Epilogue_DrawSceneJa
+.IMPORT FuncA_Epilogue_DrawStatsJa
 .IMPORT FuncA_Objects_DrawShapeTiles
 .IMPORT FuncC_Title_ClearNametableTiles
 .IMPORT Func_ClearRestOfOam
@@ -72,7 +74,6 @@
 .IMPORT Ppu_ChrBgAnimB4
 .IMPORT Ppu_ChrBgBossCity
 .IMPORT Ppu_ChrBgFontUpper
-.IMPORT Ppu_ChrBgTitle
 .IMPORT Ppu_ChrObjBoss1
 .IMPORT Ppu_ChrObjBoss2
 .IMPORT Ppu_ChrObjBoss3
@@ -386,6 +387,9 @@ _SceneLoop:
     jsr FuncC_Title_LoadEpilogueScene
     main_prga_bank DataA_Terrain_GardenUpperLeft_u8_arr
     jsr FuncC_Title_InitEpilogueScene
+    ;; (Japanese version) Draw any Japanese text over the English text.
+    ldx Zp_Current_eEpiScene  ; param: eEpiScene
+    jsr_prga FuncA_Epilogue_DrawSceneJa
 _GameLoop:
     main_prga_bank FuncA_Objects_DrawShapeTiles
     jsr FuncC_Title_DrawEpilogueScene
@@ -494,7 +498,8 @@ _DrawObjects:
 _FadeIn:
     lda #<.bank(Ppu_ChrBgFontUpper)
     sta Zp_Chr04Bank_u8
-    main_chr08_bank Ppu_ChrBgTitle
+    ;; (Japanese version) Set the CHR08 bank, and draw any Japanese labels.
+    jsr_prga FuncA_Epilogue_DrawStatsJa
     main_chr0c_bank Ppu_ChrBgFontUpper
     main_chr18_bank Ppu_ChrObjParley
     lda #bPpuMask::BgMain | bPpuMask::ObjMain

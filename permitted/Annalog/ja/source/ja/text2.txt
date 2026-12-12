@@ -504,7 +504,7 @@ CPU マニュアル P.8:
 しらべられる。#
 
 @PaperManual8_Page2
-れい: A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
+れい: A{kTileIdBgCmpGe}3 かつ A{kTileIdBgCmpLe}7:
  :もし A{kTileIdBgCmpGe}3
  :もし A>7
  :もし 0=1#

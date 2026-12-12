@@ -583,6 +583,32 @@ _chr_begin:
 
 ;;;=========================================================================;;;
 
+.SEGMENT "CHR_BgFontBossJa"
+
+;;; (Japanese version) Kana for the boss names in the epilogue.
+;;; See build/ja_epilogue.py.
+.EXPORT Ppu_ChrBgFontBossJa
+.PROC Ppu_ChrBgFontBossJa
+    CHR1_BANK $c0
+    chr_inc "font_boss_ja"
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgFontStaffJa"
+
+;;; (Japanese version) Kana for the credits and the post-game stats.
+;;; See build/ja_epilogue.py.
+.EXPORT Ppu_ChrBgFontStaffJa
+.PROC Ppu_ChrBgFontStaffJa
+    CHR1_BANK $80
+    chr_inc "font_staff_ja"
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
 .SEGMENT "CHR_BgGarden"
 
 .EXPORT Ppu_ChrBgGarden
