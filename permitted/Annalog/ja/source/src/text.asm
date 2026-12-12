@@ -114,11 +114,11 @@ kTextBankEj = $38
     @readChar:
     lda (T1T0), y
     bmi @high
-    ;; (Japanese version) $01-$1a are substring indices 61-86 ($1b, $1c and
-    ;; $1d are the touten, the kuten and the katakana small "ya", tiles in the
+    ;; (Japanese version) $01-$19 are substring indices 61-85 ($1a, $1b, $1c
+    ;; and $1d are the middle dot, the touten, the kuten and the katakana small "ya", tiles in the
     ;; window's CHR00 bank).
     beq @writeChar
-    cmp #$1b
+    cmp #$1a
     bge @writeChar
     add #60
     bne @substring  ; unconditional

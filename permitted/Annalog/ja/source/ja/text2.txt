@@ -397,7 +397,7 @@
 ふさわしく なれる かも。#
 
 @PaperJerome35_Page3
-いつの ひか...#
+いつの ひか・・・#
 
 @PaperJerome36_Page1
 36にちめ: かきおえる
@@ -522,7 +522,7 @@ CPU マニュアル P.9:
   :まで X{kTileIdBgCmpGe}5#
 
 @TownOutdoorsFinaleYearsLater1_Part1
-やっぱり...まだ しんじ
+やっぱり・・・まだ しんじ
 られないよ、 アンナ。 あの
 チャンスを すてた なんて。#
 
@@ -535,7 +535,7 @@ CPU マニュアル P.9:
 @TownOutdoorsFinaleYearsLater1_Part3
 にんぎょは この ほうが
 いいと おもってる。
-それが...ただしいのかも。#
+それが・・・ただしいのかも。#
 
 @TownOutdoorsFinaleYearsLater1_Part4
 でも あの とびらが
@@ -543,7 +543,7 @@ CPU マニュアル P.9:
 おもうと くやしいんだ。#
 
 @TownOutdoorsFinaleYearsLater1_Part5
-...まあ、 オークが
+・・・まあ、 オークが
 ぼくらに かまう りゆうは
 もう ない けどね。#
 
@@ -561,7 +561,7 @@ CPU マニュアル P.9:
 
 @TownOutdoorsFinaleYearsLater3_Part2
 うん。 るすの あいだに
-いろいろ...いろいろ
+いろいろ・・・いろいろ
 あったんだ。#
 
 @TownOutdoorsFinaleYearsLater3_Part3
@@ -585,10 +585,10 @@ CPU マニュアル P.9:
 きたぞ。#
 
 @TownOutdoorsFinaleYearsLater4_Part3
-それって...#
+それって・・・#
 
 @TownOutdoorsFinaleYearsLater4_Part4
-...あの きかいの
+・・・あの きかいの
 ぶひん!?#
 
 @TownOutdoorsFinaleYearsLater4_Part5
@@ -615,7 +615,7 @@ CPU マニュアル P.9:
 よみがえらせ られる!#
 
 @TownOutdoorsFinaleYearsLater4_Part10
-それに もしか...#
+それに もしか・・・#
 
 @TownOutdoorsFinaleGaveRemote3A
 おさ グロンタさま!
@@ -662,11 +662,11 @@ CPU マニュアル P.9:
 せん!#
 
 @TownOutdoorsFinaleReactivate5B
-みんな...みんな
+みんな・・・みんな
 いなく なったの?#
 
 @TownSkyFinaleJerome_HopedBetter
-オークたち...まよえる
+オークたち・・・まよえる
 いとしい こどもたちよ。
 もっと よい すがたを
 みたかった。#
@@ -695,21 +695,21 @@ CPU マニュアル P.9:
 ふういん した。#
 
 @TownSkyFinaleJerome_HumanDesires
-だが いま...その どうぐが
+だが いま・・・その どうぐが
 ふたたび にんげんの
 よくに つかわれる。#
 
 @TownSkyFinaleJerome_OrcDesires
-そして いま...その どうぐは
+そして いま・・・その どうぐは
 こんどは オークの
 おろかな よくに
 つかわれる。#
 
 @TownSkyFinaleJerome_Well
-さて...#
+さて・・・#
 
 @MaybeThisTimeWillBeDifferent
-...こんどは ちがう
+・・・こんどは ちがう
 かも しれない。#
 
 @UpgradeRam

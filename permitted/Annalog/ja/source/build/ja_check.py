@@ -19,8 +19,8 @@ def dec(bank, addr):
     o = []
     while True:
         a = byte(bank, addr); addr += 1
-        if (1 <= a < 0x1b) or (0xc0 <= a < 0xfd):
-            idx = (a + 60) if a < 0x1b else (a & 0x3f)
+        if (1 <= a < 0x1a) or (0xc0 <= a < 0xfd):
+            idx = (a + 60) if a < 0x1a else (a & 0x3f)
             p = [byte(bank, 0xa000 + 2 * idx), byte(bank, 0xa000 + 2 * idx + 1)]
             o += p
             if p[1] > 0xfd: break
