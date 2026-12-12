@@ -1,14 +1,12 @@
 8BIT-HUB / RE-8
-Copyright (c) 2026 satorunet. All rights reserved.
 
-This repository is NOT open source. It is published for reading only.
+IMPORTANT: The MIT License below covers ONLY the parts that satorunet newly
+made. It does NOT cover permitted/ (games by other authors) or third-party
+parts.
 
-1. Our own code (everything except the items in 2 and 3)
-   You may not copy, modify, redistribute or reuse it, in whole or in part,
-   without prior written permission from satorunet.
-   This does not affect games that you make on 8BIT-HUB / RE-8: those are
-   yours, and you may distribute their ROMs, including the RE-8 runtime code
-   that the compiler puts into them.
+1. Parts newly made by satorunet (everything except the items in 2 and 3)
+   MIT License (full text at the end of this file). satorunet does not assert
+   any rights beyond it: use, modify and redistribute these parts freely.
 
 2. permitted/ (games by other authors) - all rights belong to the authors
    The copyright in these games, and the right to decide how they are licensed,
@@ -23,22 +21,18 @@ This repository is NOT open source. It is published for reading only.
    author permits and on what conditions; this notice does not change it.
 
 3. Third-party parts
-   re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License), the
-   Misaki font glyphs in re8/font8.js, and other third-party files keep their
-   own licenses.
-
-Copies obtained earlier under other terms keep the terms they came with.
+   re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License, by its
+   own authors), the Misaki font glyphs in re8/font8.js, and other third-party
+   files keep their own licenses.
 
 ----------------------------------------------------------------------
 
-この リポジトリは オープンソースでは ありません。読んで もらう ためだけに
-公開して います。
+大事: 下の MIT License は、satorunet が 新しく 作った 部分 だけの ものです。
+permitted/ (ほかの 作者の ゲーム) と、他の 人が 作った 部品は 入りません。
 
-1. 自作の 部分 (2 と 3 の ほか ぜんぶ)
-   satorunet の 書面 (メールなど) での 許可なしに、全部でも 一部でも、コピー・
-   改造・再配布・再利用は できません。
-   8BIT-HUB / RE-8 で あなたが 作った ゲームは べつです。あなたの もので、ROM に
-   入る RE-8 の 実行用の コードも 含めて 配れます。
+1. satorunet が 新しく 作った 部分 (2 と 3 の ほか ぜんぶ)
+   MIT License です (全文は この ファイルの 最後)。satorunet は それ 以上の
+   権利を 主張しません。自由に 使い、改造し、配って ください。
 
 2. permitted/ (ほかの 作者の ゲーム) - 権利は すべて 元の 作者に あります
    ゲームの 著作権と、ライセンスを 決める 権利は、すべて 元の 作者の ものです。
@@ -52,7 +46,33 @@ Copies obtained earlier under other terms keep the terms they came with.
    あります。この 文は、それを 変える ものでは ありません。
 
 3. 他の 人が 作った 部品
-   re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (MIT License)、
-   re8/font8.js の 美咲フォントの 字形 などは、それぞれの ライセンスの ままです。
+   re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (その 作者の MIT
+   License)、re8/font8.js の 美咲フォントの 字形 などは、それぞれの ライセンスの
+   ままです。
 
-以前に ほかの 条件で 入手した コピーは、その ときの 条件の ままです。
+----------------------------------------------------------------------
+The following applies ONLY to item 1 (parts newly made by satorunet).
+つぎの 文は、1 (satorunet が 新しく 作った 部分) だけの ものです。
+----------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 satorunet
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

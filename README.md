@@ -85,7 +85,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 ## License
 
-- **This repository is not open source. It is for reading only.** Our own code: Copyright (c) 2026 satorunet, all rights reserved. You may not copy, modify, redistribute or reuse it without permission (`LICENSE`). Games you make with RE-8 are yours
+- **Parts newly made by us** (the site, the compiler, the samples and the tools): MIT License. We claim no rights beyond it, so use them freely (`LICENSE`). **This does not cover `permitted/`**
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
 - Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)

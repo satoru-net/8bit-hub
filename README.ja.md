@@ -85,7 +85,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ## ライセンス
 
-- **この リポジトリは オープンソースでは ありません。読む ためだけの ものです。** 自作の 部分: Copyright (c) 2026 satorunet, all rights reserved。許可なしに、コピー・改造・再配布・再利用は できません (`LICENSE`)。RE-8 で あなたが 作った ゲームは、あなたの ものです
+- **こちらで 新しく 作った 部分** (サイト・コンパイラ・サンプル・道具): MIT License。それ 以上の 権利は 主張しません。自由に 使って ください (`LICENSE`)。**`permitted/` は 入りません**
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
