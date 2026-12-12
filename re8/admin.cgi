@@ -4,7 +4,7 @@
 #   POST … 1 本の 同意の 記録を 書きかえ、公開する ファイルを pub/ に 作り直す
 # 公開するのは 同意が「ok」の ゲームだけ。nginx は /roms/・/thumb/・/card/ を まず pub/ から 探し、なければ id/pw を 求める
 # コマンドで 作り直す とき: python3 admin.cgi --publish (root で 走らせたら chown -R nginx: pub data を 忘れずに)
-import fcntl, importlib.machinery, json, os, re, sys, time
+import fcntl, hashlib, importlib.machinery, json, os, re, sys, time
 from pathlib import Path
 
 L = Path(__file__).resolve().parent
@@ -67,7 +67,12 @@ def publish(cat, con):
     want = set(f for g in ok for f in g['files'])
     want |= {'thumb/' + f for f in os.listdir(L / 'thumb') if f.startswith('s_')}
     PUB.mkdir(exist_ok=True)
-    jwrite(PUB / 'list.json', {'html': ''.join(g['html'] for g in ok), 'howto': {g['id']: g['howto'] for g in ok}})
+    # 絵の 住所に 中身の 番号 (?v=) を つける。Cloudflare と ブラウザが 古い 絵を おぼえて いても、かえたら すぐ 新しく なる (2026-12-12)
+    def ver(m):
+        f = L / m.group(1)
+        return f'src="{m.group(1)}?v={hashlib.md5(f.read_bytes()).hexdigest()[:8]}"' if f.is_file() else m.group(0)
+    pic = lambda h: re.sub(r'src="((?:roms/ja/)?thumb/[^"?]+\.png)"', ver, h)
+    jwrite(PUB / 'list.json', {'html': pic(''.join(g['html'] for g in ok)), 'howto': {g['id']: g['howto'] for g in ok}})
     # CREDITS.txt は サイト 全体の 謝辞 だけ (2026-12-09、持ち主の 指示)。ゲームごとの 作者・ライセンスは 各ゲームの 説明 (howto の by・lic・cr・src) に 出す
     txt = CREDITS
     (PUB / 'roms').mkdir(exist_ok=True)
