@@ -1,16 +1,27 @@
-# Annalog — 元の ソース / Original source
+# Annalog
 
-作者の 元の ソースは、ここには **置いて いません**。下の 作者の ページを 見て ください。
-The original source is **not kept here**. Please see the author's pages below.
+[![Build Status](https://github.com/mdsteele/annalog/actions/workflows/tests.yml/badge.svg)](https://github.com/mdsteele/annalog/actions/workflows/tests.yml)
 
-- 作者 / Author: Matthew D. Steele さん
-- 作者の GitHub / Author's GitHub: [https://github.com/mdsteele/annalog](https://github.com/mdsteele/annalog)
-- 使った 版の ソース / Source at the version we used: [`d267768` (2026-11-27)](https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79)
-- 作者の サイト / Author's site: [https://mdsteele.games/annalog/](https://mdsteele.games/annalog/)
-- 元の ROM / Original ROM: `annalog.nes` (md5 `d84005749c8c64650bdb21df8e7956ae`) — 上の ソースには 入って いません / not included in the source above
+*Annalog* is a programming metroidvania for the NES (currently in beta).
 
-権利は すべて 元の 作者に あります。利用には 元の 作者の 許可が 必要です (作者が 許可して いる ことと 条件は [LICENSE](../LICENSE))。
-All rights belong to the original author. You need the original author's permission to use it (see [LICENSE](../LICENSE) for what the author permits and on what conditions).
+https://mdsteele.games/annalog/
 
-この ゲームは GPL v3 です。上の リンクで ソースが 取れなく なった ときは、8BIT-HUB (https://x.com/satorunet) に 言って ください。控えを お渡しします。
-This game is under the GPL v3. If the source is no longer available at the links above, contact 8BIT-HUB (https://x.com/satorunet) and we will provide a copy.
+## Building
+
+To compile, first
+[install cc65](https://wiki.nesdev.org/w/index.php/Installing_CC65), then run
+`make`.  The ROM file will be placed at `./out/annalog.nes`, and from there can
+be loaded into an NES emulator.
+
+## License
+
+*Annalog* is licensed under the GNU GPL, version 3.  *Annalog* is free
+software: you can redistribute it and/or modify it under the terms of the GNU
+General Public License as published by the Free Software Foundation, either
+version 3 of the License, or (at your option) any later version.
+
+*Annalog* is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.  See the GNU General Public License for more details.
+
+The complete license can be found in the LICENSE file.

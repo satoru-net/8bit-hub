@@ -1,8 +1,8 @@
 # Annalog 日本語版 (非公式)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 (またはそれ以降) で 公開して います。** GPL の 条件を 守れば、だれでも 使い、改造し、配る ことが できます (条件は `LICENSE`)。8BIT-HUB は、これに 条件を 足しません。GPL の 決まりに したがい、ソースを ここに 置いて います。
 >
-> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
+> **The copyright belongs to the original author, who released this game under the GNU GPL v3 or later.** Anyone may use, modify and redistribute it under the terms of that license (`LICENSE`). 8BIT-HUB adds no further conditions. As the GPL requires, the source is kept here.
 
 NES の アクション パズル **Annalog** の 会話や メニューを、かなの 日本語に した 版です。
 
@@ -13,28 +13,12 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)
 
-## 元の ソース
-
-作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
-
-- [https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79](https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79) (日本語版などを 作る ときに 使った 版、2026-11-27)
-
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
-
-    rm -r original      # ここに ある のは README だけ / it only holds a README
-    git clone https://github.com/mdsteele/annalog original
-    git -C original checkout d267768ec4e84bcd5d08e20168d6c0d8684c8c79
-
-元の ROM (md5 `d84005749c8c64650bdb21df8e7956ae`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/annalog.nes` に 置きます。
-
-The author's original source is **not included here**. See the author's GitHub (link above, commit `d267768`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/annalog.nes` (md5 above).
-
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
-| `original/annalog.nes` (ここには ありません) | 元の ROM (v1.0.0。8BIT-HUB で 使って いる もの。md5 `d84005749c8c64650bdb21df8e7956ae`) |
+| `original/` | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
+| `original/annalog.nes` | 元の ROM (v1.0.0。8BIT-HUB で 使って いる もの。md5 `d84005749c8c64650bdb21df8e7956ae`) |
 | `ja/source/` | 日本語版の ソース 全部 (`original/` に 日本語の 変更を 足した もの) |
 | `ja/annalog-ja.patch` | `original/` と `ja/source/` の ちがい (`diff -ruN`) |
 | `ja/annalog_ja.py` | 組み立てる スクリプト |
@@ -122,7 +106,7 @@ A Japanese (kana) version of the NES action-puzzle game **Annalog** by **Matthew
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 This Japanese version is also licensed under the **GPL v3 or later**, and the complete modified source is in this folder.
 
-- `original/` (not included here): the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
+- `original/`: the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
   `original/annalog.nes` (v1.0.0, md5 `d84005749c8c64650bdb21df8e7956ae`, the one used on 8BIT-HUB).
 - `ja/source/`: the complete modified source of the Japanese version. `ja/annalog-ja.patch` is the full diff against `original/`.
 - `ja/annalog_ja.nes`: the Japanese ROM, md5 `246c7f8d7eeabc7892d2527cfac36054`.
