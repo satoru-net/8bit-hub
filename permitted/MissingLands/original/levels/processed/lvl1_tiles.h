@@ -1,1 +1,0 @@
-extern const char lvl1[12288];
