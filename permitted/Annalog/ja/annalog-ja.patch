@@ -106,8 +106,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_diagrams.py ja/sour
 +    print(k, NAME[k.split('_')[0]])
 diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_epilogue.py ja/source/build/ja_epilogue.py
 --- original/build/ja_epilogue.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_epilogue.py	2026-12-12 22:38:22.764158739 +0900
-@@ -0,0 +1,174 @@
++++ ja/source/build/ja_epilogue.py	2026-12-13 01:06:38.411477038 +0900
+@@ -0,0 +1,172 @@
 +#!/usr/bin/env python3
 +# エンディングと スタッフの 画面の 訳 (日本語版)。走らせると つぎの 3 つを 作る:
 +#   src/tiles/font_boss_ja.ahi   ボスの 紹介の かな (CHR0C、$c0-)
@@ -135,7 +135,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_epilogue.py ja/sour
 +    'Credit4': (10, 'ベータばんの かんそう', 'BETA FEEDBACK'),
 +    'Credit5': SUPER, 'Credit6': SUPER, 'Credit7': SUPER, 'Credit8': SUPER,
 +    'Credit9': (12, 'スペシャル サンクス', 'SPECIAL THANKS'),
-+    'Credit10': (14, 'はつばい', 'PUBLISHED BY'),
++    # Credit10 (PUBLISHED BY) は わざと 英語の まま (2026-12-13)
 +}
 +STATS = [  # (行, 左の 列, 幅, 訳, 元の 英語)。数字の 場所は 元の まま
 +    (15, 8, 12, 'たっせいりつ:', 'Completion:'),
@@ -144,9 +144,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_epilogue.py ja/sour
 +]
 +END = (23, 'スタートを おして ください', 'PRESS START')
 +STAFF = {  # 題名の メニューの「スタッフ」の 画面
-+    'Published': ('はつばい:', 'PUBLISHED BY:'),
-+    'Music': ('おんがく:', 'MUSIC:'),
-+    'Assets': ('クリエイティブ コモンズ そざい', 'CREATIVE COMMONS ASSETS:'),
++    # PUBLISHED BY: と MUSIC: と CREATIVE COMMONS ASSETS: は わざと 英語の まま
 +    'Thanks': ('あそんで くれて ありがとう!', 'Thanks for playing!'),
 +}
 +FIXED = {' ': 0x00, '!': 0x41, ':': 0x44}  # 元の 字の タイル
@@ -187,7 +185,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_epilogue.py ja/sour
 +        d, m, e = BOSS[int(n[4:]) - 1]; rows = [(9, boss.enc(d)), (20, boss.enc(m))]; kind.append('kJaFontBoss')
 +    elif n in HEAD:
 +        r, t, e = HEAD[n]; rows = [(r, staff.enc(t))]; kind.append('kJaFontStaff')
-+    else: kind.append('kJaFontNone'); ptr.append('0'); continue   # ANNALOG と 献辞 (人の 名前の しゃれ) は 元の まま
++    else: kind.append('kJaFontNone'); ptr.append('0'); continue   # ANNALOG と 献辞 (人の 名前の しゃれ) と PUBLISHED BY は 元の まま
 +    ptr.append('_%s_sXfer' % n); body += ['_%s_sXfer:  ; "%s"' % (n, e)]
 +    for r, b in rows: body += xfer(r, 0, center(b))
 +    body += ['    d_xfer_terminator']
@@ -537,8 +535,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
  #=============================================================================#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
 --- original/ja/GLOSSARY.md	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/GLOSSARY.md	2026-12-12 22:45:02.593110304 +0900
-@@ -0,0 +1,48 @@
++++ ja/source/ja/GLOSSARY.md	2026-12-13 01:06:38.415477121 +0900
+@@ -0,0 +1,49 @@
 +# 訳の きまり (Annalog 日本語版)
 +- ひらがなと カタカナだけ。漢字は 使えない。文節の あいだに 半角の 空白を 入れる (分かち書き)。
 +- 使える 記号: 半角の . , ! ? ' - : と 数字、英大文字、それと「。」「、」(窓の 中だけの 字)。文の 終わりは「。」、区切りは「、」。P.1・No. の 点は . の まま。長音「ー」は 書いて よい。
@@ -586,6 +584,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/GLOSSARY.md ja/source/ja/
 +- 訳は build/ja_epilogue.py の 中の 表。直したら `python3 build/ja_epilogue.py` を 走らせて から make。
 +- ボスの 名前は カタカナ (POLYCLOPS ポリクロプス など)、CHIEF GRONTA は おさ グロンタ。人の 名前・会社・サイトの 名前は 元の まま。
 +- FOR GREAT JUSTIN は 人の 名前の しゃれ なので 元の まま。
++- PUBLISHED BY と CREATIVE COMMONS ASSETS と、スタッフの 画面の MUSIC: も わざと 英語の まま (エンディングは おんがく。はつばい・はっこうもと は ニュアンスが ちがう、2026-12-13)。
 +- 電源の ない 機械の 文 (ERROR: NO POWER / ON CIRCUIT N) は src/diagram.asm の 中。
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/orig-tiles/font_lower.ahi ja/source/ja/orig-tiles/font_lower.ahi
 --- original/ja/orig-tiles/font_lower.ahi	1970-01-01 09:00:00.000000000 +0900
@@ -5273,7 +5272,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
  _WriteBinop:
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/credits.asm ja/source/src/credits.asm
 --- original/src/credits.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/credits.asm	2026-12-12 22:37:12.507905042 +0900
++++ ja/source/src/credits.asm	2026-12-13 01:06:38.411640642 +0900
 @@ -22,6 +22,7 @@
  .INCLUDE "macros.inc"
  .INCLUDE "mmc3.inc"
@@ -5330,15 +5329,15 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/credits.asm ja/source/sr
 +    .byte " ", $ae, $af, "2025 Matthew D. Steele "
 +    .byte $c2, "https://mdsteele.games/ "
 +    .byte $c0 | kNumCreditsCols
-+    d_staff_ja_published
++    .byte $c7, "PUBLISHED BY:", $c6
 +    .byte $c6, "The Retro Room", $c6
 +    .byte $c3, "TheRetroRoomGames.com", $c2
 +    .byte $c0 | kNumCreditsCols
-+    d_staff_ja_music
++    .byte $ca, "MUSIC:", $ca
 +    .byte $c8, "Jon Moran", $c9
 +    .byte $c6, "Matthew Steele", $c6
 +    .byte $c0 | kNumCreditsCols
-+    d_staff_ja_assets
++    .byte " CREATIVE COMMONS ASSETS: "
 +    .byte "Adam Saltsman", $c8, "Hyell"
 +    .byte "CobraLad", $cd, "KJose"
 +    .byte "Daivuk", $c7, "Luke Sharples"
@@ -5599,8 +5598,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue.asm ja/source/s
      lda #bPpuMask::BgMain | bPpuMask::ObjMain
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/source/src/epilogue_ja.asm
 --- original/src/epilogue_ja.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/epilogue_ja.asm	2026-12-12 22:38:22.789341126 +0900
-@@ -0,0 +1,284 @@
++++ ja/source/src/epilogue_ja.asm	2026-12-13 01:06:38.440072680 +0900
+@@ -0,0 +1,279 @@
 +;;;=========================================================================;;;
 +;;; Copyright 2022 Matthew D. Steele <mdsteele@alum.mit.edu>                ;;;
 +;;;                                                                         ;;;
@@ -5691,7 +5690,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/sourc
 +    .byte kJaFontBoss  ; Boss8
 +    .byte kJaFontNone  ; Dedication
 +    .byte kJaFontStaff ; Credit9
-+    .byte kJaFontStaff ; Credit10
++    .byte kJaFontNone  ; Credit10
 +    .assert * - _Font_u8_arr = 20, error
 +_Transfer_sXfer_ptr_0_arr:
 +    .byte <0
@@ -5713,7 +5712,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/sourc
 +    .byte <_Boss8_sXfer
 +    .byte <0
 +    .byte <_Credit9_sXfer
-+    .byte <_Credit10_sXfer
++    .byte <0
 +_Transfer_sXfer_ptr_1_arr:
 +    .byte >0
 +    .byte >_Credit1_sXfer
@@ -5734,7 +5733,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/sourc
 +    .byte >_Boss8_sXfer
 +    .byte >0
 +    .byte >_Credit9_sXfer
-+    .byte >_Credit10_sXfer
++    .byte >0
 +_Credit1_sXfer:  ; "DESIGN/PROGRAMMING"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
 +    .byte 32
@@ -5843,11 +5842,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/sourc
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 12 + 0
 +    .byte 32
 +    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $94, $87, $a5, $a6, $a7, $00, $82, $84, $89, $a1, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
-+    d_xfer_terminator
-+_Credit10_sXfer:  ; "PUBLISHED BY"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
-+    .byte 32
-+    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $9b, $90, $9b, $81, $91, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
 +    d_xfer_terminator
 +.ENDPROC
 +
@@ -8066,8 +8060,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/sram.asm ja/source/src/s
  .ZEROPAGE
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/staff_ja.inc ja/source/src/staff_ja.inc
 --- original/src/staff_ja.inc	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/staff_ja.inc	2026-12-12 22:38:22.789171522 +0900
-@@ -0,0 +1,36 @@
++++ ja/source/src/staff_ja.inc	2026-12-13 01:06:38.439965215 +0900
+@@ -0,0 +1,27 @@
 +;;;=========================================================================;;;
 +;;; Copyright 2022 Matthew D. Steele <mdsteele@alum.mit.edu>                ;;;
 +;;;                                                                         ;;;
@@ -8090,17 +8084,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/staff_ja.inc ja/source/s
 +;;; (Japanese version) Generated by build/ja_epilogue.py.  Do not edit by hand.
 +
 +;;; Packed text rows for DataA_Pause_CreditsTextJa.
-+.MACRO d_staff_ja_published  ; "PUBLISHED BY:"
-+    .byte $ca, $9b, $90, $9b, $81, $91, $44, $ca
-+.ENDMACRO
-+.MACRO d_staff_ja_music  ; "MUSIC:"
-+    .byte $ca, $8c, $8d, $8e, $81, $8f, $44, $ca
-+.ENDMACRO
-+.MACRO d_staff_ja_assets  ; "CREATIVE COMMONS ASSETS:"
-+    .byte $c3, $89, $b5, $b6, $83, $80, $b7, $86, $81, $c1, $b8, $b9, $84, $a1, $81, $c1, $9c, $b4, $81, $91, $c4
-+.ENDMACRO
 +.MACRO d_staff_ja_thanks  ; "Thanks for playing!"
-+    .byte $c4, $ba, $9c, $8d, $b3, $81, $c1, $8f, $ac, $b3, $c1, $ba, $ab, $8e, $81, $85, $a0, $41, $c5
++    .byte $c4, $b5, $9c, $8d, $b3, $81, $c1, $8f, $ac, $b3, $c1, $b5, $ab, $8e, $81, $85, $a0, $41, $c5
 +.ENDMACRO
 +
 +;;;=========================================================================;;;
@@ -10637,7 +10622,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_winch.a
 +00003000000000000300000000000000
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_boss_ja.ahi ja/source/src/tiles/font_boss_ja.ahi
 --- original/src/tiles/font_boss_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_boss_ja.ahi	2026-12-12 22:38:22.790046198 +0900
++++ ja/source/src/tiles/font_boss_ja.ahi	2026-12-13 01:06:38.440770159 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -12098,7 +12083,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_lower_ja.ahi 
 +03033030
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_staff_ja.ahi ja/source/src/tiles/font_staff_ja.ahi
 --- original/src/tiles/font_staff_ja.ahi	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/tiles/font_staff_ja.ahi	2026-12-12 22:38:22.790689226 +0900
++++ ja/source/src/tiles/font_staff_ja.ahi	2026-12-13 01:06:38.441365502 +0900
 @@ -0,0 +1,579 @@
 +ahi1 f0 p1 i64 w8 h8
 +
@@ -12581,51 +12566,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_staff_ja.ahi 
 +00333000
 +00000000
 +
-+03000300
-+03000300
-+03000300
-+03000300
-+00000300
-+00003000
-+00330000
-+00000000
-+
-+00000000
-+33333330
-+00030000
-+00030000
-+00030000
-+00030000
-+33333330
-+00000000
-+
-+00000000
-+00000300
-+00003000
-+00330000
-+33030000
-+00030000
-+00030000
-+00000000
-+
-+00000000
-+33333330
-+00000030
-+00000030
-+00000030
-+00000030
-+33333330
-+00000000
-+
-+03333300
-+00300000
-+00300000
-+33333330
-+00300000
-+00300000
-+00033330
-+00000000
-+
 +00300000
 +03333300
 +00300000
@@ -12633,6 +12573,51 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_staff_ja.ahi 
 +30303030
 +30330030
 +03300300
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
++00000000
 +00000000
 +
 +00000000

@@ -189,15 +189,15 @@ _Version:
     .byte " ", $ae, $af, "2025 Matthew D. Steele "
     .byte $c2, "https://mdsteele.games/ "
     .byte $c0 | kNumCreditsCols
-    d_staff_ja_published
+    .byte $c7, "PUBLISHED BY:", $c6
     .byte $c6, "The Retro Room", $c6
     .byte $c3, "TheRetroRoomGames.com", $c2
     .byte $c0 | kNumCreditsCols
-    d_staff_ja_music
+    .byte $ca, "MUSIC:", $ca
     .byte $c8, "Jon Moran", $c9
     .byte $c6, "Matthew Steele", $c6
     .byte $c0 | kNumCreditsCols
-    d_staff_ja_assets
+    .byte " CREATIVE COMMONS ASSETS: "
     .byte "Adam Saltsman", $c8, "Hyell"
     .byte "CobraLad", $cd, "KJose"
     .byte "Daivuk", $c7, "Luke Sharples"

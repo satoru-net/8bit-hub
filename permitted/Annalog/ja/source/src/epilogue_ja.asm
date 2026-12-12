@@ -88,7 +88,7 @@ _Font_u8_arr:
     .byte kJaFontBoss  ; Boss8
     .byte kJaFontNone  ; Dedication
     .byte kJaFontStaff ; Credit9
-    .byte kJaFontStaff ; Credit10
+    .byte kJaFontNone  ; Credit10
     .assert * - _Font_u8_arr = 20, error
 _Transfer_sXfer_ptr_0_arr:
     .byte <0
@@ -110,7 +110,7 @@ _Transfer_sXfer_ptr_0_arr:
     .byte <_Boss8_sXfer
     .byte <0
     .byte <_Credit9_sXfer
-    .byte <_Credit10_sXfer
+    .byte <0
 _Transfer_sXfer_ptr_1_arr:
     .byte >0
     .byte >_Credit1_sXfer
@@ -131,7 +131,7 @@ _Transfer_sXfer_ptr_1_arr:
     .byte >_Boss8_sXfer
     .byte >0
     .byte >_Credit9_sXfer
-    .byte >_Credit10_sXfer
+    .byte >0
 _Credit1_sXfer:  ; "DESIGN/PROGRAMMING"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
     .byte 32
@@ -240,11 +240,6 @@ _Credit9_sXfer:  ; "SPECIAL THANKS"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 12 + 0
     .byte 32
     .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $a1, $94, $87, $a5, $a6, $a7, $00, $82, $84, $89, $a1, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
-    d_xfer_terminator
-_Credit10_sXfer:  ; "PUBLISHED BY"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 14 + 0
-    .byte 32
-    .byte $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $9b, $90, $9b, $81, $91, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00, $00
     d_xfer_terminator
 .ENDPROC
 

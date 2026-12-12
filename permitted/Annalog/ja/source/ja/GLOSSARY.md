@@ -45,4 +45,5 @@
 - 訳は build/ja_epilogue.py の 中の 表。直したら `python3 build/ja_epilogue.py` を 走らせて から make。
 - ボスの 名前は カタカナ (POLYCLOPS ポリクロプス など)、CHIEF GRONTA は おさ グロンタ。人の 名前・会社・サイトの 名前は 元の まま。
 - FOR GREAT JUSTIN は 人の 名前の しゃれ なので 元の まま。
+- PUBLISHED BY と CREATIVE COMMONS ASSETS と、スタッフの 画面の MUSIC: も わざと 英語の まま (エンディングは おんがく。はつばい・はっこうもと は ニュアンスが ちがう、2026-12-13)。
 - 電源の ない 機械の 文 (ERROR: NO POWER / ON CIRCUIT N) は src/diagram.asm の 中。

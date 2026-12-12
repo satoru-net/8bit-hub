@@ -25,7 +25,7 @@ HEAD = {  # 場面: (行, 訳, 元の 英語)。人の 名前は 元の まま
     'Credit4': (10, 'ベータばんの かんそう', 'BETA FEEDBACK'),
     'Credit5': SUPER, 'Credit6': SUPER, 'Credit7': SUPER, 'Credit8': SUPER,
     'Credit9': (12, 'スペシャル サンクス', 'SPECIAL THANKS'),
-    'Credit10': (14, 'はつばい', 'PUBLISHED BY'),
+    # Credit10 (PUBLISHED BY) は わざと 英語の まま (2026-12-13)
 }
 STATS = [  # (行, 左の 列, 幅, 訳, 元の 英語)。数字の 場所は 元の まま
     (15, 8, 12, 'たっせいりつ:', 'Completion:'),
@@ -34,9 +34,7 @@ STATS = [  # (行, 左の 列, 幅, 訳, 元の 英語)。数字の 場所は �
 ]
 END = (23, 'スタートを おして ください', 'PRESS START')
 STAFF = {  # 題名の メニューの「スタッフ」の 画面
-    'Published': ('はつばい:', 'PUBLISHED BY:'),
-    'Music': ('おんがく:', 'MUSIC:'),
-    'Assets': ('クリエイティブ コモンズ そざい', 'CREATIVE COMMONS ASSETS:'),
+    # PUBLISHED BY: と MUSIC: と CREATIVE COMMONS ASSETS: は わざと 英語の まま
     'Thanks': ('あそんで くれて ありがとう!', 'Thanks for playing!'),
 }
 FIXED = {' ': 0x00, '!': 0x41, ':': 0x44}  # 元の 字の タイル
@@ -77,7 +75,7 @@ for n in names:
         d, m, e = BOSS[int(n[4:]) - 1]; rows = [(9, boss.enc(d)), (20, boss.enc(m))]; kind.append('kJaFontBoss')
     elif n in HEAD:
         r, t, e = HEAD[n]; rows = [(r, staff.enc(t))]; kind.append('kJaFontStaff')
-    else: kind.append('kJaFontNone'); ptr.append('0'); continue   # ANNALOG と 献辞 (人の 名前の しゃれ) は 元の まま
+    else: kind.append('kJaFontNone'); ptr.append('0'); continue   # ANNALOG と 献辞 (人の 名前の しゃれ) と PUBLISHED BY は 元の まま
     ptr.append('_%s_sXfer' % n); body += ['_%s_sXfer:  ; "%s"' % (n, e)]
     for r, b in rows: body += xfer(r, 0, center(b))
     body += ['    d_xfer_terminator']
