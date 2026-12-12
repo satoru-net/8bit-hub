@@ -54,6 +54,7 @@
 .IMPORTZP Zp_Current_sMachine_ptr
 .IMPORTZP Zp_Current_sProgram_ptr
 .IMPORTZP Zp_Current_sRoom
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MachineIndex_u8
 .IMPORTZP Zp_P1ButtonsHeld_bJoypad
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
@@ -253,7 +254,10 @@ _SaveProgram:
     jsr Func_SetMachineIndex
     jsr FuncA_Console_SaveProgram
 _ChangeDiagram:
-    main_chr0c #kChrBankDiagramDebugger
+    lda #kChrBankDiagramDebugger
+    ora Zp_LangWhole_u8  ; (Settings version)
+    tax
+    main_chr0c x
 _SetBgAttributes:
     ldax #DataA_Console_DebugAttr_sXfer_arr  ; param: data pointer
     jsr Func_BufferPpuTransfer
@@ -312,7 +316,11 @@ _ChangeDiagram:
     ldy #sMachine::Status_eDiagram
     lda (Zp_Current_sMachine_ptr), y
     tax  ; eDiagram value
-    main_chr0c DataA_Console_DiagramBank_u8_arr, x
+    ;; (Settings version) The original diagrams are at bank + $80.
+    lda DataA_Console_DiagramBank_u8_arr, x
+    ora Zp_LangWhole_u8
+    tax
+    main_chr0c x
 _ResetBgAttributes:
     ldax #DataA_Console_UndoDebugAttr_sXfer_arr  ; param: data pointer
     jsr Func_BufferPpuTransfer

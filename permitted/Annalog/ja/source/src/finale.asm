@@ -48,6 +48,7 @@
 .IMPORTZP Zp_AvatarPosY_i16
 .IMPORTZP Zp_AvatarPose_eAvatar
 .IMPORTZP Zp_Chr04Bank_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_Next_eCutscene
 .IMPORTZP Zp_Next_sAudioCtrl
 .IMPORTZP Zp_PpuScrollX_u8
@@ -345,6 +346,12 @@ _AvatarFlags_bObj_arr:
     d_xfer_terminator
 .ENDPROC
 
+;;; (Settings version) The same, in the original English only.
+.PROC DataA_Cutscene_YearsLaterTextEn_sXfer_arr
+    d_xfer_text_row 14, "Seven years later..."
+    d_xfer_terminator
+.ENDPROC
+
 ;;; Mode for displaying the "years later" text as part of the self-destruct
 ;;; finale, before switching to the "years later" cutscene.
 ;;; @prereq Rendering is enabled.
@@ -381,6 +388,10 @@ _DrawText:
     ;; (Japanese version) Use the kana tiles for the Japanese line.
     main_chr08_bank Ppu_ChrBgFontKana
     ldax #DataA_Cutscene_YearsLaterText_sXfer_arr  ; param: data pointer
+    bit Zp_LangWhole_u8
+    bpl @transfer
+    ldax #DataA_Cutscene_YearsLaterTextEn_sXfer_arr  ; param: data pointer
+    @transfer:
     jsr Func_DirectPpuTransfer
     ldx #180  ; param: num frames
     jsr Func_WaitXFrames

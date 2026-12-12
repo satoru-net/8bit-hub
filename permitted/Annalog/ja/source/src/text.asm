@@ -22,10 +22,41 @@
 .INCLUDE "macros.inc"
 .INCLUDE "mmc3.inc"
 
-.IMPORT DataA_Text0_Strings_u8_arr2_arr
-.IMPORT DataA_Text1_Strings_u8_arr2_arr
-.IMPORT DataA_Text2_Strings_u8_arr2_arr
+.IMPORT DataA_Text0En_Strings_u8_arr2_arr
+.IMPORT DataA_Text0Ja_Strings_u8_arr2_arr
+.IMPORT DataA_Text0Jx_Strings_u8_arr2_arr
+.IMPORT DataA_Text1En_Strings_u8_arr2_arr
+.IMPORT DataA_Text1Ja_Strings_u8_arr2_arr
+.IMPORT DataA_Text1Jx_Strings_u8_arr2_arr
+.IMPORT DataA_Text2En_Strings_u8_arr2_arr
+.IMPORT DataA_Text2Ja_Strings_u8_arr2_arr
+.IMPORT DataA_Text2Jx_Strings_u8_arr2_arr
 .IMPORT Ram_DialogText_u8_arr
+.IMPORTZP Zp_LangCode_u8
+.IMPORTZP Zp_LangWhole_u8
+
+;;;=========================================================================;;;
+
+;;; (Settings version) The text labels (e.g. DataA_Text0_Foo_Page1_u8_arr)
+;;; point to three addresses: the Japanese text, the original English text, and
+;;; the Japanese text with the original instruction names.  The text itself is
+;;; in the PRGA bank (table bank number) | kTextBank*.
+kTextBankJa = $20
+kTextBankEn = $28
+kTextBankJx = $30
+
+.MACRO check_text_bank NUM, SUFFIX, MASK
+    .scope
+    _sym := .ident(.sprintf("DataA_Text%d%s_Strings_u8_arr2_arr", NUM, SUFFIX))
+    .assert _sym = $a000, error
+    .assert .bank(_sym) = (MASK | (NUM * 2 + 1)), error
+    .endscope
+.ENDMACRO
+.REPEAT 3, num
+    check_text_bank num, "Ja", kTextBankJa
+    check_text_bank num, "En", kTextBankEn
+    check_text_bank num, "Jx", kTextBankJx
+.ENDREPEAT
 
 ;;;=========================================================================;;;
 
@@ -39,6 +70,30 @@
 .EXPORT FuncM_CopyDialogText
 .PROC FuncM_CopyDialogText
     main_prga T2
+    ;; (Settings version) Choose the text for the current language setting.
+    ldy #0  ; byte offset into the address table
+    ldx #kTextBankJa
+    bit Zp_LangWhole_u8
+    bmi @original
+    bit Zp_LangCode_u8
+    bpl @setPointer
+    ldy #4  ; byte offset into the address table
+    ldx #kTextBankJx
+    bne @setPointer  ; unconditional
+    @original:
+    ldy #2  ; byte offset into the address table
+    ldx #kTextBankEn
+    @setPointer:
+    stx T3  ; text bank mask
+    lda (T1T0), y
+    tax  ; text pointer (lo)
+    iny
+    lda (T1T0), y
+    sta T1  ; text pointer (hi)
+    stx T0  ; text pointer (lo)
+    lda T2  ; table bank
+    ora T3  ; text bank mask
+    main_prga a
     ldy #0
     ldx #0
     beq @readChar  ; unconditional
@@ -68,17 +123,11 @@
     mul #2
     sty T3  ; main string byte index
     tay  ; substring offset
-    .linecont +
-    .assert DataA_Text1_Strings_u8_arr2_arr = \
-            DataA_Text0_Strings_u8_arr2_arr, error
-    .assert DataA_Text2_Strings_u8_arr2_arr = \
-            DataA_Text0_Strings_u8_arr2_arr, error
-    .linecont -
-    lda DataA_Text0_Strings_u8_arr2_arr, y
+    lda DataA_Text0Ja_Strings_u8_arr2_arr, y
     sta Ram_DialogText_u8_arr, x
     inx
     iny
-    lda DataA_Text0_Strings_u8_arr2_arr, y
+    lda DataA_Text0Ja_Strings_u8_arr2_arr, y
     cmp #kDialogTextNewline + 1
     bge @finish
     sta Ram_DialogText_u8_arr, x

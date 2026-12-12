@@ -148,6 +148,7 @@
 .IMPORT Ram_Oam_sObj_arr64
 .IMPORT Ram_PpuTransfer_arr
 .IMPORT Ram_ProgressTimer_u8_arr
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
 .IMPORTZP Zp_PpuTransferLen_u8
 .IMPORTZP Zp_WindowTop_u8
@@ -468,6 +469,10 @@ _InitCollectedPapers:
     lda Zp_PpuTransferLen_u8
     pha  ;  start of PPU transfer entries
     ldax #_Template_sXfer_arr  ; param: data pointer
+    bit Zp_LangWhole_u8
+    bpl @transfer
+    ldax #_TemplateEn_sXfer_arr  ; param: data pointer
+    @transfer:
     jsr Func_BufferPpuTransfer
     pla  ;  start of PPU transfer entries
     tax  ;  start of PPU transfer entries
@@ -497,6 +502,10 @@ _Template_sXfer_arr:
     ;; where the kana IRQ has switched CHR00 to Ppu_ChrBgFontLowerJa (タ $21,
     ;; ム $30) and CHR08 to Ppu_ChrBgFontKana (イ $b5).
     d_xfer_data " ", $21, $b5, $30, ": HHH;MM;SS"
+    d_xfer_terminator
+_TemplateEn_sXfer_arr:  ; (Settings version)
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_PauseTimeStart
+    d_xfer_data "Time: HHH;MM;SS"
     d_xfer_terminator
 .ENDPROC
 

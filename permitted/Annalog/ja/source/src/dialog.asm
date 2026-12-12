@@ -231,6 +231,7 @@
 .IMPORTZP Zp_AvatarVelY_i16
 .IMPORTZP Zp_FloatingHud_bHud
 .IMPORTZP Zp_FrameCounter_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_Nearby_bDevice
 .IMPORTZP Zp_Next_eCutscene
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
@@ -690,6 +691,13 @@ _Finish:
 .PROC DataA_Dialog_YesNo_sXfer_arr
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_DialogYesNoStart
     d_xfer_data $99, $81, " ", " ", " ", " ", $81, $81, $83  ; (Japanese version) "はい    いいえ" (kana in CHR08)
+    d_xfer_terminator
+.ENDPROC
+
+;;; (Settings version) The same, in the original English.
+.PROC DataA_Dialog_YesNoEn_sXfer_arr
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_DialogYesNoStart
+    d_xfer_data "YES   NO"
     d_xfer_terminator
 .ENDPROC
 
@@ -1198,6 +1206,10 @@ _YesNoQuestion:
     sta Zp_DialogAnsweredYes_bool
     ;; Buffer a PPU transfer to draw the "yes"/"no" options.
     ldax #DataA_Dialog_YesNo_sXfer_arr  ; param: data pointer
+    bit Zp_LangWhole_u8
+    bpl @transfer
+    ldax #DataA_Dialog_YesNoEn_sXfer_arr  ; param: data pointer
+    @transfer:
     jmp Func_BufferPpuTransfer
 .ENDPROC
 
@@ -1377,6 +1389,14 @@ _EndOfLine:
     lda #kDialogNoObjX
     @yes:
     sta T0  ; obj left
+    ;; (Settings version) The original "YES" and "NO" are 3 and 2 tiles wide, so
+    ;; the width is the opposite of "はい" and "いいえ".
+    bit Zp_LangWhole_u8
+    bpl @setWidth
+    txa
+    eor #$03
+    tax
+    @setWidth:
     stx T1  ; width - 1
 _Loop:
     jsr Func_AllocOneObject  ; preserves X and T0+, returns Y

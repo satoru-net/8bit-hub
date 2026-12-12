@@ -50,65 +50,91 @@
 .PROC DataA_Pause_CityAreaName_u8_arr12
 :   .byte " ", " ", $01, $02, $03, $04, $05, " ", $06, $07, " ", " "  ; (Japanese version) "ANCIENT CITY"
     .assert * - :- = 12, error
+:   .byte "Ancient City"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_CoreAreaName_u8_arr12
 :   .byte " ", " ", " ", $08, $1c, $0d, $07, $12, " ", " ", " ", " "  ; (Japanese version) "POWER CORE"
+    .assert * - :- = 12, error
+:   .byte " Power Core "  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_CryptAreaName_u8_arr12
 :   .byte " ", " ", " ", $08, $09, $05, " ", $0a, $09, " ", " ", " "  ; (Japanese version) "HIDDEN CRYPT"
     .assert * - :- = 12, error
+:   .byte "Hidden Crypt"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_FactoryAreaName_u8_arr12
 :   .byte $0b, $0c, $03, $02, " ", $01, $0d, $07, $03, $0e, $0d, " "  ; (Japanese version) "RUST FACTORY"
+    .assert * - :- = 12, error
+:   .byte "Rust Factory"  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_GardenAreaName_u8_arr12
 :   .byte " ", " ", " ", $0f, $02, $05, " ", $10, $11, " ", " ", " "  ; (Japanese version) "VINE GARDEN"
     .assert * - :- = 12, error
+:   .byte " Vine Garden"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_LavaAreaName_u8_arr12
 :   .byte " ", " ", " ", " ", $09, $0b, $03, $12, " ", " ", " ", " "  ; (Japanese version) "VOLCANIC PIT"
+    .assert * - :- = 12, error
+:   .byte "Volcanic Pit"  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_MermaidAreaName_u8_arr12
 :   .byte " ", $10, $12, $13, $03, $0e, $05, " ", $02, $10, " ", " "  ; (Japanese version) "MERMAID VALE"
     .assert * - :- = 12, error
+:   .byte "Mermaid Vale"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_MineAreaName_u8_arr12
 :   .byte " ", $07, $14, $05, " ", $01, $0d, $0b, $03, $12, " ", " "  ; (Japanese version) "SALT MINES"
+    .assert * - :- = 12, error
+:   .byte " Salt Mines "  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_PrisonAreaName_u8_arr12
 :   .byte " ", " ", " ", " ", $15, $0d, $16, " ", " ", " ", " ", " "  ; (Japanese version) "PRISON CAVES"
     .assert * - :- = 12, error
+:   .byte "Prison Caves"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_SewerAreaName_u8_arr12
 :   .byte " ", " ", $08, $09, $05, " ", $17, $04, $15, " ", " ", " "  ; (Japanese version) "OLD WATERWAY"
+    .assert * - :- = 12, error
+:   .byte "Old Waterway"  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_ShadowAreaName_u8_arr12
 :   .byte " ", " ", $09, $18, $03, $05, " ", $33, $2d, $03, " ", " "  ; (Japanese version) "SHADOW LABS"
     .assert * - :- = 12, error
+:   .byte " Shadow Labs"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_TempleAreaName_u8_arr12
 :   .byte " ", $13, $19, $02, " ", $07, $12, $1a, $03, $12, " ", " "  ; (Japanese version) "LOST TEMPLE"
     .assert * - :- = 12, error
+:   .byte " Lost Temple"  ; (Settings version) original name
+    .assert * - :- = 12, error
 .ENDPROC
 
 .PROC DataA_Pause_TownAreaName_u8_arr12
 :   .byte " ", $2a, $03, $34, $22, $1d, $05, " ", $1b, $08, " ", " "  ; (Japanese version) "BARTIK TOWN"
+    .assert * - :- = 12, error
+:   .byte " Bartik Town"  ; (Settings version) original name
     .assert * - :- = 12, error
 .ENDPROC
 

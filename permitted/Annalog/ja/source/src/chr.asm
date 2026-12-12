@@ -1598,7 +1598,8 @@ _chr_begin:
     CHR2_BANK $80
     chr_inc "title_ja_obj"  ; (Japanese version) kana for the title menu
     chr_inc "mdsteele_border", kTileIdObjMdsteeleBorderFirst
-    chr_res $08
+    chr_inc "title_set_obj"  ; (Settings version) kana for the settings item
+    chr_res $04
     chr_inc "circuit_wave",    kTileIdObjCircuitWaveFirst
     chr_res $0d
     chr_inc "pause",           kTileIdObjPauseFirst
@@ -1758,6 +1759,424 @@ _chr_begin:
     chr_res $08
     chr_inc "child_swim",      kTileIdObjChildSwimFirst
     chr_inc "child_stand",     kTileIdObjChildStandFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+;;; (Settings version) Copies of the CHR banks that contain text, with the
+;;; original English tiles.  The bank number is always the bank number of the
+;;; Japanese tiles plus $80, so that "ora Zp_LangWhole_u8" selects the bank.
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait01En"
+
+.PROC Ppu_ChrBgPortrait01En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlexRest, error
+    chr_inc "portrait_alex_rest", kTileIdBgPortraitAlexFirst
+    .assert .bank(*) = $80 | kChrBankPortraitPaperJerome, error
+    chr_inc "portrait_paper_jerome", kTileIdBgPortraitPaperFirst
+    .assert .bank(*) = $80 | kChrBankDiagramDebugger, error
+    chr_inc "en/diagram_debugger"
+    chr_inc "en/diagram_debugger"
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait02En"
+
+.PROC Ppu_ChrBgPortrait02En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlexTalk, error
+    chr_inc "portrait_alex_talk", kTileIdBgPortraitAlexFirst
+    .assert .bank(*) = $80 | kChrBankPortraitPlaque, error
+    chr_inc "portrait_plaque", kTileIdBgPortraitPlaqueFirst
+    .assert .bank(*) = $80 | kChrBankDiagramLift, error
+    chr_inc "en/diagram_lift", kTileIdBgDiagramLiftFirst
+    .assert .bank(*) = $80 | kChrBankDiagramCarriage, error
+    chr_inc "en/diagram_carriage", kTileIdBgDiagramCarriageFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait03En"
+
+.PROC Ppu_ChrBgPortrait03En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitEireneRest, error
+    chr_inc "portrait_eirene_rest", kTileIdBgPortraitEireneFirst
+    .assert .bank(*) = $80 | kChrBankPortraitScreen, error
+    chr_inc "portrait_screen", kTileIdBgPortraitScreenFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBridgeLeft, error
+    chr_inc "en/diagram_bridge_left", kTileIdBgDiagramBridgeLeftFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBridgeRight, error
+    chr_inc "en/diagram_bridge_right", kTileIdBgDiagramBridgeRightFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait04En"
+
+.PROC Ppu_ChrBgPortrait04En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitEireneTalk, error
+    chr_inc "portrait_eirene_talk", kTileIdBgPortraitEireneFirst
+    .assert .bank(*) = $80 | kChrBankPortraitSign, error
+    chr_inc "portrait_sign", kTileIdBgPortraitSignFirst
+    .assert .bank(*) = $80 | kChrBankDiagramCannonLeft, error
+    chr_inc "en/diagram_cannon_left", kTileIdBgDiagramCannonLeftFirst
+    .assert .bank(*) = $80 | kChrBankDiagramCannonRight, error
+    chr_inc "en/diagram_cannon_right", kTileIdBgDiagramCannonRightFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait05En"
+
+.PROC Ppu_ChrBgPortrait05En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitGrontaRest, error
+    chr_inc "portrait_gronta_rest", kTileIdBgPortraitGrontaFirst
+    .assert .bank(*) = $80 | kChrBankPortraitFloristRest, error
+    chr_inc "portrait_florist_rest", kTileIdBgPortraitFloristFirst
+    .assert .bank(*) = $80 | kChrBankDiagramHoistLeft, error
+    chr_inc "en/diagram_hoist_left", kTileIdBgDiagramHoistLeftFirst
+    .assert .bank(*) = $80 | kChrBankDiagramHoistRight, error
+    chr_inc "en/diagram_hoist_right", kTileIdBgDiagramHoistRightFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait06En"
+
+.PROC Ppu_ChrBgPortrait06En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitGrontaTalk, error
+    chr_inc "portrait_gronta_talk", kTileIdBgPortraitGrontaFirst
+    .assert .bank(*) = $80 | kChrBankPortraitFloristTalk, error
+    chr_inc "portrait_florist_talk", kTileIdBgPortraitFloristFirst
+    .assert .bank(*) = $80 | kChrBankDiagramTrolley, error
+    chr_inc "en/diagram_trolley", kTileIdBgDiagramTrolleyFirst
+    .assert .bank(*) = $80 | kChrBankDiagramCrane, error
+    chr_inc "en/diagram_crane", kTileIdBgDiagramCraneFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait07En"
+
+.PROC Ppu_ChrBgPortrait07En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitOrcRest, error
+    chr_inc "portrait_orc_rest", kTileIdBgPortraitOrcFirst
+    .assert .bank(*) = $80 | kChrBankPortraitMermaidRest, error
+    chr_inc "portrait_mermaid_rest", kTileIdBgPortraitMermaidFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMinigunUp, error
+    chr_inc "en/diagram_minigun_up", kTileIdBgDiagramMinigunUpFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMinigunDown, error
+    chr_inc "en/diagram_minigun_down", kTileIdBgDiagramMinigunDownFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait08En"
+
+.PROC Ppu_ChrBgPortrait08En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitOrcTalk, error
+    chr_inc "portrait_orc_talk", kTileIdBgPortraitOrcFirst
+    .assert .bank(*) = $80 | kChrBankPortraitMermaidTalk, error
+    chr_inc "portrait_mermaid_talk", kTileIdBgPortraitMermaidFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMinigunLeft, error
+    chr_inc "en/diagram_minigun_left", kTileIdBgDiagramMinigunLeftFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMinigunRight, error
+    chr_inc "en/diagram_minigun_right", kTileIdBgDiagramMinigunRightFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait09En"
+
+.PROC Ppu_ChrBgPortrait09En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitCorraRest, error
+    chr_inc "portrait_corra_rest", kTileIdBgPortraitCorraFirst
+    .assert .bank(*) = $80 | kChrBankPortraitMarieRest, error
+    chr_inc "portrait_marie_rest", kTileIdBgPortraitMarieFirst
+    .assert .bank(*) = $80 | kChrBankDiagramField, error
+    chr_inc "en/diagram_field", kTileIdBgDiagramFieldFirst
+    .assert .bank(*) = $80 | kChrBankDiagramJet, error
+    chr_inc "en/diagram_jet", kTileIdBgDiagramJetFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0AEn"
+
+.PROC Ppu_ChrBgPortrait0AEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitCorraTalk, error
+    chr_inc "portrait_corra_talk", kTileIdBgPortraitCorraFirst
+    .assert .bank(*) = $80 | kChrBankPortraitMarieTalk, error
+    chr_inc "portrait_marie_talk", kTileIdBgPortraitMarieFirst
+    .assert .bank(*) = $80 | kChrBankDiagramPump, error
+    chr_inc "en/diagram_pump", kTileIdBgDiagramPumpFirst
+    .assert .bank(*) = $80 | kChrBankDiagramSemaphoreComm, error
+    chr_inc "en/diagram_semaphore_comm", kTileIdBgDiagramSemaphoreCommFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0BEn"
+
+.PROC Ppu_ChrBgPortrait0BEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlex2Rest, error
+    chr_inc "portrait_alex2_rest", kTileIdBgPortraitAlexFirst
+    .assert .bank(*) = $80 | kChrBankPortraitBrunoRest, error
+    chr_inc "portrait_bruno_rest", kTileIdBgPortraitBrunoFirst
+    .assert .bank(*) = $80 | kChrBankDiagramSemaphoreKey, error
+    chr_inc "en/diagram_semaphore_key", kTileIdBgDiagramSemaphoreKeyFirst
+    .assert .bank(*) = $80 | kChrBankDiagramSemaphoreLock, error
+    chr_inc "en/diagram_semaphore_lock", kTileIdBgDiagramSemaphoreLockFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0CEn"
+
+.PROC Ppu_ChrBgPortrait0CEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlex2Talk, error
+    chr_inc "portrait_alex2_talk", kTileIdBgPortraitAlexFirst
+    .assert .bank(*) = $80 | kChrBankPortraitBrunoTalk, error
+    chr_inc "portrait_bruno_talk", kTileIdBgPortraitBrunoFirst
+    .assert .bank(*) = $80 | kChrBankDiagramLauncherDown, error
+    chr_inc "en/diagram_launcher_down", kTileIdBgDiagramLauncherDownFirst
+    .assert .bank(*) = $80 | kChrBankDiagramLauncherLeft, error
+    chr_inc "en/diagram_launcher_left", kTileIdBgDiagramLauncherLeftFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0DEn"
+
+.PROC Ppu_ChrBgPortrait0DEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitWomanRest, error
+    chr_inc "portrait_woman_rest", kTileIdBgPortraitWomanFirst
+    .assert .bank(*) = $80 | kChrBankPortraitManRest, error
+    chr_inc "portrait_man_rest", kTileIdBgPortraitManFirst
+    .assert .bank(*) = $80 | kChrBankDiagramWinch, error
+    chr_inc "en/diagram_winch", kTileIdBgDiagramWinchFirst
+    chr_res $10
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0EEn"
+
+.PROC Ppu_ChrBgPortrait0EEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitWomanTalk, error
+    chr_inc "portrait_woman_talk", kTileIdBgPortraitWomanFirst
+    .assert .bank(*) = $80 | kChrBankPortraitManTalk, error
+    chr_inc "portrait_man_talk", kTileIdBgPortraitManFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBoiler, error
+    chr_inc "en/diagram_boiler_plain", kTileIdBgDiagramBoilerPlainFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBoiler, error
+    chr_inc "en/diagram_boiler_valve", kTileIdBgDiagramBoilerValveFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait0FEn"
+
+.PROC Ppu_ChrBgPortrait0FEn
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitEirene2Rest, error
+    chr_inc "portrait_eirene2_rest", kTileIdBgPortraitEireneFirst
+    .assert .bank(*) = $80 | kChrBankPortraitFarmerRest, error
+    chr_inc "portrait_farmer_rest", kTileIdBgPortraitFarmerFirst
+    .assert .bank(*) = $80 | kChrBankDiagramRotor, error
+    chr_inc "en/diagram_rotor", kTileIdBgDiagramRotorFirst
+    .assert .bank(*) = $80 | kChrBankDiagramConveyor, error
+    chr_inc "en/diagram_conveyor", kTileIdBgDiagramConveyorFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait10En"
+
+.PROC Ppu_ChrBgPortrait10En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitEirene2Talk, error
+    chr_inc "portrait_eirene2_talk", kTileIdBgPortraitEireneFirst
+    .assert .bank(*) = $80 | kChrBankPortraitFarmerTalk, error
+    chr_inc "portrait_farmer_talk", kTileIdBgPortraitFarmerFirst
+    .assert .bank(*) = $80 | kChrBankDiagramAmmoRack, error
+    chr_inc "en/diagram_ammo_rack", kTileIdBgDiagramAmmoRackFirst
+    .assert .bank(*) = $80 | kChrBankDiagramReloader, error
+    chr_inc "en/diagram_reloader", kTileIdBgDiagramReloaderFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait11En"
+
+.PROC Ppu_ChrBgPortrait11En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitJeromeRest, error
+    chr_inc "portrait_jerome_rest", kTileIdBgPortraitJeromeFirst
+    .assert .bank(*) = $80 | kChrBankPortraitElderRest, error
+    chr_inc "portrait_elder_rest", kTileIdBgPortraitElderFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBlaster, error
+    chr_inc "en/diagram_blaster_mirror", kTileIdBgDiagramBlasterMirrorFirst
+    .assert .bank(*) = $80 | kChrBankDiagramBlaster, error
+    chr_inc "en/diagram_blaster_plain", kTileIdBgDiagramBlasterPlainFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait12En"
+
+.PROC Ppu_ChrBgPortrait12En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitJeromeTalk, error
+    chr_inc "portrait_jerome_talk", kTileIdBgPortraitJeromeFirst
+    .assert .bank(*) = $80 | kChrBankPortraitElderTalk, error
+    chr_inc "portrait_elder_talk", kTileIdBgPortraitElderFirst
+    .assert .bank(*) = $80 | kChrBankDiagramOrgan, error
+    chr_inc "en/diagram_organ", kTileIdBgDiagramOrganFirst
+    .assert .bank(*) = $80 | kChrBankDiagramTrombone, error
+    chr_inc "en/diagram_trombone", kTileIdBgDiagramTromboneFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait13En"
+
+.PROC Ppu_ChrBgPortrait13En
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlexHand, error
+    chr_inc "portrait_alex_hand", kTileIdBgPortraitAlexFirst
+    .assert .bank(*) = $80 | kChrBankPortraitPaperManual, error
+    chr_inc "portrait_paper_manual", kTileIdBgPortraitPaperFirst
+    .assert .bank(*) = $80 | kChrBankDiagramEmitterX, error
+    chr_inc "en/diagram_emitter_x", kTileIdBgDiagramEmitterXFirst
+    .assert .bank(*) = $80 | kChrBankDiagramEmitterY, error
+    chr_inc "en/diagram_emitter_y", kTileIdBgDiagramEmitterYFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait14En"
+
+.PROC Ppu_ChrBgPortrait14En
+    .linecont +
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitBorisRest, error
+    chr_inc "portrait_boris_rest", kTileIdBgPortraitBorisFirst
+    .assert .bank(*) = $80 | kChrBankPortraitNoraRest, error
+    chr_inc "portrait_nora_rest", kTileIdBgPortraitNoraFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMultiplexerPlatform, error
+    chr_inc "en/diagram_multiplexer_platform", \
+            kTileIdBgDiagramMultiplexerPlatformFirst
+    .assert .bank(*) = $80 | kChrBankDiagramMultiplexerValve, error
+    chr_inc "en/diagram_multiplexer_valve", kTileIdBgDiagramMultiplexerValveFirst
+    END_CHR_BANK
+    .linecont -
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait15En"
+
+.PROC Ppu_ChrBgPortrait15En
+    .linecont +
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitBorisTalk, error
+    chr_inc "portrait_boris_talk", kTileIdBgPortraitBorisFirst
+    .assert .bank(*) = $80 | kChrBankPortraitNoraTalk, error
+    chr_inc "portrait_nora_talk", kTileIdBgPortraitNoraFirst
+    .assert .bank(*) = $80 | kChrBankDiagramLaser, error
+    chr_inc "en/diagram_laser", kTileIdBgDiagramLaserFirst
+    .assert .bank(*) = $80 | kChrBankDiagramDrums, error
+    chr_inc "en/diagram_drums", kTileIdBgDiagramDrumsFirst
+    END_CHR_BANK
+    .linecont -
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait16En"
+
+.PROC Ppu_ChrBgPortrait16En
+    .linecont +
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlex3Rest, error
+    chr_inc "portrait_alex3_rest", kTileIdBgPortraitAlexFirst
+    chr_res $30
+    END_CHR_BANK
+    .linecont -
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgPortrait17En"
+
+.PROC Ppu_ChrBgPortrait17En
+    .linecont +
+    CHR1_BANK $c0
+    .assert .bank(*) = $80 | kChrBankPortraitAlex3Talk, error
+    chr_inc "portrait_alex3_talk", kTileIdBgPortraitAlexFirst
+    chr_res $30
+    END_CHR_BANK
+    .linecont -
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgFontLowerEn"
+
+.PROC Ppu_ChrBgFontLowerEn
+    .assert .bank(*) = $80 | .bank(Ppu_ChrBgFontLowerJa), error
+    CHR1_BANK $00
+    chr_inc "terrain_shared_0", $00
+    chr_inc "terrain_shared_1", $10
+    chr_inc "font_lower",       kTileIdBgFontLowerFirst
+    END_CHR_BANK
+.ENDPROC
+
+;;;=========================================================================;;;
+
+.SEGMENT "CHR_BgFontUpperEn"
+
+.PROC Ppu_ChrBgFontUpperEn
+    .assert .bank(*) = $80 | .bank(Ppu_ChrBgFontUpperJa), error
+    CHR1_BANK $40
+    chr_inc "font_upper",       kTileIdBgFontUpperFirst
     END_CHR_BANK
 .ENDPROC
 

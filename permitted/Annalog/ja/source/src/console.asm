@@ -84,6 +84,8 @@
 .IMPORTZP Zp_Current_sMachine_ptr
 .IMPORTZP Zp_Current_sProgram_ptr
 .IMPORTZP Zp_FloatingHud_bHud
+.IMPORTZP Zp_LangCode_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MachineMaxInstructions_u8
 .IMPORTZP Zp_Next_sAudioCtrl
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
@@ -379,7 +381,11 @@ _SetDiagramBank:
     ldy #sMachine::Status_eDiagram
     lda (Zp_Current_sMachine_ptr), y
     tax  ; eDiagram value
-    main_chr0c DataA_Console_DiagramBank_u8_arr, x
+    ;; (Settings version) The original diagrams are at bank + $80.
+    lda DataA_Console_DiagramBank_u8_arr, x
+    ora Zp_LangWhole_u8
+    tax
+    main_chr0c x
 _SetScrollGoal:
     .assert sMachine::ScrollGoalX_u16 = 1 + sMachine::Status_eDiagram, error
     iny  ; now Y is sMachine::ScrollGoalX_u16 + 0
@@ -824,6 +830,7 @@ _OpNop:
     jsr _WriteString5
     jmp _Write2Spaces
     @string: .byte " ----"
+    .byte " ----"  ; (Settings version) original name
 _OpCopy:
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
@@ -836,6 +843,7 @@ _OpSync:
     jsr _WriteString5
     jmp _Write2Spaces
     @string: .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
+    .byte "SYNC "  ; (Settings version) original name
 _OpAdd:
     lda #'+'
     jmp _WriteBinop
@@ -843,7 +851,12 @@ _OpSub:
     lda #'-'
     jmp _WriteBinop
 _OpMul:
+    ;; (Settings version) The tile for 'x' is a katakana in the Japanese mode.
     lda #'X'
+    bit Zp_LangWhole_u8
+    bpl @write
+    lda #'x'
+    @write:
     jmp _WriteBinop
 _OpGoto:
     ldya #@string
@@ -856,6 +869,7 @@ _OpGoto:
     inx
     jmp _Write1Space
     @string: .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
+    .byte "GOTO "  ; (Settings version) original name
 _OpSkip:
     ldya #@string
     jsr _WriteString5
@@ -863,6 +877,7 @@ _OpSkip:
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
     @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
+    .byte "SKIP "  ; (Settings version) original name
 _OpIf:
     ldya #@string
     jsr _WriteString3
@@ -873,6 +888,7 @@ _OpIf:
     jsr _WriteHighRegisterOrImmediate
     jmp _Write1Space
     @string: .byte $a2, $8b, " "  ; (Japanese version) "IF "
+    .byte "IF "  ; (Settings version) original name
 _OpTil:
     ldya #@string
     jsr _WriteString3
@@ -883,11 +899,13 @@ _OpTil:
     lda T1  ; Arg_byte
     jmp _WriteHighRegisterOrImmediate
     @string: .byte $9e, $92, $b2  ; (Japanese version) "TIL"
+    .byte "TIL"  ; (Settings version) original name
 _OpAct:
     ldya #@string
     jsr _WriteString3
     jmp _Write4Spaces
     @string: .byte $91, $85, $82  ; (Japanese version) "ACT"
+    .byte "ACT"  ; (Settings version) original name
 _OpMove:
     ldya #@string
     jsr _WriteString5
@@ -904,6 +922,7 @@ _OpMove:
     inx
     jmp _Write1Space
     @string: .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
+    .byte "MOVE "  ; (Settings version) original name
 _OpRest:
     ldya #@string
     jsr _WriteString5
@@ -911,6 +930,7 @@ _OpRest:
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
     @string: .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
+    .byte "REST "  ; (Settings version) original name
 _OpBeep:
     ldya #@string
     jsr _WriteString5
@@ -918,31 +938,47 @@ _OpBeep:
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
     @string: .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
+    .byte "BEEP "  ; (Settings version) original name
 _OpEnd:
     ldya #@string
     jsr _WriteString3
     jmp _Write4Spaces
     @string: .byte $84, $ab, $a7  ; (Japanese version) "END"
+    .byte "END"  ; (Settings version) original name
 _WriteString3:
+    ;; (Settings version) The 3 Japanese bytes are followed by the 3 bytes of
+    ;; the original name.
     stya T3T2
+    lda #3
+    sta T5  ; num bytes left
     ldy #0
+    bit Zp_LangCode_u8
+    bpl @loop
+    ldy #3
     @loop:
     lda (T3T2), y
     sta Ram_PpuTransfer_arr, x
     inx
     iny
-    cpy #3
+    dec T5  ; num bytes left
     bne @loop
     rts
 _WriteString5:
+    ;; (Settings version) The 5 Japanese bytes are followed by the 5 bytes of
+    ;; the original name.
     stya T3T2
+    lda #5
+    sta T5  ; num bytes left
     ldy #0
+    bit Zp_LangCode_u8
+    bpl @loop
+    ldy #5
     @loop:
     lda (T3T2), y
     sta Ram_PpuTransfer_arr, x
     inx
     iny
-    cpy #5
+    dec T5  ; num bytes left
     bne @loop
     rts
 _WriteBinop:

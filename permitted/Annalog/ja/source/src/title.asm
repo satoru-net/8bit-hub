@@ -59,6 +59,7 @@
 .IMPORT Func_Window_Disable
 .IMPORT MainC_Title_Credits
 .IMPORT MainC_Title_Prologue
+.IMPORT MainC_Title_Settings
 .IMPORT Main_Explore_SpawnInLastSafeRoom
 .IMPORT Ppu_ChrBgFontUpper
 .IMPORT Ppu_ChrBgTitle
@@ -68,6 +69,7 @@
 .IMPORTZP Zp_Buffered_sIrq
 .IMPORTZP Zp_Chr04Bank_u8
 .IMPORTZP Zp_FrameCounter_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_Next_sAudioCtrl
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
 .IMPORTZP Zp_PpuScrollX_u8
@@ -119,8 +121,15 @@ kPaletteObjTitleMenuItem = 0
 ;;; The OBJ palette number used for the cheat code menu arrows.
 kPaletteObjCheatMenuArrows = 1
 
+;;; (Settings version) The first OBJ tile ID for the kana "せってい".
+kTileIdObjSettingsFirst = $98
+;;; (Settings version) A blank OBJ tile (tile $00 is a kana).
+kTileIdObjTitleBlank = kTileIdObjSettingsFirst + 4
+
 ;;; The length of the confirmation message for deleting a saved game, in tiles.
-.DEFINE kAreYouSureLength 12
+;;; (Settings version) This is the length of the original message; the Japanese
+;;; message is padded with spaces.
+.DEFINE kAreYouSureLength 26
 
 ;;; The PPU address in the upper nametable for the start of the confirmation
 ;;; message for deleting a saved game.
@@ -133,6 +142,7 @@ Ppu_TitleAreYouSureStart = Ppu_Nametable0_sName + sName::Tiles_u8_arr + \
 .ENUM eTitle
     TopContinue
     TopNewGame
+    TopSettings  ; (Settings version)
     TopCredits
     NewCancel
     NewDelete
@@ -155,6 +165,11 @@ kFirstEraseMenuItem = eTitle::NewCancel
 .PROC NewGame
     .byte $05, $06, $01, $07, $03, $04  ; (Japanese version) NEW GAME
 .ENDPROC
+.PROC Settings
+    ;; (Settings version) "せってい"
+    .byte kTileIdObjSettingsFirst + 0, kTileIdObjSettingsFirst + 1
+    .byte kTileIdObjSettingsFirst + 2, kTileIdObjSettingsFirst + 3
+.ENDPROC
 .PROC Credits
     .byte $08, $09, $0a, $0b  ; (Japanese version) CREDITS
 .ENDPROC
@@ -164,36 +179,102 @@ kFirstEraseMenuItem = eTitle::NewCancel
 .PROC Delete
     .byte $0e, $0f  ; (Japanese version) DELETE
 .ENDPROC
+;; (Settings version) The original names.
+.PROC ContinueEn
+    .byte "CONTINUE"
+.ENDPROC
+.PROC NewGameEn
+    .byte "NEW", kTileIdObjTitleBlank, "GAME"
+.ENDPROC
+.PROC SettingsEn
+    .byte "SETTINGS"
+.ENDPROC
+.PROC CreditsEn
+    .byte "CREDITS"
+.ENDPROC
+.PROC CancelEn
+    .byte "CANCEL"
+.ENDPROC
+.PROC DeleteEn
+    .byte "DELETE"
+.ENDPROC
 .ENDPROC
 
 ;;; Maps from eTitle values to byte offsets into DataC_Title_Letters_u8_arr and
 ;;; Ram_TitleLetterOffset_i8_arr for each menu item.
+;;; (Settings version) The entries for the original English names follow the
+;;; entries for the Japanese names.
 .PROC DataC_Title_MenuItemOffset_u8_arr
     .linecont +
     D_ARRAY .enum, eTitle
     d_byte TopContinue, \
            DataC_Title_Letters_u8_arr::Continue - DataC_Title_Letters_u8_arr
     d_byte TopNewGame, \
-           DataC_Title_Letters_u8_arr::NewGame  - DataC_Title_Letters_u8_arr
+           DataC_Title_Letters_u8_arr::NewGame - DataC_Title_Letters_u8_arr
+    d_byte TopSettings, \
+           DataC_Title_Letters_u8_arr::Settings - DataC_Title_Letters_u8_arr
     d_byte TopCredits, \
-           DataC_Title_Letters_u8_arr::Credits  - DataC_Title_Letters_u8_arr
+           DataC_Title_Letters_u8_arr::Credits - DataC_Title_Letters_u8_arr
     d_byte NewCancel, \
-           DataC_Title_Letters_u8_arr::Cancel   - DataC_Title_Letters_u8_arr
+           DataC_Title_Letters_u8_arr::Cancel - DataC_Title_Letters_u8_arr
     d_byte NewDelete, \
-           DataC_Title_Letters_u8_arr::Delete   - DataC_Title_Letters_u8_arr
+           DataC_Title_Letters_u8_arr::Delete - DataC_Title_Letters_u8_arr
+    D_END
+    .linecont -
+    .linecont +
+    D_ARRAY .enum, eTitle
+    d_byte TopContinue, \
+           DataC_Title_Letters_u8_arr::ContinueEn - DataC_Title_Letters_u8_arr
+    d_byte TopNewGame, \
+           DataC_Title_Letters_u8_arr::NewGameEn - DataC_Title_Letters_u8_arr
+    d_byte TopSettings, \
+           DataC_Title_Letters_u8_arr::SettingsEn - DataC_Title_Letters_u8_arr
+    d_byte TopCredits, \
+           DataC_Title_Letters_u8_arr::CreditsEn - DataC_Title_Letters_u8_arr
+    d_byte NewCancel, \
+           DataC_Title_Letters_u8_arr::CancelEn - DataC_Title_Letters_u8_arr
+    d_byte NewDelete, \
+           DataC_Title_Letters_u8_arr::DeleteEn - DataC_Title_Letters_u8_arr
     D_END
     .linecont -
 .ENDPROC
 
 ;;; Maps from eTitle values to string lengths in bytes for each menu item.
+;;; (Settings version) The entries for the original English names follow the
+;;; entries for the Japanese names.
 .PROC DataC_Title_MenuItemLength_u8_arr
+    .linecont +
     D_ARRAY .enum, eTitle
-    d_byte TopContinue, .sizeof(DataC_Title_Letters_u8_arr::Continue)
-    d_byte TopNewGame,  .sizeof(DataC_Title_Letters_u8_arr::NewGame)
-    d_byte TopCredits,  .sizeof(DataC_Title_Letters_u8_arr::Credits)
-    d_byte NewCancel,   .sizeof(DataC_Title_Letters_u8_arr::Cancel)
-    d_byte NewDelete,   .sizeof(DataC_Title_Letters_u8_arr::Delete)
+    d_byte TopContinue, \
+           .sizeof(DataC_Title_Letters_u8_arr::Continue)
+    d_byte TopNewGame, \
+           .sizeof(DataC_Title_Letters_u8_arr::NewGame)
+    d_byte TopSettings, \
+           .sizeof(DataC_Title_Letters_u8_arr::Settings)
+    d_byte TopCredits, \
+           .sizeof(DataC_Title_Letters_u8_arr::Credits)
+    d_byte NewCancel, \
+           .sizeof(DataC_Title_Letters_u8_arr::Cancel)
+    d_byte NewDelete, \
+           .sizeof(DataC_Title_Letters_u8_arr::Delete)
     D_END
+    .linecont -
+    .linecont +
+    D_ARRAY .enum, eTitle
+    d_byte TopContinue, \
+           .sizeof(DataC_Title_Letters_u8_arr::ContinueEn)
+    d_byte TopNewGame, \
+           .sizeof(DataC_Title_Letters_u8_arr::NewGameEn)
+    d_byte TopSettings, \
+           .sizeof(DataC_Title_Letters_u8_arr::SettingsEn)
+    d_byte TopCredits, \
+           .sizeof(DataC_Title_Letters_u8_arr::CreditsEn)
+    d_byte NewCancel, \
+           .sizeof(DataC_Title_Letters_u8_arr::CancelEn)
+    d_byte NewDelete, \
+           .sizeof(DataC_Title_Letters_u8_arr::DeleteEn)
+    D_END
+    .linecont -
 .ENDPROC
 
 ;;; Maps from eTitle values to the base screen Y-position for each menu item.
@@ -201,7 +282,8 @@ kFirstEraseMenuItem = eTitle::NewCancel
     D_ARRAY .enum, eTitle
     d_byte TopContinue, 0 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
     d_byte TopNewGame,  1 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
-    d_byte TopCredits,  2 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
+    d_byte TopSettings, 2 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
+    d_byte TopCredits,  3 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
     d_byte NewCancel,   2 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
     d_byte NewDelete,   3 * kTitleMenuItemStridePx + kTitleMenuFirstItemY
     D_END
@@ -253,7 +335,18 @@ Ram_TitleLetterOffset_i8_arr: .res .sizeof(DataC_Title_Letters_u8_arr)
 .PROC DataC_Title_AreYouSure_sXfer_arr
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_TitleAreYouSureStart
     .byte kAreYouSureLength         ; transfer length
-:   .byte $b7, "-", $b8, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"  ; (Japanese version) "セーブを けしますか?"
+:   .res 7, ' '
+    .byte $b7, "-", $b8, $b0, $b1, " ", $b2, $b3, $b4, $b5, $b6, "?"  ; (Japanese version) "セーブを けしますか?"
+    .res 7, ' '
+    .assert * - :- = kAreYouSureLength, error
+    d_xfer_terminator
+.ENDPROC
+
+;;; (Settings version) The same, in the original English.
+.PROC DataC_Title_AreYouSureEn_sXfer_arr
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_TitleAreYouSureStart
+    .byte kAreYouSureLength         ; transfer length
+:   .byte "DELETE EXISTING SAVE DATA?"
     .assert * - :- = kAreYouSureLength, error
     d_xfer_terminator
 .ENDPROC
@@ -338,7 +431,7 @@ _CheckForMenuInput:
     bvc @noBButton
     lda Zp_Title_sState + sState::First_eTitle
     cmp #kFirstEraseMenuItem
-    bge _MenuItemCancel
+    jcs _MenuItemCancel
     @noBButton:
     ;; Check START and A buttons.
     lda Zp_P1ButtonsPressed_bJoypad
@@ -357,11 +450,16 @@ _HandleMenuItem:
     D_TABLE .enum, eTitle
     d_entry table, TopContinue, _MenuItemContinue
     d_entry table, TopNewGame,  _MenuItemNewGame
+    d_entry table, TopSettings, _MenuItemSettings
     d_entry table, TopCredits,  _MenuItemCredits
     d_entry table, NewCancel,   _MenuItemCancel
     d_entry table, NewDelete,   _MenuItemDelete
     D_END
 .ENDREPEAT
+_MenuItemSettings:
+    jsr Func_PlaySfxMenuConfirm
+    jsr Func_FadeOutToBlack
+    jmp MainC_Title_Settings
 _MenuItemCredits:
     jsr Func_FadeOutToBlack
     jmp MainC_Title_Credits
@@ -376,6 +474,10 @@ _MenuItemNewGame:
     bne _BeginNewGame
     ;; Otherwise, ask for confirmation before erasing the saved game.
     ldax #DataC_Title_AreYouSure_sXfer_arr  ; param: data pointer
+    bit Zp_LangWhole_u8
+    bpl @transfer
+    ldax #DataC_Title_AreYouSureEn_sXfer_arr  ; param: data pointer
+    @transfer:
     jsr Func_BufferPpuTransfer
     lda #eTitle::NewCancel
     sta Zp_Title_sState + sState::Current_eTitle
@@ -411,8 +513,7 @@ _ExitEraseMenu:
     jsr Func_BufferPpuTransfer
     ldx #eTitle::TopCredits
     stx Zp_Title_sState + sState::Last_eTitle
-    .assert eTitle::TopNewGame = eTitle::TopCredits - 1, error
-    dex  ; now X is eTitle::TopNewGame
+    ldx #eTitle::TopNewGame
     stx Zp_Title_sState + sState::Current_eTitle
     lda Sram_MagicNumber_u8
     cmp #kSaveMagicNumber
@@ -547,8 +648,7 @@ _InitAttributeTables:
 _InitMenu:
     ldx #eTitle::TopCredits
     stx Zp_Title_sState + sState::Last_eTitle
-    .assert eTitle::TopNewGame = eTitle::TopCredits - 1, error
-    dex  ; now X is eTitle::TopNewGame
+    ldx #eTitle::TopNewGame
     lda Sram_MagicNumber_u8
     cmp #kSaveMagicNumber
     bne @setFirstItem  ; no save file exists
@@ -648,13 +748,31 @@ _TickMenuItems:
     rts
 .ENDPROC
 
+;;; (Settings version) Returns the index into DataC_Title_MenuItemOffset_u8_arr
+;;; and DataC_Title_MenuItemLength_u8_arr for the specified menu item, depending
+;;; on the language setting.
+;;; @param A The eTitle value for the menu item.
+;;; @return X The index.
+;;; @preserve Y, T0+
+.PROC FuncC_Title_GetMenuItemIndex
+    bit Zp_LangWhole_u8
+    bpl @done
+    add #eTitle::NUM_VALUES
+    @done:
+    tax
+    rts
+.ENDPROC
+
 ;;; Performs per-frame updates for the specified title screen menu item.
 ;;; @param Y The eTitle value for the menu item to tick.
 ;;; @preserve Y
 .PROC FuncC_Title_TickMenuItem
-    lda DataC_Title_MenuItemLength_u8_arr, y
+    tya  ; eTitle value
+    jsr FuncC_Title_GetMenuItemIndex  ; preserves Y and T0+, returns X
+    lda DataC_Title_MenuItemLength_u8_arr, x
     sta T5  ; num letters remaining
-    ldx DataC_Title_MenuItemOffset_u8_arr, y
+    lda DataC_Title_MenuItemOffset_u8_arr, x
+    tax
 _Loop:
     cpy Zp_Title_sState + sState::Current_eTitle
     beq @active
@@ -711,13 +829,15 @@ _DrawMenuWords:
 ;;; @preserve X
 .PROC FuncC_Title_DrawMenuItem
     stx T3  ; eTitle value
+    lda DataC_Title_MenuItemPosY_u8_arr, x
+    sta T0  ; base Y pos
+    txa  ; eTitle value
+    jsr FuncC_Title_GetMenuItemIndex  ; preserves T0+, returns X
     lda DataC_Title_MenuItemLength_u8_arr, x
     sta T2  ; num letters remaining
     mul #kTileWidthPx / 2
     rsub #kScreenWidthPx / 2
     sta T1  ; current X pos
-    lda DataC_Title_MenuItemPosY_u8_arr, x
-    sta T0  ; base Y pos
     lda DataC_Title_MenuItemOffset_u8_arr, x
     tax
 _Loop:

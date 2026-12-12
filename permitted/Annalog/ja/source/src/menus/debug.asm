@@ -29,6 +29,7 @@
 .IMPORT Ram_MenuRows_u8_arr
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_Current_sMenu_ptr
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MenuItem_u8
 
 ;;;=========================================================================;;;
@@ -87,11 +88,38 @@ _Return:
     rts
 .ENDPROC
 
+;;; (Settings version) The original English menu.
+.PROC DataA_Console_DebugEn_sMenu
+    D_STRUCT sMenu
+    d_byte Type_eField, eField::Debug
+    d_byte WidthsMinusOne_u8_arr
+    .byte 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    d_addr Labels_u8_arr_ptr_arr
+    D_ARRAY .enum, eDebug, kSizeofAddr
+    d_addr StartDebugger, _LabelDebug
+    d_addr EraseProgram,  _LabelErase
+    d_addr Cancel,        _LabelCancel
+    D_END
+    .addr 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    d_addr OnUp_func_ptr,    DataA_Console_Debug_sMenu::_OnUp
+    d_addr OnDown_func_ptr,  DataA_Console_Debug_sMenu::_OnDown
+    d_addr OnLeft_func_ptr,  Func_Noop
+    d_addr OnRight_func_ptr, Func_Noop
+    D_END
+_LabelDebug:  .byte " DEBUG  "
+_LabelErase:  .byte " ERASE  "
+_LabelCancel: .byte " cancel "
+.ENDPROC
+
 ;;; Initializes Zp_Current_sMenu_ptr, Ram_MenuRows_u8_arr, and
 ;;; Ram_MenuCols_u8_arr appropriately for the debug menu.
 .EXPORT FuncA_Console_SetUpDebugMenu
 .PROC FuncA_Console_SetUpDebugMenu
     ldax #DataA_Console_Debug_sMenu
+    bit Zp_LangWhole_u8
+    bpl @setMenu
+    ldax #DataA_Console_DebugEn_sMenu
+    @setMenu:
     stax Zp_Current_sMenu_ptr
     ;; Set menu item cols and rows.
     ldx #eDebug::NUM_VALUES - 1

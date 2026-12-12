@@ -72,7 +72,8 @@ ACCESS_PATTERN = re.compile(
     r'^ *(ad[cd]|and|asl|bit|cmp|cp[xy]|dec|eor|inc|ld[axy]+|lsr|ora'
     r'|ro[lr]|r?sbc|r?sub|st[axy]+) +([A-Za-z0-9_]+)')
 FUNC_PTR_PATTERN = re.compile(
-    r'^ *d_addr +([a-zA-Z0-9_]+)_func_ptr, *([a-zA-Z0-9_]+)')
+    r'^ *d_addr +([a-zA-Z0-9_]+)_func_ptr, *(?:DataA_Console_\w+_sMenu::)?'
+    r'([a-zA-Z0-9_]+)')
 
 LOCAL_PROC_NAME = re.compile(r'^_[a-zA-Z0-9_]+$')  # e.g. _Foobar
 PRGA_PROC_NAME = re.compile(  # e.g. FuncA_SegmentName_Foobar

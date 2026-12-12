@@ -80,6 +80,7 @@
 .IMPORTZP Zp_Chr04Bank_u8
 .IMPORTZP Zp_Current_sRoom
 .IMPORTZP Zp_FrameCounter_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_NextIrq_int_ptr
 .IMPORTZP Zp_Next_sAudioCtrl
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
@@ -136,9 +137,14 @@ Zp_ActivatedBreakers_byte: .res 1
 ;;; @prereq Rendering is disabled.
 .PROC MainA_Pause_FadeIn
     lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
+    ora Zp_LangWhole_u8  ; (Settings version)
     sta Zp_Chr04Bank_u8
     main_chr08_bank Ppu_ChrBgPause
     main_chr00_bank Ppu_ChrBgFontPauseJa  ; (Japanese version)
+    bit Zp_LangWhole_u8  ; (Settings version)
+    bpl @doneChr00
+    main_chr00_bank Ppu_ChrBgFontLower
+    @doneChr00:
     main_chr0c_bank Ppu_ChrBgMinimap
     main_chr18_bank Ppu_ChrObjPause
     jsr FuncA_Pause_InitAndFadeIn
@@ -238,11 +244,19 @@ _GameLoop:
 .PROC DataA_Pause_CurrentAreaLabel_u8_arr
     .byte " ", " ", " ", " ", " ", " ", " ", " ", $0a, $03, $07, $0e, ":", " "  ; (Japanese version) "CURRENT AREA: "
 .ENDPROC
+.PROC DataA_Pause_CurrentAreaLabelEn_u8_arr  ; (Settings version)
+    .byte "Current area: "
+.ENDPROC
+.ASSERT .sizeof(DataA_Pause_CurrentAreaLabelEn_u8_arr) = .sizeof(DataA_Pause_CurrentAreaLabel_u8_arr), error
 
 ;;; The "papers found" label that is drawn on the pause screen papers window.
 .PROC DataA_Pause_AreaPaperLabel_u8_arr
     .byte " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", $01, $01, $05, " ", $31, $32, ":", " "  ; (Japanese version) " PAGES FOUND IN AREA: "
 .ENDPROC
+.PROC DataA_Pause_AreaPaperLabelEn_u8_arr  ; (Settings version)
+    .byte " Pages found in area: "
+.ENDPROC
+.ASSERT .sizeof(DataA_Pause_AreaPaperLabelEn_u8_arr) = .sizeof(DataA_Pause_AreaPaperLabel_u8_arr), error
 
 ;;; Initializes pause mode, then fades in the screen.
 ;;; @prereq Rendering is disabled.
@@ -303,6 +317,10 @@ _DrawCurrentAreaLabel:
     ldx #0
     @loop:
     lda DataA_Pause_CurrentAreaLabel_u8_arr, x
+    bit Zp_LangWhole_u8
+    bpl @write
+    lda DataA_Pause_CurrentAreaLabelEn_u8_arr, x
+    @write:
     sta Hw_PpuData_rw
     inx
     cpx #.sizeof(DataA_Pause_CurrentAreaLabel_u8_arr)
@@ -317,13 +335,18 @@ _DrawCurrentAreaName:
     lda DataA_Pause_AreaNames_u8_arr12_ptr_1_arr, y
     sta T1
     ;; Draw the room's area name.
+    ;; (Settings version) The original name is 12 bytes after the Japanese name.
     ldy #0
+    ldx #12  ; num bytes left
+    bit Zp_LangWhole_u8
+    bpl @loop
+    ldy #12
     @loop:
     lda (T1T0), y
     sta Hw_PpuData_rw
     iny
-    cpy #12
-    blt @loop
+    dex
+    bne @loop
     jsr FuncA_Pause_DirectDrawWindowLineSide
 _DrawMinimap:
     jsr FuncA_Pause_DirectDrawWindowBlankLine
@@ -366,6 +389,10 @@ _DrawAreaPaperLabel:
     stx T1  ; total num papers in area
     @loop:
     lda DataA_Pause_AreaPaperLabel_u8_arr, x
+    bit Zp_LangWhole_u8
+    bpl @write
+    lda DataA_Pause_AreaPaperLabelEn_u8_arr, x
+    @write:
     sta Hw_PpuData_rw
     inx
     cpx #.sizeof(DataA_Pause_AreaPaperLabel_u8_arr)
@@ -896,6 +923,7 @@ _YPos_u8_arr4:
     lda #kSelectChr00
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontLowerJa)
+    ora Zp_LangWhole_u8  ; (Settings version)
     sta Hw_Mmc3BankData_wo
     lda Zp_MainSelect_bMmc3Bank
     sta Hw_Mmc3BankSelect_wo

@@ -29,6 +29,7 @@
 .IMPORT Ram_MenuRows_u8_arr
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_Current_sMenu_ptr
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MenuItem_u8
 
 ;;;=========================================================================;;;
@@ -72,11 +73,35 @@ _SetItem:
     rts
 .ENDPROC
 
+;;; (Settings version) The original English menu.
+.PROC DataA_Console_EraseEn_sMenu
+    D_STRUCT sMenu
+    d_byte Type_eField, eField::Erase
+    d_byte WidthsMinusOne_u8_arr
+    .byte 1, 2, 4, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    d_addr Labels_u8_arr_ptr_arr
+    .addr _LabelNo, _LabelYes, _LabelErase, _LabelProgram
+    .addr 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    d_addr OnUp_func_ptr,    Func_Noop
+    d_addr OnDown_func_ptr,  Func_Noop
+    d_addr OnLeft_func_ptr,  DataA_Console_Erase_sMenu::_OnLeft
+    d_addr OnRight_func_ptr, DataA_Console_Erase_sMenu::_OnRight
+    D_END
+_LabelNo:      .byte "NO"
+_LabelYes:     .byte "YES"
+_LabelErase:   .byte "Erase"
+_LabelProgram: .byte "program?"
+.ENDPROC
+
 ;;; Initializes Zp_Current_sMenu_ptr, Ram_MenuRows_u8_arr, and
 ;;; Ram_MenuCols_u8_arr appropriately for the erase program menu.
 .EXPORT FuncA_Console_SetUpEraseMenu
 .PROC FuncA_Console_SetUpEraseMenu
     ldax #DataA_Console_Erase_sMenu
+    bit Zp_LangWhole_u8
+    bpl @setMenu
+    ldax #DataA_Console_EraseEn_sMenu
+    @setMenu:
     stax Zp_Current_sMenu_ptr
     ;; Store the starting row in Y.
     lda Zp_ConsoleNumInstRows_u8
@@ -98,6 +123,10 @@ _SetItem:
     inx
     stx Ram_MenuCols_u8_arr + 2  ; "Erase"
     ldx #5  ; (Japanese version) "いいえ" is 3 tiles wide
+    bit Zp_LangWhole_u8
+    bpl @setNoCol
+    inx  ; "NO" is 2 tiles wide
+    @setNoCol:
     stx Ram_MenuCols_u8_arr + 0  ; "NO"
     rts
 .ENDPROC

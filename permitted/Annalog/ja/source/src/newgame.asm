@@ -38,6 +38,7 @@
 .IMPORT Func_SaveProgress
 .IMPORT Func_SetFlag
 .IMPORT Ram_Minimap_u16_arr
+.IMPORT Sram_Language_u8
 .IMPORT Sram_LastSafe_bSpawn
 .IMPORT Sram_LastSafe_eRoom
 .IMPORT Sram_MagicNumber_u8
@@ -92,7 +93,9 @@
     ;; Enable writes to SRAM.
     lda #bMmc3PrgRam::Enable
     sta Hw_Mmc3PrgRamProtect_wo
-    ;; Zero all of SRAM.
+    ;; (Settings version) Zero all of SRAM, except for the language settings.
+    lda Sram_Language_u8
+    pha  ; language settings
     lda #0
     tax
     @loop:
@@ -102,6 +105,8 @@
     .endrepeat
     inx
     bne @loop
+    pla  ; language settings
+    sta Sram_Language_u8
     ;; Set starting location.
     lda DataA_Avatar_NewGameStarting_eRoom_arr, y
     sta Sram_LastSafe_eRoom

@@ -75,8 +75,9 @@ ROOM_ROOM_FILES := \
 ROOM_LIB_FILE = $(LIB_OUT_DIR)/rooms.lib
 
 TEXT_TXT_FILES := $(shell find src/text -name '*.txt' | sort)
-TEXT_ASM_FILES := \
-  $(patsubst src/text/%.txt,$(TEXT_OUT_DIR)/%.asm,$(TEXT_TXT_FILES))
+TEXT_VARIANTS = Ja En Jx table
+TEXT_ASM_FILES := $(foreach v,$(TEXT_VARIANTS),\
+  $(patsubst src/text/%.txt,$(TEXT_OUT_DIR)/%_$(v).asm,$(TEXT_TXT_FILES)))
 TEXT_OBJ_FILES := \
   $(patsubst $(TEXT_OUT_DIR)/%.asm,$(TEXT_OUT_DIR)/%.o,$(TEXT_ASM_FILES))
 TEXT_LIB_FILE = $(LIB_OUT_DIR)/text.lib
@@ -245,10 +246,14 @@ $(MUSIC_ASM_FILES): $(MUSIC_OUT_DIR)/%.asm: src/music/%.sng $(SNG2ASM)
 	@$(SNG2ASM) < $< > $@
 .SECONDARY: $(MUSIC_ASM_FILES)
 
-$(TEXT_ASM_FILES): $(TEXT_OUT_DIR)/%.asm: src/text/%.txt build/text2asm.py
-	@echo "Generating $@"
-	@mkdir -p $(@D)
-	@python3 build/text2asm.py $< > $@
+define text-rule
+$(TEXT_OUT_DIR)/%_$(1).asm: src/text/%.txt build/text2asm.py build/kana.py \
+  $(wildcard ja/*.txt)
+	@echo "Generating $$@"
+	@mkdir -p $$(@D)
+	@python3 build/text2asm.py $$< $(1) > $$@
+endef
+$(foreach v,$(TEXT_VARIANTS),$(eval $(call text-rule,$(v))))
 .SECONDARY: $(TEXT_ASM_FILES)
 
 $(TSET_ASM_FILES): $(TSET_OUT_DIR)/%.asm: \

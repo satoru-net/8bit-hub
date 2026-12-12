@@ -6,8 +6,8 @@
 #  1. original/ (作者の ソース、コミット d267768) を 組み立て、8BIT-HUB の 元の ROM
 #     (original/annalog.nes、md5 d84005749c8c64650bdb21df8e7956ae) と 同じ に なるか 確かめる。
 #     d267768 は v1.0.0 から Makefile だけ ちがう ので、GIT_REV=v1.0.0 で 組み立てる。
-#  2. ja/source/ (日本語版の ソース 全部) を 組み立てる。md5 833fe9c24358148afe651d0c63233042 に なる。
-#  3. ja/source/build/ja_check.py で、ROM の 中の 文が ja/source/ja/*.txt の 訳と 合うか 調べる。
+#  2. ja/source/ (日本語版の ソース 全部) を 組み立てる。md5 82d0d4e48d8d06766cfce8633372adcf に なる。
+#  3. ja/source/build/ja_check.py で、ROM の 中の 文が ja/source/ja/*.txt の 訳と 合うか 調べる (日本語・元の 英語・命令だけ 元の 英語 の 3 とおり)。
 # どちらも 一時 フォルダに 写して から 組み立てる ので、この フォルダは よごれない。
 # いる もの: cc65 (ca65 / ld65、V2.19 で 確かめた)、make、gcc (C の 道具)、python3。
 # cc65 が PATH に ない ときは 環境変数 CC65_BIN に bin の 場所を 入れる。
@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'annalog_ja.nes')
 MD5_ORIG = 'd84005749c8c64650bdb21df8e7956ae'
-MD5_JA = '59eb78e36676fdac961dfc89f3c3ac7d'   # 2026-12-12: タイムの 字、はい/いいえ、こわれた 機械の 画面、7ねんご、... (点 3 つ)
+MD5_JA = '82d0d4e48d8d06766cfce8633372adcf'   # 2026-12-12: 題の メニューに「せってい」(ぜんたい・コードを 日本語 / 元の 英語に 切りかえ)
 md5 = lambda b: hashlib.md5(b).hexdigest()
 
 env = dict(os.environ)

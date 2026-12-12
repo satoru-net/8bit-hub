@@ -85,6 +85,13 @@ Sram_ProgressTimer_u8_arr: .res kNumTimerDigits
     .res .sizeof(sProgram) * eProgram::NUM_VALUES
 .ENDPROC
 
+;;; (Settings version) The language settings: kLangMagic | bLang.  If the upper
+;;; bits aren't kLangMagic (e.g. for saves from older versions), then everything
+;;; is in Japanese.  This is not part of the saved game, so it isn't erased
+;;; along with it.
+.EXPORT Sram_Language_u8
+Sram_Language_u8: .res 1
+
 ;;;=========================================================================;;;
 
 .ZEROPAGE

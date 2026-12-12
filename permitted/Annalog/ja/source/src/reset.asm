@@ -24,6 +24,7 @@
 .INCLUDE "mmc3.inc"
 .INCLUDE "ppu.inc"
 
+.IMPORT FuncC_Title_LoadLanguage
 .IMPORT Func_AudioReset
 .IMPORT Func_ClearRestOfOam
 .IMPORT Int_NoopIrq
@@ -115,6 +116,8 @@ _InitializeRam:
     stax Zp_Active_sIrq + sIrq::FirstIrq_int_ptr
     ;; Initialize APU.
     jsr Func_AudioReset
+_LoadLanguageSettings:
+    jsr FuncC_Title_LoadLanguage  ; (Settings version)
 _WaitForSecondVBlank:
     ;; Wait for the second VBlank.  After this, the PPU should be warmed up.
     bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.

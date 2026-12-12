@@ -38,6 +38,7 @@
 .IMPORT Func_WaitXFrames
 .IMPORT Func_Window_Disable
 .IMPORT MainC_Title_BeginGame
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_Next_sAudioCtrl
 .IMPORTZP Zp_PpuScrollX_u8
 .IMPORTZP Zp_PpuScrollY_u8
@@ -66,6 +67,14 @@
     d_xfer_terminator
 .ENDPROC
 
+;;; (Settings version) The same, in the original English only.
+.PROC DataC_Title_PrologueTextEn_sXfer_arr
+    d_xfer_text_row 12, "Well..."
+    d_xfer_text_row 14, "Maybe this time"
+    d_xfer_text_row 16, "will be different."
+    d_xfer_terminator
+.ENDPROC
+
 ;;; Mode for running the story prologue when a new game is started.
 ;;; @prereq Rendering is disabled.
 ;;; @prereq No saved game exists.
@@ -86,6 +95,10 @@
     main_chr08_bank Ppu_ChrBgFontKana
     ;; Draw the prologue text.
     ldax #DataC_Title_PrologueText_sXfer_arr  ; param: data pointer
+    bit Zp_LangWhole_u8
+    bpl @transfer
+    ldax #DataC_Title_PrologueTextEn_sXfer_arr  ; param: data pointer
+    @transfer:
     jsr Func_DirectPpuTransfer
     ;; Fade in the screen.
     lda #bPpuMask::BgMain | bPpuMask::ObjMain

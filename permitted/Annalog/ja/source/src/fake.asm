@@ -63,6 +63,8 @@
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_FloatingHud_bHud
 .IMPORTZP Zp_FrameCounter_u8
+.IMPORTZP Zp_LangCode_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
 .IMPORTZP Zp_ShapePosX_i16
 .IMPORTZP Zp_ShapePosY_i16
@@ -153,7 +155,13 @@ _GameLoop:
     ;; Set the CHR0C bank for this fake console's diagram.
     ldy Ram_DeviceTarget_byte_arr, x
     sty Zp_Current_eFake
-    main_chr0c _Chr0cBank_u8_arr, y
+    lda _Chr0cBank_u8_arr, y
+    cpy #kFirstDiagramFake
+    blt @setBank
+    ora Zp_LangWhole_u8  ; (Settings version)
+    @setBank:
+    tax
+    main_chr0c x
     ;; Initialize Zp_ConsoleNumInstRows_u8, since some console utility
     ;; functions need it.
     lda #kFakeConsoleMessageRows
@@ -173,6 +181,9 @@ _InitWindow:
     .linecont -
     sta Zp_WindowTopGoal_u8
     jmp Func_PlaySfxWindowOpen
+kFirstDiagramFake = eFake::EndThis  ; fakes before this don't use a diagram
+.ASSERT eFake::CoreDump < eFake::EndThis, error
+.ASSERT eFake::Corrupted < eFake::EndThis, error
 _Chr0cBank_u8_arr:
     D_ARRAY .enum, eFake
     d_byte CoreDump,         <.bank(Ppu_ChrObjBoss1)      + 1  ; second half
@@ -267,12 +278,28 @@ _Fake_eDiagram:
     adc T0  ; interior row (carry is already clear from mul)
     mul #kSizeofAddr
     tay  ; byte index into array
-    ;; Copy the pointer into T1T0.
-    lda DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr, y
+    ;; Copy the pointer into T1T0, depending on the language setting.
+    bit Zp_LangWhole_u8
+    bmi @original
+    bit Zp_LangCode_u8
+    bmi @originalCode
+    lda DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr + 0, y
     sta T0  ; data pointer (lo)
-    iny
-    lda DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr, y
+    lda DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr + 1, y
     sta T1  ; data pointer (hi)
+    jmp @copy
+    @originalCode:
+    lda DataA_Console_FakeMessageJx_u8_arr19_ptr_arr8_arr + 0, y
+    sta T0  ; data pointer (lo)
+    lda DataA_Console_FakeMessageJx_u8_arr19_ptr_arr8_arr + 1, y
+    sta T1  ; data pointer (hi)
+    jmp @copy
+    @original:
+    lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 0, y
+    sta T0  ; data pointer (lo)
+    lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 1, y
+    sta T1  ; data pointer (hi)
+    @copy:
     ;; Copy the data into the PPU transfer array.
     ldy #0
     @loop:
@@ -480,6 +507,334 @@ _NoResponse6_u8_arr19:
     .assert * - :- = kFakeConsoleMessageCols, error
 _NoResponse7_u8_arr19:
 :   .byte "<", $a3, $87, " 272", $97, $ad, ">         "  ; (Japanese version)
+    .assert * - :- = kFakeConsoleMessageCols, error
+.ENDPROC
+
+;;; (Settings version) The same, but with the original instruction names.
+.PROC DataA_Console_FakeMessageJx_u8_arr19_ptr_arr8_arr
+    D_ARRAY .enum, eFake, kSizeofAddr * 8
+    d_byte CoreDump
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump0_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump1_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump6_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump7_u8_arr19
+    d_byte Corrupted
+    .addr _Corrupted0_u8_arr19
+    .addr _Corrupted1_u8_arr19
+    .addr _Corrupted2_u8_arr19
+    .addr _Corrupted3_u8_arr19
+    .addr _Corrupted4_u8_arr19
+    .addr _Corrupted5_u8_arr19
+    .addr _Corrupted6_u8_arr19
+    .addr _Corrupted7_u8_arr19
+    d_byte EndThis
+    .addr _EndThis0_u8_arr19
+    .addr _EndThis1_u8_arr19
+    .addr _EndThis2_u8_arr19
+    .addr _EndThis3_u8_arr19
+    .addr _EndThis4_u8_arr19
+    .addr _EndThis5_u8_arr19
+    .addr _EndThis6_u8_arr19
+    .addr _EndThis7_u8_arr19
+    d_byte InsufficientData
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump0_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump1_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_InsufficientData3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_InsufficientData4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_InsufficientData5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump6_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_CoreDump7_u8_arr19
+    d_byte IsThisEthical
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_IsThisEthical2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_IsThisEthical3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_IsThisEthical4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_IsThisEthical5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    d_byte NoPower
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoPower3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoPower4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoPower5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoPower5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoPower5_u8_arr19
+    d_byte NoResponse
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse0_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse1_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Blank_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse6_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_NoResponse7_u8_arr19
+    D_END
+_Corrupted0_u8_arr19:
+:   .byte "0:MOZE ", kTileIdBgArrowUp, "?", kTileIdBgWindowVert
+    .byte "8:!OTO ", '0' + 11, ":"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted1_u8_arr19:
+:   .byte "1:TIL YYY", kTileIdBgWindowVert
+    .byte "9:IF Y>0 "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted2_u8_arr19:
+:   .byte "2 SYMC   ", kTileIdBgWindowVert
+    .byte "A:MOVE7", kTileIdBgArrowDown, " "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted3_u8_arr19:
+:   .byte "3:SYNC ", kTileIdBgArrowRight, " ", kTileIdBgWindowVert
+    .byte '0' + 11, ":IF R=0>"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted4_u8_arr19:
+:   .byte "4:FI L", kTileIdBgCmpNe, "00", kTileIdBgWindowVert
+    .byte '0' + 12, ":GOTO 4 "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted5_u8_arr19:
+:   .byte "5:GOGO 9 ", kTileIdBgWindowVert
+    .byte "D:A9T    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted6_u8_arr19:
+:   .byte "-:IF Y<7 ", kTileIdBgWindowVert
+    .byte "X:R", kTileIdBgArrowLeft, kTileIdBgArrowRight, "L   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted7_u8_arr19:
+:   .byte "7:M0VE", kTileIdBgArrowLeft, kTileIdBgArrowUp, kTileIdBgArrowRight
+    .byte kTileIdBgWindowVert, '0' + 15, ":KILL   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis0_u8_arr19:
+:   .byte "0:END    ", kTileIdBgWindowVert, "8:END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis1_u8_arr19:
+:   .byte "1:END    ", kTileIdBgWindowVert, "9:END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis2_u8_arr19:
+:   .byte "2:END    ", kTileIdBgWindowVert, '0' + 10, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis3_u8_arr19:
+:   .byte "3:END    ", kTileIdBgWindowVert, '0' + 11, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis4_u8_arr19:
+:   .byte "4:END    ", kTileIdBgWindowVert, '0' + 12, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis5_u8_arr19:
+:   .byte "5:END    ", kTileIdBgWindowVert, '0' + 13, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis6_u8_arr19:
+:   .byte "6:END    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis7_u8_arr19:
+:   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
+    .assert * - :- = kFakeConsoleMessageCols, error
+.ENDPROC
+
+;;; (Settings version) The original English messages.
+.PROC DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr
+    D_ARRAY .enum, eFake, kSizeofAddr * 8
+    d_byte CoreDump
+    .addr _CoreDump0_u8_arr19
+    .addr _CoreDump1_u8_arr19
+    .addr _CoreDump2_u8_arr19
+    .addr _CoreDump3_u8_arr19
+    .addr _CoreDump4_u8_arr19
+    .addr _CoreDump5_u8_arr19
+    .addr _CoreDump6_u8_arr19
+    .addr _CoreDump7_u8_arr19
+    d_byte Corrupted
+    .addr _Corrupted0_u8_arr19
+    .addr _Corrupted1_u8_arr19
+    .addr _Corrupted2_u8_arr19
+    .addr _Corrupted3_u8_arr19
+    .addr _Corrupted4_u8_arr19
+    .addr _Corrupted5_u8_arr19
+    .addr _Corrupted6_u8_arr19
+    .addr _Corrupted7_u8_arr19
+    d_byte EndThis
+    .addr _EndThis0_u8_arr19
+    .addr _EndThis1_u8_arr19
+    .addr _EndThis2_u8_arr19
+    .addr _EndThis3_u8_arr19
+    .addr _EndThis4_u8_arr19
+    .addr _EndThis5_u8_arr19
+    .addr _EndThis6_u8_arr19
+    .addr _EndThis7_u8_arr19
+    d_byte InsufficientData
+    .addr _CoreDump0_u8_arr19
+    .addr _CoreDump1_u8_arr19
+    .addr _CoreDump2_u8_arr19
+    .addr _InsufficientData3_u8_arr19
+    .addr _InsufficientData4_u8_arr19
+    .addr _InsufficientData5_u8_arr19
+    .addr _CoreDump6_u8_arr19
+    .addr _CoreDump7_u8_arr19
+    d_byte IsThisEthical
+    .addr _Blank_u8_arr19
+    .addr _Blank_u8_arr19
+    .addr _IsThisEthical2_u8_arr19
+    .addr _IsThisEthical3_u8_arr19
+    .addr _IsThisEthical4_u8_arr19
+    .addr _IsThisEthical5_u8_arr19
+    .addr _Blank_u8_arr19
+    .addr _Blank_u8_arr19
+    d_byte NoPower
+    .addr _Blank_u8_arr19
+    .addr _Blank_u8_arr19
+    .addr _Blank_u8_arr19
+    .addr _NoPower3_u8_arr19
+    .addr _NoPower4_u8_arr19
+    .addr _NoPower5_u8_arr19
+    .addr _NoPower5_u8_arr19
+    .addr _NoPower5_u8_arr19
+    d_byte NoResponse
+    .addr _NoResponse0_u8_arr19
+    .addr _NoResponse1_u8_arr19
+    .addr _NoResponse2_u8_arr19
+    .addr _Blank_u8_arr19
+    .addr _NoResponse4_u8_arr19
+    .addr _NoResponse5_u8_arr19
+    .addr _NoResponse6_u8_arr19
+    .addr _NoResponse7_u8_arr19
+    D_END
+_Blank_u8_arr19:
+:   .byte "                   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump0_u8_arr19:
+:   .byte "0:       ", kTileIdBgWindowVert, "8:       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump1_u8_arr19:
+:   .byte "1:       ", kTileIdBgWindowVert, "9:       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump2_u8_arr19:
+:   .byte "2:       ", kTileIdBgWindowVert, '0' + 10, ":       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump3_u8_arr19:
+:   .byte "3: FATAL ", kTileIdBgWindowVert, '0' + 11, ": CORE  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump4_u8_arr19:
+:   .byte "4: ERROR ", kTileIdBgWindowVert, '0' + 12, ": DUMP  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump5_u8_arr19:
+:   .byte "5:       ", kTileIdBgWindowVert, '0' + 13, ":       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump6_u8_arr19:
+:   .byte "6:       ", kTileIdBgWindowVert, '0' + 14, ":       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_CoreDump7_u8_arr19:
+:   .byte "7:       ", kTileIdBgWindowVert, '0' + 15, ":       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted0_u8_arr19:
+:   .byte "0:MOzE ", kTileIdBgArrowUp, "?", kTileIdBgWindowVert
+    .byte "8:!OTO ", '0' + 11, ":"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted1_u8_arr19:
+:   .byte "1:TIL YYY", kTileIdBgWindowVert
+    .byte "9:IF Y>0 "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted2_u8_arr19:
+:   .byte "2 SYmC   ", kTileIdBgWindowVert
+    .byte "A:MOVE7", kTileIdBgArrowDown, " "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted3_u8_arr19:
+:   .byte "3:SYNC ", kTileIdBgArrowRight, " ", kTileIdBgWindowVert
+    .byte '0' + 11, ":IF r=0>"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted4_u8_arr19:
+:   .byte "4:FI L", kTileIdBgCmpNe, "00", kTileIdBgWindowVert
+    .byte '0' + 12, ":GOTO 4 "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted5_u8_arr19:
+:   .byte "5:GOGO 9 ", kTileIdBgWindowVert
+    .byte "d:A9T    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted6_u8_arr19:
+:   .byte "-:IF Y<7 ", kTileIdBgWindowVert
+    .byte "X:R", kTileIdBgArrowLeft, kTileIdBgArrowRight, "L   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_Corrupted7_u8_arr19:
+:   .byte "7:m0VE", kTileIdBgArrowLeft, kTileIdBgArrowUp, kTileIdBgArrowRight
+    .byte kTileIdBgWindowVert, '0' + 15, ":KILL   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis0_u8_arr19:
+:   .byte "0:END    ", kTileIdBgWindowVert, "8:END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis1_u8_arr19:
+:   .byte "1:END    ", kTileIdBgWindowVert, "9:END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis2_u8_arr19:
+:   .byte "2:END    ", kTileIdBgWindowVert, '0' + 10, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis3_u8_arr19:
+:   .byte "3:END    ", kTileIdBgWindowVert, '0' + 11, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis4_u8_arr19:
+:   .byte "4:END    ", kTileIdBgWindowVert, '0' + 12, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis5_u8_arr19:
+:   .byte "5:END    ", kTileIdBgWindowVert, '0' + 13, ":END    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis6_u8_arr19:
+:   .byte "6:END    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis7_u8_arr19:
+:   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_InsufficientData3_u8_arr19:
+:   .byte "ERROR: INSUFFICIENT"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_InsufficientData4_u8_arr19:
+:   .byte "DATA FOR MEANINGFUL"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_InsufficientData5_u8_arr19:
+:   .byte "RESPONSIBILITY.    "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_IsThisEthical2_u8_arr19:
+:   .byte "SYNTAX ERROR:      "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_IsThisEthical3_u8_arr19:
+:   .byte " `Is this ethical?'"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_IsThisEthical4_u8_arr19:
+:   .byte "IS NOT A VALID     "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_IsThisEthical5_u8_arr19:
+:   .byte "INSTRUCTION.       "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoPower3_u8_arr19:
+:   .byte "  ERROR: NO POWER  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoPower4_u8_arr19:
+:   .byte "    ON CIRCUIT 9999"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoPower5_u8_arr19:
+:   .byte "9999999999999999999"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse0_u8_arr19:
+:   .byte "ERROR: NO RESPONSE "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse1_u8_arr19:
+:   .byte "FROM REMOTE SERVER "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse2_u8_arr19:
+:   .byte "SINCE 2280-05-31   "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse4_u8_arr19:
+:   .byte "EXPONENTIAL BACKOFF"
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse5_u8_arr19:
+:   .byte "MODE: NEXT PING IN "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse6_u8_arr19:
+:   .byte "8589934592 SECONDS "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_NoResponse7_u8_arr19:
+:   .byte "<APPROX. 272 YEARS>"
     .assert * - :- = kFakeConsoleMessageCols, error
 .ENDPROC
 

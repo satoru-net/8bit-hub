@@ -31,6 +31,8 @@
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_Current_sMachine_ptr
 .IMPORTZP Zp_Current_sMenu_ptr
+.IMPORTZP Zp_LangCode_u8
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MenuItem_u8
 .IMPORTZP Zp_MenuNominalCol_u8
 
@@ -242,13 +244,116 @@ _OnLeft:
     rts
 .ENDPROC
 
+;;; (Settings version) The original English menu.
+.PROC DataA_Console_OpcodeEn_sMenu
+    D_STRUCT sMenu
+    d_byte Type_eField, eField::Opcode
+    d_byte WidthsMinusOne_u8_arr
+    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
+    d_addr Labels_u8_arr_ptr_arr
+    D_ARRAY .enum, eOpcode, kSizeofAddr
+    d_addr Empty, _LabelEmpty
+    d_addr Copy,  _LabelCopy
+    d_addr Sync,  _LabelSync
+    d_addr Add,   _LabelAdd
+    d_addr Sub,   _LabelSub
+    d_addr Mul,   _LabelMul
+    d_addr Goto,  _LabelGoto
+    d_addr Skip,  _LabelSkip
+    d_addr If,    _LabelIf
+    d_addr Til,   _LabelTil
+    d_addr Act,   _LabelAct
+    d_addr Move,  _LabelMove
+    d_addr Rest,  _LabelRest
+    d_addr Beep,  _LabelBeep
+    d_addr End,   _LabelEnd
+    d_addr Nop,   _LabelNop
+    D_END
+    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
+    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
+    d_addr OnLeft_func_ptr,  DataA_Console_Opcode_sMenu::_OnLeft
+    d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
+    D_END
+_LabelEmpty: .byte "delete"
+_LabelCopy:  .byte "COPY"
+_LabelSync:  .byte "SYNC"
+_LabelAdd:   .byte "ADD"
+_LabelSub:   .byte "SUB"
+_LabelMul:   .byte "MUL"
+_LabelGoto:  .byte "GOTO"
+_LabelSkip:  .byte "SKIP"
+_LabelIf:    .byte "IF"
+_LabelTil:   .byte "TIL"
+_LabelAct:   .byte "ACT"
+_LabelMove:  .byte "MOVE"
+_LabelRest:  .byte "REST"
+_LabelBeep:  .byte "BEEP"
+_LabelEnd:   .byte "END"
+_LabelNop:   .byte "NOP"
+.ENDPROC
+
+;;; (Settings version) The Japanese menu with the original names.
+.PROC DataA_Console_OpcodeJx_sMenu
+    D_STRUCT sMenu
+    d_byte Type_eField, eField::Opcode
+    d_byte WidthsMinusOne_u8_arr
+    .byte 1, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
+    d_addr Labels_u8_arr_ptr_arr
+    D_ARRAY .enum, eOpcode, kSizeofAddr
+    d_addr Empty, _LabelEmpty
+    d_addr Copy,  _LabelCopy
+    d_addr Sync,  _LabelSync
+    d_addr Add,   _LabelAdd
+    d_addr Sub,   _LabelSub
+    d_addr Mul,   _LabelMul
+    d_addr Goto,  _LabelGoto
+    d_addr Skip,  _LabelSkip
+    d_addr If,    _LabelIf
+    d_addr Til,   _LabelTil
+    d_addr Act,   _LabelAct
+    d_addr Move,  _LabelMove
+    d_addr Rest,  _LabelRest
+    d_addr Beep,  _LabelBeep
+    d_addr End,   _LabelEnd
+    d_addr Nop,   _LabelNop
+    D_END
+    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
+    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
+    d_addr OnLeft_func_ptr,  DataA_Console_Opcode_sMenu::_OnLeft
+    d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
+    D_END
+_LabelEmpty: .byte $88, $8c  ; "けす"
+_LabelCopy:  .byte "COPY"
+_LabelSync:  .byte "SYNC"
+_LabelAdd:   .byte "ADD"
+_LabelSub:   .byte "SUB"
+_LabelMul:   .byte "MUL"
+_LabelGoto:  .byte "GOTO"
+_LabelSkip:  .byte "SKIP"
+_LabelIf:    .byte "IF"
+_LabelTil:   .byte "TIL"
+_LabelAct:   .byte "ACT"
+_LabelMove:  .byte "MOVE"
+_LabelRest:  .byte "REST"
+_LabelBeep:  .byte "BEEP"
+_LabelEnd:   .byte "END"
+_LabelNop:   .byte "NOP"
+.ENDPROC
+
 ;;; Initializes Zp_Current_sMenu_ptr, Ram_MenuRows_u8_arr, and
 ;;; Ram_MenuCols_u8_arr appropriately for an instruction opcode menu.
 ;;; @prereq Zp_Current_sMachine_ptr is initialized.
 ;;; @prereq Zp_MenuItem_u8 is initialized.
 .EXPORT FuncA_Console_SetUpOpcodeMenu
 .PROC FuncA_Console_SetUpOpcodeMenu
+    ldax #DataA_Console_OpcodeEn_sMenu
+    bit Zp_LangWhole_u8
+    bmi @setMenu
+    ldax #DataA_Console_OpcodeJx_sMenu
+    bit Zp_LangCode_u8
+    bmi @setMenu
     ldax #DataA_Console_Opcode_sMenu
+    @setMenu:
     stax Zp_Current_sMenu_ptr
 _SelectDeleteInsteadOfNop:
     lda Zp_MenuItem_u8

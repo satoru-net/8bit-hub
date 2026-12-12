@@ -28,6 +28,7 @@ h, p, im = read_ahi(T + 'terrain_shared_1.ahi'); assert len(im) == 16 and set(''
 write_ahi(T + 'terrain_shared_1_ja.ahi', h, p, im[:11] + [img('、'), img('。'), img('ャ')] + [img(c) for c in LOW_KANA[:2]])   # $1b 、 $1c 。 $1d ャ (窓の 中では 地形を 出さない)、$1e $1f (空いて いた 2 つ)。窓の 中だけ
 h, p, _ = read_ahi(T + 'font_upper.ahi')
 write_ahi(T + 'title_ja_obj.ahi', h, p, [img(c) for c in TITLE_OBJ])
+write_ahi(T + 'title_set_obj.ahi', h, p, [img(c) for c in 'せってい'])   # 題名の 画面の「せってい」
 write_ahi(T + 'title_ja_bg.ahi', h, p, [img(c) for c in TITLE_BG])
 # 地図の 画面: CHR00 の $01-$1d に かな 29 字 (地形の タイルは この 画面では 使わない)
 PAUSE_KANA = 'こた゛いのとしちかはさひうょつにわんきおろやすけえてまゅク'

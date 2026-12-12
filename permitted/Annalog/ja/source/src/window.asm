@@ -31,6 +31,7 @@
 .IMPORT Ram_PpuTransfer_arr
 .IMPORTZP Zp_Active_sIrq
 .IMPORTZP Zp_Buffered_sIrq
+.IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_NextIrq_int_ptr
 .IMPORTZP Zp_PpuTransferLen_u8
 
@@ -393,6 +394,7 @@ _Disable:
     lda #kSelectChr04
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontUpperJa)  ; (Japanese version)
+    ora Zp_LangWhole_u8  ; (Settings version) original tiles are at bank + $80
     sta Hw_Mmc3BankData_wo
     lda #kSelectChr08
     sta Hw_Mmc3BankSelect_wo
@@ -401,6 +403,7 @@ _Disable:
     lda #kSelectChr00
     sta Hw_Mmc3BankSelect_wo
     lda #<.bank(Ppu_ChrBgFontLowerJa)
+    ora Zp_LangWhole_u8
     sta Hw_Mmc3BankData_wo
     lda Zp_MainSelect_bMmc3Bank
     sta Hw_Mmc3BankSelect_wo
@@ -408,10 +411,9 @@ _Disable:
     ;; during the next HBlank (between dots 256 and 320).
     ;; (Japanese version) The original value was 3; the extra bank writes above
     ;; take 24 more cycles, and each loop iteration takes 7.
-    lda #1  ; This value is hand-tuned to help wait for second HBlank.
-    @busyLoop:
-    sub #1
-    bne @busyLoop
+    ;; (Settings version) The two ORAs above take 6 more cycles, so now only 2
+    ;; cycles are left to wait.
+    nop
     ;; Re-enable drawing of objects.
     lda #bPpuMask::BgMain | bPpuMask::ObjMain
     sta Hw_PpuMask_wo
