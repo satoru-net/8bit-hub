@@ -12,6 +12,8 @@
 
 **GPL の ゲームは べつ です** (`Annalog`・`Codemaster`・`LinearCollision`)。作者が GPL で 公開して いるので、GPL の 条件を 守れば、あらためて 許可を もらわなくても 利用できます。8BIT-HUB は 条件を 足しません。GPL の 決まりに したがい、日本語版も GPL で、ソースを 全部 ここに 置いて います。
 
+ROM の ファイル (`*.nes`) は、どの ゲームも この リポジトリに 入れて いません。
+
 ## All rights belong to the original authors
 
 The copyright in these games, and the right to decide how they are licensed, belong **entirely to their original authors**.
@@ -23,3 +25,5 @@ The copyright in these games, and the right to decide how they are licensed, bel
 **Not free to use as is.** To use a game (copy, modify, redistribute, or include it in another site or work), **you must have the permission of its original author**. The permission given to 8BIT-HUB does not extend to you. The `LICENSE` in each folder states what the author permits and on what conditions. For anything it does not cover, ask the original author.
 
 **The GPL games are different** (`Annalog`, `Codemaster`, `LinearCollision`). Their authors released them under the GPL, so you may use them under its terms without asking again. 8BIT-HUB adds no conditions. As the GPL requires, the Japanese versions are also under the GPL and the full source is kept here.
+
+ROM files (`*.nes`) are not kept in this repository for any game.

@@ -15,6 +15,9 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
 
 ## 中身
 
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM は 作者の GitHub の https://github.com/DanielVukelich/Codemaster-NES-homebrew/tree/db5405b2860af7f6238dca13f398c505f4a4529d/Game/ROM に あります。`original/Game/ROM/` に 置くと、下の「作り方」で 日本語版を 作れます。
+ROM files (`*.nes`) are not kept in this repository. Get the original ROM from the author's GitHub (link above) and put it in `original/Game/ROM/`; the script then builds the Japanese ROM.
+
 | 場所 | 何か |
 |---|---|
 | `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `db5405b2860af7f6238dca13f398c505f4a4529d`、2016-12-28 を そのまま。`.git` は のぞいた) |

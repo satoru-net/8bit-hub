@@ -15,6 +15,9 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 
 ## 中身
 
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM も 日本語版の ROM も、下の「作り方」で ソースから 作れます (元の ROM は `original/` で `make GIT_REV=v1.0.0`)。スクリプトは できた ものを `original/annalog.nes` と くらべるので、先に 置いて ください。
+ROM files (`*.nes`) are not kept in this repository. Both ROMs can be built from the source here; the script compares its result with `original/annalog.nes`, so put the original ROM there first.
+
 | 場所 | 何か |
 |---|---|
 | `original/` | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |

@@ -12,6 +12,9 @@ NES の めいろの アクション **Linear Collision** (Photon in a Gauntlet 
 
 ## 中身
 
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM は 作者の GitHub の https://github.com/ComprosoftCEO/LinearCollision に `Main.nes` として 入って います。
+ROM files (`*.nes`) are not kept in this repository. The original ROM is `Main.nes` in the author's GitHub (link above).
+
 | 場所 | 何か |
 |---|---|
 | `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `c8cb8af`、2018-01-21)。Windows の 実行ファイル (`*.exe`、組み立ての 道具など) だけ 外して います。要る ときは 作者の GitHub から 取って ください |
