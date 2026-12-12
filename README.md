@@ -18,7 +18,7 @@ Programs always run inside the console. The page never runs your JavaScript dire
 | `re8/` | The site itself, exactly as deployed on 8bit-hub.satoru.net |
 | `samples/` | Source of our own sample games |
 | `tools/` | A command-line tool to build the samples into ROMs |
-| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. The GPL games must come with their source when they are distributed, so for those `original/` holds the original source itself. Each folder has its own `LICENSE`. |
+| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. As far as possible, we send you to the author's own pages for the original source, so no copy is kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. Each folder has its own `LICENSE`. |
 
 ## re8/
 
@@ -93,7 +93,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 ## permitted/
 
-> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. GPL games must come with their source when they are distributed, so the original source is in `original/` and, where there is a Japanese version, its source is in `ja/`. For these games, the GPL itself is the author's permission.
+> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. As far as possible, we send you to the author's own pages for the original source. We keep no copy here: the README in `original/` links to the author's pages and to the exact version we used. The same goes for GPL games, and the source of their Japanese versions is in `ja/`. For GPL games, the GPL itself is the author's permission.
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
