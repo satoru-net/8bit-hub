@@ -116,6 +116,11 @@ def main():
         print(publish(jread(DATA / 'catalog.json', {'games': []}), jread(DATA / 'consent.json', {})), '本 公開')
         return
     m = os.environ.get('REQUEST_METHOD', 'GET')
+    # 見るだけの id (a など、emu では ない 人。2026-12-13): 台帳の ゲームだけ 返す。同意の 記録・投稿・書きこみは なし
+    if os.environ.get('REMOTE_USER') != 'emu':
+        if m != 'GET' or os.environ.get('QUERY_STRING'):
+            return send({'error': 'forbidden'}, '403 Forbidden')
+        return send({'catalog': {'games': jread(DATA / 'catalog.json', {'games': []})['games']}})
     if m == 'GET' and 'uposts' in os.environ.get('QUERY_STRING', ''):   # みんなの ゲーム (hub.cgi の 投稿) の 一覧
         return send({'posts': uposts()})
     if m == 'GET':
