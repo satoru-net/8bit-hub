@@ -1,15 +1,22 @@
 # Annalog 日本語版 (非公式)
 
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 (またはそれ以降) で 公開して います。** GPL の 条件を 守れば、だれでも 使い、改造し、配る ことが できます (条件は `LICENSE`)。8BIT-HUB は、これに 条件を 足しません。GPL の 決まりに したがい、ソースを ここに 置いて います。
+>
+> **The copyright belongs to the original author, who released this game under the GNU GPL v3 or later.** Anyone may use, modify and redistribute it under the terms of that license (`LICENSE`). 8BIT-HUB adds no further conditions. As the GPL requires, the source is kept here.
+
 NES の アクション パズル **Annalog** の 会話や メニューを、かなの 日本語に した 版です。
 
 - 元の ゲーム: **Annalog** — 作者 **Matthew D. Steele** さん
   - ソース: https://github.com/mdsteele/annalog
-  - ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)。日本語版も、作者が 決めた この GPL に したがって 配ります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)
 
 ## 中身
+
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM も 日本語版の ROM も、下の「作り方」で ソースから 作れます (元の ROM は `original/` で `make GIT_REV=v1.0.0`)。スクリプトは できた ものを `original/annalog.nes` と くらべるので、先に 置いて ください。
+ROM files (`*.nes`) are not kept in this repository. Both ROMs can be built from the source here; the script compares its result with `original/annalog.nes`, so put the original ROM there first.
 
 | 場所 | 何か |
 |---|---|
