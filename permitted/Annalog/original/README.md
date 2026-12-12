@@ -1,27 +1,12 @@
-# Annalog
+# Annalog — 元の ソース / Original source
 
-[![Build Status](https://github.com/mdsteele/annalog/actions/workflows/tests.yml/badge.svg)](https://github.com/mdsteele/annalog/actions/workflows/tests.yml)
+作者の 元の ソースは、ここには **置いて いません**。下の 作者の ページを 見て ください。
+The original source is **not kept here**. Please see the author's pages below.
 
-*Annalog* is a programming metroidvania for the NES (currently in beta).
+- 作者 / Author: Matthew D. Steele さん
+- 作者の GitHub / Author's GitHub: [https://github.com/mdsteele/annalog](https://github.com/mdsteele/annalog)
+- 使った 版の ソース / Source at the version we used: [`d267768`](https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79) (v1.0.0 の 1 つ あと。ちがいは Makefile だけ / one commit after v1.0.0; only the Makefile differs)
+- 元の ROM / Original ROM: `annalog.nes` (md5 `d84005749c8c64650bdb21df8e7956ae`) — 上の ソースには 入って いません。`make GIT_REV=v1.0.0` で 作れます / not included in the source above; build it with `make GIT_REV=v1.0.0`
 
-https://mdsteele.games/annalog/
-
-## Building
-
-To compile, first
-[install cc65](https://wiki.nesdev.org/w/index.php/Installing_CC65), then run
-`make`.  The ROM file will be placed at `./out/annalog.nes`, and from there can
-be loaded into an NES emulator.
-
-## License
-
-*Annalog* is licensed under the GNU GPL, version 3.  *Annalog* is free
-software: you can redistribute it and/or modify it under the terms of the GNU
-General Public License as published by the Free Software Foundation, either
-version 3 of the License, or (at your option) any later version.
-
-*Annalog* is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE.  See the GNU General Public License for more details.
-
-The complete license can be found in the LICENSE file.
+著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 (またはそれ以降) で 公開して います ([LICENSE](../LICENSE))。日本語版の ソースは 全部 [`ja/source/`](../ja/source/) に あります。
+The copyright belongs to the original author, who released this game under the GNU GPL v3 or later ([LICENSE](../LICENSE)). The complete source of the Japanese version is in [`ja/source/`](../ja/source/).

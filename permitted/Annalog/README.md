@@ -1,8 +1,8 @@
 # Annalog 日本語版 (非公式)
 
-> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 (またはそれ以降) で 公開して います。** ソースは ここに 置いて います (`LICENSE`)。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 (またはそれ以降) で 公開して います。** 元の ソースは 作者の GitHub に あります (`LICENSE`)。
 >
-> **The copyright belongs to the original author, who released this game under the GNU GPL v3 or later.** The source is kept here (`LICENSE`).
+> **The copyright belongs to the original author, who released this game under the GNU GPL v3 or later.** The original source is on the author's GitHub (`LICENSE`).
 
 NES の アクション パズル **Annalog** の 会話や メニューを、かなの 日本語に した 版です。
 題の メニューに、元の ゲームには ない **設定メニュー「せってい」** を 足しました。「メニューや かいわ」と「きかいの めいれい」の 言葉を、べつべつに 日本語か 英語に できます。
@@ -14,15 +14,31 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- [https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79](https://github.com/mdsteele/annalog/tree/d267768ec4e84bcd5d08e20168d6c0d8684c8c79) (使った 版。v1.0.0 の 1 つ あと。ちがいは Makefile だけ)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ / it only holds a README
+    git clone https://github.com/mdsteele/annalog original
+    git -C original checkout d267768ec4e84bcd5d08e20168d6c0d8684c8c79
+
+元の ROM (md5 `d84005749c8c64650bdb21df8e7956ae`) は 上の ソースには 入って いません。`original/` で `make GIT_REV=v1.0.0` すると 同じ ものが `out/annalog.nes` に できるので、`original/annalog.nes` に 写します。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `d267768`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/annalog.nes`.
+
 ## 中身
 
-ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。元の ROM も 日本語版の ROM も、下の「作り方」で ソースから 作れます (元の ROM は `original/` で `make GIT_REV=v1.0.0`)。スクリプトは できた ものを `original/annalog.nes` と くらべるので、先に 置いて ください。
-ROM files (`*.nes`) are not kept in this repository. Both ROMs can be built from the source here; the script compares its result with `original/annalog.nes`, so put the original ROM there first.
+ROM の ファイル (`*.nes`) は この リポジトリに 入れて いません。日本語版の ROM は、下の「作り方」で ソースから 作れます (`ja/source/` だけでも 作れます)。
+ROM files (`*.nes`) are not kept in this repository. The Japanese ROM can be built from the source here (`ja/source/` is complete on its own).
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
-| `original/annalog.nes` | 元の ROM (v1.0.0。8BIT-HUB で 使って いる もの。md5 `d84005749c8c64650bdb21df8e7956ae`) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
+| `original/annalog.nes` (ここには ありません) | 元の ROM (v1.0.0。8BIT-HUB で 使って いる もの。md5 `d84005749c8c64650bdb21df8e7956ae`) |
 | `ja/source/` | 日本語版の ソース 全部 (`original/` に 日本語の 変更を 足した もの) |
 | `ja/annalog-ja.patch` | `original/` と `ja/source/` の ちがい (`diff -ruN`) |
 | `ja/annalog_ja.py` | 組み立てる スクリプト |
@@ -111,7 +127,7 @@ It also adds a **settings menu** (せってい) to the title screen, which the o
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 This Japanese version is also licensed under the **GPL v3 or later**, and the complete modified source is in this folder.
 
-- `original/`: the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
+- `original/` (only a link to the author's pages here): the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
   `original/annalog.nes` (v1.0.0, md5 `d84005749c8c64650bdb21df8e7956ae`, the one used on 8BIT-HUB).
 - `ja/source/`: the complete modified source of the Japanese version. `ja/annalog-ja.patch` is the full diff against `original/`.
 - `ja/annalog_ja.nes`: the Japanese ROM, md5 `246c7f8d7eeabc7892d2527cfac36054`.
