@@ -3204,9 +3204,9 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text1.txt ja/source/ja/te
 +あった。 とおって よい。#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/ja/text2_code.txt
 --- original/ja/text2_code.txt	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/ja/text2_code.txt	2026-12-12 09:52:27.895503668 +0900
++++ ja/source/ja/text2_code.txt	2026-12-12 16:04:54.858858157 +0900
 @@ -0,0 +1,109 @@
-+# 「コード: オリジナル」の ときの 文。命令の 名前だけ 元の 英語。text2.txt の 同じ 名前の 文と 入れかわる。
++# 「コード: えいご」の ときの 文。命令の 名前だけ 元の 英語。text2.txt の 同じ 名前の 文と 入れかわる。
 +
 +@PaperManual3_Page1
 +CPU マニュアル P.3:
@@ -6488,7 +6488,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 16:04:14.720607664 +0900
++++ ja/source/src/settings.asm	2026-12-12 16:04:54.855141867 +0900
 @@ -0,0 +1,490 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
@@ -6559,7 +6559,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +kSettingsJapaneseObjX  = 14 * kTileWidthPx
 +kSettingsJapaneseWidth = 5
 +kSettingsOriginalObjX  = 22 * kTileWidthPx
-+kSettingsOriginalWidth = 6
++kSettingsOriginalWidth = 4
 +
 +;;; The nametable tile row for the example instruction names (just below the
 +;;; item for the instruction names), and the tile columns for the two names.
@@ -6640,8 +6640,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    .byte 5
 +    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 22
-+    .byte 6
-+    .byte $b8, $a7, $bf, $b2, $26, $34  ; "オリジナル"
++    .byte 4
++    .byte $83, $81, $89, $b2  ; "えいご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 6
 +    .byte 4
 +    .byte $bd, "-", $25, $b2  ; "コード"
@@ -6649,8 +6649,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    .byte 5
 +    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 22
-+    .byte 6
-+    .byte $b8, $a7, $bf, $b2, $26, $34  ; "オリジナル"
++    .byte 4
++    .byte $83, $81, $89, $b2  ; "えいご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 7
 +    .byte 3
 +    .byte $a9, $81, ":"  ; "れい:"

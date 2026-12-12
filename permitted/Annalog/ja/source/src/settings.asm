@@ -67,7 +67,7 @@ kSettingsArrowCol = 4
 kSettingsJapaneseObjX  = 14 * kTileWidthPx
 kSettingsJapaneseWidth = 5
 kSettingsOriginalObjX  = 22 * kTileWidthPx
-kSettingsOriginalWidth = 6
+kSettingsOriginalWidth = 4
 
 ;;; The nametable tile row for the example instruction names (just below the
 ;;; item for the instruction names), and the tile columns for the two names.
@@ -148,8 +148,8 @@ Zp_Settings_sState := Zp_RoomState
     .byte 5
     .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 22
-    .byte 6
-    .byte $b8, $a7, $bf, $b2, $26, $34  ; "オリジナル"
+    .byte 4
+    .byte $83, $81, $89, $b2  ; "えいご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 6
     .byte 4
     .byte $bd, "-", $25, $b2  ; "コード"
@@ -157,8 +157,8 @@ Zp_Settings_sState := Zp_RoomState
     .byte 5
     .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 22
-    .byte 6
-    .byte $b8, $a7, $bf, $b2, $26, $34  ; "オリジナル"
+    .byte 4
+    .byte $83, $81, $89, $b2  ; "えいご"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 7
     .byte 3
     .byte $a9, $81, ":"  ; "れい:"
