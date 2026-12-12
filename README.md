@@ -18,7 +18,7 @@ Programs always run inside the console. The page never runs your JavaScript dire
 | `re8/` | The site itself, exactly as deployed on 8bit-hub.satoru.net |
 | `samples/` | Source of our own sample games |
 | `tools/` | A command-line tool to build the samples into ROMs |
-| `permitted/` | Homebrew games by other authors, published with their permission. `original/` holds the author's source and ROM; `ja/` holds the unofficial Japanese version we made. Each folder has its own `LICENSE`. |
+| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. The GPL games must come with their source when they are distributed, so for those `original/` holds the original source itself. Each folder has its own `LICENSE`. |
 
 ## re8/
 
@@ -85,17 +85,19 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 ## License
 
-- Our own code in this repository: MIT License (`LICENSE`)
+- **Parts newly made by us** (the site, the compiler, the samples and the tools): MIT License. We claim no rights beyond it, so use them freely (`LICENSE`). **This does not cover `permitted/`**
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
 - Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)
-- `permitted/`: each game keeps its own license (see each folder's `LICENSE`)
+- `permitted/`: **all rights, including the right to license, belong to the original authors.** This site only has permission to show and translate the games. They are not free to use as is: you must have the original author's permission (see [permitted/README.md](permitted/README.md) and each folder's `LICENSE`)
 
 ## permitted/
 
+> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. GPL games must come with their source when they are distributed, so the original source is in `original/` and, where there is a Japanese version, its source is in `ja/`. For these games, the GPL itself is the author's permission.
+
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
-| Folder | Game | Author | License | Link | JP | Mod |
+| Folder | Game | Author | License of the original game (set by its author) | Link | JP | Mod |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | ✓ | – |
 | `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
@@ -123,5 +125,5 @@ Every game here is published **with its author's permission**. The Japanese vers
 | `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | ✓ | – |
 | `Protector` | Protector | Khopa | MIT | [source](https://github.com/Khopa/protector_ldjam46) | ✓ | – |
-| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | ✓ | – |
+| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | – | – |
 

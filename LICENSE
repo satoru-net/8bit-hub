@@ -1,3 +1,66 @@
+8BIT-HUB / RE-8
+
+IMPORTANT: The MIT License below covers ONLY the parts that satorunet newly
+made. It does NOT cover permitted/ (games by other authors) or third-party
+parts.
+
+1. Parts newly made by satorunet (everything except the items in 2 and 3)
+   MIT License (full text at the end of this file). satorunet does not assert
+   any rights beyond it: use, modify and redistribute these parts freely.
+
+2. permitted/ (games by other authors) - all rights belong to the authors
+   The copyright in these games, and the right to decide how they are licensed,
+   belong entirely to their original authors. satorunet only has permission to
+   show them on the site and to translate them (and to modify them, where the
+   author allowed it). satorunet holds no rights in the games, claims none of
+   its own in the Japanese versions or mods, and has no right to license them
+   to anyone.
+   They are not free to use as is. To use anything under permitted/, you must
+   have the permission of the original author. The permission given to this
+   site does not extend to you. The LICENSE in each folder states what the
+   author permits and on what conditions; this notice does not change it.
+   GPL games must come with their source when they are distributed, so the
+   original source is in original/ and, where there is a Japanese version, its
+   source is in ja/. For these games, the GPL itself is the author's permission.
+
+3. Third-party parts
+   re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License, by its
+   own authors), the Misaki font glyphs in re8/font8.js, and other third-party
+   files keep their own licenses.
+
+----------------------------------------------------------------------
+
+大事: 下の MIT License は、satorunet が 新しく 作った 部分 だけの ものです。
+permitted/ (ほかの 作者の ゲーム) と、他の 人が 作った 部品は 入りません。
+
+1. satorunet が 新しく 作った 部分 (2 と 3 の ほか ぜんぶ)
+   MIT License です (全文は この ファイルの 最後)。satorunet は それ 以上の
+   権利を 主張しません。自由に 使い、改造し、配って ください。
+
+2. permitted/ (ほかの 作者の ゲーム) - 権利は すべて 元の 作者に あります
+   ゲームの 著作権と、ライセンスを 決める 権利は、すべて 元の 作者の ものです。
+   satorunet が もらって いるのは、サイトに のせる 許可と、翻訳する 許可だけです
+   (許可を もらった ゲームでは 改造も)。satorunet は ゲームの 権利を 持たず、
+   日本語版や 改造版に ついても 自分の 権利を 主張しません。だれかに 利用を 許可
+   する 権利も ありません。
+   そのまま 利用できる ものでは ありません。permitted/ の ものを 利用するには、
+   元の 作者の 許可が かならず 必要です。この サイトが もらった 許可は、あなたには
+   及びません。作者が 許可して いる ことと 条件は、各 フォルダの LICENSE に
+   あります。この 文は、それを 変える ものでは ありません。
+   GPL の ゲームは、配る ときに ソースも 渡す ことが 条件なので、original/ に
+   元の ソース、日本語版が ある ものは ja/ に その ソースを 置いて います。
+   GPL の ゲームでは、GPL が 作者の 許可に あたります。
+
+3. 他の 人が 作った 部品
+   re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (その 作者の MIT
+   License)、re8/font8.js の 美咲フォントの 字形 などは、それぞれの ライセンスの
+   ままです。
+
+----------------------------------------------------------------------
+The following applies ONLY to item 1 (parts newly made by satorunet).
+つぎの 文は、1 (satorunet が 新しく 作った 部分) だけの ものです。
+----------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2026 satorunet
