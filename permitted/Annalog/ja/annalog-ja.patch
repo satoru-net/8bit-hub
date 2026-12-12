@@ -1,7 +1,7 @@
 diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_check.py ja/source/build/ja_check.py
 --- original/build/ja_check.py	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/build/ja_check.py	2026-12-12 09:54:16.105136692 +0900
-@@ -0,0 +1,67 @@
++++ ja/source/build/ja_check.py	2026-12-12 16:27:51.051789844 +0900
+@@ -0,0 +1,68 @@
 +#!/usr/bin/env python3
 +# 日本語版の 検査: 組み立てた ROM から、ゲームと 同じ 手順で 全部の 文を 取り出し、ja/ の 訳と くらべる。
 +import re, sys, os
@@ -16,8 +16,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_check.py ja/source/
 +for m in re.finditer(r'^\.CHARMAP \$([0-9a-f]+), \$([0-9a-f]+)', open('src/charmap.inc').read(), re.M):
 +    cm[chr(int(m.group(1), 16))] = int(m.group(2), 16)
 +cm.update(TILE)
-+# (せってい版) 文は 3 とおり: Ja 日本語 ($20)、En 元の 英語 ($28)、Jx 日本語で 命令の 名前だけ 元の まま ($30)。
-+# 名前の 番地 (bank 1,3,5) に 3 つの 文の 番地が ならぶ。
++# (せってい版) 文は 4 とおり: Ja 日本語 ($20)、En 元の 英語 ($28)、Jx 日本語で 命令の 名前だけ 元の まま ($30)、Ej 英語で 命令の 名前だけ 日本語 ($38)。
++# 名前の 番地 (bank 1,3,5) に 4 つの 文の 番地が ならぶ。
 +def byte(bank, addr): return rom[bank * 0x2000 + addr - 0xa000]
 +def dec(bank, addr):
 +    o = []
@@ -44,12 +44,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_check.py ja/source/
 +            if l.endswith('#') or l.endswith('%'): cur = None
 +    return ents
 +bad = 0
-+for k, (v, mask) in enumerate((('Ja', 0x20), ('En', 0x28), ('Jx', 0x30))):
++for k, (v, mask) in enumerate((('Ja', 0x20), ('En', 0x28), ('Jx', 0x30), ('Ej', 0x38))):
 +    n = skip = 0
 +    for t, bank in ((0, 1), (1, 3), (2, 5)):
 +        ents = read(f'src/text/text{t}.txt')
-+        if v != 'En': ents.update(read(f'ja/text{t}.txt'))
++        if v[0] == 'J': ents.update(read(f'ja/text{t}.txt'))
 +        if v == 'Jx': ents.update(read(f'ja/text{t}_code.txt'))
++        if v == 'Ej': ents.update(read(f'ja/text{t}_en_code.txt'))
 +        for name, lines in ents.items():
 +            n += 1
 +            at = lab[f'DataA_Text{t}_{name}_u8_arr'] + 2 * k
@@ -60,7 +61,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_check.py ja/source/
 +                for part in re.split(r'(\{[^}]*\}|\[[^]]*\])', L):
 +                    if part[:1] in ('{', '['): exp.append(None if part[0] == '{' else 'pair'); continue
 +                    for c in part:
-+                        for d in (c if v == 'En' else norm(c)):
++                        for d in (c if v[0] == 'E' and ord(c) < 0x80 else norm(c)):
 +                            exp.append({'#': 0xfe, '%': 0xff}.get(d) if d in '#%' else cm[d])
 +            if 'pair' in exp: skip += 1; continue
 +            if len(got) != len(exp) or any(e is not None and e != g for e, g in zip(exp, got)):
@@ -177,7 +178,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/misaki8.json ja/source
 \ No newline at end of file
 diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/build/text2asm.py
 --- original/build/text2asm.py	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/build/text2asm.py	2026-12-12 09:52:27.877972075 +0900
++++ ja/source/build/text2asm.py	2026-12-12 16:27:51.051350010 +0900
 @@ -20,6 +20,22 @@
  import os
  import sys
@@ -221,13 +222,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
              num_line_chars += 2
          else:
 +          data = data[1:]
-+          for char in (char if VARIANT == 'En' else kana_norm(char)):
++          for char in (char if VARIANT in ('En', 'Ej') and ord(char) < 0x80 else kana_norm(char)):
              current_chars.append(char)
 -            data = data[1:]
              original_size += 1
              if char in '$#%':
                  if num_line_chars > max_line_chars:
-@@ -114,12 +137,49 @@
+@@ -114,12 +137,51 @@
      finish_string()
      return (text, original_size)
  
@@ -251,12 +252,14 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
 +def merged_lines(filepath):
 +    """(日本語版) ja/ に 同じ 名前の 訳が あれば、そちらを 使う。
 +    (せってい版) VARIANT: Ja = 日本語、En = 元の 英語、
-+    Jx = 日本語で 命令の 名前だけ 元の まま (ja/textN_code.txt で 上書き)"""
++    Jx = 日本語で 命令の 名前だけ 元の まま (ja/textN_code.txt で 上書き)、
++    Ej = 元の 英語で 命令の 名前だけ 日本語 (ja/textN_en_code.txt で 上書き)"""
 +    entries, order = read_entries(filepath)
 +    base = os.path.join(os.path.dirname(filepath), '..', '..', 'ja',
 +                        os.path.splitext(os.path.basename(filepath))[0])
 +    ja_paths = {'Ja': [base + '.txt'], 'En': [],
-+                'Jx': [base + '.txt', base + '_code.txt']}[VARIANT]
++                'Jx': [base + '.txt', base + '_code.txt'],
++                'Ej': [base + '_en_code.txt']}[VARIANT]
 +    for ja_path in ja_paths:
 +        if not os.path.exists(ja_path): continue
 +        ja, ja_order = read_entries(ja_path)
@@ -278,7 +281,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
          line = line.rstrip('\n')
          if current_text_name is not None:
              current_text_data += line
-@@ -167,7 +227,7 @@
+@@ -167,7 +229,7 @@
          if not current_chars: return
          string = ''.join(current_chars)
          current_chars.clear()
@@ -287,7 +290,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
      def finish_line():
          finish_string()
          if not current_line: return
-@@ -182,7 +242,7 @@
+@@ -182,7 +244,7 @@
                  if i is not None:
                      value = value[2:]
                      finish_string()
@@ -296,7 +299,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
                      compressed_size += 1
                      if '$' in pair: finish_line()
                  else:
-@@ -202,7 +262,7 @@
+@@ -202,7 +264,7 @@
          elif kind == 'p':
              i = dictionary[value]
              finish_string()
@@ -305,7 +308,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
              compressed_size += 1
          else: assert False
      finish_line()
-@@ -216,7 +276,7 @@
+@@ -216,7 +278,7 @@
      sys.stdout.write(f'.PROC DataA_{bank}_Strings_u8_arr2_arr\n')
      for pair in pairs:
          if isinstance(pair, str):
@@ -314,23 +317,23 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
          else:
              sys.stdout.write(f'    .byte ${pair[0]:02x}, ${pair[1]:02x}\n')
          compressed_data_size += 2
-@@ -237,9 +297,29 @@
+@@ -237,9 +299,29 @@
      sys.stdout.write(f';;;   Percent saved = {percent:3d}%\n')
      sys.stdout.write(FOOTER)
  
 +def write_table_file(filepath):
-+    """(せってい版) 文の 番地の 表: 文ごとに Ja, En, Jx の 3 つの 番地。"""
++    """(せってい版) 文の 番地の 表: 文ごとに Ja, En, Jx, Ej の 4 つの 番地。"""
 +    bank = os.path.splitext(os.path.basename(filepath))[0].capitalize()
 +    entries, order = read_entries(filepath)
 +    sys.stdout.write(HEADER)
 +    for name in order:
-+        for v in ('Ja', 'En', 'Jx'):
++        for v in ('Ja', 'En', 'Jx', 'Ej'):
 +            sys.stdout.write(f'.IMPORT DataA_{bank}{v}_{name}_u8_arr\n')
 +    sys.stdout.write(f'\n.SEGMENT "PRGA_{bank}"\n')
 +    for name in order:
 +        sys.stdout.write(f'\n.EXPORT DataA_{bank}_{name}_u8_arr\n')
 +        sys.stdout.write(f'.PROC DataA_{bank}_{name}_u8_arr\n')
-+        for v in ('Ja', 'En', 'Jx'):
++        for v in ('Ja', 'En', 'Jx', 'Ej'):
 +            sys.stdout.write(f'    .addr DataA_{bank}{v}_{name}_u8_arr\n')
 +        sys.stdout.write('.ENDPROC\n')
 +    sys.stdout.write(FOOTER)
@@ -345,11 +348,11 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/
      (texts, original_size) = parse_input_file(filepath)
      pairs = compute_pairs(texts)
      write_output_file(bank, pairs, texts, original_size)
-@@ -247,6 +327,7 @@
+@@ -247,6 +329,7 @@
  #=============================================================================#
  
  if __name__ == '__main__':
-+    VARIANT = sys.argv[2]  # Ja, En, Jx, or table
++    VARIANT = sys.argv[2]  # Ja, En, Jx, Ej, or table
      run(sys.argv[1])
  
  #=============================================================================#
@@ -3315,6 +3318,121 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/
 +     'BEEP' めいれい
 +10 しゅるいの おとの
 +どれかを ならす。#
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_en_code.txt ja/source/ja/text2_en_code.txt
+--- original/ja/text2_en_code.txt	1970-01-01 09:00:00.000000000 +0900
++++ ja/source/ja/text2_en_code.txt	2026-12-12 16:27:51.050812350 +0900
+@@ -0,0 +1,111 @@
++# 「メニューや かいわ: えいご」「きかいの めいれい: にほんご」の ときの 文。元の 英語の 命令の 名前だけ 日本語。
++# src/text/text2.txt の 同じ 名前の 文と 入れかわる。
++
++@PaperManual3_Page1
++CPU FIELD MANUAL p.3:
++A program loops until
++an おわり is reached or
++an error occurs.#
++
++@PaperManual3_Page2
++An error occurs if a
++machine tries to うごく
++or つかう but cannot.#
++
++@PaperManual4_Page1
++CPU FIELD MANUAL p.4:
++Every machine has an
++`A' register that you
++can うつす values into.#
++
++@PaperManual6_Page2
++For example:
++  :もし Y>L
++  :うごく {kTileIdBgArrowDown}
++or the reverse.#
++
++@PaperManual7_Page1
++CPU FIELD MANUAL p.7:
++Two もし can combine to
++test that either of
++two conditions hold.#
++
++@PaperManual7_Page2
++e.g. for A=3 OR A=7:
++ :もし A{kTileIdBgCmpNe}3
++ :もし A=7
++ :then this#
++
++@PaperManual8_Page1
++CPU FIELD MANUAL p.8:
++Three もし can combine
++to test that both of
++two conditions hold.#
++
++@PaperManual8_Page2
++e.g. for A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
++ :もし A{kTileIdBgCmpGe}3
++ :もし A>7
++ :もし 0=1#
++
++@PaperManual9_Page1
++CPU FIELD MANUAL p.9:
++An もし can guard a まで
++loop whose condition
++is already met.#
++
++@PaperManual9_Page2
++For example:
++  :もし X<5
++  :うごく {kTileIdBgArrowRight}
++  :まで X{kTileIdBgCmpGe}5#
++
++@UpgradeOpIf
++      もし OPCODE
++Skips next instruction
++unless condition is met.#
++
++@UpgradeOpTil
++      まで OPCODE
++Repeats last instruction
++until condition is met.#
++
++@UpgradeOpCopy
++     うつす OPCODE
++Copies a value into a
++register.#
++
++@UpgradeOpAddSub
++   たす/ひく OPCODES
++Adds or subtracts one
++value from another.#
++
++@UpgradeOpMul
++      かける OPCODE
++Multiplies one value by
++another.#
++
++@UpgradeOpGoto
++     とぶ OPCODE
++Jumps directly to a
++specific instruction.#
++
++@UpgradeOpSkip
++     とばす OPCODE
++Skips over a variable
++number of instructions.#
++
++@UpgradeOpRest
++     やすむ OPCODE
++Pauses execution for a
++short time.#
++
++@UpgradeOpSync
++     あわせる OPCODE
++Pauses execution until
++all machines sync.#
++
++@UpgradeOpBeep
++     ならす OPCODE
++Plays one of ten musical
++tones.#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/text2.txt	2026-12-12 06:45:48.785624531 +0900
@@ -4094,14 +4212,14 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2.txt ja/source/ja/te
 +どれかを ならす。#
 diff -ruN -x __pycache__ -x '*.nes' -x out original/Makefile ja/source/Makefile
 --- original/Makefile	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/Makefile	2026-12-12 09:52:27.878111107 +0900
++++ ja/source/Makefile	2026-12-12 16:27:51.051473840 +0900
 @@ -75,8 +75,9 @@
  ROOM_LIB_FILE = $(LIB_OUT_DIR)/rooms.lib
  
  TEXT_TXT_FILES := $(shell find src/text -name '*.txt' | sort)
 -TEXT_ASM_FILES := \
 -  $(patsubst src/text/%.txt,$(TEXT_OUT_DIR)/%.asm,$(TEXT_TXT_FILES))
-+TEXT_VARIANTS = Ja En Jx table
++TEXT_VARIANTS = Ja En Jx Ej table
 +TEXT_ASM_FILES := $(foreach v,$(TEXT_VARIANTS),\
 +  $(patsubst src/text/%.txt,$(TEXT_OUT_DIR)/%_$(v).asm,$(TEXT_TXT_FILES)))
  TEXT_OBJ_FILES := \
@@ -5040,7 +5158,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/dialog.asm ja/source/src
      jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/fake.asm	2026-12-12 09:52:27.921716605 +0900
++++ ja/source/src/fake.asm	2026-12-12 16:27:51.052558702 +0900
 @@ -63,6 +63,8 @@
  .IMPORTZP Zp_ConsoleNumInstRows_u8
  .IMPORTZP Zp_FloatingHud_bHud
@@ -5075,7 +5193,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
  _Chr0cBank_u8_arr:
      D_ARRAY .enum, eFake
      d_byte CoreDump,         <.bank(Ppu_ChrObjBoss1)      + 1  ; second half
-@@ -267,12 +278,28 @@
+@@ -267,12 +278,47 @@
      adc T0  ; interior row (carry is already clear from mul)
      mul #kSizeofAddr
      tay  ; byte index into array
@@ -5100,6 +5218,25 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
 +    sta T1  ; data pointer (hi)
 +    jmp @copy
 +    @original:
++    bit Zp_LangCode_u8
++    bmi @originalAll
++    ;; Only these two messages contain any instruction names.
++    lda Zp_Current_eFake
++    cmp #eFake::Corrupted
++    beq @japaneseCode
++    cmp #eFake::EndThis
++    bne @originalAll
++    @japaneseCode:
++    .linecont +
++    lda DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr - \
++        kSizeofAddr * 8 * eFake::Corrupted + 0, y
++    sta T0  ; data pointer (lo)
++    lda DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr - \
++        kSizeofAddr * 8 * eFake::Corrupted + 1, y
++    sta T1  ; data pointer (hi)
++    .linecont -
++    jmp @copy
++    @originalAll:
 +    lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 0, y
 +    sta T0  ; data pointer (lo)
 +    lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 1, y
@@ -5108,7 +5245,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
      ;; Copy the data into the PPU transfer array.
      ldy #0
      @loop:
-@@ -293,6 +320,326 @@
+@@ -293,6 +339,354 @@
      D_ARRAY .enum, eFake, kSizeofAddr * 8
      d_byte CoreDump
      .addr _CoreDump0_u8_arr19
@@ -5427,6 +5564,34 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
 +    .assert * - :- = kFakeConsoleMessageCols, error
 +.ENDPROC
 +
++;;; (Settings version) The original English messages with Japanese instruction
++;;; names.  This is only for the Corrupted and EndThis messages.
++.PROC DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr
++    .assert eFake::EndThis = eFake::Corrupted + 1, error
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted0_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted1_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted2_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted3_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted4_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted5_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted6_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted7_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis0_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis1_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis2_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis3_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis4_u8_arr19
++    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis5_u8_arr19
++    .addr _EndThis6_u8_arr19
++    .addr _EndThis7_u8_arr19
++_EndThis6_u8_arr19:
++:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
++    .assert * - :- = kFakeConsoleMessageCols, error
++_EndThis7_u8_arr19:
++:   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
++    .assert * - :- = kFakeConsoleMessageCols, error
++.ENDPROC
++
 +;;; (Settings version) The original English messages.
 +.PROC DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr
 +    D_ARRAY .enum, eFake, kSizeofAddr * 8
@@ -5500,27 +5665,31 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/header.asm ja/source/src
  .ASSERT (64 << kSramShift) = __SRAM_SIZE__, error
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/lang.inc
 --- original/src/lang.inc	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/lang.inc	2026-12-12 09:52:27.983833920 +0900
-@@ -0,0 +1,16 @@
++++ ja/source/src/lang.inc	2026-12-12 16:27:51.052688910 +0900
+@@ -0,0 +1,20 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) Language settings for the Japanese version of Annalog. ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
 +;;;=========================================================================;;;
 +
 +;;; The value of the upper bits of Sram_Language_u8 when it is valid.
-+kLangMagic     = %10100100
++kLangMagic     = %10101000
++;;; The value that earlier versions used.  In those versions, WholeOriginal meant
++;;; that the instruction names were original too, whatever CodeOriginal was.
++kOldLangMagic  = %10100100
 +kLangMagicMask = %11111100
 +
-+;;; The lower bits of Sram_Language_u8.
++;;; The lower bits of Sram_Language_u8.  Each bit is set if that part of the game
++;;; is in the original English, or cleared if it is in Japanese.
 +.SCOPE bLang
-+    WholeOriginal = %00000001  ; everything is in the original English
-+    CodeOriginal  = %00000010  ; instruction names are the original ones
++    WholeOriginal = %00000001  ; everything but instruction names
++    CodeOriginal  = %00000010  ; machine instruction names
 +.ENDSCOPE
 +
 +;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-12 16:12:18.823669896 +0900
++++ ja/source/src/linker.cfg	2026-12-12 16:27:51.051636919 +0900
 @@ -66,6 +66,40 @@
    PRGA_1B: bank=$1b, start=$a000, size=$2000, type=ro, file=%O, fill=yes;
    PRGC_1C: bank=$1c, start=$c000, size=$2000, type=ro, file=%O, fill=yes;
@@ -5697,7 +5866,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
  }
  
  # Segments for this particular NES ROM.
-@@ -219,6 +381,15 @@
+@@ -219,6 +381,18 @@
    PRGA_Text0:        load=PRGA_01, type=ro;
    PRGA_Text1:        load=PRGA_03, type=ro;
    PRGA_Text2:        load=PRGA_05, type=ro;
@@ -5710,10 +5879,13 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
 +  PRGA_Text0Jx:      load=PRGA_31, type=ro;
 +  PRGA_Text1Jx:      load=PRGA_33, type=ro;
 +  PRGA_Text2Jx:      load=PRGA_35, type=ro;
++  PRGA_Text0Ej:      load=PRGA_39, type=ro;
++  PRGA_Text1Ej:      load=PRGA_3B, type=ro;
++  PRGA_Text2Ej:      load=PRGA_3D, type=ro;
    PRGA_Actor:        load=PRGA_07, type=ro;
    PRGA_Avatar:       load=PRGA_09, type=ro;
    PRGA_Pause:        load=PRGA_09, type=ro;
-@@ -269,6 +440,10 @@
+@@ -269,6 +443,10 @@
    CHR_BgPortrait17:  load=CHR1_17, type=ro;
    # (There's room for 7 more single banks here.)
    CHR_BgFontUpper:   load=CHR1_1F, type=ro;
@@ -5724,7 +5896,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
    CHR_BgBossCity:    load=CHR1_20, type=ro;
    CHR_BgBuilding:    load=CHR1_21, type=ro;
    CHR_BgCity:        load=CHR1_22, type=ro;
-@@ -333,4 +508,30 @@
+@@ -333,4 +511,30 @@
    CHR_ObjTemple:     load=CHR2_7A, type=ro;
    CHR_ObjTown:       load=CHR2_7C, type=ro;
    CHR_ObjVillage:    load=CHR2_7E, type=ro;
@@ -5904,7 +6076,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/erase.asm ja/sourc
  .ENDPROC
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
 --- original/src/menus/opcode.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/menus/opcode.asm	2026-12-12 09:52:27.922661726 +0900
++++ ja/source/src/menus/opcode.asm	2026-12-12 16:27:51.052341931 +0900
 @@ -31,6 +31,8 @@
  .IMPORTZP Zp_ConsoleNumInstRows_u8
  .IMPORTZP Zp_Current_sMachine_ptr
@@ -5962,7 +6134,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
  _OnRight:
      ldx Zp_MenuItem_u8
      lda Ram_MenuRows_u8_arr, x
-@@ -242,13 +244,116 @@
+@@ -242,13 +244,153 @@
      rts
  .ENDPROC
  
@@ -6062,19 +6234,56 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +_LabelNop:   .byte "NOP"
 +.ENDPROC
 +
++;;; (Settings version) The original English menu with Japanese names.
++.PROC DataA_Console_OpcodeEj_sMenu
++    D_STRUCT sMenu
++    d_byte Type_eField, eField::Opcode
++    d_byte WidthsMinusOne_u8_arr
++    .byte 5, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1
++    d_addr Labels_u8_arr_ptr_arr
++    D_ARRAY .enum, eOpcode, kSizeofAddr
++    d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
++    d_addr Copy,  DataA_Console_Opcode_sMenu::_LabelCopy
++    d_addr Sync,  DataA_Console_Opcode_sMenu::_LabelSync
++    d_addr Add,   DataA_Console_Opcode_sMenu::_LabelAdd
++    d_addr Sub,   DataA_Console_Opcode_sMenu::_LabelSub
++    d_addr Mul,   DataA_Console_Opcode_sMenu::_LabelMul
++    d_addr Goto,  DataA_Console_Opcode_sMenu::_LabelGoto
++    d_addr Skip,  DataA_Console_Opcode_sMenu::_LabelSkip
++    d_addr If,    DataA_Console_Opcode_sMenu::_LabelIf
++    d_addr Til,   DataA_Console_Opcode_sMenu::_LabelTil
++    d_addr Act,   DataA_Console_Opcode_sMenu::_LabelAct
++    d_addr Move,  DataA_Console_Opcode_sMenu::_LabelMove
++    d_addr Rest,  DataA_Console_Opcode_sMenu::_LabelRest
++    d_addr Beep,  DataA_Console_Opcode_sMenu::_LabelBeep
++    d_addr End,   DataA_Console_Opcode_sMenu::_LabelEnd
++    d_addr Nop,   DataA_Console_Opcode_sMenu::_LabelNop
++    D_END
++    d_addr OnUp_func_ptr,   DataA_Console_Opcode_sMenu::_OnUp
++    d_addr OnDown_func_ptr, DataA_Console_Opcode_sMenu::_OnDown
++    d_addr OnLeft_func_ptr, DataA_Console_Opcode_sMenu::_OnLeft
++    d_addr OnRight_func_ptr,DataA_Console_Opcode_sMenu::_OnRight
++    D_END
++.ENDPROC
++
  ;;; Initializes Zp_Current_sMenu_ptr, Ram_MenuRows_u8_arr, and
  ;;; Ram_MenuCols_u8_arr appropriately for an instruction opcode menu.
  ;;; @prereq Zp_Current_sMachine_ptr is initialized.
  ;;; @prereq Zp_MenuItem_u8 is initialized.
  .EXPORT FuncA_Console_SetUpOpcodeMenu
  .PROC FuncA_Console_SetUpOpcodeMenu
-+    ldax #DataA_Console_OpcodeEn_sMenu
 +    bit Zp_LangWhole_u8
-+    bmi @setMenu
-+    ldax #DataA_Console_OpcodeJx_sMenu
-+    bit Zp_LangCode_u8
-+    bmi @setMenu
++    bmi @original
      ldax #DataA_Console_Opcode_sMenu
++    bit Zp_LangCode_u8
++    bpl @setMenu
++    ldax #DataA_Console_OpcodeJx_sMenu
++    jmp @setMenu
++    @original:
++    ldax #DataA_Console_OpcodeEj_sMenu
++    bit Zp_LangCode_u8
++    bpl @setMenu
++    ldax #DataA_Console_OpcodeEn_sMenu
 +    @setMenu:
      stax Zp_Current_sMenu_ptr
  _SelectDeleteInsteadOfNop:
@@ -6154,8 +6363,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/newgame.asm ja/source/sr
      sta Sram_LastSafe_eRoom
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nmi.asm
 --- original/src/nmi.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/nmi.asm	2026-12-12 09:52:27.878384567 +0900
-@@ -47,6 +47,27 @@
++++ ja/source/src/nmi.asm	2026-12-12 16:27:51.052809803 +0900
+@@ -47,6 +47,26 @@
  .EXPORTZP Zp_Chr04Bank_u8
  Zp_Chr04Bank_u8: .res 1
  
@@ -6174,7 +6383,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nm
 +;;; (Settings version) The language settings.  Each is $00 for Japanese, or $80
 +;;; for the original English.  Zp_LangWhole_u8 is for everything except the
 +;;; machine instruction names, and Zp_LangCode_u8 is for the instruction names.
-+;;; If Zp_LangWhole_u8 is $80, then Zp_LangCode_u8 is always $80 too.
 +.EXPORTZP Zp_LangWhole_u8
 +Zp_LangWhole_u8: .res 1
 +.EXPORTZP Zp_LangCode_u8
@@ -6183,7 +6391,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nm
  ;;; The NMI handler will copy this to Hw_PpuMask_wo when Zp_NmiReady_bool is
  ;;; set.
  .EXPORTZP Zp_Render_bPpuMask
-@@ -146,6 +167,16 @@
+@@ -146,6 +166,16 @@
      ;; CHR04.
      lda Zp_Chr04Bank_u8
      sta Hw_Mmc3BankData_wo
@@ -6488,8 +6696,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 16:23:43.884016340 +0900
-@@ -0,0 +1,487 @@
++++ ja/source/src/settings.asm	2026-12-12 16:27:51.053720277 +0900
+@@ -0,0 +1,484 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6514,7 +6722,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.IMPORT Func_FadeInFromBlackToNormal
 +.IMPORT Func_FadeOutToBlack
 +.IMPORT Func_FillUpperAttributeTable
-+.IMPORT Func_PlaySfxMenuCancel
 +.IMPORT Func_PlaySfxMenuConfirm
 +.IMPORT Func_PlaySfxMenuMove
 +.IMPORT Func_Window_Disable
@@ -6596,13 +6803,22 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.EXPORT FuncC_Title_LoadLanguage
 +.PROC FuncC_Title_LoadLanguage
 +    lda Sram_Language_u8
-+    tay
 +    and #kLangMagicMask
 +    cmp #kLangMagic
 +    beq @valid
-+    ldy #0  ; all Japanese
++    cmp #kOldLangMagic
++    beq @oldVersion
++    lda #0  ; all Japanese
++    beq FuncC_Title_SetLanguage  ; unconditional
++    @oldVersion:
++    lda Sram_Language_u8
++    and #bLang::WholeOriginal
++    beq @valid
++    lda #bLang::WholeOriginal | bLang::CodeOriginal
++    bne FuncC_Title_SetLanguage  ; unconditional
 +    @valid:
-+    tya  ; param: bLang value
++    lda Sram_Language_u8
++    and #bLang::WholeOriginal | bLang::CodeOriginal  ; param: bLang value
 +    fall FuncC_Title_SetLanguage
 +.ENDPROC
 +
@@ -6620,7 +6836,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    lsr a  ; now C is CodeOriginal
 +    lda #0
 +    ror a
-+    ora Zp_LangWhole_u8  ; if everything is original, then the code is too
 +    sta Zp_LangCode_u8
 +    rts
 +.ENDPROC
@@ -6657,9 +6872,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 4
 +    .byte 4
 +    .byte $a2, $93, $b2, $a8  ; "もどる"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 24 + 4
-+    .byte 23
-+    .byte $85, $81, $ab, $85, $b2, " ", $83, $81, $89, $b2, $94, $a6, " ", $a1, $81, $a9, $81, $a2, " ", $83, $81, $89, $b2  ; "かいわが えいごなら めいれいも えいご"
 +    d_xfer_terminator
 +.ENDPROC
 +.ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
@@ -6755,11 +6967,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +;;; @prereq The current eSetting is Whole or Code.
 +.PROC FuncC_Title_ChangeSetting
 +    ldx Zp_Settings_sState + sState::Current_eSetting
-+    ;; When everything is original, the code is always original too.
-+    beq @canChange
-+    bit Zp_LangWhole_u8
-+    bmi @cannotChange
-+    @canChange:
 +    lda Zp_Settings_sState + sState::Lang_bLang
 +    sta T0  ; old bLang value
 +    lda Zp_P1ButtonsPressed_bJoypad
@@ -6786,8 +6993,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    sta Zp_Settings_sState + sState::Lang_bLang
 +    jsr FuncC_Title_SetLanguage
 +    jmp Func_PlaySfxMenuConfirm
-+    @cannotChange:
-+    jmp Func_PlaySfxMenuCancel
 +    @done:
 +    rts
 +_Bit_bLang_arr:
@@ -6810,16 +7015,16 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    .assert eSetting::Whole = 0, error
 +    lda #kExampleFrames
 +    sta Zp_Settings_sState + sState::ExampleTimer_u8
-+    ldy #0
-+    lda Sram_Language_u8
-+    and #kLangMagicMask
-+    cmp #kLangMagic
-+    bne @setLang
-+    lda Sram_Language_u8
-+    and #<~kLangMagicMask
-+    tay  ; bLang value
-+    @setLang:
-+    sty Zp_Settings_sState + sState::Lang_bLang
++    lda #0
++    bit Zp_LangWhole_u8
++    bpl @wholeJapanese
++    ora #bLang::WholeOriginal
++    @wholeJapanese:
++    bit Zp_LangCode_u8
++    bpl @codeJapanese
++    ora #bLang::CodeOriginal
++    @codeJapanese:
++    sta Zp_Settings_sState + sState::Lang_bLang
 +    ;; Draw the screen.
 +    ldxy #Ppu_Nametable0_sName  ; param: nametable addr
 +    jsr FuncC_Title_ClearNametableTiles
@@ -6996,8 +7201,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/sram.asm ja/source/src/s
  .ZEROPAGE
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/text.asm	2026-12-12 09:52:27.878233768 +0900
-@@ -22,10 +22,41 @@
++++ ja/source/src/text.asm	2026-12-12 16:28:02.297716650 +0900
+@@ -22,10 +22,47 @@
  .INCLUDE "macros.inc"
  .INCLUDE "mmc3.inc"
  
@@ -7007,12 +7212,15 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/t
 +.IMPORT DataA_Text0En_Strings_u8_arr2_arr
 +.IMPORT DataA_Text0Ja_Strings_u8_arr2_arr
 +.IMPORT DataA_Text0Jx_Strings_u8_arr2_arr
++.IMPORT DataA_Text0Ej_Strings_u8_arr2_arr
 +.IMPORT DataA_Text1En_Strings_u8_arr2_arr
 +.IMPORT DataA_Text1Ja_Strings_u8_arr2_arr
 +.IMPORT DataA_Text1Jx_Strings_u8_arr2_arr
++.IMPORT DataA_Text1Ej_Strings_u8_arr2_arr
 +.IMPORT DataA_Text2En_Strings_u8_arr2_arr
 +.IMPORT DataA_Text2Ja_Strings_u8_arr2_arr
 +.IMPORT DataA_Text2Jx_Strings_u8_arr2_arr
++.IMPORT DataA_Text2Ej_Strings_u8_arr2_arr
  .IMPORT Ram_DialogText_u8_arr
 +.IMPORTZP Zp_LangCode_u8
 +.IMPORTZP Zp_LangWhole_u8
@@ -7020,12 +7228,14 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/t
 +;;;=========================================================================;;;
 +
 +;;; (Settings version) The text labels (e.g. DataA_Text0_Foo_Page1_u8_arr)
-+;;; point to three addresses: the Japanese text, the original English text, and
-+;;; the Japanese text with the original instruction names.  The text itself is
++;;; point to four addresses: the Japanese text, the original English text, the
++;;; Japanese text with the original instruction names, and the original English
++;;; text with Japanese instruction names.  The text itself is
 +;;; in the PRGA bank (table bank number) | kTextBank*.
 +kTextBankJa = $20
 +kTextBankEn = $28
 +kTextBankJx = $30
++kTextBankEj = $38
 +
 +.MACRO check_text_bank NUM, SUFFIX, MASK
 +    .scope
@@ -7038,11 +7248,12 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/t
 +    check_text_bank num, "Ja", kTextBankJa
 +    check_text_bank num, "En", kTextBankEn
 +    check_text_bank num, "Jx", kTextBankJx
++    check_text_bank num, "Ej", kTextBankEj
 +.ENDREPEAT
  
  ;;;=========================================================================;;;
  
-@@ -39,6 +70,30 @@
+@@ -39,6 +76,34 @@
  .EXPORT FuncM_CopyDialogText
  .PROC FuncM_CopyDialogText
      main_prga T2
@@ -7059,6 +7270,10 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/t
 +    @original:
 +    ldy #2  ; byte offset into the address table
 +    ldx #kTextBankEn
++    bit Zp_LangCode_u8
++    bmi @setPointer
++    ldy #6  ; byte offset into the address table
++    ldx #kTextBankEj
 +    @setPointer:
 +    stx T3  ; text bank mask
 +    lda (T1T0), y
@@ -7073,7 +7288,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/t
      ldy #0
      ldx #0
      beq @readChar  ; unconditional
-@@ -48,25 +103,31 @@
+@@ -48,25 +113,31 @@
      iny
      @readChar:
      lda (T1T0), y

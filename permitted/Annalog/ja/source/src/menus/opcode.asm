@@ -340,19 +340,56 @@ _LabelEnd:   .byte "END"
 _LabelNop:   .byte "NOP"
 .ENDPROC
 
+;;; (Settings version) The original English menu with Japanese names.
+.PROC DataA_Console_OpcodeEj_sMenu
+    D_STRUCT sMenu
+    d_byte Type_eField, eField::Opcode
+    d_byte WidthsMinusOne_u8_arr
+    .byte 5, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1
+    d_addr Labels_u8_arr_ptr_arr
+    D_ARRAY .enum, eOpcode, kSizeofAddr
+    d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
+    d_addr Copy,  DataA_Console_Opcode_sMenu::_LabelCopy
+    d_addr Sync,  DataA_Console_Opcode_sMenu::_LabelSync
+    d_addr Add,   DataA_Console_Opcode_sMenu::_LabelAdd
+    d_addr Sub,   DataA_Console_Opcode_sMenu::_LabelSub
+    d_addr Mul,   DataA_Console_Opcode_sMenu::_LabelMul
+    d_addr Goto,  DataA_Console_Opcode_sMenu::_LabelGoto
+    d_addr Skip,  DataA_Console_Opcode_sMenu::_LabelSkip
+    d_addr If,    DataA_Console_Opcode_sMenu::_LabelIf
+    d_addr Til,   DataA_Console_Opcode_sMenu::_LabelTil
+    d_addr Act,   DataA_Console_Opcode_sMenu::_LabelAct
+    d_addr Move,  DataA_Console_Opcode_sMenu::_LabelMove
+    d_addr Rest,  DataA_Console_Opcode_sMenu::_LabelRest
+    d_addr Beep,  DataA_Console_Opcode_sMenu::_LabelBeep
+    d_addr End,   DataA_Console_Opcode_sMenu::_LabelEnd
+    d_addr Nop,   DataA_Console_Opcode_sMenu::_LabelNop
+    D_END
+    d_addr OnUp_func_ptr,   DataA_Console_Opcode_sMenu::_OnUp
+    d_addr OnDown_func_ptr, DataA_Console_Opcode_sMenu::_OnDown
+    d_addr OnLeft_func_ptr, DataA_Console_Opcode_sMenu::_OnLeft
+    d_addr OnRight_func_ptr,DataA_Console_Opcode_sMenu::_OnRight
+    D_END
+.ENDPROC
+
 ;;; Initializes Zp_Current_sMenu_ptr, Ram_MenuRows_u8_arr, and
 ;;; Ram_MenuCols_u8_arr appropriately for an instruction opcode menu.
 ;;; @prereq Zp_Current_sMachine_ptr is initialized.
 ;;; @prereq Zp_MenuItem_u8 is initialized.
 .EXPORT FuncA_Console_SetUpOpcodeMenu
 .PROC FuncA_Console_SetUpOpcodeMenu
-    ldax #DataA_Console_OpcodeEn_sMenu
     bit Zp_LangWhole_u8
-    bmi @setMenu
-    ldax #DataA_Console_OpcodeJx_sMenu
-    bit Zp_LangCode_u8
-    bmi @setMenu
+    bmi @original
     ldax #DataA_Console_Opcode_sMenu
+    bit Zp_LangCode_u8
+    bpl @setMenu
+    ldax #DataA_Console_OpcodeJx_sMenu
+    jmp @setMenu
+    @original:
+    ldax #DataA_Console_OpcodeEj_sMenu
+    bit Zp_LangCode_u8
+    bpl @setMenu
+    ldax #DataA_Console_OpcodeEn_sMenu
     @setMenu:
     stax Zp_Current_sMenu_ptr
 _SelectDeleteInsteadOfNop:

@@ -22,7 +22,6 @@
 .IMPORT Func_FadeInFromBlackToNormal
 .IMPORT Func_FadeOutToBlack
 .IMPORT Func_FillUpperAttributeTable
-.IMPORT Func_PlaySfxMenuCancel
 .IMPORT Func_PlaySfxMenuConfirm
 .IMPORT Func_PlaySfxMenuMove
 .IMPORT Func_Window_Disable
@@ -104,13 +103,22 @@ Zp_Settings_sState := Zp_RoomState
 .EXPORT FuncC_Title_LoadLanguage
 .PROC FuncC_Title_LoadLanguage
     lda Sram_Language_u8
-    tay
     and #kLangMagicMask
     cmp #kLangMagic
     beq @valid
-    ldy #0  ; all Japanese
+    cmp #kOldLangMagic
+    beq @oldVersion
+    lda #0  ; all Japanese
+    beq FuncC_Title_SetLanguage  ; unconditional
+    @oldVersion:
+    lda Sram_Language_u8
+    and #bLang::WholeOriginal
+    beq @valid
+    lda #bLang::WholeOriginal | bLang::CodeOriginal
+    bne FuncC_Title_SetLanguage  ; unconditional
     @valid:
-    tya  ; param: bLang value
+    lda Sram_Language_u8
+    and #bLang::WholeOriginal | bLang::CodeOriginal  ; param: bLang value
     fall FuncC_Title_SetLanguage
 .ENDPROC
 
@@ -128,7 +136,6 @@ Zp_Settings_sState := Zp_RoomState
     lsr a  ; now C is CodeOriginal
     lda #0
     ror a
-    ora Zp_LangWhole_u8  ; if everything is original, then the code is too
     sta Zp_LangCode_u8
     rts
 .ENDPROC
@@ -165,9 +172,6 @@ Zp_Settings_sState := Zp_RoomState
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 4
     .byte 4
     .byte $a2, $93, $b2, $a8  ; "もどる"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 24 + 4
-    .byte 23
-    .byte $85, $81, $ab, $85, $b2, " ", $83, $81, $89, $b2, $94, $a6, " ", $a1, $81, $a9, $81, $a2, " ", $83, $81, $89, $b2  ; "かいわが えいごなら めいれいも えいご"
     d_xfer_terminator
 .ENDPROC
 .ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
@@ -263,11 +267,6 @@ _Exit:
 ;;; @prereq The current eSetting is Whole or Code.
 .PROC FuncC_Title_ChangeSetting
     ldx Zp_Settings_sState + sState::Current_eSetting
-    ;; When everything is original, the code is always original too.
-    beq @canChange
-    bit Zp_LangWhole_u8
-    bmi @cannotChange
-    @canChange:
     lda Zp_Settings_sState + sState::Lang_bLang
     sta T0  ; old bLang value
     lda Zp_P1ButtonsPressed_bJoypad
@@ -294,8 +293,6 @@ _Exit:
     sta Zp_Settings_sState + sState::Lang_bLang
     jsr FuncC_Title_SetLanguage
     jmp Func_PlaySfxMenuConfirm
-    @cannotChange:
-    jmp Func_PlaySfxMenuCancel
     @done:
     rts
 _Bit_bLang_arr:
@@ -318,16 +315,16 @@ _Bit_bLang_arr:
     .assert eSetting::Whole = 0, error
     lda #kExampleFrames
     sta Zp_Settings_sState + sState::ExampleTimer_u8
-    ldy #0
-    lda Sram_Language_u8
-    and #kLangMagicMask
-    cmp #kLangMagic
-    bne @setLang
-    lda Sram_Language_u8
-    and #<~kLangMagicMask
-    tay  ; bLang value
-    @setLang:
-    sty Zp_Settings_sState + sState::Lang_bLang
+    lda #0
+    bit Zp_LangWhole_u8
+    bpl @wholeJapanese
+    ora #bLang::WholeOriginal
+    @wholeJapanese:
+    bit Zp_LangCode_u8
+    bpl @codeJapanese
+    ora #bLang::CodeOriginal
+    @codeJapanese:
+    sta Zp_Settings_sState + sState::Lang_bLang
     ;; Draw the screen.
     ldxy #Ppu_Nametable0_sName  ; param: nametable addr
     jsr FuncC_Title_ClearNametableTiles

@@ -122,7 +122,7 @@ def parse_text(text_name, data):
             num_line_chars += 2
         else:
           data = data[1:]
-          for char in (char if VARIANT == 'En' else kana_norm(char)):
+          for char in (char if VARIANT in ('En', 'Ej') and ord(char) < 0x80 else kana_norm(char)):
             current_chars.append(char)
             original_size += 1
             if char in '$#%':
@@ -157,12 +157,14 @@ def read_entries(filepath):
 def merged_lines(filepath):
     """(日本語版) ja/ に 同じ 名前の 訳が あれば、そちらを 使う。
     (せってい版) VARIANT: Ja = 日本語、En = 元の 英語、
-    Jx = 日本語で 命令の 名前だけ 元の まま (ja/textN_code.txt で 上書き)"""
+    Jx = 日本語で 命令の 名前だけ 元の まま (ja/textN_code.txt で 上書き)、
+    Ej = 元の 英語で 命令の 名前だけ 日本語 (ja/textN_en_code.txt で 上書き)"""
     entries, order = read_entries(filepath)
     base = os.path.join(os.path.dirname(filepath), '..', '..', 'ja',
                         os.path.splitext(os.path.basename(filepath))[0])
     ja_paths = {'Ja': [base + '.txt'], 'En': [],
-                'Jx': [base + '.txt', base + '_code.txt']}[VARIANT]
+                'Jx': [base + '.txt', base + '_code.txt'],
+                'Ej': [base + '_en_code.txt']}[VARIANT]
     for ja_path in ja_paths:
         if not os.path.exists(ja_path): continue
         ja, ja_order = read_entries(ja_path)
@@ -298,18 +300,18 @@ def write_output_file(bank, pairs, texts, original_data_size):
     sys.stdout.write(FOOTER)
 
 def write_table_file(filepath):
-    """(せってい版) 文の 番地の 表: 文ごとに Ja, En, Jx の 3 つの 番地。"""
+    """(せってい版) 文の 番地の 表: 文ごとに Ja, En, Jx, Ej の 4 つの 番地。"""
     bank = os.path.splitext(os.path.basename(filepath))[0].capitalize()
     entries, order = read_entries(filepath)
     sys.stdout.write(HEADER)
     for name in order:
-        for v in ('Ja', 'En', 'Jx'):
+        for v in ('Ja', 'En', 'Jx', 'Ej'):
             sys.stdout.write(f'.IMPORT DataA_{bank}{v}_{name}_u8_arr\n')
     sys.stdout.write(f'\n.SEGMENT "PRGA_{bank}"\n')
     for name in order:
         sys.stdout.write(f'\n.EXPORT DataA_{bank}_{name}_u8_arr\n')
         sys.stdout.write(f'.PROC DataA_{bank}_{name}_u8_arr\n')
-        for v in ('Ja', 'En', 'Jx'):
+        for v in ('Ja', 'En', 'Jx', 'Ej'):
             sys.stdout.write(f'    .addr DataA_{bank}{v}_{name}_u8_arr\n')
         sys.stdout.write('.ENDPROC\n')
     sys.stdout.write(FOOTER)
@@ -327,7 +329,7 @@ def run(filepath):
 #=============================================================================#
 
 if __name__ == '__main__':
-    VARIANT = sys.argv[2]  # Ja, En, Jx, or table
+    VARIANT = sys.argv[2]  # Ja, En, Jx, Ej, or table
     run(sys.argv[1])
 
 #=============================================================================#

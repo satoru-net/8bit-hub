@@ -295,6 +295,25 @@ _Fake_eDiagram:
     sta T1  ; data pointer (hi)
     jmp @copy
     @original:
+    bit Zp_LangCode_u8
+    bmi @originalAll
+    ;; Only these two messages contain any instruction names.
+    lda Zp_Current_eFake
+    cmp #eFake::Corrupted
+    beq @japaneseCode
+    cmp #eFake::EndThis
+    bne @originalAll
+    @japaneseCode:
+    .linecont +
+    lda DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr - \
+        kSizeofAddr * 8 * eFake::Corrupted + 0, y
+    sta T0  ; data pointer (lo)
+    lda DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr - \
+        kSizeofAddr * 8 * eFake::Corrupted + 1, y
+    sta T1  ; data pointer (hi)
+    .linecont -
+    jmp @copy
+    @originalAll:
     lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 0, y
     sta T0  ; data pointer (lo)
     lda DataA_Console_FakeMessageEn_u8_arr19_ptr_arr8_arr + 1, y
@@ -632,6 +651,34 @@ _EndThis6_u8_arr19:
     .assert * - :- = kFakeConsoleMessageCols, error
 _EndThis7_u8_arr19:
 :   .byte "7:END    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
+    .assert * - :- = kFakeConsoleMessageCols, error
+.ENDPROC
+
+;;; (Settings version) The original English messages with Japanese instruction
+;;; names.  This is only for the Corrupted and EndThis messages.
+.PROC DataA_Console_FakeMessageEj_u8_arr19_ptr_arr8_arr
+    .assert eFake::EndThis = eFake::Corrupted + 1, error
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted0_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted1_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted5_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted6_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_Corrupted7_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis0_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis1_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis2_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis3_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis4_u8_arr19
+    .addr DataA_Console_FakeMessage_u8_arr19_ptr_arr8_arr::_EndThis5_u8_arr19
+    .addr _EndThis6_u8_arr19
+    .addr _EndThis7_u8_arr19
+_EndThis6_u8_arr19:
+:   .byte "6:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 14, ":THIS,  "
+    .assert * - :- = kFakeConsoleMessageCols, error
+_EndThis7_u8_arr19:
+:   .byte "7:", $84, $ab, $a7, "    ", kTileIdBgWindowVert, '0' + 15, ":PLEASE "
     .assert * - :- = kFakeConsoleMessageCols, error
 .ENDPROC
 

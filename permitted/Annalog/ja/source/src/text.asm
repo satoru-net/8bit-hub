@@ -25,12 +25,15 @@
 .IMPORT DataA_Text0En_Strings_u8_arr2_arr
 .IMPORT DataA_Text0Ja_Strings_u8_arr2_arr
 .IMPORT DataA_Text0Jx_Strings_u8_arr2_arr
+.IMPORT DataA_Text0Ej_Strings_u8_arr2_arr
 .IMPORT DataA_Text1En_Strings_u8_arr2_arr
 .IMPORT DataA_Text1Ja_Strings_u8_arr2_arr
 .IMPORT DataA_Text1Jx_Strings_u8_arr2_arr
+.IMPORT DataA_Text1Ej_Strings_u8_arr2_arr
 .IMPORT DataA_Text2En_Strings_u8_arr2_arr
 .IMPORT DataA_Text2Ja_Strings_u8_arr2_arr
 .IMPORT DataA_Text2Jx_Strings_u8_arr2_arr
+.IMPORT DataA_Text2Ej_Strings_u8_arr2_arr
 .IMPORT Ram_DialogText_u8_arr
 .IMPORTZP Zp_LangCode_u8
 .IMPORTZP Zp_LangWhole_u8
@@ -38,12 +41,14 @@
 ;;;=========================================================================;;;
 
 ;;; (Settings version) The text labels (e.g. DataA_Text0_Foo_Page1_u8_arr)
-;;; point to three addresses: the Japanese text, the original English text, and
-;;; the Japanese text with the original instruction names.  The text itself is
+;;; point to four addresses: the Japanese text, the original English text, the
+;;; Japanese text with the original instruction names, and the original English
+;;; text with Japanese instruction names.  The text itself is
 ;;; in the PRGA bank (table bank number) | kTextBank*.
 kTextBankJa = $20
 kTextBankEn = $28
 kTextBankJx = $30
+kTextBankEj = $38
 
 .MACRO check_text_bank NUM, SUFFIX, MASK
     .scope
@@ -56,6 +61,7 @@ kTextBankJx = $30
     check_text_bank num, "Ja", kTextBankJa
     check_text_bank num, "En", kTextBankEn
     check_text_bank num, "Jx", kTextBankJx
+    check_text_bank num, "Ej", kTextBankEj
 .ENDREPEAT
 
 ;;;=========================================================================;;;
@@ -83,6 +89,10 @@ kTextBankJx = $30
     @original:
     ldy #2  ; byte offset into the address table
     ldx #kTextBankEn
+    bit Zp_LangCode_u8
+    bmi @setPointer
+    ldy #6  ; byte offset into the address table
+    ldx #kTextBankEj
     @setPointer:
     stx T3  ; text bank mask
     lda (T1T0), y

@@ -75,7 +75,7 @@ ROOM_ROOM_FILES := \
 ROOM_LIB_FILE = $(LIB_OUT_DIR)/rooms.lib
 
 TEXT_TXT_FILES := $(shell find src/text -name '*.txt' | sort)
-TEXT_VARIANTS = Ja En Jx table
+TEXT_VARIANTS = Ja En Jx Ej table
 TEXT_ASM_FILES := $(foreach v,$(TEXT_VARIANTS),\
   $(patsubst src/text/%.txt,$(TEXT_OUT_DIR)/%_$(v).asm,$(TEXT_TXT_FILES)))
 TEXT_OBJ_FILES := \

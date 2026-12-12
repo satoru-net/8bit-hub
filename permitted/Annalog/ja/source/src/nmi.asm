@@ -62,7 +62,6 @@ Zp_Chr00Bank_u8: .res 1
 ;;; (Settings version) The language settings.  Each is $00 for Japanese, or $80
 ;;; for the original English.  Zp_LangWhole_u8 is for everything except the
 ;;; machine instruction names, and Zp_LangCode_u8 is for the instruction names.
-;;; If Zp_LangWhole_u8 is $80, then Zp_LangCode_u8 is always $80 too.
 .EXPORTZP Zp_LangWhole_u8
 Zp_LangWhole_u8: .res 1
 .EXPORTZP Zp_LangCode_u8

@@ -18,7 +18,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 | `ja/source/` | 日本語版の ソース 全部 (`original/` に 日本語の 変更を 足した もの) |
 | `ja/annalog-ja.patch` | `original/` と `ja/source/` の ちがい (`diff -ruN`) |
 | `ja/annalog_ja.py` | 組み立てる スクリプト |
-| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `02bf5cf55f6efc4537593d4a9e42b3a1`) |
+| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `a316f0ae7df1d7e2e48fdc1ba33613d3`) |
 | `ja/kana8.json` | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏)。`ja/source/build/misaki8.json` と 同じ |
 
 ## 作り方
@@ -30,7 +30,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. `original/` を `GIT_REV=v1.0.0` で 組み立て、元の ROM と 1 バイトも ちがわない ことを 確かめます。
-2. `ja/source/` を 組み立てて、日本語版の ROM を 作ります (md5 `02bf5cf5…` に なる ことを 確かめます)。
+2. `ja/source/` を 組み立てて、日本語版の ROM を 作ります (md5 `a316f0ae…` に なる ことを 確かめます)。
 3. `build/ja_check.py` で、ROM の 中の 495 の 文が 訳と 合うか 調べます。
 
 どちらも 一時 フォルダで 組み立てるので、この フォルダは よごれません。cc65 が PATH に ない ときは `CC65_BIN=/path/to/cc65/bin` を つけます。
@@ -104,7 +104,7 @@ This Japanese version is also licensed under the **GPL v3 or later**, and the co
 - `original/`: the author's source at commit `d267768` (one commit after v1.0.0; only the Makefile differs), plus the original ROM
   `original/annalog.nes` (v1.0.0, md5 `d84005749c8c64650bdb21df8e7956ae`, the one used on 8BIT-HUB).
 - `ja/source/`: the complete modified source of the Japanese version. `ja/annalog-ja.patch` is the full diff against `original/`.
-- `ja/annalog_ja.nes`: the Japanese ROM, md5 `02bf5cf55f6efc4537593d4a9e42b3a1`.
+- `ja/annalog_ja.nes`: the Japanese ROM, md5 `a316f0ae7df1d7e2e48fdc1ba33613d3`.
 - Build (needs cc65 V2.19, make, gcc, python3): `python3 ja/annalog_ja.py ja/annalog_ja.nes`.
   It builds `original/` with `GIT_REV=v1.0.0` and checks that it matches the original ROM byte for byte, then builds `ja/source/`,
   checks the md5 above, and runs `build/ja_check.py` (all 495 messages in the ROM match the translation). Builds run in a temporary directory.

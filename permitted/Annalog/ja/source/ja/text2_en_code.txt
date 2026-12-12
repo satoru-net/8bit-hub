@@ -1,0 +1,111 @@
+# 「メニューや かいわ: えいご」「きかいの めいれい: にほんご」の ときの 文。元の 英語の 命令の 名前だけ 日本語。
+# src/text/text2.txt の 同じ 名前の 文と 入れかわる。
+
+@PaperManual3_Page1
+CPU FIELD MANUAL p.3:
+A program loops until
+an おわり is reached or
+an error occurs.#
+
+@PaperManual3_Page2
+An error occurs if a
+machine tries to うごく
+or つかう but cannot.#
+
+@PaperManual4_Page1
+CPU FIELD MANUAL p.4:
+Every machine has an
+`A' register that you
+can うつす values into.#
+
+@PaperManual6_Page2
+For example:
+  :もし Y>L
+  :うごく {kTileIdBgArrowDown}
+or the reverse.#
+
+@PaperManual7_Page1
+CPU FIELD MANUAL p.7:
+Two もし can combine to
+test that either of
+two conditions hold.#
+
+@PaperManual7_Page2
+e.g. for A=3 OR A=7:
+ :もし A{kTileIdBgCmpNe}3
+ :もし A=7
+ :then this#
+
+@PaperManual8_Page1
+CPU FIELD MANUAL p.8:
+Three もし can combine
+to test that both of
+two conditions hold.#
+
+@PaperManual8_Page2
+e.g. for A{kTileIdBgCmpGe}3 AND A{kTileIdBgCmpLe}7:
+ :もし A{kTileIdBgCmpGe}3
+ :もし A>7
+ :もし 0=1#
+
+@PaperManual9_Page1
+CPU FIELD MANUAL p.9:
+An もし can guard a まで
+loop whose condition
+is already met.#
+
+@PaperManual9_Page2
+For example:
+  :もし X<5
+  :うごく {kTileIdBgArrowRight}
+  :まで X{kTileIdBgCmpGe}5#
+
+@UpgradeOpIf
+      もし OPCODE
+Skips next instruction
+unless condition is met.#
+
+@UpgradeOpTil
+      まで OPCODE
+Repeats last instruction
+until condition is met.#
+
+@UpgradeOpCopy
+     うつす OPCODE
+Copies a value into a
+register.#
+
+@UpgradeOpAddSub
+   たす/ひく OPCODES
+Adds or subtracts one
+value from another.#
+
+@UpgradeOpMul
+      かける OPCODE
+Multiplies one value by
+another.#
+
+@UpgradeOpGoto
+     とぶ OPCODE
+Jumps directly to a
+specific instruction.#
+
+@UpgradeOpSkip
+     とばす OPCODE
+Skips over a variable
+number of instructions.#
+
+@UpgradeOpRest
+     やすむ OPCODE
+Pauses execution for a
+short time.#
+
+@UpgradeOpSync
+     あわせる OPCODE
+Pauses execution until
+all machines sync.#
+
+@UpgradeOpBeep
+     ならす OPCODE
+Plays one of ten musical
+tones.#

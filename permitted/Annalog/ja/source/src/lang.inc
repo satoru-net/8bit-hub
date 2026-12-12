@@ -4,13 +4,17 @@
 ;;;=========================================================================;;;
 
 ;;; The value of the upper bits of Sram_Language_u8 when it is valid.
-kLangMagic     = %10100100
+kLangMagic     = %10101000
+;;; The value that earlier versions used.  In those versions, WholeOriginal meant
+;;; that the instruction names were original too, whatever CodeOriginal was.
+kOldLangMagic  = %10100100
 kLangMagicMask = %11111100
 
-;;; The lower bits of Sram_Language_u8.
+;;; The lower bits of Sram_Language_u8.  Each bit is set if that part of the game
+;;; is in the original English, or cleared if it is in Japanese.
 .SCOPE bLang
-    WholeOriginal = %00000001  ; everything is in the original English
-    CodeOriginal  = %00000010  ; instruction names are the original ones
+    WholeOriginal = %00000001  ; everything but instruction names
+    CodeOriginal  = %00000010  ; machine instruction names
 .ENDSCOPE
 
 ;;;=========================================================================;;;
