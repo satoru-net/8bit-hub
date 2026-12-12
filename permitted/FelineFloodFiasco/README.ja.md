@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 水に しずんで いく たてものから ねこを たすけだす NES の パズル **Feline Flood Fiasco** に、かなの 日本語を 足した 版です。
 
@@ -18,7 +18,7 @@ English: [README.md](README.md)
 
 - [https://github.com/potatolain/feline-flood-fiasco/tree/0b5f73b3378e19c72c494710dbd46c040a14d783](https://github.com/potatolain/feline-flood-fiasco/tree/0b5f73b3378e19c72c494710dbd46c040a14d783) (日本語版などを 作る ときに 使った 版、2024-01-26)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/potatolain/feline-flood-fiasco original
@@ -30,11 +30,11 @@ English: [README.md](README.md)
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/felineflood.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
 | `ja/felineflood_ja.nes` | 日本語版の ROM |
-| `ja/felineflood_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
-| `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/felineflood_ja.py`](ja/felineflood_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
 
 元の ROM は Retro Puzzle Maker の データを あてた もので、ソースの 文 (たとえば 「You have won!」) と 少し ちがいます。
 スクリプトは ソースでは なく 元の ROM を 読みます。
@@ -83,5 +83,5 @@ python3 ja/felineflood_ja.py ja/felineflood_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
