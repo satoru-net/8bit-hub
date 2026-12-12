@@ -97,7 +97,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ここの ゲームは どれも、**作者の 許可を もらって** のせて います。日本語版と 改造版は、作者の 許可を もらって この サイトが 作った **非公式** の もの です (元の 作者が 作った もの では ありません)。
 
-| フォルダ | ゲーム | 作者 | ライセンス | リンク | 日本語版 | 改造版 |
+| フォルダ | ゲーム | 作者 | 元の ゲームの ライセンス (作者が 決めた もの) | リンク | 日本語版 | 改造版 |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | ✓ | – |
 | `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |

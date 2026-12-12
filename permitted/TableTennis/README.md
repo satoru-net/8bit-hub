@@ -9,7 +9,7 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 
 - 元の ゲーム: **8-Bit Table Tennis** — 作者 **Michael Billington** さん
   - ソース: https://github.com/mike42/8bit-table-tennis
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 改造は 作者が 作った ものでは ありません。作者の Michael Billington さんに 許可を頂いています (2026-12-09)。
 
 ## あそびかた

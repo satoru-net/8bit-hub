@@ -8,7 +8,7 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 
 - 元の ゲーム: **Air Hockey** — 作者 **Brandon Thacker** さん (おんがく・こうかおん: Grayson Solis さん)
   - ソース: https://github.com/BThacker/nes_air_hockey_public
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳と 改造の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - CPU が 止まって ゲームが すすまなく なる バグも 直して あります (下の 「CPU が 止まる バグの 直し」)。
 - 遊ぶ: https://8bit-hub.satoru.net/run/airhockey_ja (8BIT-HUB)

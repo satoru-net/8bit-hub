@@ -10,7 +10,7 @@
 - 元の ゲーム: **Vaadivasal** — 作者 **Dinesh Richard** さん
   - ソース: https://github.com/DineshRichard/Vaadivasal-NES
   - 作者の サイト: https://simulatedsphere.com
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、**非公式の 日本語訳** です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/vaadivasal_ja (8BIT-HUB)
 
@@ -50,7 +50,7 @@ python3 ja/vaadivasal_ja.py ja/vaadivasal_ja.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。`original/android/` の 中の Android アプリは GPL v2 の 部分を ふくみます (`original/android/NOTICE.md`)。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。`original/android/` の 中の Android アプリは GPL v2 の 部分を ふくみます (`original/android/NOTICE.md`)。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---

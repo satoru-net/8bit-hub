@@ -8,7 +8,7 @@ NES の 落ち物 アクション **Gruniożerca** の ポーランド語の 文
 
 - 元の ゲーム: **Gruniożerca** — 作者 **Łukasz Kur** さん・**Ryszard Brzukała** さん (emunes.pl)
   - ソース: https://github.com/arhneu/gruniozerca
-  - ライセンス: The Unlicense (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: The Unlicense (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
   - おんがく: **Ozzed** さん。ライセンスは CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)。
     この 日本語版でも おんがくの データは 1 バイトも 変えて いません
 - この 日本語版は、リポジトリ (arhneu/gruniozerca) の 持ち主 **Arkadiusz Kamiński** さんから 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。

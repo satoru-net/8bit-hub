@@ -97,7 +97,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
-| Folder | Game | Author | License | Link | JP | Mod |
+| Folder | Game | Author | License of the original game (set by its author) | Link | JP | Mod |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | ✓ | – |
 | `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |

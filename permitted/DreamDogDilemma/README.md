@@ -8,7 +8,7 @@
 
 - 元の ゲーム: **Dream Dog Dilemma** — 作者 **IGW Games (Sarah Parker)** さん (Ludum Dare 49 の 作品)
   - ソース: https://github.com/potatolain/dream-dog-dilemma
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 
 ## 中身

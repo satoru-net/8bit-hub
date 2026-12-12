@@ -8,7 +8,7 @@ NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語�
 
 - 元の ゲーム: **Rainfall** — 作者 **Benjamin Bossa** さん、おんがく **Thomas PONS** さん (ゲームの クレジットの 表記の まま)
   - ソース: https://github.com/bbossa/rainfall_nes
-  - ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: CC0 1.0 (パブリック ドメイン、`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-10 に 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - ヨーロッパ向け (PAL) の ROM です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/rainfall_ja (8BIT-HUB)

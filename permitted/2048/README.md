@@ -8,7 +8,7 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 
 - 元の ゲーム: **2048** — 作者 **mmuszkow** (Maciek) さん
   - ソース: https://github.com/mmuszkow/2048-nes (コミット `d0b2841`、2019-02-21)
-  - ライセンス: Unlicense (パブリックドメイン、`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: Unlicense (パブリックドメイン、`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 版です。
 - この 版も Unlicense (パブリックドメイン) と して 置きます。かなの 字形は 美咲フォント (門真なむ氏) です。
 
@@ -58,3 +58,7 @@ CC65=/path/to/cc65 MOD_LANG=en python3 ja/2048_ja.py ja/2048_mod.nes   # 英語�
 - Sound effects through FamiTone2's own SFX code (`FT_SFX_ENABLE`, 2 streams): a sound per direction and a chime on merges.
 - The cleared tile (and in EASY the line) blinks with its frame until START.
 - The ROM is 32K (NROM-256) because of the added code. The game rules in `move()` are unchanged.
+
+## ライセンス
+
+元の ゲームは **Unlicense** (パブリックドメイン) です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版と 改造) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。

@@ -8,7 +8,7 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 
 - 元の ゲーム: **Protector** — 作者 **Khopa** さん (Ludum Dare 46、2020 年)
   - ソース: https://github.com/Khopa/protector_ldjam46
-  - ライセンス: MIT (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-11 に 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/protector_ja (8BIT-HUB)
 

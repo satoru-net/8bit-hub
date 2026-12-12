@@ -9,7 +9,7 @@ NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に �
 - 元の ゲーム: **Ghosts And Graves** — 作者 **Anthony Bongers** さん
   - ソース: https://github.com/AnthonyBongers/GhostsAndGraves
   - 作者の サイト: https://bongers.ca/
-  - ライセンス: The Unlicense (パブリックドメイン)
+  - 作者が 元の ゲームに つけた ライセンス: The Unlicense (パブリックドメイン)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳・改変の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/ghostsgraves_ja (8BIT-HUB)
 
@@ -40,7 +40,7 @@ python3 ja/gg_ja.py ja/ghostsgraves_ja.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **The Unlicense** です (`LICENSE`)。かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
+元の ゲームは **The Unlicense** です (`LICENSE`、作者が 決めた もの)。この サイトで 足した 部分 (日本語版の スクリプト) は、Copyright (c) 2026 satorunet, all rights reserved。使いたい ときは 先に 聞いて ください。かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---
 

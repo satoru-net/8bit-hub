@@ -8,7 +8,7 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
 
 - 元の ゲーム: **Codemaster** — 作者 **Daniel Vukelich** さん
   - ソース: https://github.com/DanielVukelich/Codemaster-NES-homebrew
-  - ライセンス: GNU GPL v3 (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (`LICENSE`)。日本語版も 同じ GPL です
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者の 希望で GPL に したがいます。元の ソース ぜんぶと、日本語版を 作る ための もの ぜんぶを ここに 置いて います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/codemaster_ja (8BIT-HUB)

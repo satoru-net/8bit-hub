@@ -8,7 +8,7 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
 
 - 元の ゲーム: **VOID LANCER** — 作者 **Riyoway** さん
   - ソース: https://github.com/Riyoway/void-lancer-nes (v1.0.0、コミット `3eb8753`)
-  - ライセンス: MIT ライセンス (`LICENSE`、https://github.com/Riyoway/void-lancer-nes/blob/main/LICENSE)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`、https://github.com/Riyoway/void-lancer-nes/blob/main/LICENSE)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、**非公式の 日本語訳** です。
 
 ## 中身

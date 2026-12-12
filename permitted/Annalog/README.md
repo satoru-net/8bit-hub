@@ -8,7 +8,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 
 - 元の ゲーム: **Annalog** — 作者 **Matthew D. Steele** さん
   - ソース: https://github.com/mdsteele/annalog
-  - ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: GNU GPL v3 (またはそれ以降) (`LICENSE`)。日本語版も 同じ GPL です
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - この 日本語版も **GPL v3 (またはそれ以降)** です。直した ソースは 全部 この フォルダに 入って います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/annalog_ja (8BIT-HUB)

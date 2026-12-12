@@ -8,7 +8,7 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 
 - 元の ゲーム: **Through Dimensions** — 作者 **IGW Games (Sarah Parker)** さん (Ludum Dare 48 の 作品)
   - ソース: https://github.com/potatolain/through-dimensions
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。日本語版など、この サイトで 足した 部分の ライセンスでは ありません (下の「ライセンス」を 見て ください)
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 作者が 2026-12-10 に、ゲームの 中の 作者名を なおした ROM を 送って くれました。この 日本語版は その 新しい ROM から 作ります。
 - 遊ぶ: https://8bit-hub.satoru.net/run/throughdim_ja (8BIT-HUB)
