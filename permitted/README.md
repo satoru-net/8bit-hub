@@ -1,5 +1,18 @@
 # permitted/
 
+ここは、**元の 作者から 許可を もらった ゲーム** の フォルダです (permitted = 許可された)。
+[8BIT-HUB](https://8bit-hub.satoru.net/) で 遊べる、ほかの 作者の ゲームの うち、おもに この サイトで **日本語版や 改造版を 作った もの** の ソースと 説明を 置いて います。
+
+ゲームごとに 1 つの フォルダが あります。
+
+| 場所 | 中身 |
+|---|---|
+| `README.md` | ゲームと 作者の 紹介、変えた ところ、作り方 |
+| `LICENSE` | 元の 作者が 決めた ライセンス |
+| `original/` | 作者の ページと、元の ソースへの 案内 (ソースの 写しは ありません) |
+| `ja/` | この サイトで 作った 日本語版 (非公式) の ソース |
+| `fix/`・`cpu/` など | この サイトで 作った 改造版 (非公式) の ソース。ある ゲームだけ |
+
 ## 権利は すべて 元の 作者に あります
 
 ここに ある ゲームの 著作権と、ライセンスを 決める 権利は、**すべて 元の 作者の もの** です。
@@ -15,6 +28,20 @@
 元の ソースは、できるだけ 作者の 場所で 見て もらう 方針です。ここには 写しを 置かず、`original/` の README から 作者の ページと、使った 版の ソースへ 案内します。GPL の ゲームも 同じで、日本語版の ソースは `ja/` に 置いて います。GPL の ゲームでは、GPL が 作者の 許可に あたります。
 
 ROM の ファイル (`*.nes`) は、どの ゲームも この リポジトリに 入れて いません。
+
+## What this folder is
+
+This folder is for **games whose original authors gave us permission**. Of the games by other authors that you can play on [8BIT-HUB](https://8bit-hub.satoru.net/), it holds the source and notes mainly for those we made a **Japanese version or a mod** of.
+
+Each game has its own folder.
+
+| Path | Contents |
+|---|---|
+| `README.md` | About the game and its author, what we changed, and how to build it |
+| `LICENSE` | The license chosen by the original author |
+| `original/` | Links to the author's pages and original source (no copy of the source) |
+| `ja/` | Source of the unofficial Japanese version made by this site |
+| `fix/`, `cpu/` and so on | Source of unofficial mods made by this site, for some games only |
 
 ## All rights belong to the original authors
 
