@@ -154,6 +154,7 @@
 
   // 自分の ページ: AI (Meta の Muse など) と つなぐ。かぎ つきの MCP の URL を 作る。AI の 作品は ストックに 入り、ここで 遊んで 公開を えらぶ
   async function aiPanel(h) {
+    if (!/(^\?|&)ai(=|&|$)/.test(location.search)) return;   // 表には 出さない (2026-12-13 持ち主の 指示)。機能は そのまま: /u/ID?ai で 出る
     const box = document.createElement('div'); box.className = 'aiconn'; h.appendChild(box);
     const draw = async (url) => { const k = await api({ a: 'mcpkey' }); if (k.error) return;
       box.innerHTML = `<h3>🤖 <span>AI と つなぐ (Muse など)</span></h3>
