@@ -1,4 +1,4 @@
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_check.py ja/source/build/ja_check.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_check.py ja/source/build/ja_check.py
 --- original/build/ja_check.py	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/ja_check.py	2026-12-12 09:54:16.105136692 +0900
 @@ -0,0 +1,67 @@
@@ -69,7 +69,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_check.py ja/sou
 +    print(v, n, 'messages,', skip, 'skipped')
 +print(bad, 'mismatches')
 +sys.exit(1 if bad else 0)
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_diagrams.py ja/source/build/ja_diagrams.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_diagrams.py ja/source/build/ja_diagrams.py
 --- original/build/ja_diagrams.py	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/ja_diagrams.py	2026-12-11 16:44:30.740368863 +0900
 @@ -0,0 +1,30 @@
@@ -103,7 +103,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_diagrams.py ja/
 +    L[first:first + 32] = [''.join(r) for r in px]
 +    open(path, 'w').write('\n'.join(L))
 +    print(k, NAME[k.split('_')[0]])
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_setup.py ja/source/build/ja_setup.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/ja_setup.py ja/source/build/ja_setup.py
 --- original/build/ja_setup.py	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/ja_setup.py	2026-12-12 09:52:27.983639698 +0900
 @@ -0,0 +1,36 @@
@@ -143,7 +143,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/build/ja_setup.py ja/sou
 +PAUSE_KANA = 'こた゛いのとしちかはさひうょつにわんきおろやすけえてまゅク'
 +blank = '\n'.join(['00000000'] * 8)
 +write_ahi(T + 'pause_ja.ahi', h, p, [blank] + [img(c) for c in PAUSE_KANA] + [img(c) for c in LOW_KANA[:2]])
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/kana.py ja/source/build/kana.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/kana.py ja/source/build/kana.py
 --- original/build/kana.py	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/kana.py	2026-12-11 17:50:47.690326013 +0900
 @@ -0,0 +1,22 @@
@@ -169,13 +169,13 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/build/kana.py ja/source/
 +    if len(d) == 2 and d[1] in '゙゚':
 +        return norm(d[0]) + ('゛' if d[1] == '゙' else '゜')
 +    raise ValueError('出せない 文字: %r' % ch)
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/misaki8.json ja/source/build/misaki8.json
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/misaki8.json ja/source/build/misaki8.json
 --- original/build/misaki8.json	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/build/misaki8.json	2026-12-08 19:56:19.471159452 +0900
 @@ -0,0 +1 @@
 +{"0":[124,198,206,222,246,230,124,0],"1":[48,112,48,48,48,48,252,0],"2":[120,204,12,56,96,204,252,0],"3":[120,204,12,56,12,204,120,0],"4":[28,60,108,204,254,12,30,0],"5":[252,192,248,12,12,204,120,0],"6":[56,96,192,248,204,204,120,0],"7":[252,204,12,24,48,48,48,0],"8":[120,204,204,120,204,204,120,0],"9":[120,204,204,124,12,24,112,0]," ":[0,0,0,0,0,0,0,0],"!":[48,120,120,48,48,0,48,0],"\"":[108,108,108,0,0,0,0,0],"#":[108,108,254,108,254,108,108,0],"$":[48,124,192,120,12,248,48,0],"%":[0,198,204,24,48,102,198,0],"&":[56,108,56,118,220,204,118,0],"'":[96,96,192,0,0,0,0,0],"(":[24,48,96,96,96,48,24,0],")":[96,48,24,24,24,48,96,0],"*":[0,102,60,255,60,102,0,0],"+":[0,48,48,252,48,48,0,0],",":[0,0,0,0,0,48,48,96],"-":[0,0,0,252,0,0,0,0],".":[0,0,0,0,0,48,48,0],"/":[6,12,24,48,96,192,128,0],":":[0,48,48,0,0,48,48,0],";":[0,48,48,0,0,48,48,96],"<":[24,48,96,192,96,48,24,0],"=":[0,0,252,0,0,252,0,0],">":[96,48,24,12,24,48,96,0],"?":[120,204,12,24,48,0,48,0],"@":[124,198,222,222,222,192,120,0],"A":[48,120,204,204,252,204,204,0],"B":[252,102,102,124,102,102,252,0],"C":[60,102,192,192,192,102,60,0],"D":[248,108,102,102,102,108,248,0],"E":[254,98,104,120,104,98,254,0],"F":[254,98,104,120,104,96,240,0],"G":[60,102,192,192,206,102,62,0],"H":[204,204,204,252,204,204,204,0],"I":[120,48,48,48,48,48,120,0],"J":[30,12,12,12,204,204,120,0],"K":[230,102,108,120,108,102,230,0],"L":[240,96,96,96,98,102,254,0],"M":[198,238,254,254,214,198,198,0],"N":[198,230,246,222,206,198,198,0],"O":[56,108,198,198,198,108,56,0],"P":[252,102,102,124,96,96,240,0],"Q":[120,204,204,204,220,120,28,0],"R":[252,102,102,124,108,102,230,0],"S":[120,204,224,112,28,204,120,0],"T":[252,180,48,48,48,48,120,0],"U":[204,204,204,204,204,204,252,0],"V":[204,204,204,204,204,120,48,0],"W":[198,198,198,214,254,238,198,0],"X":[198,198,108,56,56,108,198,0],"Y":[204,204,204,120,48,48,120,0],"Z":[254,198,140,24,50,102,254,0],"[":[120,96,96,96,96,96,120,0],"\\":[192,96,48,24,12,6,2,0],"]":[120,24,24,24,24,24,120,0],"^":[16,56,108,198,0,0,0,0],"_":[0,0,0,0,0,0,0,255],"`":[48,48,24,0,0,0,0,0],"a":[0,0,120,12,124,204,118,0],"b":[224,96,96,124,102,102,220,0],"c":[0,0,120,204,192,204,120,0],"d":[28,12,12,124,204,204,118,0],"e":[0,0,120,204,252,192,120,0],"f":[56,108,96,240,96,96,240,0],"g":[0,0,118,204,204,124,12,248],"h":[224,96,108,118,102,102,230,0],"i":[48,0,112,48,48,48,120,0],"j":[12,0,12,12,12,204,204,120],"k":[224,96,102,108,120,108,230,0],"l":[112,48,48,48,48,48,120,0],"m":[0,0,204,254,254,214,198,0],"n":[0,0,248,204,204,204,204,0],"o":[0,0,120,204,204,204,120,0],"p":[0,0,220,102,102,124,96,240],"q":[0,0,118,204,204,124,12,30],"r":[0,0,220,118,102,96,240,0],"s":[0,0,124,192,120,12,248,0],"t":[16,48,124,48,48,52,24,0],"u":[0,0,204,204,204,204,118,0],"v":[0,0,204,204,204,120,48,0],"w":[0,0,198,214,254,254,108,0],"x":[0,0,198,108,56,108,198,0],"y":[0,0,204,204,204,124,12,248],"z":[0,0,252,152,48,100,252,0],"{":[28,48,48,224,48,48,28,0],"|":[24,24,24,0,24,24,24,0],"}":[224,48,48,28,48,48,224,0],"~":[118,220,0,0,0,0,0,0],"　":[0,0,0,0,0,0,0,0],"、":[0,0,0,0,0,128,64,0],"。":[0,0,0,0,64,160,64,0],"，":[0,0,0,0,96,32,64,0],"．":[0,0,0,0,0,96,96,0],"・":[0,0,0,48,48,0,0,0],"：":[0,48,48,0,0,48,48,0],"；":[0,48,48,0,48,16,32,0],"？":[60,66,2,12,16,0,16,0],"！":[16,16,16,16,16,0,16,0],"゛":[160,80,0,0,0,0,0,0],"゜":[64,160,64,0,0,0,0,0],"´":[8,16,0,0,0,0,0,0],"｀":[32,16,0,0,0,0,0,0],"¨":[40,0,0,0,0,0,0,0],"＾":[16,40,68,0,0,0,0,0],"￣":[254,0,0,0,0,0,0,0],"＿":[0,0,0,0,0,0,254,0],"ヽ":[0,96,16,8,4,4,0,0],"ヾ":[10,96,16,8,4,4,0,0],"ゝ":[0,96,24,4,12,48,0,0],"ゞ":[10,96,24,4,12,48,0,0],"〃":[0,0,36,36,36,72,0,0],"仝":[16,40,198,124,16,16,254,0],"々":[0,32,60,68,168,16,8,0],"〆":[2,4,104,144,168,196,128,0],"〇":[0,56,68,130,130,68,56,0],"ー":[0,0,128,126,0,0,0,0],"―":[0,0,0,255,0,0,0,0],"‐":[0,0,0,24,0,0,0,0],"／":[2,4,8,16,32,64,128,0],"＼":[128,64,32,16,8,4,2,0],"〜":[0,0,96,146,12,0,0,0],"‖":[40,40,40,40,40,40,40,0],"｜":[16,16,16,16,16,16,16,0],"…":[0,0,0,146,0,0,0,0],"‥":[0,0,0,68,0,0,0,0],"‘":[4,8,12,0,0,0,0,0],"’":[96,32,64,0,0,0,0,0],"“":[36,72,108,0,0,0,0,0],"”":[108,36,72,0,0,0,0,0],"（":[4,8,16,16,16,8,4,0],"）":[64,32,16,16,16,32,64,0],"〔":[12,48,32,32,32,48,12,0],"〕":[96,24,8,8,8,24,96,0],"［":[28,16,16,16,16,16,28,0],"］":[112,16,16,16,16,16,112,0],"｛":[12,16,16,32,16,16,12,0],"｝":[96,16,16,8,16,16,96,0],"〈":[4,8,16,32,16,8,4,0],"〉":[64,32,16,8,16,32,64,0],"《":[10,20,40,80,40,20,10,0],"》":[160,80,40,20,40,80,160,0],"「":[30,16,16,16,16,16,0,0],"」":[0,16,16,16,16,16,240,0],"『":[62,34,46,40,40,56,0,0],"』":[0,56,40,40,232,136,248,0],"【":[28,24,16,16,16,24,28,0],"】":[112,48,16,16,16,48,112,0],"＋":[16,16,16,254,16,16,16,0],"−":[0,0,0,224,0,0,0,0],"±":[16,16,254,16,16,0,254,0],"×":[130,68,40,16,40,68,130,0],"÷":[0,16,0,254,0,16,0,0],"＝":[0,0,254,0,254,0,0,0],"≠":[0,4,254,16,254,64,0,0],"＜":[0,6,56,192,56,6,0,0],"＞":[0,192,56,6,56,192,0,0],"≦":[6,56,192,56,6,0,254,0],"≧":[192,56,6,56,192,0,254,0],"∞":[0,108,146,146,146,108,0,0],"∴":[0,16,0,0,0,68,0,0],"♂":[30,6,10,114,144,144,96,0],"♀":[56,68,68,56,16,124,16,0],"°":[96,144,144,96,0,0,0,0],"′":[32,32,64,0,0,0,0,0],"″":[40,40,80,0,0,0,0,0],"℃":[64,172,82,16,16,18,12,0],"￥":[68,68,40,124,16,124,16,0],"＄":[8,62,72,60,18,124,16,0],"¢":[64,64,224,128,224,64,64,0],"£":[96,64,224,64,64,128,224,0],"％":[66,164,72,16,36,74,132,0],"＃":[20,126,40,40,40,252,80,0],"＆":[48,72,80,36,84,136,118,0],"＊":[16,146,84,56,84,146,16,0],"＠":[56,68,154,170,180,64,56,0],"§":[28,32,24,36,24,4,56,0],"☆":[16,16,238,68,40,124,68,0],"★":[16,16,254,124,56,124,68,0],"○":[56,68,130,130,130,68,56,0],"●":[56,124,254,254,254,124,56,0],"◎":[56,68,186,170,186,68,56,0],"◇":[16,40,68,130,68,40,16,0],"◆":[16,56,124,254,124,56,16,0],"□":[254,130,130,130,130,130,254,0],"■":[254,254,254,254,254,254,254,0],"△":[16,16,40,40,68,68,254,0],"▲":[16,16,56,56,124,124,254,0],"▽":[254,68,68,40,40,16,16,0],"▼":[254,124,124,56,56,16,16,0],"※":[146,68,40,146,40,68,146,0],"〒":[254,0,254,16,16,16,16,0],"→":[0,8,4,254,4,8,0,0],"←":[0,32,64,254,64,32,0,0],"↑":[16,56,84,16,16,16,16,0],"↓":[16,16,16,16,84,56,16,0],"〓":[0,254,254,0,254,254,0,0],"∈":[0,62,64,126,64,62,0,0],"∋":[0,124,2,126,2,124,0,0],"⊆":[62,64,64,64,62,0,126,0],"⊇":[124,2,2,2,124,0,126,0],"⊂":[0,62,64,64,64,62,0,0],"⊃":[0,124,2,2,2,124,0,0],"∪":[66,66,66,66,66,60,0,0],"∩":[0,60,66,66,66,66,66,0],"∧":[16,16,40,40,68,68,130,0],"∨":[130,68,68,40,40,16,16,0],"¬":[0,0,0,224,32,0,0,0],"⇒":[0,8,252,2,252,8,0,0],"⇔":[0,40,124,130,124,40,0,0],"∀":[130,130,124,68,40,40,16,0],"∃":[126,2,2,126,2,2,126,0],"∠":[0,2,4,8,16,32,126,0],"⊥":[0,16,16,16,16,16,254,0],"⌒":[124,130,0,0,0,0,0,0],"∂":[24,36,4,52,72,72,48,0],"∇":[254,130,68,68,40,40,16,0],"≡":[0,126,0,126,0,126,0,0],"≒":[64,0,254,0,254,0,4,0],"≪":[0,36,72,144,72,36,0,0],"≫":[0,72,36,18,36,72,0,0],"√":[30,16,32,32,224,64,64,0],"∽":[0,76,146,146,146,100,0,0],"∝":[0,108,146,144,146,108,0,0],"∵":[0,68,0,0,0,16,0,0],"∫":[24,32,32,16,8,8,48,0],"∬":[54,72,72,36,18,18,108,0],"Å":[16,40,16,40,68,124,130,0],"‰":[68,168,80,32,84,170,20,0],"♯":[4,38,60,102,60,100,32,0],"♭":[32,32,40,52,36,40,48,0],"♪":[16,28,22,18,20,112,96,0],"†":[16,56,16,16,16,16,16,0],"‡":[16,56,16,16,16,56,16,0],"¶":[60,116,116,52,20,20,20,0],"◯":[124,130,130,130,130,130,124,0],"０":[60,66,70,90,98,66,60,0],"１":[16,48,16,16,16,16,56,0],"２":[60,66,2,12,48,64,126,0],"３":[60,66,2,28,2,66,60,0],"４":[4,12,20,36,68,126,4,0],"５":[126,64,124,66,2,66,60,0],"６":[28,32,64,124,66,66,60,0],"７":[126,2,4,8,8,16,16,0],"８":[60,66,66,60,66,66,60,0],"９":[60,66,66,62,2,4,56,0],"Ａ":[16,40,40,68,124,130,130,0],"Ｂ":[124,66,66,124,66,66,124,0],"Ｃ":[60,66,64,64,64,66,60,0],"Ｄ":[120,68,66,66,66,68,120,0],"Ｅ":[126,64,64,124,64,64,126,0],"Ｆ":[126,64,64,124,64,64,64,0],"Ｇ":[60,66,64,78,66,66,60,0],"Ｈ":[66,66,66,126,66,66,66,0],"Ｉ":[56,16,16,16,16,16,56,0],"Ｊ":[2,2,2,2,2,66,60,0],"Ｋ":[66,68,72,80,104,68,66,0],"Ｌ":[64,64,64,64,64,64,126,0],"Ｍ":[130,198,170,170,146,146,130,0],"Ｎ":[66,98,82,74,70,66,66,0],"Ｏ":[60,66,66,66,66,66,60,0],"Ｐ":[124,66,66,124,64,64,64,0],"Ｑ":[60,66,66,66,74,68,58,0],"Ｒ":[124,66,66,124,72,68,66,0],"Ｓ":[60,66,64,60,2,66,60,0],"Ｔ":[254,16,16,16,16,16,16,0],"Ｕ":[66,66,66,66,66,66,60,0],"Ｖ":[130,130,68,68,40,40,16,0],"Ｗ":[130,146,146,170,170,68,68,0],"Ｘ":[130,68,40,16,40,68,130,0],"Ｙ":[130,68,40,16,16,16,16,0],"Ｚ":[126,2,4,8,16,32,126,0],"ａ":[0,0,56,4,60,68,60,0],"ｂ":[64,64,88,100,68,68,120,0],"ｃ":[0,0,56,68,64,68,56,0],"ｄ":[4,4,52,76,68,68,60,0],"ｅ":[0,0,56,68,124,64,56,0],"ｆ":[12,16,60,16,16,16,16,0],"ｇ":[0,0,60,68,60,4,56,0],"ｈ":[64,64,88,100,68,68,68,0],"ｉ":[16,0,16,16,16,16,16,0],"ｊ":[8,0,8,8,8,72,48,0],"ｋ":[32,32,36,40,48,40,36,0],"ｌ":[48,16,16,16,16,16,16,0],"ｍ":[0,0,236,146,146,146,146,0],"ｎ":[0,0,88,100,68,68,68,0],"ｏ":[0,0,56,68,68,68,56,0],"ｐ":[0,0,120,68,68,120,64,0],"ｑ":[0,0,60,68,68,60,4,0],"ｒ":[0,0,88,100,64,64,64,0],"ｓ":[0,0,60,64,56,4,120,0],"ｔ":[0,32,120,32,32,36,24,0],"ｕ":[0,0,68,68,68,76,52,0],"ｖ":[0,0,68,68,40,40,16,0],"ｗ":[0,0,146,146,170,68,68,0],"ｘ":[0,0,68,40,16,40,68,0],"ｙ":[0,0,68,40,40,16,96,0],"ｚ":[0,0,124,8,16,32,124,0],"ぁ":[0,32,120,32,120,172,116,0],"あ":[32,124,32,124,170,178,100,0],"ぃ":[0,0,136,132,132,160,64,0],"い":[0,132,130,130,130,160,64,0],"ぅ":[0,120,0,120,132,8,48,0],"う":[124,0,124,130,2,12,48,0],"ぇ":[0,120,0,248,32,112,156,0],"え":[124,0,252,16,56,72,142,0],"ぉ":[0,32,244,32,120,164,104,0],"お":[32,246,32,60,98,162,108,0],"か":[32,244,42,74,72,136,176,0],"が":[42,240,42,74,72,136,176,0],"き":[16,124,8,254,36,64,60,0],"ぎ":[20,124,8,254,36,64,60,0],"く":[4,24,96,128,96,24,4,0],"ぐ":[4,24,106,128,96,24,4,0],"け":[136,190,136,136,136,136,16,0],"げ":[138,190,136,136,136,136,16,0],"こ":[0,124,0,0,64,128,126,0],"ご":[10,124,0,0,64,128,126,0],"さ":[8,254,8,116,140,64,56,0],"ざ":[10,254,8,116,140,64,56,0],"し":[64,64,64,64,66,68,56,0],"じ":[84,64,64,64,66,68,56,0],"す":[8,254,40,72,56,8,48,0],"ず":[10,254,40,72,56,8,48,0],"せ":[68,68,254,68,76,64,60,0],"ぜ":[74,68,254,68,76,64,60,0],"そ":[124,16,32,254,16,32,28,0],"ぞ":[122,16,32,254,16,32,28,0],"た":[32,240,46,64,72,144,142,0],"だ":[42,240,46,64,72,144,142,0],"ち":[32,254,32,92,98,4,56,0],"ぢ":[42,254,32,92,98,4,56,0],"っ":[0,0,56,196,4,8,48,0],"つ":[0,60,194,2,2,4,56,0],"づ":[10,60,194,2,2,4,56,0],"て":[0,254,16,32,32,32,28,0],"で":[0,254,16,42,32,32,28,0],"と":[32,32,44,48,64,128,126,0],"ど":[42,32,44,48,64,128,126,0],"な":[32,246,36,68,156,166,28,0],"に":[128,156,128,128,144,160,158,0],"ぬ":[72,92,106,170,182,170,70,0],"ね":[32,236,50,34,102,170,38,0],"の":[0,124,146,146,162,194,28,0],"は":[136,190,136,136,184,204,186,0],"ば":[138,190,136,136,184,204,186,0],"ぱ":[140,186,140,136,184,204,186,0],"ひ":[232,36,70,68,68,68,56,0],"び":[234,36,70,68,68,68,56,0],"ぴ":[228,42,70,68,68,68,56,0],"ふ":[48,8,16,16,76,74,178,0],"ぶ":[48,10,16,16,76,74,178,0],"ぷ":[52,10,20,16,76,74,178,0],"へ":[0,32,80,72,132,2,0,0],"べ":[10,32,80,72,132,2,0,0],"ぺ":[4,42,84,72,132,2,0,0],"ほ":[190,136,190,136,184,204,186,0],"ぼ":[186,136,190,136,184,204,186,0],"ぽ":[180,138,188,136,184,204,186,0],"ま":[16,254,16,254,80,152,118,0],"み":[112,16,36,126,164,164,72,0],"む":[32,246,32,96,162,226,60,0],"め":[72,92,106,170,178,162,76,0],"も":[16,252,32,252,34,34,28,0],"ゃ":[0,80,88,228,40,32,16,0],"や":[72,92,234,34,36,16,16,0],"ゅ":[0,32,184,212,148,184,32,0],"ゆ":[16,188,202,138,170,156,32,0],"ょ":[0,16,24,16,112,152,100,0],"よ":[16,28,16,16,120,148,98,0],"ら":[112,8,64,188,194,4,56,0],"り":[88,100,68,68,4,8,48,0],"る":[124,16,60,66,178,74,60,0],"れ":[32,236,52,36,100,164,38,0],"ろ":[124,16,32,124,130,2,60,0],"ゎ":[0,64,216,100,68,196,88,0],"わ":[32,236,50,34,98,162,44,0],"ゐ":[112,16,60,82,150,170,70,0],"ゑ":[124,16,56,68,24,108,146,0],"を":[16,252,32,118,152,40,62,0],"ん":[16,16,32,48,74,74,132,0],"ァ":[0,0,252,36,56,32,64,0],"ア":[254,2,20,24,16,16,96,0],"ィ":[0,4,8,48,208,16,16,0],"イ":[2,4,8,56,200,8,8,0],"ゥ":[0,16,252,132,4,8,48,0],"ウ":[16,254,130,130,4,8,48,0],"ェ":[0,0,124,16,16,16,124,0],"エ":[0,254,16,16,16,16,254,0],"ォ":[0,8,252,8,56,200,24,0],"オ":[8,254,8,24,40,200,24,0],"カ":[32,254,34,34,34,66,140,0],"ガ":[42,254,34,34,34,66,140,0],"キ":[16,252,16,16,254,8,8,0],"ギ":[20,252,16,16,254,8,8,0],"ク":[32,62,66,130,4,24,96,0],"グ":[42,62,66,130,4,24,96,0],"ケ":[64,126,72,136,8,16,32,0],"ゲ":[74,126,72,136,8,16,32,0],"コ":[0,254,2,2,2,2,254,0],"ゴ":[10,254,2,2,2,2,254,0],"サ":[68,254,68,68,4,8,48,0],"ザ":[74,254,68,68,4,8,48,0],"シ":[96,16,192,34,4,24,96,0],"ジ":[106,16,192,34,4,24,96,0],"ス":[0,124,4,4,8,52,194,0],"ズ":[10,124,4,4,8,52,194,0],"セ":[32,46,242,34,36,32,62,0],"ゼ":[42,46,242,34,36,32,62,0],"ソ":[130,66,68,4,8,16,32,0],"ゾ":[138,64,68,4,8,16,32,0],"タ":[32,62,66,186,4,24,96,0],"ダ":[42,62,66,186,4,24,96,0],"チ":[12,112,16,254,16,16,96,0],"ヂ":[10,112,16,254,16,16,96,0],"ッ":[0,0,164,84,84,8,48,0],"ツ":[0,162,82,82,4,8,48,0],"ヅ":[10,160,82,82,4,8,48,0],"テ":[124,0,254,16,16,16,96,0],"デ":[122,0,254,16,16,16,96,0],"ト":[32,32,32,56,38,32,32,0],"ド":[42,32,32,56,38,32,32,0],"ナ":[16,16,254,16,16,16,96,0],"ニ":[0,124,0,0,0,0,254,0],"ヌ":[124,4,36,24,12,50,192,0],"ネ":[16,252,4,8,52,210,16,0],"ノ":[4,4,8,8,16,32,192,0],"ハ":[40,36,36,68,66,66,130,0],"バ":[42,32,36,68,66,66,130,0],"パ":[36,42,36,68,66,66,130,0],"ヒ":[64,64,78,112,64,64,62,0],"ビ":[74,64,78,112,64,64,62,0],"ピ":[68,74,78,112,64,64,62,0],"フ":[0,254,2,2,4,24,96,0],"ブ":[10,254,2,2,4,24,96,0],"プ":[4,250,6,4,4,24,96,0],"ヘ":[0,32,80,136,4,2,0,0],"ベ":[10,32,80,136,4,2,0,0],"ペ":[4,42,84,136,4,2,0,0],"ホ":[16,254,16,84,82,146,48,0],"ボ":[20,254,16,84,82,146,48,0],"ポ":[20,250,20,80,84,146,48,0],"マ":[0,254,2,4,40,16,8,0],"ミ":[112,12,96,28,0,240,14,0],"ム":[16,16,32,32,72,132,250,0],"メ":[4,100,20,8,20,34,192,0],"モ":[124,32,32,254,32,32,30,0],"ャ":[0,64,92,228,40,32,16,0],"ヤ":[64,94,226,36,32,16,16,0],"ュ":[0,0,0,120,8,8,252,0],"ユ":[0,120,8,8,8,8,254,0],"ョ":[0,0,124,4,60,4,124,0],"ヨ":[0,254,2,126,2,2,254,0],"ラ":[124,0,254,2,2,12,48,0],"リ":[68,68,68,68,4,8,48,0],"ル":[8,40,40,40,42,74,140,0],"レ":[64,64,64,66,68,88,96,0],"ロ":[0,254,130,130,130,130,254,0],"ヮ":[0,0,252,132,4,8,48,0],"ワ":[0,254,130,130,4,8,48,0],"ヰ":[8,254,72,72,72,254,8,0],"ヱ":[0,254,18,20,16,16,254,0],"ヲ":[254,2,126,2,4,24,96,0],"ン":[192,32,0,2,4,24,96,0],"ヴ":[42,32,254,130,130,12,48,0],"ヵ":[0,32,252,36,36,68,152,0],"ヶ":[0,64,124,144,16,16,32,0],"｡":[0,0,0,0,64,160,64,0],"｢":[30,16,16,16,16,16,0,0],"｣":[0,16,16,16,16,16,240,0],"､":[0,0,0,0,0,128,64,0],"･":[0,0,0,48,48,0,0,0],"ｦ":[254,2,126,2,4,24,96,0],"ｧ":[0,0,252,36,56,32,64,0],"ｨ":[0,4,8,48,208,16,16,0],"ｩ":[0,16,252,132,4,8,48,0],"ｪ":[0,0,124,16,16,16,124,0],"ｫ":[0,8,252,8,56,200,24,0],"ｬ":[0,64,92,228,40,32,16,0],"ｭ":[0,0,0,120,8,8,252,0],"ｮ":[0,0,124,4,60,4,124,0],"ｯ":[0,0,164,84,84,8,48,0],"ｰ":[0,0,128,126,0,0,0,0],"ｱ":[254,2,20,24,16,16,96,0],"ｲ":[2,4,8,56,200,8,8,0],"ｳ":[16,254,130,130,4,8,48,0],"ｴ":[0,254,16,16,16,16,254,0],"ｵ":[8,254,8,24,40,200,24,0],"ｶ":[32,254,34,34,34,66,140,0],"ｷ":[16,252,16,16,254,8,8,0],"ｸ":[32,62,66,130,4,24,96,0],"ｹ":[64,126,72,136,8,16,32,0],"ｺ":[0,254,2,2,2,2,254,0],"ｻ":[68,254,68,68,4,8,48,0],"ｼ":[96,16,192,34,4,24,96,0],"ｽ":[0,124,4,4,8,52,194,0],"ｾ":[32,46,242,34,36,32,62,0],"ｿ":[130,66,68,4,8,16,32,0],"ﾀ":[32,62,66,186,4,24,96,0],"ﾁ":[12,112,16,254,16,16,96,0],"ﾂ":[0,162,82,82,4,8,48,0],"ﾃ":[124,0,254,16,16,16,96,0],"ﾄ":[32,32,32,56,38,32,32,0],"ﾅ":[16,16,254,16,16,16,96,0],"ﾆ":[0,124,0,0,0,0,254,0],"ﾇ":[124,4,36,24,12,50,192,0],"ﾈ":[16,252,4,8,52,210,16,0],"ﾉ":[4,4,8,8,16,32,192,0],"ﾊ":[40,36,36,68,66,66,130,0],"ﾋ":[64,64,78,112,64,64,62,0],"ﾌ":[0,254,2,2,4,24,96,0],"ﾍ":[0,32,80,136,4,2,0,0],"ﾎ":[16,254,16,84,82,146,48,0],"ﾏ":[0,254,2,4,40,16,8,0],"ﾐ":[112,12,96,28,0,240,14,0],"ﾑ":[16,16,32,32,72,132,250,0],"ﾒ":[4,100,20,8,20,34,192,0],"ﾓ":[124,32,32,254,32,32,30,0],"ﾔ":[64,94,226,36,32,16,16,0],"ﾕ":[0,120,8,8,8,8,254,0],"ﾖ":[0,254,2,126,2,2,254,0],"ﾗ":[124,0,254,2,2,12,48,0],"ﾘ":[68,68,68,68,4,8,48,0],"ﾙ":[8,40,40,40,42,74,140,0],"ﾚ":[64,64,64,66,68,88,96,0],"ﾛ":[0,254,130,130,130,130,254,0],"ﾜ":[0,254,130,130,4,8,48,0],"ﾝ":[192,32,0,2,4,24,96,0],"ﾞ":[160,80,0,0,0,0,0,0],"ﾟ":[64,160,64,0,0,0,0,0],"¥":[192,96,48,24,12,6,2,0]}
 \ No newline at end of file
-diff -ruN -x __pycache__ -x annalog.nes -x out original/build/text2asm.py ja/source/build/text2asm.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/build/text2asm.py ja/source/build/text2asm.py
 --- original/build/text2asm.py	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/build/text2asm.py	2026-12-12 09:52:27.877972075 +0900
 @@ -20,6 +20,22 @@
@@ -353,7 +353,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/build/text2asm.py ja/sou
      run(sys.argv[1])
  
  #=============================================================================#
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/GLOSSARY.md ja/source/ja/GLOSSARY.md
 --- original/ja/GLOSSARY.md	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/GLOSSARY.md	2026-12-11 17:50:47.701176893 +0900
 @@ -0,0 +1,41 @@
@@ -398,7 +398,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/GLOSSARY.md ja/source
 +- 図の 上の 小さい 名前は カタカナに 描きかえた (build/ja_diagrams.py)。
 +- フォント: 「5x5 ノスタルジア 点中」 Rwi さん (https://booth.pm/ja/items/4442315)。M+ FONT LICENSE と 同じ 自由な ライセンス。
 +- 例: CARRIAGE ダイシャ / LIFT リフト / CRANE クレーン / CANNON タイホウ / SEMAPHORE シンゴウキ / LAUNCHER ランチャー / TROMBONE ラッパ
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/font_lower.ahi ja/source/ja/orig-tiles/font_lower.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/orig-tiles/font_lower.ahi ja/source/ja/orig-tiles/font_lower.ahi
 --- original/ja/orig-tiles/font_lower.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/orig-tiles/font_lower.ahi	2026-12-10 07:26:34.723150474 +0900
 @@ -0,0 +1,291 @@
@@ -693,7 +693,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/font_lower
 +03033030
 +03033030
 +03033030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/font_upper.ahi ja/source/ja/orig-tiles/font_upper.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/orig-tiles/font_upper.ahi ja/source/ja/orig-tiles/font_upper.ahi
 --- original/ja/orig-tiles/font_upper.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/orig-tiles/font_upper.ahi	2026-12-10 07:26:34.720150344 +0900
 @@ -0,0 +1,579 @@
@@ -1276,7 +1276,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/font_upper
 +00330000
 +00030000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/terrain_shared_1.ahi ja/source/ja/orig-tiles/terrain_shared_1.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/orig-tiles/terrain_shared_1.ahi ja/source/ja/orig-tiles/terrain_shared_1.ahi
 --- original/ja/orig-tiles/terrain_shared_1.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/orig-tiles/terrain_shared_1.ahi	2026-12-10 07:26:34.725150561 +0900
 @@ -0,0 +1,147 @@
@@ -1427,7 +1427,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/orig-tiles/terrain_sh
 +00000000
 +00000000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text0.txt ja/source/ja/text0.txt
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text0.txt ja/source/ja/text0.txt
 --- original/ja/text0.txt	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/text0.txt	2026-12-12 06:45:48.780178302 +0900
 @@ -0,0 +1,924 @@
@@ -2355,7 +2355,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text0.txt ja/source/j
 +@TempleNaveAlexBoost2
 +のって。 もちあげて
 +あげるよ。#
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text1.txt ja/source/ja/text1.txt
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text1.txt ja/source/ja/text1.txt
 --- original/ja/text1.txt	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/text1.txt	2026-12-12 06:45:48.783044837 +0900
 @@ -0,0 +1,843 @@
@@ -3202,7 +3202,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text1.txt ja/source/j
 +@TempleEntryGuard_Enter
 +じょおうさまから しらせが
 +あった。 とおって よい。#
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text2_code.txt ja/source/ja/text2_code.txt
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2_code.txt ja/source/ja/text2_code.txt
 --- original/ja/text2_code.txt	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/text2_code.txt	2026-12-12 09:52:27.895503668 +0900
 @@ -0,0 +1,109 @@
@@ -3315,7 +3315,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text2_code.txt ja/sou
 +     'BEEP' めいれい
 +10 しゅるいの おとの
 +どれかを ならす。#
-diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text2.txt ja/source/ja/text2.txt
+diff -ruN -x __pycache__ -x '*.nes' -x out original/ja/text2.txt ja/source/ja/text2.txt
 --- original/ja/text2.txt	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/ja/text2.txt	2026-12-12 06:45:48.785624531 +0900
 @@ -0,0 +1,773 @@
@@ -4092,7 +4092,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/ja/text2.txt ja/source/j
 +    'ならす' めいれい
 +10 しゅるいの おとの
 +どれかを ならす。#
-diff -ruN -x __pycache__ -x annalog.nes -x out original/Makefile ja/source/Makefile
+diff -ruN -x __pycache__ -x '*.nes' -x out original/Makefile ja/source/Makefile
 --- original/Makefile	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/Makefile	2026-12-12 09:52:27.878111107 +0900
 @@ -75,8 +75,9 @@
@@ -4126,7 +4126,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/Makefile ja/source/Makef
  .SECONDARY: $(TEXT_ASM_FILES)
  
  $(TSET_ASM_FILES): $(TSET_OUT_DIR)/%.asm: \
-diff -ruN -x __pycache__ -x annalog.nes -x out original/README-ja.md ja/source/README-ja.md
+diff -ruN -x __pycache__ -x '*.nes' -x out original/README-ja.md ja/source/README-ja.md
 --- original/README-ja.md	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/README-ja.md	2026-12-08 20:06:05.073549805 +0900
 @@ -0,0 +1,14 @@
@@ -4144,7 +4144,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/README-ja.md ja/source/R
 +- `build/ja_check.py`: 組み立てた ROM の 文が 訳と 合うか 調べる。
 +
 +組み立て: cc65 を 入れて `python3 build/ja_setup.py && make && python3 build/ja_check.py`
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/area.asm ja/source/src/area.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/area.asm ja/source/src/area.asm
 --- original/src/area.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/area.asm	2026-12-12 09:52:27.927389943 +0900
 @@ -48,67 +48,93 @@
@@ -4254,7 +4254,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/area.asm ja/source/s
      .assert * - :- = 12, error
  .ENDPROC
  
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/chr.asm ja/source/src/chr.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/chr.asm	2026-12-12 09:52:27.928522188 +0900
 @@ -526,6 +526,63 @@
@@ -4767,7 +4767,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/chr.asm ja/source/sr
 +.ENDPROC
 +
  ;;;=========================================================================;;;
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/console.asm ja/source/src/console.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/src/console.asm
 --- original/src/console.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/console.asm	2026-12-12 09:52:27.919819404 +0900
 @@ -84,6 +84,8 @@
@@ -4940,7 +4940,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/console.asm ja/sourc
      bne @loop
      rts
  _WriteBinop:
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/debug.asm ja/source/src/debug.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/debug.asm ja/source/src/debug.asm
 --- original/src/debug.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/debug.asm	2026-12-12 09:52:27.920215374 +0900
 @@ -54,6 +54,7 @@
@@ -4976,7 +4976,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/debug.asm ja/source/
  _ResetBgAttributes:
      ldax #DataA_Console_UndoDebugAttr_sXfer_arr  ; param: data pointer
      jsr Func_BufferPpuTransfer
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/dialog.asm ja/source/src/dialog.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/dialog.asm ja/source/src/dialog.asm
 --- original/src/dialog.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/dialog.asm	2026-12-12 09:52:27.925108336 +0900
 @@ -231,6 +231,7 @@
@@ -5038,7 +5038,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/dialog.asm ja/source
      stx T1  ; width - 1
  _Loop:
      jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/fake.asm ja/source/src/fake.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/fake.asm	2026-12-12 09:52:27.921716605 +0900
 @@ -63,6 +63,8 @@
@@ -5435,7 +5435,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/fake.asm ja/source/s
      .addr _CoreDump1_u8_arr19
      .addr _CoreDump2_u8_arr19
      .addr _CoreDump3_u8_arr19
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/finale.asm ja/source/src/finale.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/finale.asm ja/source/src/finale.asm
 --- original/src/finale.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/finale.asm	2026-12-12 09:52:27.925686510 +0900
 @@ -42,11 +42,13 @@
@@ -5484,7 +5484,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/finale.asm ja/source
      jsr Func_DirectPpuTransfer
      ldx #180  ; param: num frames
      jsr Func_WaitXFrames
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/header.asm ja/source/src/header.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/header.asm ja/source/src/header.asm
 --- original/src/header.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/header.asm	2026-12-12 09:52:27.855283231 +0900
 @@ -36,8 +36,8 @@
@@ -5498,7 +5498,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/header.asm ja/source
  kPrgRamShift =  0  ; if nonzero, there are (64 << this) bytes of PRG RAM
  kSramShift   =  7  ; if nonzero, there are (64 << this) bytes of SRAM
  .ASSERT (64 << kSramShift) = __SRAM_SIZE__, error
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/lang.inc ja/source/src/lang.inc
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/lang.inc
 --- original/src/lang.inc	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/lang.inc	2026-12-12 09:52:27.983833920 +0900
 @@ -0,0 +1,16 @@
@@ -5518,7 +5518,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/lang.inc ja/source/s
 +.ENDSCOPE
 +
 +;;;=========================================================================;;;
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/linker.cfg ja/source/src/linker.cfg
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/linker.cfg	2026-12-12 09:52:27.928326588 +0900
 @@ -66,6 +66,40 @@
@@ -5755,7 +5755,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/linker.cfg ja/source
 +  CHR_BgFontLowerEn: load=CHR1_9A, type=ro;
 +  CHR_BgFontUpperEn: load=CHR1_9B, type=ro;
  }
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/debug.asm ja/source/src/menus/debug.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/debug.asm ja/source/src/menus/debug.asm
 --- original/src/menus/debug.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/menus/debug.asm	2026-12-12 09:52:27.923754172 +0900
 @@ -29,6 +29,7 @@
@@ -5818,7 +5818,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/debug.asm ja/s
      stax Zp_Current_sMenu_ptr
      ;; Set menu item cols and rows.
      ldx #eDebug::NUM_VALUES - 1
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/erase.asm ja/source/src/menus/erase.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/erase.asm ja/source/src/menus/erase.asm
 --- original/src/menus/erase.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/menus/erase.asm	2026-12-12 09:52:27.923875808 +0900
 @@ -29,6 +29,7 @@
@@ -5902,7 +5902,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/erase.asm ja/s
      stx Ram_MenuCols_u8_arr + 0  ; "NO"
      rts
  .ENDPROC
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
 --- original/src/menus/opcode.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/menus/opcode.asm	2026-12-12 09:52:27.922661726 +0900
 @@ -31,6 +31,8 @@
@@ -6079,7 +6079,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/menus/opcode.asm ja/
      stax Zp_Current_sMenu_ptr
  _SelectDeleteInsteadOfNop:
      lda Zp_MenuItem_u8
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/mmc3.inc ja/source/src/mmc3.inc
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/mmc3.inc ja/source/src/mmc3.inc
 --- original/src/mmc3.inc	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/mmc3.inc	2026-12-11 13:34:28.797110358 +0900
 @@ -168,6 +168,8 @@
@@ -6121,7 +6121,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/mmc3.inc ja/source/s
  .ENDMACRO
  
  ;;; Switches CHR08 banks on the main thread, setting it to the bank number of
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/newgame.asm ja/source/src/newgame.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/newgame.asm ja/source/src/newgame.asm
 --- original/src/newgame.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/newgame.asm	2026-12-12 09:54:16.104995164 +0900
 @@ -38,6 +38,7 @@
@@ -6152,7 +6152,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/newgame.asm ja/sourc
      ;; Set starting location.
      lda DataA_Avatar_NewGameStarting_eRoom_arr, y
      sta Sram_LastSafe_eRoom
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/nmi.asm ja/source/src/nmi.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nmi.asm
 --- original/src/nmi.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/nmi.asm	2026-12-12 09:52:27.878384567 +0900
 @@ -47,6 +47,27 @@
@@ -6200,7 +6200,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/nmi.asm ja/source/sr
  _TransferIrqStruct:
      .repeat .sizeof(sIrq), index
      lda Zp_Buffered_sIrq + index
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/paper.asm ja/source/src/paper.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/paper.asm ja/source/src/paper.asm
 --- original/src/paper.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/paper.asm	2026-12-12 09:52:27.926934230 +0900
 @@ -148,6 +148,7 @@
@@ -6236,7 +6236,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/paper.asm ja/source/
      d_xfer_data "Time: HHH;MM;SS"
      d_xfer_terminator
  .ENDPROC
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/pause.asm ja/source/src/pause.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/pause.asm ja/source/src/pause.asm
 --- original/src/pause.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/pause.asm	2026-12-12 09:52:27.928138338 +0900
 @@ -33,6 +33,10 @@
@@ -6406,7 +6406,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/pause.asm ja/source/
      pla
      jmp Int_NoopIrq
  .ENDPROC
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/prologue.asm ja/source/src/prologue.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/prologue.asm ja/source/src/prologue.asm
 --- original/src/prologue.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/prologue.asm	2026-12-12 09:52:27.926186770 +0900
 @@ -24,6 +24,7 @@
@@ -6466,7 +6466,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/prologue.asm ja/sour
      jsr Func_DirectPpuTransfer
      ;; Fade in the screen.
      lda #bPpuMask::BgMain | bPpuMask::ObjMain
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/reset.asm ja/source/src/reset.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/reset.asm
 --- original/src/reset.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/reset.asm	2026-12-12 09:52:27.983969802 +0900
 @@ -24,6 +24,7 @@
@@ -6486,10 +6486,10 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/reset.asm ja/source/
  _WaitForSecondVBlank:
      ;; Wait for the second VBlank.  After this, the PPU should be warmed up.
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/source/src/settings.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 09:52:33.070557411 +0900
-@@ -0,0 +1,385 @@
++++ ja/source/src/settings.asm	2026-12-12 10:02:32.454420487 +0900
+@@ -0,0 +1,487 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6525,6 +6525,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +.IMPORT Ppu_ChrBgFontUpperJa
 +.IMPORT Ppu_ChrObjAnnaNormal
 +.IMPORT Ram_Oam_sObj_arr64
++.IMPORT Ram_PpuTransfer_arr
 +.IMPORT Sram_Language_u8
 +.IMPORTZP Zp_Chr04Bank_u8
 +.IMPORTZP Zp_LangCode_u8
@@ -6532,6 +6533,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +.IMPORTZP Zp_P1ButtonsPressed_bJoypad
 +.IMPORTZP Zp_PpuScrollX_u8
 +.IMPORTZP Zp_PpuScrollY_u8
++.IMPORTZP Zp_PpuTransferLen_u8
 +.IMPORTZP Zp_Render_bPpuMask
 +.IMPORTZP Zp_RoomState
 +
@@ -6559,11 +6561,29 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +kSettingsOriginalObjX  = 22 * kTileWidthPx
 +kSettingsOriginalWidth = 6
 +
++;;; The nametable tile row for the example instruction names (just below the
++;;; item for the instruction names), and the tile columns for the two names.
++kExampleRow         = kSettingsFirstRow + kSettingsRowStride + 2
++kExampleJapaneseCol = 14
++kExampleOriginalCol = 22
++kExampleNameLength  = 4
++;;; The number of tiles from the start of the first name to the end of the
++;;; second one.
++.DEFINE kExampleTotalLength 12
++.ASSERT kExampleOriginalCol - kExampleJapaneseCol + kExampleNameLength = kExampleTotalLength, error
++
++;;; How long to show each example, in frames.
++kExampleFrames = 90
++
 +;;; State data for the settings screen.
 +.STRUCT sState
 +    Current_eSetting .byte
 +    ;; The bLang value that is being edited.
 +    Lang_bLang       .byte
++    ;; The instruction name that is currently shown as an example, and the
++    ;; number of frames until the next one is shown.
++    ExampleIndex_u8  .byte
++    ExampleTimer_u8  .byte
 +.ENDSTRUCT
 +Zp_Settings_sState := Zp_RoomState
 +
@@ -6628,18 +6648,41 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 22
 +    .byte 6
 +    .byte $b8, $a7, $bf, $b2, $26, $34  ; "オリジナル"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 17 + 6
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 7
++    .byte 3
++    .byte $a9, $81, ":"  ; "れい:"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 6
 +    .byte 4
 +    .byte $a2, $93, $b2, $a8  ; "もどる"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 22 + 4
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 4
 +    .byte 16
 +    .byte $8d, $b2, $ad, $8f, $81, ": ", $85, $81, $ab, $a3, " ", $31, $27, $40, "-"  ; "ぜんたい: かいわや メニュー"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 24 + 4
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
 +    .byte 16
 +    .byte $bd, "-", $25, $b2, ":  ", $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "コード:  きかいの めいれい"
 +    d_xfer_terminator
 +.ENDPROC
 +.ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
++
++;;; The examples of instruction names: Japanese, then original.
++.PROC DataC_Title_SettingsExamples_u8_arr8_arr
++    .byte $a2, $8b, ' ', ' ', "IF  "  ; "もし"
++    .byte $82, $89, $b2, $87, "MOVE"  ; "うごく"
++    .byte $9e, $92, $b2, ' ', "TIL "  ; "まで"
++    .byte $82, $91, $8c, ' ', "COPY"  ; "うつす"
++    .byte $93, $9b, $b2, ' ', "GOTO"  ; "とぶ"
++    .byte $93, $99, $b2, $8c, "SKIP"  ; "とばす"
++    .byte $91, $85, $82, ' ', "ACT "  ; "つかう"
++    .byte $a3, $8c, $a0, ' ', "REST"  ; "やすむ"
++    .byte $80, $ab, $8d, $a8, "SYNC"  ; "あわせる"
++    .byte $94, $a6, $8c, ' ', "BEEP"  ; "ならす"
++    .byte $8f, $8c, ' ', ' ', "ADD "  ; "たす"
++    .byte $9a, $87, ' ', ' ', "SUB "  ; "ひく"
++    .byte $85, $88, $a8, ' ', "MUL "  ; "かける"
++    .byte $84, $ab, $a7, ' ', "END "  ; "おわり"
++.ENDPROC
++kNumExamples = .sizeof(DataC_Title_SettingsExamples_u8_arr8_arr) / 8
++.ASSERT kNumExamples * 8 <= $100, error
 +
 +;;; Mode for the language settings screen.
 +;;; @prereq Rendering is disabled.
@@ -6647,6 +6690,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +.PROC MainC_Title_Settings
 +    jsr FuncC_Title_InitSettingsAndFadeIn
 +_GameLoop:
++    jsr FuncC_Title_TickExample
 +    jsr FuncC_Title_DrawSettings
 +    jsr Func_ClearRestOfOamAndProcessFrame
 +    ;; Check B button and START button.
@@ -6762,6 +6806,10 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +    ;; Initialize state.
 +    lda #eSetting::Whole
 +    sta Zp_Settings_sState + sState::Current_eSetting
++    sta Zp_Settings_sState + sState::ExampleIndex_u8
++    .assert eSetting::Whole = 0, error
++    lda #kExampleFrames
++    sta Zp_Settings_sState + sState::ExampleTimer_u8
 +    ldy #0
 +    lda Sram_Language_u8
 +    and #kLangMagicMask
@@ -6796,7 +6844,57 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +    jmp Func_FadeInFromBlackToNormal
 +.ENDPROC
 +
-+;;; Draws the arrow that points at the current item, and the bars behind the
++;;; Switches to the next example instruction name when it's time.
++.PROC FuncC_Title_TickExample
++    dec Zp_Settings_sState + sState::ExampleTimer_u8
++    bne @done
++    lda #kExampleFrames
++    sta Zp_Settings_sState + sState::ExampleTimer_u8
++    ldx Zp_Settings_sState + sState::ExampleIndex_u8
++    inx
++    cpx #kNumExamples
++    blt @setIndex
++    ldx #0
++    @setIndex:
++    stx Zp_Settings_sState + sState::ExampleIndex_u8
++    @done:
++    rts
++.ENDPROC
++
++;;; Buffers a PPU transfer to draw the current example instruction name.
++.PROC FuncC_Title_TransferExample
++    lda Zp_PpuTransferLen_u8
++    pha  ; start of PPU transfer entries
++    ldax #_Template_sXfer_arr  ; param: data pointer
++    jsr Func_BufferPpuTransfer
++    pla  ; start of PPU transfer entries
++    tax
++    lda Zp_Settings_sState + sState::ExampleIndex_u8
++    mul #8
++    tay  ; index into DataC_Title_SettingsExamples_u8_arr8_arr
++    lda #kExampleNameLength
++    sta T0  ; num tiles left
++    @loop:
++    lda DataC_Title_SettingsExamples_u8_arr8_arr, y
++    sta Ram_PpuTransfer_arr + 4, x
++    lda DataC_Title_SettingsExamples_u8_arr8_arr + kExampleNameLength, y
++    sta Ram_PpuTransfer_arr + 4 + kExampleOriginalCol - kExampleJapaneseCol, x
++    inx
++    iny
++    dec T0  ; num tiles left
++    bne @loop
++    rts
++_Template_sXfer_arr:
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kExampleRow + kExampleJapaneseCol
++    .linecont -
++    .byte kExampleTotalLength
++    .res kExampleTotalLength, ' '
++    d_xfer_terminator
++.ENDPROC
++
++;;; Draws the arrow that points at the current item, the example, and the bars behind the
 +;;; current choices.
 +.PROC FuncC_Title_DrawSettings
 +_DrawArrow:
@@ -6809,6 +6907,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +    ldax #_Arrows_sXfer_arr + kArrowsSize * 2
 +    @transfer:
 +    jsr Func_BufferPpuTransfer
++    jsr FuncC_Title_TransferExample
 +_DrawBars:
 +    lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
 +    ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
@@ -6857,10 +6956,13 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +_kArrowStart = Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsFirstRow \
 +    + kSettingsArrowCol
 +    .linecont -
++    ;; The "もどる" item is 2 rows further down, below the example.
 +_Arrows_sXfer_arr:
++    .linecont +
 +    .repeat eSetting::NUM_VALUES, current
 +    .repeat eSetting::NUM_VALUES, item
-+    d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + kScreenWidthTiles * kSettingsRowStride * item
++    d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + \
++        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 2)
 +    .byte 1
 +    .if current = item
 +    .byte kTileIdBgArrowRight
@@ -6875,7 +6977,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/settings.asm ja/sour
 +.ENDPROC
 +
 +;;;=========================================================================;;;
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/sram.asm ja/source/src/sram.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/sram.asm ja/source/src/sram.asm
 --- original/src/sram.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/sram.asm	2026-12-12 09:52:27.983749622 +0900
 @@ -85,6 +85,13 @@
@@ -6892,7 +6994,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/sram.asm ja/source/s
  ;;;=========================================================================;;;
  
  .ZEROPAGE
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/text.asm ja/source/src/text.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/text.asm ja/source/src/text.asm
 --- original/src/text.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/text.asm	2026-12-12 09:52:27.878233768 +0900
 @@ -22,10 +22,41 @@
@@ -7013,7 +7115,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/text.asm ja/source/s
      cmp #kDialogTextNewline + 1
      bge @finish
      sta Ram_DialogText_u8_arr, x
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_ammo_rack.ahi ja/source/src/tiles/diagram_ammo_rack.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_ammo_rack.ahi ja/source/src/tiles/diagram_ammo_rack.ahi
 --- original/src/tiles/diagram_ammo_rack.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_ammo_rack.ahi	2026-12-11 16:44:30.796171603 +0900
 @@ -3,11 +3,11 @@
@@ -7033,7 +7135,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_ammo_r
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_blaster_mirror.ahi ja/source/src/tiles/diagram_blaster_mirror.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_blaster_mirror.ahi ja/source/src/tiles/diagram_blaster_mirror.ahi
 --- original/src/tiles/diagram_blaster_mirror.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_blaster_mirror.ahi	2026-12-11 16:44:30.798371388 +0900
 @@ -3,11 +3,11 @@
@@ -7053,7 +7155,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_blaste
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000003333333333330000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_blaster_plain.ahi ja/source/src/tiles/diagram_blaster_plain.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_blaster_plain.ahi ja/source/src/tiles/diagram_blaster_plain.ahi
 --- original/src/tiles/diagram_blaster_plain.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_blaster_plain.ahi	2026-12-11 16:44:30.802543139 +0900
 @@ -3,11 +3,11 @@
@@ -7073,7 +7175,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_blaste
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000003333333333330000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_boiler_plain.ahi ja/source/src/tiles/diagram_boiler_plain.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_boiler_plain.ahi ja/source/src/tiles/diagram_boiler_plain.ahi
 --- original/src/tiles/diagram_boiler_plain.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_boiler_plain.ahi	2026-12-11 16:44:30.805230221 +0900
 @@ -3,11 +3,11 @@
@@ -7093,7 +7195,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_boiler
  00000000000000000000000000000000
  00000000000000000000000000000000
  00333330003333333000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_boiler_valve.ahi ja/source/src/tiles/diagram_boiler_valve.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_boiler_valve.ahi ja/source/src/tiles/diagram_boiler_valve.ahi
 --- original/src/tiles/diagram_boiler_valve.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_boiler_valve.ahi	2026-12-11 16:44:30.807880451 +0900
 @@ -3,11 +3,11 @@
@@ -7113,7 +7215,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_boiler
  00000000000000000000000000000000
  00000000000000000000000000000000
  00333330003333333000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_bridge_left.ahi ja/source/src/tiles/diagram_bridge_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_bridge_left.ahi ja/source/src/tiles/diagram_bridge_left.ahi
 --- original/src/tiles/diagram_bridge_left.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_bridge_left.ahi	2026-12-11 16:44:30.810549535 +0900
 @@ -3,11 +3,11 @@
@@ -7133,7 +7235,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_bridge
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000030000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_bridge_right.ahi ja/source/src/tiles/diagram_bridge_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_bridge_right.ahi ja/source/src/tiles/diagram_bridge_right.ahi
 --- original/src/tiles/diagram_bridge_right.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_bridge_right.ahi	2026-12-11 16:44:30.813123874 +0900
 @@ -3,11 +3,11 @@
@@ -7153,7 +7255,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_bridge
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000003000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_cannon_left.ahi ja/source/src/tiles/diagram_cannon_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_cannon_left.ahi ja/source/src/tiles/diagram_cannon_left.ahi
 --- original/src/tiles/diagram_cannon_left.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_cannon_left.ahi	2026-12-11 16:44:30.815700753 +0900
 @@ -3,11 +3,11 @@
@@ -7173,7 +7275,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_cannon
  00000000000000000000000000000000
  00000000000000000000000030000000
  00000000000000000000000003000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_cannon_right.ahi ja/source/src/tiles/diagram_cannon_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_cannon_right.ahi ja/source/src/tiles/diagram_cannon_right.ahi
 --- original/src/tiles/diagram_cannon_right.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_cannon_right.ahi	2026-12-11 16:44:30.818402394 +0900
 @@ -3,11 +3,11 @@
@@ -7193,7 +7295,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_cannon
  00000000000000000000000000000000
  00000003000000000000000000000000
  00000030000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_carriage.ahi ja/source/src/tiles/diagram_carriage.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_carriage.ahi ja/source/src/tiles/diagram_carriage.ahi
 --- original/src/tiles/diagram_carriage.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_carriage.ahi	2026-12-11 16:44:30.821041746 +0900
 @@ -3,11 +3,11 @@
@@ -7213,7 +7315,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_carria
  00000000000000000000000000000000
  00000000000000000000000000000000
  00300000333333333333333333333300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_conveyor.ahi ja/source/src/tiles/diagram_conveyor.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_conveyor.ahi ja/source/src/tiles/diagram_conveyor.ahi
 --- original/src/tiles/diagram_conveyor.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_conveyor.ahi	2026-12-11 16:44:30.823599297 +0900
 @@ -3,11 +3,11 @@
@@ -7233,7 +7335,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_convey
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_crane.ahi ja/source/src/tiles/diagram_crane.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_crane.ahi ja/source/src/tiles/diagram_crane.ahi
 --- original/src/tiles/diagram_crane.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_crane.ahi	2026-12-11 16:44:30.826518945 +0900
 @@ -3,11 +3,11 @@
@@ -7253,7 +7355,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_crane.
  00000000000000000000000000000000
  00000000000003000030000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_debugger.ahi ja/source/src/tiles/diagram_debugger.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_debugger.ahi ja/source/src/tiles/diagram_debugger.ahi
 --- original/src/tiles/diagram_debugger.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_debugger.ahi	2026-12-11 16:44:30.829510667 +0900
 @@ -3,11 +3,11 @@
@@ -7273,7 +7375,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_debugg
  00000000000000000000000000000000
  03333333333333333333333333333333
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_drums.ahi ja/source/src/tiles/diagram_drums.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_drums.ahi ja/source/src/tiles/diagram_drums.ahi
 --- original/src/tiles/diagram_drums.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_drums.ahi	2026-12-11 16:44:30.832666048 +0900
 @@ -3,11 +3,11 @@
@@ -7293,7 +7395,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_drums.
  00000000000000000000000000000000
  00300000000000000000000000000000
  03330000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_emitter_x.ahi ja/source/src/tiles/diagram_emitter_x.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_emitter_x.ahi ja/source/src/tiles/diagram_emitter_x.ahi
 --- original/src/tiles/diagram_emitter_x.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_emitter_x.ahi	2026-12-11 16:44:30.836163893 +0900
 @@ -3,11 +3,11 @@
@@ -7313,7 +7415,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_emitte
  00000000000000000000000000000000
  00000000000000000000000000000000
  30303033333333333333333333333330
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_emitter_y.ahi ja/source/src/tiles/diagram_emitter_y.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_emitter_y.ahi ja/source/src/tiles/diagram_emitter_y.ahi
 --- original/src/tiles/diagram_emitter_y.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_emitter_y.ahi	2026-12-11 16:44:30.839146040 +0900
 @@ -3,11 +3,11 @@
@@ -7333,7 +7435,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_emitte
  00000000000000000000000000000000
  00000000000000000000000000000000
  03333333333000000000030000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_field.ahi ja/source/src/tiles/diagram_field.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_field.ahi ja/source/src/tiles/diagram_field.ahi
 --- original/src/tiles/diagram_field.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_field.ahi	2026-12-11 16:44:30.841917261 +0900
 @@ -3,11 +3,11 @@
@@ -7353,7 +7455,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_field.
  00000000000000000000000000000000
  00000000000000000000000000000000
  03333333333300000000333333333330
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_hoist_left.ahi ja/source/src/tiles/diagram_hoist_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_hoist_left.ahi ja/source/src/tiles/diagram_hoist_left.ahi
 --- original/src/tiles/diagram_hoist_left.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_hoist_left.ahi	2026-12-11 16:44:30.844725939 +0900
 @@ -3,11 +3,11 @@
@@ -7373,7 +7475,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_hoist_
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000300000000000000030030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_hoist_right.ahi ja/source/src/tiles/diagram_hoist_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_hoist_right.ahi ja/source/src/tiles/diagram_hoist_right.ahi
 --- original/src/tiles/diagram_hoist_right.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_hoist_right.ahi	2026-12-11 16:44:30.847510580 +0900
 @@ -3,11 +3,11 @@
@@ -7393,7 +7495,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_hoist_
  00000000000000000000000000000000
  00000000000000000000000000000000
  00300300000000000000300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_jet.ahi ja/source/src/tiles/diagram_jet.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_jet.ahi ja/source/src/tiles/diagram_jet.ahi
 --- original/src/tiles/diagram_jet.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_jet.ahi	2026-12-11 16:44:30.850193115 +0900
 @@ -3,11 +3,11 @@
@@ -7413,7 +7515,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_jet.ah
  00000000000000000000000000003330
  00000000000000000000000000030303
  00333333333333333333333300000300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_laser.ahi ja/source/src/tiles/diagram_laser.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_laser.ahi ja/source/src/tiles/diagram_laser.ahi
 --- original/src/tiles/diagram_laser.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_laser.ahi	2026-12-11 16:44:30.852962704 +0900
 @@ -3,11 +3,11 @@
@@ -7433,7 +7535,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_laser.
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000033333333333300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_launcher_down.ahi ja/source/src/tiles/diagram_launcher_down.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_launcher_down.ahi ja/source/src/tiles/diagram_launcher_down.ahi
 --- original/src/tiles/diagram_launcher_down.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_launcher_down.ahi	2026-12-11 16:44:30.856127047 +0900
 @@ -3,11 +3,11 @@
@@ -7453,7 +7555,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_launch
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000003330003333330000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_launcher_left.ahi ja/source/src/tiles/diagram_launcher_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_launcher_left.ahi ja/source/src/tiles/diagram_launcher_left.ahi
 --- original/src/tiles/diagram_launcher_left.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_launcher_left.ahi	2026-12-11 16:44:30.859137034 +0900
 @@ -3,11 +3,11 @@
@@ -7473,7 +7575,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_launch
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_lift.ahi ja/source/src/tiles/diagram_lift.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_lift.ahi ja/source/src/tiles/diagram_lift.ahi
 --- original/src/tiles/diagram_lift.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_lift.ahi	2026-12-11 16:44:30.861924097 +0900
 @@ -3,11 +3,11 @@
@@ -7493,7 +7595,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_lift.a
  00000000000000000000000000000000
  00000000000333333333300000000000
  00000000003000000000030000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigun_down.ahi ja/source/src/tiles/diagram_minigun_down.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_minigun_down.ahi ja/source/src/tiles/diagram_minigun_down.ahi
 --- original/src/tiles/diagram_minigun_down.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_minigun_down.ahi	2026-12-11 16:44:30.864564001 +0900
 @@ -3,11 +3,11 @@
@@ -7513,7 +7615,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigu
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000333333333333333333333300000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigun_left.ahi ja/source/src/tiles/diagram_minigun_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_minigun_left.ahi ja/source/src/tiles/diagram_minigun_left.ahi
 --- original/src/tiles/diagram_minigun_left.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_minigun_left.ahi	2026-12-11 16:44:30.867204858 +0900
 @@ -3,11 +3,11 @@
@@ -7533,7 +7635,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigu
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000333333333333333333300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigun_right.ahi ja/source/src/tiles/diagram_minigun_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_minigun_right.ahi ja/source/src/tiles/diagram_minigun_right.ahi
 --- original/src/tiles/diagram_minigun_right.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_minigun_right.ahi	2026-12-11 16:44:30.869716061 +0900
 @@ -3,11 +3,11 @@
@@ -7553,7 +7655,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigu
  00000000000000000000000000000000
  00000000000000000000000000000000
  00333333333333333333300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigun_up.ahi ja/source/src/tiles/diagram_minigun_up.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_minigun_up.ahi ja/source/src/tiles/diagram_minigun_up.ahi
 --- original/src/tiles/diagram_minigun_up.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_minigun_up.ahi	2026-12-11 16:44:30.872305329 +0900
 @@ -3,11 +3,11 @@
@@ -7573,7 +7675,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_minigu
  00000000000000000000000000000000
  00000000000000000000000000003000
  00000000000000000000000000003000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_multiplexer_platform.ahi ja/source/src/tiles/diagram_multiplexer_platform.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_multiplexer_platform.ahi ja/source/src/tiles/diagram_multiplexer_platform.ahi
 --- original/src/tiles/diagram_multiplexer_platform.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_multiplexer_platform.ahi	2026-12-11 16:44:30.874839978 +0900
 @@ -3,11 +3,11 @@
@@ -7593,7 +7695,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_multip
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_multiplexer_valve.ahi ja/source/src/tiles/diagram_multiplexer_valve.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_multiplexer_valve.ahi ja/source/src/tiles/diagram_multiplexer_valve.ahi
 --- original/src/tiles/diagram_multiplexer_valve.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_multiplexer_valve.ahi	2026-12-11 16:44:30.877683060 +0900
 @@ -3,11 +3,11 @@
@@ -7613,7 +7715,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_multip
  00000000000000000000000000000000
  00000000000000000000000000000000
  03333333333000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_organ.ahi ja/source/src/tiles/diagram_organ.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_organ.ahi ja/source/src/tiles/diagram_organ.ahi
 --- original/src/tiles/diagram_organ.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_organ.ahi	2026-12-11 16:44:30.880712385 +0900
 @@ -3,11 +3,11 @@
@@ -7633,7 +7735,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_organ.
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_pump.ahi ja/source/src/tiles/diagram_pump.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_pump.ahi ja/source/src/tiles/diagram_pump.ahi
 --- original/src/tiles/diagram_pump.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_pump.ahi	2026-12-11 16:44:30.884347980 +0900
 @@ -3,11 +3,11 @@
@@ -7653,7 +7755,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_pump.a
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000030330300000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_reloader.ahi ja/source/src/tiles/diagram_reloader.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_reloader.ahi ja/source/src/tiles/diagram_reloader.ahi
 --- original/src/tiles/diagram_reloader.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_reloader.ahi	2026-12-11 16:44:30.887392202 +0900
 @@ -3,11 +3,11 @@
@@ -7673,7 +7775,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_reload
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000003000030000030000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_rotor.ahi ja/source/src/tiles/diagram_rotor.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_rotor.ahi ja/source/src/tiles/diagram_rotor.ahi
 --- original/src/tiles/diagram_rotor.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_rotor.ahi	2026-12-11 16:44:30.890073684 +0900
 @@ -3,11 +3,11 @@
@@ -7693,7 +7795,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_rotor.
  00000000000000000000000000000000
  00000000000000000000000000000000
  00333000003333333333330000033300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaphore_comm.ahi ja/source/src/tiles/diagram_semaphore_comm.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_semaphore_comm.ahi ja/source/src/tiles/diagram_semaphore_comm.ahi
 --- original/src/tiles/diagram_semaphore_comm.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_semaphore_comm.ahi	2026-12-11 16:44:30.892809646 +0900
 @@ -3,11 +3,11 @@
@@ -7713,7 +7815,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaph
  00000000000000000000000000000000
  00000000000000333300000000000000
  00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaphore_key.ahi ja/source/src/tiles/diagram_semaphore_key.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_semaphore_key.ahi ja/source/src/tiles/diagram_semaphore_key.ahi
 --- original/src/tiles/diagram_semaphore_key.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_semaphore_key.ahi	2026-12-11 16:44:30.895584419 +0900
 @@ -3,11 +3,11 @@
@@ -7733,7 +7835,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaph
  00000000000000000000000000000000
  00000000000000333300000000000000
  00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaphore_lock.ahi ja/source/src/tiles/diagram_semaphore_lock.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_semaphore_lock.ahi ja/source/src/tiles/diagram_semaphore_lock.ahi
 --- original/src/tiles/diagram_semaphore_lock.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_semaphore_lock.ahi	2026-12-11 16:44:30.898676351 +0900
 @@ -3,11 +3,11 @@
@@ -7753,7 +7855,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_semaph
  00000000000000000000000000000000
  00000000000000333300000000000000
  00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_trolley.ahi ja/source/src/tiles/diagram_trolley.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_trolley.ahi ja/source/src/tiles/diagram_trolley.ahi
 --- original/src/tiles/diagram_trolley.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_trolley.ahi	2026-12-11 16:44:30.901455834 +0900
 @@ -3,11 +3,11 @@
@@ -7773,7 +7875,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_trolle
  00000000000000000000000000000000
  00000000000333333333300000000000
  00000000003000000000030000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_trombone.ahi ja/source/src/tiles/diagram_trombone.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_trombone.ahi ja/source/src/tiles/diagram_trombone.ahi
 --- original/src/tiles/diagram_trombone.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_trombone.ahi	2026-12-11 16:44:30.904035089 +0900
 @@ -3,11 +3,11 @@
@@ -7793,7 +7895,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_trombo
  00000000000000000000000000000000
  00000000000000000000000000000000
  00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_winch.ahi ja/source/src/tiles/diagram_winch.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/diagram_winch.ahi ja/source/src/tiles/diagram_winch.ahi
 --- original/src/tiles/diagram_winch.ahi	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/tiles/diagram_winch.ahi	2026-12-11 16:44:30.906661813 +0900
 @@ -3,11 +3,11 @@
@@ -7813,7 +7915,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/diagram_winch.
  00000000000000000000000000000000
  00000000000033333333333300000000
  00000000000300000000000030000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_ammo_rack.ahi ja/source/src/tiles/en/diagram_ammo_rack.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_ammo_rack.ahi ja/source/src/tiles/en/diagram_ammo_rack.ahi
 --- original/src/tiles/en/diagram_ammo_rack.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_ammo_rack.ahi	2026-12-12 09:52:27.830759187 +0900
 @@ -0,0 +1,36 @@
@@ -7853,7 +7955,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_amm
 +30003000300030003003000300030003
 +30003000300030333303030303030303
 +30003000300030003003030303030303
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_blaster_mirror.ahi ja/source/src/tiles/en/diagram_blaster_mirror.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_blaster_mirror.ahi ja/source/src/tiles/en/diagram_blaster_mirror.ahi
 --- original/src/tiles/en/diagram_blaster_mirror.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_blaster_mirror.ahi	2026-12-12 09:52:27.830803961 +0900
 @@ -0,0 +1,36 @@
@@ -7893,7 +7995,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bla
 +00000033333300033030303030300300
 +00000000000000303300000000033000
 +00000000000000330330000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_blaster_plain.ahi ja/source/src/tiles/en/diagram_blaster_plain.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_blaster_plain.ahi ja/source/src/tiles/en/diagram_blaster_plain.ahi
 --- original/src/tiles/en/diagram_blaster_plain.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_blaster_plain.ahi	2026-12-12 09:52:27.830853289 +0900
 @@ -0,0 +1,36 @@
@@ -7933,7 +8035,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bla
 +00000000000000300300003333300000
 +00000000000000300300003303300000
 +00000000000000033000033333330000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_boiler_plain.ahi ja/source/src/tiles/en/diagram_boiler_plain.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_boiler_plain.ahi ja/source/src/tiles/en/diagram_boiler_plain.ahi
 --- original/src/tiles/en/diagram_boiler_plain.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_boiler_plain.ahi	2026-12-12 09:52:27.830891381 +0900
 @@ -0,0 +1,36 @@
@@ -7973,7 +8075,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_boi
 +03300000030333333333333330000000
 +00300003000330000000000000000000
 +00000300000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_boiler_valve.ahi ja/source/src/tiles/en/diagram_boiler_valve.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_boiler_valve.ahi ja/source/src/tiles/en/diagram_boiler_valve.ahi
 --- original/src/tiles/en/diagram_boiler_valve.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_boiler_valve.ahi	2026-12-12 09:52:27.830927831 +0900
 @@ -0,0 +1,36 @@
@@ -8013,7 +8115,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_boi
 +03300000030333333333333300000333
 +00300003000330000000003033333030
 +00000300000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bridge_left.ahi ja/source/src/tiles/en/diagram_bridge_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_bridge_left.ahi ja/source/src/tiles/en/diagram_bridge_left.ahi
 --- original/src/tiles/en/diagram_bridge_left.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_bridge_left.ahi	2026-12-12 09:52:27.830964460 +0900
 @@ -0,0 +1,36 @@
@@ -8053,7 +8155,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bri
 +03303300000000000003003003303300
 +03000300000000000003003300303000
 +00300300000000000003300303303000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bridge_right.ahi ja/source/src/tiles/en/diagram_bridge_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_bridge_right.ahi ja/source/src/tiles/en/diagram_bridge_right.ahi
 --- original/src/tiles/en/diagram_bridge_right.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_bridge_right.ahi	2026-12-12 09:52:27.831000927 +0900
 @@ -0,0 +1,36 @@
@@ -8093,7 +8195,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_bri
 +00300300330330000000000000330330
 +00300330030300000000000000300030
 +00330030330300000000000000030030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_cannon_left.ahi ja/source/src/tiles/en/diagram_cannon_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_cannon_left.ahi ja/source/src/tiles/en/diagram_cannon_left.ahi
 --- original/src/tiles/en/diagram_cannon_left.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_cannon_left.ahi	2026-12-12 09:52:27.831037958 +0900
 @@ -0,0 +1,36 @@
@@ -8133,7 +8235,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_can
 +00303300000000000000303003033000
 +03300300000000000003303003030000
 +03003300000000000000303303003000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_cannon_right.ahi ja/source/src/tiles/en/diagram_cannon_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_cannon_right.ahi ja/source/src/tiles/en/diagram_cannon_right.ahi
 --- original/src/tiles/en/diagram_cannon_right.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_cannon_right.ahi	2026-12-12 09:52:27.831074219 +0900
 @@ -0,0 +1,36 @@
@@ -8173,7 +8275,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_can
 +00003030030330000000000000030330
 +00033030030300000000000000330030
 +00003033030030000000000000300330
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_carriage.ahi ja/source/src/tiles/en/diagram_carriage.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_carriage.ahi ja/source/src/tiles/en/diagram_carriage.ahi
 --- original/src/tiles/en/diagram_carriage.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_carriage.ahi	2026-12-12 09:52:27.831113858 +0900
 @@ -0,0 +1,36 @@
@@ -8213,7 +8315,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_car
 +03000000000030000000000000000000
 +00333333333333333333030303000000
 +00000000000030000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_conveyor.ahi ja/source/src/tiles/en/diagram_conveyor.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_conveyor.ahi ja/source/src/tiles/en/diagram_conveyor.ahi
 --- original/src/tiles/en/diagram_conveyor.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_conveyor.ahi	2026-12-12 09:52:27.831150722 +0900
 @@ -0,0 +1,36 @@
@@ -8253,7 +8355,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_con
 +00000000000033333330000003333333
 +00000000000003000000000000000030
 +00000000000000300000000000000300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_crane.ahi ja/source/src/tiles/en/diagram_crane.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_crane.ahi ja/source/src/tiles/en/diagram_crane.ahi
 --- original/src/tiles/en/diagram_crane.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_crane.ahi	2026-12-12 09:52:27.831187108 +0900
 @@ -0,0 +1,36 @@
@@ -8293,7 +8395,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_cra
 +00000000003300000000330000000000
 +00000000003300000000330000000000
 +00000000000300000000300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_debugger.ahi ja/source/src/tiles/en/diagram_debugger.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_debugger.ahi ja/source/src/tiles/en/diagram_debugger.ahi
 --- original/src/tiles/en/diagram_debugger.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_debugger.ahi	2026-12-12 09:52:27.831224078 +0900
 @@ -0,0 +1,36 @@
@@ -8333,7 +8435,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_deb
 +00000000000003300330003003300030
 +00000000000003030300000303000030
 +00000000000003030333033003330030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_drums.ahi ja/source/src/tiles/en/diagram_drums.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_drums.ahi ja/source/src/tiles/en/diagram_drums.ahi
 --- original/src/tiles/en/diagram_drums.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_drums.ahi	2026-12-12 09:52:27.831297895 +0900
 @@ -0,0 +1,36 @@
@@ -8373,7 +8475,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_dru
 +00000030300000030303300003303000
 +00000300333333333330033330033300
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_emitter_x.ahi ja/source/src/tiles/en/diagram_emitter_x.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_emitter_x.ahi ja/source/src/tiles/en/diagram_emitter_x.ahi
 --- original/src/tiles/en/diagram_emitter_x.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_emitter_x.ahi	2026-12-12 09:52:27.831350131 +0900
 @@ -0,0 +1,36 @@
@@ -8413,7 +8515,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_emi
 +00330033003300330033003300330033
 +00000000000000000300000000000000
 +00000000000000000300000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_emitter_y.ahi ja/source/src/tiles/en/diagram_emitter_y.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_emitter_y.ahi ja/source/src/tiles/en/diagram_emitter_y.ahi
 --- original/src/tiles/en/diagram_emitter_y.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_emitter_y.ahi	2026-12-12 09:52:27.831387517 +0900
 @@ -0,0 +1,36 @@
@@ -8453,7 +8555,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_emi
 +30000000000300000000030000000000
 +00000000000000000000000000000000
 +30000000000300000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_field.ahi ja/source/src/tiles/en/diagram_field.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_field.ahi ja/source/src/tiles/en/diagram_field.ahi
 --- original/src/tiles/en/diagram_field.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_field.ahi	2026-12-12 09:52:27.831424366 +0900
 @@ -0,0 +1,36 @@
@@ -8493,7 +8595,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_fie
 +00303003000000303030033330000000
 +00300303300000303030000000000000
 +03303300300000333330000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_hoist_left.ahi ja/source/src/tiles/en/diagram_hoist_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_hoist_left.ahi ja/source/src/tiles/en/diagram_hoist_left.ahi
 --- original/src/tiles/en/diagram_hoist_left.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_hoist_left.ahi	2026-12-12 09:52:27.831475508 +0900
 @@ -0,0 +1,36 @@
@@ -8533,7 +8635,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_hoi
 +30003000000000000300000000000030
 +33333000000000000033333333333300
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_hoist_right.ahi ja/source/src/tiles/en/diagram_hoist_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_hoist_right.ahi ja/source/src/tiles/en/diagram_hoist_right.ahi
 --- original/src/tiles/en/diagram_hoist_right.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_hoist_right.ahi	2026-12-12 09:52:27.831526171 +0900
 @@ -0,0 +1,36 @@
@@ -8573,7 +8675,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_hoi
 +03000000000000300000000000030003
 +00333333333333000000000000033333
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_jet.ahi ja/source/src/tiles/en/diagram_jet.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_jet.ahi ja/source/src/tiles/en/diagram_jet.ahi
 --- original/src/tiles/en/diagram_jet.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_jet.ahi	2026-12-12 09:52:27.831562722 +0900
 @@ -0,0 +1,36 @@
@@ -8613,7 +8715,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_jet
 +00000030030000303303000000330330
 +00000033030003303003300003333333
 +00000003030003000303000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_laser.ahi ja/source/src/tiles/en/diagram_laser.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_laser.ahi ja/source/src/tiles/en/diagram_laser.ahi
 --- original/src/tiles/en/diagram_laser.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_laser.ahi	2026-12-12 09:52:27.831599819 +0900
 @@ -0,0 +1,36 @@
@@ -8653,7 +8755,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_las
 +00033333000000300033333000033033
 +00033033000000030000000000000000
 +00333333300000300000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_launcher_down.ahi ja/source/src/tiles/en/diagram_launcher_down.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_launcher_down.ahi ja/source/src/tiles/en/diagram_launcher_down.ahi
 --- original/src/tiles/en/diagram_launcher_down.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_launcher_down.ahi	2026-12-12 09:52:27.831636942 +0900
 @@ -0,0 +1,36 @@
@@ -8693,7 +8795,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_lau
 +03333300003030033303003300000000
 +03303300003030000000303000000000
 +33333330000300000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_launcher_left.ahi ja/source/src/tiles/en/diagram_launcher_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_launcher_left.ahi ja/source/src/tiles/en/diagram_launcher_left.ahi
 --- original/src/tiles/en/diagram_launcher_left.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_launcher_left.ahi	2026-12-12 09:52:27.831674692 +0900
 @@ -0,0 +1,36 @@
@@ -8733,7 +8835,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_lau
 +03333300000003303000300000000000
 +03303300000003003303300000000000
 +33333330000003000300300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_lift.ahi ja/source/src/tiles/en/diagram_lift.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_lift.ahi ja/source/src/tiles/en/diagram_lift.ahi
 --- original/src/tiles/en/diagram_lift.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_lift.ahi	2026-12-12 09:52:27.831712201 +0900
 @@ -0,0 +1,36 @@
@@ -8773,7 +8875,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_lif
 +00000000003000000000030000000000
 +00000000000333333333300000000000
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_minigun_down.ahi ja/source/src/tiles/en/diagram_minigun_down.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_minigun_down.ahi ja/source/src/tiles/en/diagram_minigun_down.ahi
 --- original/src/tiles/en/diagram_minigun_down.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_minigun_down.ahi	2026-12-12 09:52:27.831749346 +0900
 @@ -0,0 +1,36 @@
@@ -8813,7 +8915,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_min
 +00000000000000030000000000330330
 +00000000000000030000000003333333
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_minigun_left.ahi ja/source/src/tiles/en/diagram_minigun_left.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_minigun_left.ahi ja/source/src/tiles/en/diagram_minigun_left.ahi
 --- original/src/tiles/en/diagram_minigun_left.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_minigun_left.ahi	2026-12-12 09:52:27.831786543 +0900
 @@ -0,0 +1,36 @@
@@ -8853,7 +8955,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_min
 +03303300000000033300000000000000
 +33333330000000003000000000000000
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_minigun_right.ahi ja/source/src/tiles/en/diagram_minigun_right.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_minigun_right.ahi ja/source/src/tiles/en/diagram_minigun_right.ahi
 --- original/src/tiles/en/diagram_minigun_right.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_minigun_right.ahi	2026-12-12 09:52:27.831823948 +0900
 @@ -0,0 +1,36 @@
@@ -8893,7 +8995,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_min
 +00000000000000333000000000330330
 +00000000000000030000000003333333
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_minigun_up.ahi ja/source/src/tiles/en/diagram_minigun_up.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_minigun_up.ahi ja/source/src/tiles/en/diagram_minigun_up.ahi
 --- original/src/tiles/en/diagram_minigun_up.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_minigun_up.ahi	2026-12-12 09:52:27.831860943 +0900
 @@ -0,0 +1,36 @@
@@ -8933,7 +9035,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_min
 +00003000000000000000000000030000
 +00000333333333333333333333300000
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_multiplexer_platform.ahi ja/source/src/tiles/en/diagram_multiplexer_platform.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_multiplexer_platform.ahi ja/source/src/tiles/en/diagram_multiplexer_platform.ahi
 --- original/src/tiles/en/diagram_multiplexer_platform.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_multiplexer_platform.ahi	2026-12-12 09:52:27.831898277 +0900
 @@ -0,0 +1,36 @@
@@ -8973,7 +9075,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_mul
 +03000303300000030000303300333303
 +03303303003333330000300000000003
 +03003003300000000000033333333330
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_multiplexer_valve.ahi ja/source/src/tiles/en/diagram_multiplexer_valve.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_multiplexer_valve.ahi ja/source/src/tiles/en/diagram_multiplexer_valve.ahi
 --- original/src/tiles/en/diagram_multiplexer_valve.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_multiplexer_valve.ahi	2026-12-12 09:52:27.831935462 +0900
 @@ -0,0 +1,36 @@
@@ -9013,7 +9115,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_mul
 +00000000300333003000003003330030
 +00000003330000033300033300000333
 +00000000303333303000003033333030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_organ.ahi ja/source/src/tiles/en/diagram_organ.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_organ.ahi ja/source/src/tiles/en/diagram_organ.ahi
 --- original/src/tiles/en/diagram_organ.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_organ.ahi	2026-12-12 09:52:27.831975844 +0900
 @@ -0,0 +1,36 @@
@@ -9053,7 +9155,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_org
 +30000003000000000000000000000003
 +03333333333333333333333333333333
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_pump.ahi ja/source/src/tiles/en/diagram_pump.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_pump.ahi ja/source/src/tiles/en/diagram_pump.ahi
 --- original/src/tiles/en/diagram_pump.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_pump.ahi	2026-12-12 09:52:27.832013028 +0900
 @@ -0,0 +1,36 @@
@@ -9093,7 +9195,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_pum
 +00000030030000000300300000000000
 +00000000000000000000000000000000
 +00000030030000000300300000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_reloader.ahi ja/source/src/tiles/en/diagram_reloader.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_reloader.ahi ja/source/src/tiles/en/diagram_reloader.ahi
 --- original/src/tiles/en/diagram_reloader.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_reloader.ahi	2026-12-12 09:52:27.832050798 +0900
 @@ -0,0 +1,36 @@
@@ -9133,7 +9235,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_rel
 +00000000300000003300000333300330
 +00000000033333333333330000003333
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_rotor.ahi ja/source/src/tiles/en/diagram_rotor.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_rotor.ahi ja/source/src/tiles/en/diagram_rotor.ahi
 --- original/src/tiles/en/diagram_rotor.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_rotor.ahi	2026-12-12 09:52:27.832090327 +0900
 @@ -0,0 +1,36 @@
@@ -9173,7 +9275,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_rot
 +00030000000000333300000000003000
 +00300000000003000030000000000300
 +00300000000030000003000000000300
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_semaphore_comm.ahi ja/source/src/tiles/en/diagram_semaphore_comm.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_semaphore_comm.ahi ja/source/src/tiles/en/diagram_semaphore_comm.ahi
 --- original/src/tiles/en/diagram_semaphore_comm.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_semaphore_comm.ahi	2026-12-12 09:52:27.832127630 +0900
 @@ -0,0 +1,36 @@
@@ -9213,7 +9315,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_sem
 +00303303300003000330033000000000
 +00300300300000000000000000000000
 +00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_semaphore_key.ahi ja/source/src/tiles/en/diagram_semaphore_key.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_semaphore_key.ahi ja/source/src/tiles/en/diagram_semaphore_key.ahi
 --- original/src/tiles/en/diagram_semaphore_key.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_semaphore_key.ahi	2026-12-12 09:52:27.832165079 +0900
 @@ -0,0 +1,36 @@
@@ -9253,7 +9355,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_sem
 +30030330330003000330033000000000
 +30300030330000000000000000000000
 +30330330030003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_semaphore_lock.ahi ja/source/src/tiles/en/diagram_semaphore_lock.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_semaphore_lock.ahi ja/source/src/tiles/en/diagram_semaphore_lock.ahi
 --- original/src/tiles/en/diagram_semaphore_lock.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_semaphore_lock.ahi	2026-12-12 09:52:27.832203044 +0900
 @@ -0,0 +1,36 @@
@@ -9293,7 +9395,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_sem
 +00303303300003000330000000000000
 +00300300300000000000000000000000
 +00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_trolley.ahi ja/source/src/tiles/en/diagram_trolley.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_trolley.ahi ja/source/src/tiles/en/diagram_trolley.ahi
 --- original/src/tiles/en/diagram_trolley.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_trolley.ahi	2026-12-12 09:52:27.832246117 +0900
 @@ -0,0 +1,36 @@
@@ -9333,7 +9435,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_tro
 +00000000000003000030000333333333
 +00000000000000000000000000000000
 +00000000000003000030000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_trombone.ahi ja/source/src/tiles/en/diagram_trombone.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_trombone.ahi ja/source/src/tiles/en/diagram_trombone.ahi
 --- original/src/tiles/en/diagram_trombone.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_trombone.ahi	2026-12-12 09:52:27.832333567 +0900
 @@ -0,0 +1,36 @@
@@ -9373,7 +9475,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_tro
 +33333333333333333333333333333300
 +03030303030303030303030303030300
 +00000000000000000000000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_winch.ahi ja/source/src/tiles/en/diagram_winch.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/en/diagram_winch.ahi ja/source/src/tiles/en/diagram_winch.ahi
 --- original/src/tiles/en/diagram_winch.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/en/diagram_winch.ahi	2026-12-12 09:52:27.832371893 +0900
 @@ -0,0 +1,36 @@
@@ -9413,7 +9515,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/en/diagram_win
 +00300030000000000300030000000000
 +00030300000000000000003333333330
 +00003000000000000300000000000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_kana.ahi ja/source/src/tiles/font_kana.ahi
 --- original/src/tiles/font_kana.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/font_kana.ahi	2026-12-11 17:50:52.793421484 +0900
 @@ -0,0 +1,579 @@
@@ -9996,7 +10098,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_kana.ahi 
 +00033000
 +03300000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_lower_ja.ahi ja/source/src/tiles/font_lower_ja.ahi
 --- original/src/tiles/font_lower_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/font_lower_ja.ahi	2026-12-11 17:50:52.795937132 +0900
 @@ -0,0 +1,291 @@
@@ -10291,7 +10393,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_lower_ja.
 +03033030
 +03033030
 +03033030
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/font_upper_ja.ahi ja/source/src/tiles/font_upper_ja.ahi
 --- original/src/tiles/font_upper_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/font_upper_ja.ahi	2026-12-11 17:50:52.792726910 +0900
 @@ -0,0 +1,579 @@
@@ -10874,7 +10976,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/font_upper_ja.
 +00330000
 +00030000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/pause_ja.ahi ja/source/src/tiles/pause_ja.ahi
 --- original/src/tiles/pause_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/pause_ja.ahi	2026-12-11 17:50:52.801883320 +0900
 @@ -0,0 +1,291 @@
@@ -11169,7 +11271,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/pause_ja.ahi j
 +00300000
 +00333330
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/terrain_shared_1_ja.ahi ja/source/src/tiles/terrain_shared_1_ja.ahi
 --- original/src/tiles/terrain_shared_1_ja.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/terrain_shared_1_ja.ahi	2026-12-11 17:50:52.798368416 +0900
 @@ -0,0 +1,147 @@
@@ -11320,7 +11422,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/terrain_shared
 +00300000
 +00333330
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/title_ja_bg.ahi ja/source/src/tiles/title_ja_bg.ahi
 --- original/src/tiles/title_ja_bg.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/title_ja_bg.ahi	2026-12-11 17:50:52.801517684 +0900
 @@ -0,0 +1,84 @@
@@ -11408,7 +11510,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_ja_bg.ah
 +00033000
 +03300000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/title_ja_obj.ahi ja/source/src/tiles/title_ja_obj.ahi
 --- original/src/tiles/title_ja_obj.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/title_ja_obj.ahi	2026-12-11 17:50:52.800398550 +0900
 @@ -0,0 +1,147 @@
@@ -11559,7 +11661,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_ja_obj.a
 +00003000
 +00330000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_set_obj.ahi ja/source/src/tiles/title_set_obj.ahi
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/tiles/title_set_obj.ahi ja/source/src/tiles/title_set_obj.ahi
 --- original/src/tiles/title_set_obj.ahi	1970-01-01 09:00:00.000000000 +0900
 +++ ja/source/src/tiles/title_set_obj.ahi	2026-12-12 09:52:27.983544603 +0900
 @@ -0,0 +1,39 @@
@@ -11602,7 +11704,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/tiles/title_set_obj.
 +30300000
 +03000000
 +00000000
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/title.asm ja/source/src/title.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/title.asm ja/source/src/title.asm
 --- original/src/title.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/title.asm	2026-12-12 09:53:52.170433148 +0900
 @@ -59,6 +59,7 @@
@@ -11916,7 +12018,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/title.asm ja/source/
      lda DataC_Title_MenuItemOffset_u8_arr, x
      tax
  _Loop:
-diff -ruN -x __pycache__ -x annalog.nes -x out original/src/window.asm ja/source/src/window.asm
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/window.asm ja/source/src/window.asm
 --- original/src/window.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/window.asm	2026-12-12 09:52:27.980947232 +0900
 @@ -24,10 +24,14 @@
@@ -11972,7 +12074,7 @@ diff -ruN -x __pycache__ -x annalog.nes -x out original/src/window.asm ja/source
      ;; Re-enable drawing of objects.
      lda #bPpuMask::BgMain | bPpuMask::ObjMain
      sta Hw_PpuMask_wo
-diff -ruN -x __pycache__ -x annalog.nes -x out original/tests/lint.py ja/source/tests/lint.py
+diff -ruN -x __pycache__ -x '*.nes' -x out original/tests/lint.py ja/source/tests/lint.py
 --- original/tests/lint.py	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/tests/lint.py	2026-12-12 09:52:54.866489547 +0900
 @@ -72,7 +72,8 @@
