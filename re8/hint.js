@@ -31,7 +31,8 @@ var RE8HINT = (() => {
     ['A', new RegExp('(^|[^A-Z])A *(ボタン)? *(か *タップ *)?で *' + GO)], ['A', /(^|[^A-Z])A *(ボタン)?を *おして(ね|$| |。|!|ください)/],
     ['A', new RegExp('(PRESS|PUSH|TAP|HIT) +A( +BUTTON)?( +OR +TAP)? +TO +' + GO, 'i')], ['A', new RegExp('(^|[^A-Z])A +(OR +TAP +)?TO +' + GO, 'i')],
     ['B', new RegExp('(^|[^A-Z])B *(ボタン)? *で *' + GO)], ['B', new RegExp('(^|[^A-Z])B +TO +' + GO, 'i')]];
-  const SPOT = { vaadivasal: [['START', 72, 192, 6, 3238592901]], petris: [['A', 112, 120, 4, 2602370084]], snek: [['START', 104, 112, 5, 328162936]],
+  const SPOT = { protector: [['A', 240, 216, 2, 1848399301]], protector_ja: [['A', 240, 216, 2, 1848399301]],   /* お話の 右下の Ⓐ */
+    vaadivasal: [['START', 72, 192, 6, 3238592901]], petris: [['A', 112, 120, 4, 2602370084]], snek: [['START', 104, 112, 5, 328162936]],
     voidlancer: [['START', 88, 144, 5, 524858808]], voidlancer_ja: [['START', 88, 144, 5, 524858808]] };   // [ボタン, x, y, ますの 数, しるし]
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h; };
   const spotKey = (px, x, y, n) => { let s = ''; for (let i = 0; i < n; i++) s += cell(px, x + i * 8, y) + '|'; return hash(s); };

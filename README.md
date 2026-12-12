@@ -122,5 +122,6 @@ Every game here is published **with its author's permission**. The Japanese vers
 | `JezNES` | JezNES | Taylor Woll | MIT | [source](https://github.com/boingoing/jeznes) | ✓ | – |
 | `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | ✓ | – |
+| `Protector` | Protector | Khopa | MIT | [source](https://github.com/Khopa/protector_ldjam46) | ✓ | – |
 | `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | ✓ | – |
 
