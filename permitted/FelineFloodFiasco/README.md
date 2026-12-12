@@ -1,19 +1,39 @@
 # Feline Flood Fiasco 日本語版 (非公式)
 
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、翻訳などの 許可を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。
+>
+> **All rights belong to the original author.** 8BIT-HUB only has permission to translate (or modify) the game and holds no licensing rights. It is not free to use as is: you must have the original author's permission (`LICENSE` states what the author permits and on what conditions).
+
 水に しずんで いく たてものから ねこを たすけだす NES の パズル **Feline Flood Fiasco** に、かなの 日本語を 足した 版です。
 
 - 元の ゲーム: **Feline Flood Fiasco** — 作者 **IGW Games (Sarah Parker)** さん (Ludum Dare 50、2022)
   - ソース: https://github.com/potatolain/feline-flood-fiasco
-  - ライセンス: MIT ライセンス (`LICENSE`)
+  - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/felineflood_ja (8BIT-HUB)
+
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- [https://github.com/potatolain/feline-flood-fiasco/tree/0b5f73b3378e19c72c494710dbd46c040a14d783](https://github.com/potatolain/feline-flood-fiasco/tree/0b5f73b3378e19c72c494710dbd46c040a14d783) (日本語版などを 作る ときに 使った 版、2024-01-26)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ / it only holds a README
+    git clone https://github.com/potatolain/feline-flood-fiasco original
+    git -C original checkout 0b5f73b3378e19c72c494710dbd46c040a14d783
+
+元の ROM (md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/felineflood.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `0b5f73b`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/felineflood.nes` (md5 above).
 
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/felineflood.nes` | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/felineflood.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
 | `ja/felineflood_ja.nes` | 日本語版の ROM |
 | `ja/felineflood_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -65,7 +85,7 @@ python3 ja/felineflood_ja.py ja/felineflood_ja.nes
 
 ## ライセンス
 
-元の ゲームと 同じ **MIT ライセンス** です (`LICENSE`)。この 日本語版の スクリプトも 同じ MIT ライセンスです。
+元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。この サイトは 翻訳などの 許可を もらって いる だけで、ライセンスを 決める 権利は ありません。利用したい ときは、元の 作者に 聞いて ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
 
 ---
@@ -76,7 +96,7 @@ A Japanese (kana) version of the NES puzzle game **Feline Flood Fiasco** (Ludum 
 (https://github.com/potatolain/feline-flood-fiasco, MIT license).
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 
-- `original/` holds the author's source at the latest commit (`0b5f73b`) and the original ROM `felineflood.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`0b5f73b`) and the original ROM `felineflood.nes`
   (md5 `88855f15d87d8a48e8f11fa81f1fa7bd`; it is the Retro Puzzle Maker build, so some strings differ from the source).
 - `ja/felineflood_ja.py` patches the original ROM into the Japanese one: `python3 ja/felineflood_ja.py ja/felineflood_ja.nes`.
   It checks the input md5 and is reproducible. It rewrites the raw nametables (title, how-to-play, ending) and the
