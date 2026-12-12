@@ -1,8 +1,8 @@
 # Linear Collision
 
-> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** GPL の 条件を 守れば、だれでも 使い、改造し、配る ことが できます (条件は `LICENSE`)。8BIT-HUB は、これに 条件を 足しません。GPL の 決まりに したがい、ソースを ここに 置いて います。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** ソースは ここに 置いて います (`LICENSE`)。
 >
-> **The copyright belongs to the original author, who released this game under the GNU GPL v3.** Anyone may use, modify and redistribute it under the terms of that license (`LICENSE`). 8BIT-HUB adds no further conditions. As the GPL requires, the source is kept here.
+> **The copyright belongs to the original author, who released this game under the GNU GPL v3.** The source is kept here (`LICENSE`).
 
 NES の めいろの アクション **Linear Collision** (Photon in a Gauntlet of Doom) の、作者の ソースです。8BIT-HUB では 元の ゲームを そのまま のせて います (日本語版は ありません)。
 
