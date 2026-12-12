@@ -5,13 +5,16 @@
 
 .INCLUDE "charmap.inc"
 .INCLUDE "cpu.inc"
+.INCLUDE "cursor.inc"
 .INCLUDE "joypad.inc"
 .INCLUDE "lang.inc"
 .INCLUDE "macros.inc"
 .INCLUDE "mmc3.inc"
+.INCLUDE "oam.inc"
 .INCLUDE "ppu.inc"
 
 .IMPORT FuncC_Title_ClearNametableTiles
+.IMPORT Func_AllocOneObject
 .IMPORT Func_BufferPpuTransfer
 .IMPORT Func_ClearRestOfOam
 .IMPORT Func_ClearRestOfOamAndProcessFrame
@@ -19,6 +22,7 @@
 .IMPORT Func_FadeInFromBlackToNormal
 .IMPORT Func_FadeOutToBlack
 .IMPORT Func_FillUpperAttributeTable
+.IMPORT Func_PlaySfxMenuCancel
 .IMPORT Func_PlaySfxMenuConfirm
 .IMPORT Func_PlaySfxMenuMove
 .IMPORT Func_Window_Disable
@@ -27,6 +31,8 @@
 .IMPORT Ppu_ChrBgFontLower
 .IMPORT Ppu_ChrBgFontLowerJa
 .IMPORT Ppu_ChrBgFontUpperJa
+.IMPORT Ppu_ChrObjAnnaNormal
+.IMPORT Ram_Oam_sObj_arr64
 .IMPORT Ram_PpuTransfer_arr
 .IMPORT Sram_Language_u8
 .IMPORTZP Zp_Chr04Bank_u8
@@ -41,33 +47,37 @@
 
 ;;;=========================================================================;;;
 
-;;; The language choices (rows) on the settings screen.
+;;; The items (rows) on the settings screen.
 .ENUM eSetting
-    Japanese  ; everything is in Japanese
-    English   ; everything is in the original English
-    CodeOnly  ; only the instruction names are in the original English
+    Whole
+    Code
+    Back
     NUM_VALUES
 .ENDENUM
 
-;;; The nametable tile row for the first choice, and the number of tile rows
-;;; between choices.
-kSettingsFirstRow  = 10
-kSettingsRowStride = 3
+;;; The nametable tile row for the first item, and the number of tile rows
+;;; between items.
+kSettingsFirstRow  = 9
+kSettingsRowStride = 4
 
-;;; The nametable tile column for the arrow that points at the current choice.
-kSettingsArrowCol = 9
+;;; The nametable tile column for the arrow that points at the current item.
+kSettingsArrowCol = 2
+
+;;; The screen X-positions and widths (in tiles) of the two choices.
+kSettingsJapaneseObjX  = 16 * kTileWidthPx
+kSettingsJapaneseWidth = 5
+kSettingsOriginalObjX  = 24 * kTileWidthPx
+kSettingsOriginalWidth = 4
 
 ;;; The nametable tile row for the example instruction names (just below the
-;;; CodeOnly choice), and the tile columns for the two names and the arrow
-;;; between them.
-kExampleRow         = kSettingsFirstRow + kSettingsRowStride * 2 + 2
+;;; item for the instruction names), and the tile columns for the two names.
+kExampleRow         = kSettingsFirstRow + kSettingsRowStride + 2
 kExampleJapaneseCol = 16
-kExampleArrowCol    = 21
-kExampleOriginalCol = 23
+kExampleOriginalCol = 24
 kExampleNameLength  = 4
 ;;; The number of tiles from the start of the first name to the end of the
 ;;; second one.
-.DEFINE kExampleTotalLength 11
+.DEFINE kExampleTotalLength 12
 .ASSERT kExampleOriginalCol - kExampleJapaneseCol + kExampleNameLength = kExampleTotalLength, error
 
 ;;; How long to show each example, in frames.
@@ -76,6 +86,8 @@ kExampleFrames = 90
 ;;; State data for the settings screen.
 .STRUCT sState
     Current_eSetting .byte
+    ;; The bLang value that is being edited.
+    Lang_bLang       .byte
     ;; The instruction name that is currently shown as an example, and the
     ;; number of frames until the next one is shown.
     ExampleIndex_u8  .byte
@@ -129,33 +141,36 @@ Zp_Settings_sState := Zp_RoomState
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
     .byte 12
     .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 10 + 11
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 4
+    .byte 9
+    .byte $31, $27, $40, "-", $a3, " ", $85, $81, $ab  ; "メニューや かいわ"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
     .byte 5
     .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 11
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 24
     .byte 4
     .byte $83, $81, $89, $b2  ; "えいご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 16 + 11
-    .byte 12
-    .byte $bd, "-", $25, $b2, $8f, $b2, $88, " ", $83, $81, $89, $b2  ; "コードだけ えいご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 18 + 12
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 4
+    .byte 9
+    .byte $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "きかいの めいれい"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
+    .byte 5
+    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 24
+    .byte 4
+    .byte $83, $81, $89, $b2  ; "えいご"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 5
     .byte 3
     .byte $a9, $81, ":"  ; "れい:"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 23 + 12
-    .byte 7
-    .byte "A", ":", " ", $88, $ae, $92, $81  ; "A: けってい"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 4
+    .byte 4
+    .byte $a2, $93, $b2, $a8  ; "もどる"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 24 + 4
+    .byte 23
+    .byte $85, $81, $ab, $85, $b2, " ", $83, $81, $89, $b2, $94, $a6, " ", $a1, $81, $a9, $81, $a2, " ", $83, $81, $89, $b2  ; "かいわが えいごなら めいれいも えいご"
     d_xfer_terminator
 .ENDPROC
 .ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
-
-;;; The bLang value for each language choice.
-.PROC DataC_Title_SettingsLang_bLang_arr
-    D_ARRAY .enum, eSetting
-    d_byte Japanese, 0
-    d_byte English,  bLang::WholeOriginal | bLang::CodeOriginal
-    d_byte CodeOnly, bLang::CodeOriginal
-    D_END
-.ENDPROC
 
 ;;; The examples of instruction names: Japanese, then original.
 .PROC DataC_Title_SettingsExamples_u8_arr8_arr
@@ -186,30 +201,42 @@ _GameLoop:
     jsr FuncC_Title_TickExample
     jsr FuncC_Title_DrawSettings
     jsr Func_ClearRestOfOamAndProcessFrame
-    ;; Check A, B, and START buttons.
+    ;; Check B button and START button.
     lda Zp_P1ButtonsPressed_bJoypad
-    and #bJoypad::AButton | bJoypad::BButton | bJoypad::Start
+    and #bJoypad::BButton | bJoypad::Start
     bne _Exit
     ;; Check Up button.
-    ldx Zp_Settings_sState + sState::Current_eSetting
     lda Zp_P1ButtonsPressed_bJoypad
     and #bJoypad::Up
     beq @noUp
-    dex
-    bpl _Select
-    bmi _GameLoop  ; unconditional
+    lda Zp_Settings_sState + sState::Current_eSetting
+    beq @noUp
+    dec Zp_Settings_sState + sState::Current_eSetting
+    jsr Func_PlaySfxMenuMove
     @noUp:
     ;; Check Down button.
     lda Zp_P1ButtonsPressed_bJoypad
     and #bJoypad::Down
-    beq _GameLoop
-    inx
-    cpx #eSetting::NUM_VALUES
-    bge _GameLoop
-_Select:
-    stx Zp_Settings_sState + sState::Current_eSetting
+    beq @noDown
+    lda Zp_Settings_sState + sState::Current_eSetting
+    cmp #eSetting::NUM_VALUES - 1
+    bge @noDown
+    inc Zp_Settings_sState + sState::Current_eSetting
     jsr Func_PlaySfxMenuMove
+    @noDown:
+    ;; Check A button (toggle, or go back) and Left/Right buttons (choose).
+    lda Zp_Settings_sState + sState::Current_eSetting
+    cmp #eSetting::Back
+    beq @onBack
+    lda Zp_P1ButtonsPressed_bJoypad
+    and #bJoypad::AButton | bJoypad::Left | bJoypad::Right
+    beq _GameLoop
+    jsr FuncC_Title_ChangeSetting
     jmp _GameLoop
+    @onBack:
+    lda Zp_P1ButtonsPressed_bJoypad
+    and #bJoypad::AButton
+    beq _GameLoop
 _Exit:
     jsr Func_PlaySfxMenuConfirm
     jsr FuncC_Title_SaveLanguage
@@ -218,13 +245,9 @@ _Exit:
     jmp MainC_Title_Menu
 .ENDPROC
 
-;;; Applies the current language choice, and saves it in SRAM.
+;;; Saves the language settings in SRAM.
 .PROC FuncC_Title_SaveLanguage
-    ldx Zp_Settings_sState + sState::Current_eSetting
-    lda DataC_Title_SettingsLang_bLang_arr, x  ; param: bLang value
-    pha  ; bLang value
-    jsr FuncC_Title_SetLanguage
-    pla  ; bLang value
+    lda Zp_Settings_sState + sState::Lang_bLang
     ora #kLangMagic
     ;; Enable writes to SRAM.
     ldy #bMmc3PrgRam::Enable
@@ -236,26 +259,75 @@ _Exit:
     rts
 .ENDPROC
 
+;;; Changes the current setting, depending on which buttons are pressed.
+;;; @prereq The current eSetting is Whole or Code.
+.PROC FuncC_Title_ChangeSetting
+    ldx Zp_Settings_sState + sState::Current_eSetting
+    ;; When everything is original, the code is always original too.
+    beq @canChange
+    bit Zp_LangWhole_u8
+    bmi @cannotChange
+    @canChange:
+    lda Zp_Settings_sState + sState::Lang_bLang
+    sta T0  ; old bLang value
+    lda Zp_P1ButtonsPressed_bJoypad
+    and #bJoypad::Left
+    bne @japanese
+    lda Zp_P1ButtonsPressed_bJoypad
+    and #bJoypad::Right
+    bne @original
+    @toggle:
+    lda T0  ; old bLang value
+    eor _Bit_bLang_arr, x
+    jmp @set
+    @japanese:
+    lda _Bit_bLang_arr, x
+    eor #$ff
+    and T0  ; old bLang value
+    jmp @set
+    @original:
+    lda T0  ; old bLang value
+    ora _Bit_bLang_arr, x
+    @set:
+    cmp T0  ; old bLang value
+    beq @done  ; no change
+    sta Zp_Settings_sState + sState::Lang_bLang
+    jsr FuncC_Title_SetLanguage
+    jmp Func_PlaySfxMenuConfirm
+    @cannotChange:
+    jmp Func_PlaySfxMenuCancel
+    @done:
+    rts
+_Bit_bLang_arr:
+    D_ARRAY .enum, eSetting, 1
+    d_byte Whole, bLang::WholeOriginal
+    d_byte Code,  bLang::CodeOriginal
+    d_byte Back,  0
+    D_END
+.ENDPROC
+
 ;;; Initializes the settings screen, then fades it in.
 ;;; @prereq Rendering is disabled.
 .PROC FuncC_Title_InitSettingsAndFadeIn
     jsr Func_Window_Disable
     jsr Func_ClearRestOfOam
     ;; Initialize state.
-    lda #0
+    lda #eSetting::Whole
+    sta Zp_Settings_sState + sState::Current_eSetting
     sta Zp_Settings_sState + sState::ExampleIndex_u8
+    .assert eSetting::Whole = 0, error
     lda #kExampleFrames
     sta Zp_Settings_sState + sState::ExampleTimer_u8
-    ;; Start at the current language.
-    ldx #eSetting::English
-    bit Zp_LangWhole_u8
-    bmi @setCurrent
-    ldx #eSetting::CodeOnly
-    bit Zp_LangCode_u8
-    bmi @setCurrent
-    ldx #eSetting::Japanese
-    @setCurrent:
-    stx Zp_Settings_sState + sState::Current_eSetting
+    ldy #0
+    lda Sram_Language_u8
+    and #kLangMagicMask
+    cmp #kLangMagic
+    bne @setLang
+    lda Sram_Language_u8
+    and #<~kLangMagicMask
+    tay  ; bLang value
+    @setLang:
+    sty Zp_Settings_sState + sState::Lang_bLang
     ;; Draw the screen.
     ldxy #Ppu_Nametable0_sName  ; param: nametable addr
     jsr FuncC_Title_ClearNametableTiles
@@ -268,10 +340,11 @@ _Exit:
     sta Zp_Chr04Bank_u8
     main_chr00_bank Ppu_ChrBgFontLowerJa
     main_chr08_bank Ppu_ChrBgFontKana
+    main_chr10_bank Ppu_ChrObjAnnaNormal  ; for the cursor tiles
     ;; Fade in.
     jsr FuncC_Title_DrawSettings
     jsr Func_ClearRestOfOam
-    lda #bPpuMask::BgMain
+    lda #bPpuMask::BgMain | bPpuMask::ObjMain
     sta Zp_Render_bPpuMask
     lda #0
     sta Zp_PpuScrollX_u8
@@ -325,13 +398,14 @@ _Template_sXfer_arr:
         kScreenWidthTiles * kExampleRow + kExampleJapaneseCol
     .linecont -
     .byte kExampleTotalLength
-    .assert kExampleArrowCol - kExampleJapaneseCol = 5, error
-    .byte "     ", kTileIdBgArrowRight, "     "
+    .res kExampleTotalLength, ' '
     d_xfer_terminator
 .ENDPROC
 
-;;; Draws the arrow that points at the current choice, and the example.
+;;; Draws the arrow that points at the current item, the example, and the bars behind the
+;;; current choices.
 .PROC FuncC_Title_DrawSettings
+_DrawArrow:
     ldax #_Arrows_sXfer_arr  ; param: data pointer
     ldy Zp_Settings_sState + sState::Current_eSetting
     beq @transfer
@@ -341,17 +415,62 @@ _Template_sXfer_arr:
     ldax #_Arrows_sXfer_arr + kArrowsSize * 2
     @transfer:
     jsr Func_BufferPpuTransfer
-    jmp FuncC_Title_TransferExample
+    jsr FuncC_Title_TransferExample
+_DrawBars:
+    lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
+    ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
+    jsr _DrawBar
+    lda #(kSettingsFirstRow + kSettingsRowStride) * kTileHeightPx - 1
+    ldy Zp_LangCode_u8  ; param: $00 for Japanese, $80 for original
+_DrawBar:
+    sta T0  ; Y-position
+    lda #kSettingsJapaneseObjX
+    ldx #kSettingsJapaneseWidth - 1
+    cpy #0
+    beq @setPos
+    lda #kSettingsOriginalObjX
+    ldx #kSettingsOriginalWidth - 1
+    @setPos:
+    sta T1  ; X-position
+    stx T2  ; width - 1
+    @loop:
+    jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
+    txa
+    beq @side  ; right side
+    cpx T2  ; width - 1
+    beq @side  ; left side
+    lda #kTileIdObjCursorSolidMiddle
+    bne @setTileId  ; unconditional
+    @side:
+    lda #kTileIdObjCursorSolidLeft
+    @setTileId:
+    sta Ram_Oam_sObj_arr64 + sObj::Tile_u8, y
+    lda #bObj::Pri | kPaletteObjCursor
+    cpx #0
+    bne @noFlip
+    eor #bObj::FlipH
+    @noFlip:
+    sta Ram_Oam_sObj_arr64 + sObj::Flags_bObj, y
+    lda T0  ; Y-position
+    sta Ram_Oam_sObj_arr64 + sObj::YPos_u8, y
+    lda T1  ; X-position
+    sta Ram_Oam_sObj_arr64 + sObj::XPos_u8, y
+    add #kTileWidthPx
+    sta T1  ; X-position
+    dex
+    bpl @loop
+    rts
     .linecont +
 _kArrowStart = Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsFirstRow \
     + kSettingsArrowCol
     .linecont -
+    ;; The "もどる" item is 2 rows further down, below the example.
 _Arrows_sXfer_arr:
     .linecont +
     .repeat eSetting::NUM_VALUES, current
     .repeat eSetting::NUM_VALUES, item
     d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + \
-        kScreenWidthTiles * kSettingsRowStride * item
+        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 2)
     .byte 1
     .if current = item
     .byte kTileIdBgArrowRight
