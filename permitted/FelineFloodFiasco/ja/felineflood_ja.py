@@ -8,12 +8,14 @@
 #    その 中の 字を 書きかえる
 #  - かちの 画面と ポーズの 文は、put_str に わたす 0 で おわる 文字列 (タイル - $60 を 入れる)。同じ 長さの 中で 書きかえる
 #    (「Your time:」の あとに 時間を 書くので、その 文字列は 長さを 変えない)
-#  - かなの 字形 (美咲フォント 8x8) は、日本語に したあと どこにも 使われない ASCII の タイル
-#    (大文字 B・G・H など、記号) と、CHR で 空の タイル ($EB〜) に 描きなおす。元の 字と 同じ 色 3 (面 0 と 1)
+#  - 元の ゲームは 背景も スプライトも パターン表 0 を 使い、パターン表 1 は まるごと 空。そこへ 表 0 を 写して、背景だけ 表 1 に 向ける
+#    (始めに $2000 へ 書く 値 $80 → $90)。表 0 は 元の まま なので スプライト (主人公・ねこ・数字) は 変わらない
+#  - かなの 字形 (美咲フォント 8x8) は、表 1 の 主人公の 絵 ($40〜$7F、背景では 使わない) と、
+#    日本語に したあと 使わない ASCII、空の タイルに 描く。元の 字と 同じ 色 3 (面 0 と 1)
 #  - うごけない ときに 上に 出る 「Stuck? ...」は、38 字 ぜんぶを 画面に 書く (0 で 止まらない) ので、長さを 変えない
-#  - 「Feline Flood Fiasco!」 (題)、「Ludum Dare #50 (04/22)」「Copyright 2022」、
-#    はじめの 「Created With NES Puzzle Maker / https://puzzle.nes.science」 (道具の 名前)、
-#    画面の 上の 「Level:」 は そのまま
+#  - 画面の 上の 「Level:」は、プログラムが 1 字ずつ 書く (lda #字 / jsr vram_put が 6 回)。その 字を 「  レベル:」に かえる
+#  - はじめの 画面は neslib の RLE。「Created With」の 12 ますだけ 同じ 長さで 書きかえる
+#  - 「Ludum Dare #50 (04/22)」「Copyright 2022」と、道具の 名前 「NES Puzzle Maker / https://puzzle.nes.science」は そのまま
 import sys, os, json, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROM = os.path.join(HERE, '..', 'original', 'felineflood.nes')
@@ -36,6 +38,7 @@ STR = {                                                 # put_str の 文字列 
     0xe4ef: b'Retry level',
     0xe4fb: b'- Paused -',
     0xe506: b'Continue',
+    0x8108: b'Feline Flood Fiasco (aaa)   ',
     0xd62b: b'Stuck? Press start (enter) to   reset.',   # うごけない とき 上に 出る。38 字 ぜんぶ 書かれる (0 で 止まらない)
 }
 for a, s in STR.items(): assert d[off(a):off(a) + len(s) + 1] == s + b'\0', hex(a)
@@ -50,35 +53,40 @@ TR_STR = {
     0xe4ef: 'やりなおす',
     0xe4fb: ' - ポーズ -',
     0xe506: 'つづける',
-    0xd62b: 'うごけない? ポーズで やりなおし',   # 行の 列 2〜31 (30 字) の あと 列 0・1、次の 行の 列 2〜7
+    0x8108: 'ネコホテル おおみず そうどう!',          # ゲームの 名前 (28 字)。題と 同じに
+    0xd62b: 'うごけない? スタートで さいしょから'.ljust(32) + 'やりなおせる',   # 32 字で 次の 行 (6 字)。38 字 ちょうど
 }
-PAD = {0xb3c6, 0x9d60, 0xd62b}                                   # 元と 同じ 長さに 空白で うめる もの
+PAD = {0xb3c6, 0x9d60, 0xd62b, 0x8108}                                   # 元と 同じ 長さに 空白で うめる もの
 # 名前表: (画面, 行): (元の 字, 日本語, 寄せ)。元の 字を 消して、'l' は 同じ 所から、'c' は 同じ まん中に 書く
 TR_NAM = {
     (INTRO, 6): ('How To Play', 'あそびかた', 'l'),
     (INTRO, 10): ('Save the cats!', 'ねこを たすけよう!', 'c'),
     (INTRO, 16): ('Delay flowing water', 'みずの ながれを おくらせよう', 'c'),
-    (INTRO, 22): ('Get to the exit alive!', 'ぶじに そとに でよう!', 'c'),
+    (INTRO, 22): ('Get to the exit alive!', 'ぶじに でぐちへ いこう!', 'c'),
     (ENDING, 4): ('- You Escaped! -', '- だっしゅつ せいこう! -', 'c'),
-    (ENDING, 7): ('You managed to safely', 'ねこを みんな つれて', 'l'),
-    (ENDING, 8): ('escape the flooded', 'みずびたしの たてものから', 'l'),
-    (ENDING, 9): ('building with all of the', 'ぶじに でられたよ!', 'l'),
-    (ENDING, 10): ('cats,with seconds to', 'ほんとうに ぎりぎり', 'l'),
-    (ENDING, 11): ('spare.', 'だったね!', 'l'),
+    (ENDING, 7): ('You managed to safely', 'ねこを ぜんぶ つれて、', 'l'),
+    (ENDING, 8): ('escape the flooded', 'みずびたしの ホテルから', 'l'),
+    (ENDING, 9): ('building with all of the', 'ぶじに にげだしました。', 'l'),
+    (ENDING, 10): ('cats,with seconds to', 'あと すこしで', 'l'),
+    (ENDING, 11): ('spare.', 'まにあわない ところでした!', 'l'),
     (ENDING, 14): ('- Congratulations! -', '- おめでとう! -', 'c'),
     (ENDING, 26): ('Thank you for playing!', 'あそんで くれて ありがとう!', 'c'),
+    (TITLE, 7): ('Feline Flood Fiasco!', 'ネコホテル おおみず そうどう!', 'c'),
     (TITLE, 27): ('', 'にほんごばん (ひこうしき)', 'c'),          # 空いた 行に 足す
 }
 
 # ---------- タイル ----------
 # 日本語に したあとも 画面に 出る 英語 (この 字の タイルは さわらない)
-KEEP = ['Feline Flood Fiasco!', 'Ludum Dare #50 (04/22)', 'Copyright 2022',
-        'Created With', 'NES Puzzle Maker', 'https://puzzle.nes.science',
-        'Feline Flood Fiasco (aaa)', 'Level:', '0123456789/:', 'n/a', ' -!()?']
+KEEP = ['Ludum Dare #50 (04/22)', 'Copyright 2022',
+        'NES Puzzle Maker', 'https://puzzle.nes.science',
+        '0123456789/:', 'n/a', ' -!()?']
 used = set(''.join(KEEP))
-FREE = [0x60 + c for c in range(0x21, 0x7f) if chr(c) not in used]   # $DF (⌂) は 使わない
+d[C + 0x1000:C + 0x2000] = d[C:C + 0x1000]                         # 背景用の 写し
+assert d[off(0x8096):off(0x809d)] == bytes([0xa9, 0x80, 0x85, 0x1a, 0x8d, 0x00, 0x20]); d[off(0x8097)] = 0x90   # 背景 = パターン表 1
+FREE = [t for t in range(0x40, 0x80) if t != 0x60]                 # 主人公の 絵の 所。$60 は put_str の 文字列で 0 (おわり) に なる
+FREE += [0x60 + c for c in range(0x21, 0x7f) if chr(c) not in used]   # $DF (⌂) は 使わない
 # ほかに、CHR で 空で、どの 画面・スプライトにも 出ない タイル (元の ROM で 20 面 ぜんぶと メニューを 動かして 確かめた)
-EMPTY = [0xeb, 0xec, 0xed, 0xee, 0xef, 0xf2, 0xf3, 0xfc, 0xfd, 0xfe, 0x6e, 0x6f, 0x7e, 0x7f]
+EMPTY = [0xeb, 0xec, 0xed, 0xee, 0xef, 0xf2, 0xf3, 0xfc, 0xfd, 0xfe]
 assert not any(any(d[C + t * 16:C + t * 16 + 16]) for t in EMPTY)
 FREE += EMPTY
 TILES = {}
@@ -86,7 +94,7 @@ def tile(ch):
     if ch in used: return 0x60 + ord(ch)
     if ch not in TILES:
         assert FREE, 'タイルが 足りない'
-        t = FREE.pop(0); TILES[ch] = t; g = bytes(FONT[ch]); a = C + t * 16
+        t = FREE.pop(0); TILES[ch] = t; g = bytes(FONT[ch]); a = C + 0x1000 + t * 16
         d[a:a + 8] = g; d[a + 8:a + 16] = g                       # 色 3 (元の ASCII と 同じ)
     return TILES[ch]
 enc = lambda s: bytes(tile(c) for c in s)
@@ -96,7 +104,7 @@ for a, s in TR_STR.items():
     if a in PAD: t += bytes([0x80]) * (n - len(t))
     if a == 0xd62b: assert len(t) == n
     assert len(t) <= n, (hex(a), s)
-    t = bytes(x - 0x60 for x in t)                                   # put_str は 文字コード + $60 を 書く
+    t = bytes((x - 0x60) & 255 for x in t)                                   # put_str は 文字コード + $60 を 書く
     assert 0 not in t
     d[off(a):off(a) + n + 1] = t + b'\0' * (n + 1 - len(t))
 
@@ -114,6 +122,15 @@ for (scr, r), (o, s, al) in TR_NAM.items():
     assert 1 <= x and x + len(t) <= 31 and set(line[x:x + len(t)]) <= {0x80}, (s, x)   # 空いた 所 だけに 書く
     line[x:x + len(t)] = t
     d[row:row + 32] = line
+
+# ---------- はじめの 画面 「Created With」 (同じ 12 ます) ----------
+ob = bytes(ord(c) + 0x60 for c in 'Created With'); assert d[P:C].count(ob) == 1
+a = d.index(ob, P); t = enc(' つかった どうぐ: '); t += bytes([0x80]) * (len(ob) - len(t)); assert len(t) == len(ob) and 0 not in t; d[a:a + len(ob)] = t
+
+# ---------- 画面の 上の 「Level:」 (lda #字 / jsr vram_put) ----------
+LEVEL = 0xd6b8
+for i, (o, n) in enumerate(zip('Level:', '  レベル:')):
+    a = off(LEVEL) + i * 5; assert d[a:a + 3] == bytes([0xa9, ord(o) + 0x60, 0x20]); d[a + 1] = tile(n)
 
 open(OUT, 'wb').write(d)
 print('かな %d 字 (のこり %d タイル)' % (len(TILES), len(FREE)))

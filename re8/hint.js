@@ -27,7 +27,7 @@ var RE8HINT = (() => {
   // PRESS A と PRESS B は くり返しの 形が 同じ。字の 形が A と B の どちらに 近いかで きめる
   const aOrB = k => { const d = c => { const F = FONT8[c], bg = F[0] >> 7 & 1; let n = 0; for (let i = 0; i < 64; i++) n += (k[i] === '0' ? 0 : 1) ^ ((F[i >> 3] >> (7 - (i & 7)) & 1) ^ bg); return Math.min(n, 64 - n); }; return d('A') <= d('B') ? 'A' : 'B'; };
   const GO = '(スタート|はじめ|はじまる|もういちど|もう いちど|つづ|START|BEGIN|PLAY|AGAIN|RETRY|CONTINUE)';
-  const RULES = [['START', /スタート(ボタン)?(で|を) *(はじめ|はじまる|おし|おす|もう|つづ)/], ['START', /(PRESS|PUSH|HIT) +START/i],
+  const RULES = [['START', /スタート(ボタン)?(で|を) *(はじめ|はじまる|おし|おす|もう|つづ|さいしょ|やりなお)/], ['START', /(PRESS|PUSH|HIT) +START/i],
     ['A', new RegExp('(^|[^A-Z])A *(ボタン)? *(か *タップ *)?で *' + GO)], ['A', /(^|[^A-Z])A *(ボタン)?を *おして(ね|$| |。|!|ください)/],
     ['A', new RegExp('(PRESS|PUSH|TAP|HIT) +A( +BUTTON)?( +OR +TAP)? +TO +' + GO, 'i')], ['A', new RegExp('(^|[^A-Z])A +(OR +TAP +)?TO +' + GO, 'i')],
     ['B', new RegExp('(^|[^A-Z])B *(ボタン)? *で *' + GO)], ['B', new RegExp('(^|[^A-Z])B +TO +' + GO, 'i')]];
