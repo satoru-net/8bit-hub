@@ -19,6 +19,7 @@ NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を �
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/zorchenhimer/nes-runner original
     git -C original checkout 47537be0ccb8baeb8462547a1c08888ee2a6cfac
 
@@ -30,7 +31,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
 | `original/runner.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。`v1` の ソースを ビルドすると この ROM と 1 バイトも ちがわない |
 | `ja/runner_ja.nes` | 日本語版の ROM |
 | `ja/runner_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |

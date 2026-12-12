@@ -20,6 +20,7 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/Khopa/protector_ldjam46 original
     git -C original checkout 983d6ce2163b2cda0406c6f4a58595e1e0eb6ad7
 
@@ -31,7 +32,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソースと ROM (コミット `983d6ce`) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソースと ROM (コミット `983d6ce`) |
 | `ja/protector_ja.nes` | 日本語版の ROM |
 | `ja/protector_ja.py` | 元の ROM から 日本語版を 作る スクリプト。しくみは はじめの 説明に あります |
 | `ja/kana8.json` | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏) |

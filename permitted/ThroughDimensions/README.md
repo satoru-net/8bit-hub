@@ -21,6 +21,7 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/potatolain/through-dimensions original
     git -C original checkout 791489f0181d4309be1f5d68d4c41377b3292478
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
 | `original/throughdim.nes` (ここには ありません) | 元の ROM (作者が 送って くれた もの。8BIT-HUB で 使って いる もの と 同じ) |
 | `ja/throughdim_ja.nes` | 日本語版の ROM |
 | `ja/throughdim_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

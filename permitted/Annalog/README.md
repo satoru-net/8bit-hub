@@ -21,6 +21,7 @@ NES の アクション パズル **Annalog** の 会話や メニューを、�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/mdsteele/annalog original
     git -C original checkout d267768ec4e84bcd5d08e20168d6c0d8684c8c79
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `d267768`、v1.0.0 の 1 つ あと。ちがいは Makefile だけ) |
 | `original/annalog.nes` (ここには ありません) | 元の ROM (v1.0.0。8BIT-HUB で 使って いる もの。md5 `d84005749c8c64650bdb21df8e7956ae`) |
 | `ja/source/` | 日本語版の ソース 全部 (`original/` に 日本語の 変更を 足した もの) |
 | `ja/annalog-ja.patch` | `original/` と `ja/source/` の ちがい (`diff -ruN`) |

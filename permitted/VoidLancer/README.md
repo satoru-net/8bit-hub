@@ -19,6 +19,7 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/Riyoway/void-lancer-nes original
     git -C original checkout 3eb87532f11d30dba2b7a8e3832a52213ab6b62b
 
@@ -30,7 +31,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
 | `original/voidlancer.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。ソースから `python3 tools/build.py` で 作った ROM と 1 バイトも ちがわない |
 | `ja/voidlancer_ja.nes` | 日本語版の ROM |
 | `ja/voidlancer_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |

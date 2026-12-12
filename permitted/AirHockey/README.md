@@ -21,6 +21,7 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/BThacker/nes_air_hockey_public original
     git -C original checkout 42a70d57a3e73a74aa127d424a8f7f91d03be573
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/airhockey.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
 | `ja/airhockey_ja.nes` | 日本語版の ROM |
 | `ja/airhockey_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

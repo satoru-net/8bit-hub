@@ -19,6 +19,7 @@ NES の アクションゲーム **Closing In: Barney's Daring Escape** に、�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/potatolain/daring-escape original
     git -C original checkout 88efb873cd6bc2e6d8f8dea8a100576e7c3a232d
 
@@ -30,7 +31,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `88efb87` を そのまま) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `88efb87` を そのまま) |
 | `original/daringescape.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの) |
 | `ja/daringescape_ja.nes` | 日本語版の ROM |
 | `ja/daringescape_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

@@ -22,6 +22,7 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/boingoing/jeznes original
     git -C original checkout 6554ee4d5819852aaea0806705e050e8a76d66c4
 
@@ -33,7 +34,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
 | `original/jeznes.nes` (ここには ありません) | 元の ROM (作者の v0.4.0-alpha の リリースの jeznes.nes、そのまま) |
 | `ja/jeznes_ja.nes` | 日本語版の ROM |
 | `ja/jeznes_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

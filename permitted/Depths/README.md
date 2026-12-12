@@ -21,6 +21,7 @@ NES の ゲーム **Depths** に、かなの 日本語を 足した 版です。
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/potatolain/depths original
     git -C original checkout 301b3be4d9f681545907c0bae76916cde70afe00
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の `release` の いちばん 新しい コミット `301b3be` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の `release` の いちばん 新しい コミット `301b3be` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/depths.nes` (ここには ありません) | 元の ROM (サイトの 「Rom Download」 の `ld44.latest.nes`) |
 | `ja/depths_ja.nes` | 日本語版の ROM |
 | `ja/depths_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |

@@ -19,6 +19,7 @@ NES の アクションゲーム **Waddles the Duck** に、かなの 日本語�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/potatolain/waddles-the-duck original
     git -C original checkout e093e4980058970444d6661cb3fec8bc4ecd7d4c
 
@@ -30,7 +31,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `e093e49` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `e093e49` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/waddles.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの) |
 | `ja/waddles_ja.nes` | 日本語版の ROM |
 | `ja/waddles_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

@@ -21,6 +21,7 @@ NES の パズル ゲーム **Ghosts And Graves** を、かなの 日本語に �
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/AnthonyBongers/GhostsAndGraves original
     git -C original checkout 73551ab5cfc3414f4227f156762ebaf5aa87b8b4
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の タグ `release_1.0.3` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の タグ `release_1.0.3` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/ghostsgraves.nes` (ここには ありません) | 元の ROM (release 1.0.3) |
 | `ja/ghostsgraves_ja.nes` | 日本語版の ROM |
 | `ja/gg_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

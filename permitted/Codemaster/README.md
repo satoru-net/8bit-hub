@@ -13,12 +13,28 @@ NES の あんごう あて ゲーム **Codemaster** に、かなの 日本語�
 - 作者の 希望で GPL に したがいます。元の ソース ぜんぶと、日本語版を 作る ための もの ぜんぶを ここに 置いて います。
 - 遊ぶ: https://8bit-hub.satoru.net/run/codemaster_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/DanielVukelich/Codemaster-NES-homebrew/tree/db5405b2860af7f6238dca13f398c505f4a4529d** (日本語版を 作る ときに 使った 版、2016-12-28)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    rm -r original      # ここに ある のは README だけ / it only holds a README
+    git clone https://github.com/DanielVukelich/Codemaster-NES-homebrew original
+    git -C original checkout db5405b2860af7f6238dca13f398c505f4a4529d
+
+元の ROM は この 中の `Game/ROM/CodeMaster_Main.nes` です (md5 `d13ce58d2b18b1fe2040658a80a9d436`)。日本語版の ソースは、この 元の ソースと `ja/` の スクリプト・字形を 合わせた もの です。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `db5405b`). The corresponding source of the Japanese version is that source plus the files in `ja/`.
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `db5405b2860af7f6238dca13f398c505f4a4529d`、2016-12-28 を そのまま。`.git` は のぞいた) |
-| `original/Game/ROM/CodeMaster_Main.nes` | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ、md5 `d13ce58d2b18b1fe2040658a80a9d436`) |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `db5405b2860af7f6238dca13f398c505f4a4529d`、2016-12-28 を そのまま。`.git` は のぞいた) |
+| `original/Game/ROM/CodeMaster_Main.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ、md5 `d13ce58d2b18b1fe2040658a80a9d436`) |
 | `ja/codemaster_ja.nes` | 日本語版の ROM (md5 `478266e3d662b31e35f25683ee7ca80d`) |
 | `ja/codemaster_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -67,7 +83,7 @@ A Japanese (kana) version of the NES code-breaking game **Codemaster** by **Dani
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 As the author asked, it follows the GPL: this folder holds the complete upstream source and everything needed to build the Japanese ROM.
 
-- `original/` is the upstream source at commit `db5405b2860af7f6238dca13f398c505f4a4529d` (2016-12-28, the latest), without `.git`.
+- `original/` (not included here) is the upstream source at commit `db5405b2860af7f6238dca13f398c505f4a4529d` (2016-12-28, the latest), without `.git`.
   Its prebuilt ROM `Game/ROM/CodeMaster_Main.nes` is byte-identical to the one used on 8BIT-HUB (md5 `d13ce58d2b18b1fe2040658a80a9d436`).
 - The modified form is `original/` + `ja/codemaster_ja.py` + `ja/kana8.json`. Build: `python3 ja/codemaster_ja.py ja/codemaster_ja.nes`
   (reproducible; output md5 `478266e3d662b31e35f25683ee7ca80d`).

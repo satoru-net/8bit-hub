@@ -20,6 +20,7 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/mike42/8bit-table-tennis original
     git -C original checkout 21dae94d845ee527ebe40a42e41f8a0a0c8f25dd
 
@@ -69,7 +70,7 @@ EASY と NORMAL は ボールの 少し 前の 高さを おいかけます。HA
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `21dae94` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `21dae94` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/table_tennis.nes` (ここには ありません) | 元の ROM (GitHub の リリース v1.0 と 同じ もの) |
 | `cpu/table_tennis_cpu.nes` | CPU たいせん版の ROM |
 | `cpu/table_tennis_cpu.py` | 元の ROM から CPU たいせん版を 作る スクリプト |

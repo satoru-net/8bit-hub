@@ -21,6 +21,7 @@ NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語�
 
 下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
 
+    rm -r original      # ここに ある のは README だけ / it only holds a README
     git clone https://github.com/bbossa/rainfall_nes original
     git -C original checkout 84350fd9ff4fe4e454eb5f44b4e1ace428346301
 
@@ -32,7 +33,7 @@ The author's original source is **not included here**. See the author's GitHub (
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
 | `original/bin/rainfall.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ。ソースから ca65 / ld65 で ビルドしても 同じ バイトに なる) |
 | `ja/rainfall_ja.nes` | 日本語版の ROM |
 | `ja/rainfall_ja.py` | 元の ROM から 日本語版を 作る スクリプト |

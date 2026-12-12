@@ -18,7 +18,7 @@ Programs always run inside the console. The page never runs your JavaScript dire
 | `re8/` | The site itself, exactly as deployed on 8bit-hub.satoru.net |
 | `samples/` | Source of our own sample games |
 | `tools/` | A command-line tool to build the samples into ROMs |
-| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here; each folder's README links to the author's GitHub (except `Codemaster`, where the GPL source of the Japanese version needs it). Each folder has its own `LICENSE`. |
+| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. Each folder has its own `LICENSE`. |
 
 ## re8/
 
