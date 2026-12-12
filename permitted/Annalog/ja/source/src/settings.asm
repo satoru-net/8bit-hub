@@ -12,6 +12,7 @@
 .INCLUDE "mmc3.inc"
 .INCLUDE "oam.inc"
 .INCLUDE "ppu.inc"
+.INCLUDE "window.inc"
 
 .IMPORT FuncC_Title_ClearNametableTiles
 .IMPORT Func_AllocOneObject
@@ -32,7 +33,6 @@
 .IMPORT Ppu_ChrBgFontUpperJa
 .IMPORT Ppu_ChrObjAnnaNormal
 .IMPORT Ram_Oam_sObj_arr64
-.IMPORT Ram_PpuTransfer_arr
 .IMPORT Sram_Language_u8
 .IMPORTZP Zp_Chr04Bank_u8
 .IMPORTZP Zp_LangCode_u8
@@ -40,7 +40,6 @@
 .IMPORTZP Zp_P1ButtonsPressed_bJoypad
 .IMPORTZP Zp_PpuScrollX_u8
 .IMPORTZP Zp_PpuScrollY_u8
-.IMPORTZP Zp_PpuTransferLen_u8
 .IMPORTZP Zp_Render_bPpuMask
 .IMPORTZP Zp_RoomState
 
@@ -68,31 +67,26 @@ kSettingsJapaneseWidth = 5
 kSettingsOriginalObjX  = 24 * kTileWidthPx
 kSettingsOriginalWidth = 4
 
-;;; The nametable tile row for the example instruction names (just below the
-;;; item for the instruction names), and the tile columns for the two names.
-kExampleRow         = kSettingsFirstRow + kSettingsRowStride + 2
-kExampleJapaneseCol = 16
-kExampleOriginalCol = 24
-kExampleNameLength  = 4
-;;; The number of tiles from the start of the first name to the end of the
-;;; second one.
-.DEFINE kExampleTotalLength 12
-.ASSERT kExampleOriginalCol - kExampleJapaneseCol + kExampleNameLength = kExampleTotalLength, error
-
-;;; How long to show each example, in frames.
-kExampleFrames = 90
+;;; The nametable tile row and column for the top-left corner of the table of
+;;; instruction names (just below the item for the instruction names), its width
+;;; in tiles, and its number of rows of names.  It looks like the opcode menu in
+;;; the console window: the same borders, and the same two columns of names.
+kTableTopRow  = kSettingsFirstRow + kSettingsRowStride + 2
+kTableLeftCol = 15
+.DEFINE kTableWidth 11
+.DEFINE kTableNameRows 7
 
 ;;; State data for the settings screen.
 .STRUCT sState
     Current_eSetting .byte
     ;; The bLang value that is being edited.
     Lang_bLang       .byte
-    ;; The instruction name that is currently shown as an example, and the
-    ;; number of frames until the next one is shown.
-    ExampleIndex_u8  .byte
-    ExampleTimer_u8  .byte
+    ;; The Zp_LangCode_u8 value that the table of instruction names on the
+    ;; screen was drawn for, or kTableNotDrawn.
+    TableLang_u8     .byte
 .ENDSTRUCT
 Zp_Settings_sState := Zp_RoomState
+kTableNotDrawn = $ff
 
 ;;;=========================================================================;;;
 
@@ -166,35 +160,148 @@ Zp_Settings_sState := Zp_RoomState
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 24
     .byte 4
     .byte $83, $81, $89, $b2  ; "えいご"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kExampleRow + 5
-    .byte 3
-    .byte $a9, $81, ":"  ; "れい:"
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 19 + 4
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
     .byte 4
     .byte $a2, $93, $b2, $a8  ; "もどる"
     d_xfer_terminator
 .ENDPROC
 .ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
 
-;;; The examples of instruction names: Japanese, then original.
-.PROC DataC_Title_SettingsExamples_u8_arr8_arr
-    .byte $a2, $8b, ' ', ' ', "IF  "  ; "もし"
-    .byte $82, $89, $b2, $87, "MOVE"  ; "うごく"
-    .byte $9e, $92, $b2, ' ', "TIL "  ; "まで"
-    .byte $82, $91, $8c, ' ', "COPY"  ; "うつす"
-    .byte $93, $9b, $b2, ' ', "GOTO"  ; "とぶ"
-    .byte $93, $99, $b2, $8c, "SKIP"  ; "とばす"
-    .byte $91, $85, $82, ' ', "ACT "  ; "つかう"
-    .byte $a3, $8c, $a0, ' ', "REST"  ; "やすむ"
-    .byte $80, $ab, $8d, $a8, "SYNC"  ; "あわせる"
-    .byte $94, $a6, $8c, ' ', "BEEP"  ; "ならす"
-    .byte $8f, $8c, ' ', ' ', "ADD "  ; "たす"
-    .byte $9a, $87, ' ', ' ', "SUB "  ; "ひく"
-    .byte $85, $88, $a8, ' ', "MUL "  ; "かける"
-    .byte $84, $ab, $a7, ' ', "END "  ; "おわり"
+;;; The PPU transfer entries for the borders of the table of instruction
+;;; names.
+.PROC DataC_Title_SettingsTable_sXfer_arr
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow) + kTableLeftCol
+    .linecont -
+    .byte kTableWidth
+    .byte kTileIdBgWindowTopLeft
+    .repeat kTableWidth - 2
+    .byte kTileIdBgWindowHorz
+    .endrepeat
+    .byte kTileIdBgWindowTopRight
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + kTableNameRows + 1) + kTableLeftCol
+    .linecont -
+    .byte kTableWidth
+    .byte kTileIdBgWindowBottomLeft
+    .repeat kTableWidth - 2
+    .byte kTileIdBgWindowHorz
+    .endrepeat
+    .byte kTileIdBgWindowBottomRight
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsVert, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol
+    .linecont -
+    .byte kTableNameRows
+    .repeat kTableNameRows
+    .byte kTileIdBgWindowVert
+    .endrepeat
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsVert, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol + kTableWidth - 1
+    .linecont -
+    .byte kTableNameRows
+    .repeat kTableNameRows
+    .byte kTileIdBgWindowVert
+    .endrepeat
+    d_xfer_terminator
 .ENDPROC
-kNumExamples = .sizeof(DataC_Title_SettingsExamples_u8_arr8_arr) / 8
-.ASSERT kNumExamples * 8 <= $100, error
+
+;;; The PPU transfer entries for the names in the table, in Japanese.
+.PROC DataC_Title_SettingsNamesJa_sXfer_arr
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $94, $a6, $8c, ' ', " ", $84, $ab, $a7, ' '  ; "ならす", "おわり"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 2) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $a3, $8c, $a0, ' ', " ", $85, $88, $a8, ' '  ; "やすむ", "かける"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 3) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $80, $ab, $8d, $a8, " ", $9a, $87, ' ', ' '  ; "あわせる", "ひく"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 4) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $82, $91, $8c, ' ', " ", $8f, $8c, ' ', ' '  ; "うつす", "たす"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 5) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $93, $99, $b2, $8c, " ", $9e, $92, $b2, ' '  ; "とばす", "まで"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 6) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $93, $9b, $b2, ' ', " ", $a2, $8b, ' ', ' '  ; "とぶ", "もし"
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 7) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte $82, $89, $b2, $87, " ", $91, $85, $82, ' '  ; "うごく", "つかう"
+    d_xfer_terminator
+.ENDPROC
+
+;;; The PPU transfer entries for the names in the table, in the original English.
+.PROC DataC_Title_SettingsNamesEn_sXfer_arr
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "BEEP END "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 2) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "REST MUL "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 3) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "SYNC SUB "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 4) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "COPY ADD "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 5) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "SKIP TIL "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 6) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "GOTO IF  "
+    .linecont +
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
+        kScreenWidthTiles * (kTableTopRow + 7) + kTableLeftCol + 1
+    .linecont -
+    .byte kTableWidth - 2
+    .byte "MOVE ACT "
+    d_xfer_terminator
+.ENDPROC
 
 ;;; Mode for the language settings screen.
 ;;; @prereq Rendering is disabled.
@@ -202,7 +309,6 @@ kNumExamples = .sizeof(DataC_Title_SettingsExamples_u8_arr8_arr) / 8
 .PROC MainC_Title_Settings
     jsr FuncC_Title_InitSettingsAndFadeIn
 _GameLoop:
-    jsr FuncC_Title_TickExample
     jsr FuncC_Title_DrawSettings
     jsr Func_ClearRestOfOamAndProcessFrame
     ;; Check B button and START button.
@@ -311,10 +417,9 @@ _Bit_bLang_arr:
     ;; Initialize state.
     lda #eSetting::Whole
     sta Zp_Settings_sState + sState::Current_eSetting
-    sta Zp_Settings_sState + sState::ExampleIndex_u8
     .assert eSetting::Whole = 0, error
-    lda #kExampleFrames
-    sta Zp_Settings_sState + sState::ExampleTimer_u8
+    lda #kTableNotDrawn
+    sta Zp_Settings_sState + sState::TableLang_u8
     lda #0
     bit Zp_LangWhole_u8
     bpl @wholeJapanese
@@ -331,6 +436,8 @@ _Bit_bLang_arr:
     ldy #$00  ; param: attribute byte
     jsr Func_FillUpperAttributeTable
     ldax #DataC_Title_SettingsText_sXfer_arr  ; param: data pointer
+    jsr Func_DirectPpuTransfer
+    ldax #DataC_Title_SettingsTable_sXfer_arr  ; param: data pointer
     jsr Func_DirectPpuTransfer
     ;; Set CHR banks (the settings screen always has kana).
     lda #<.bank(Ppu_ChrBgFontUpperJa)
@@ -349,58 +456,26 @@ _Bit_bLang_arr:
     jmp Func_FadeInFromBlackToNormal
 .ENDPROC
 
-;;; Switches to the next example instruction name when it's time.
-.PROC FuncC_Title_TickExample
-    dec Zp_Settings_sState + sState::ExampleTimer_u8
-    bne @done
-    lda #kExampleFrames
-    sta Zp_Settings_sState + sState::ExampleTimer_u8
-    ldx Zp_Settings_sState + sState::ExampleIndex_u8
-    inx
-    cpx #kNumExamples
-    blt @setIndex
-    ldx #0
-    @setIndex:
-    stx Zp_Settings_sState + sState::ExampleIndex_u8
+;;; Buffers a PPU transfer to draw the names in the table of instruction names,
+;;; if the setting has changed since they were last drawn.
+.PROC FuncC_Title_TransferTable
+    lda Zp_LangCode_u8
+    cmp Zp_Settings_sState + sState::TableLang_u8
+    beq @done
+    sta Zp_Settings_sState + sState::TableLang_u8
+    tay  ; $00 for Japanese, $80 for original
+    bmi @original
+    ldax #DataC_Title_SettingsNamesJa_sXfer_arr  ; param: data pointer
+    jmp Func_BufferPpuTransfer
+    @original:
+    ldax #DataC_Title_SettingsNamesEn_sXfer_arr  ; param: data pointer
+    jmp Func_BufferPpuTransfer
     @done:
     rts
 .ENDPROC
 
-;;; Buffers a PPU transfer to draw the current example instruction name.
-.PROC FuncC_Title_TransferExample
-    lda Zp_PpuTransferLen_u8
-    pha  ; start of PPU transfer entries
-    ldax #_Template_sXfer_arr  ; param: data pointer
-    jsr Func_BufferPpuTransfer
-    pla  ; start of PPU transfer entries
-    tax
-    lda Zp_Settings_sState + sState::ExampleIndex_u8
-    mul #8
-    tay  ; index into DataC_Title_SettingsExamples_u8_arr8_arr
-    lda #kExampleNameLength
-    sta T0  ; num tiles left
-    @loop:
-    lda DataC_Title_SettingsExamples_u8_arr8_arr, y
-    sta Ram_PpuTransfer_arr + 4, x
-    lda DataC_Title_SettingsExamples_u8_arr8_arr + kExampleNameLength, y
-    sta Ram_PpuTransfer_arr + 4 + kExampleOriginalCol - kExampleJapaneseCol, x
-    inx
-    iny
-    dec T0  ; num tiles left
-    bne @loop
-    rts
-_Template_sXfer_arr:
-    .linecont +
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-        kScreenWidthTiles * kExampleRow + kExampleJapaneseCol
-    .linecont -
-    .byte kExampleTotalLength
-    .res kExampleTotalLength, ' '
-    d_xfer_terminator
-.ENDPROC
-
-;;; Draws the arrow that points at the current item, the example, and the bars behind the
-;;; current choices.
+;;; Draws the arrow that points at the current item, the table of instruction
+;;; names, and the bars behind the current choices.
 .PROC FuncC_Title_DrawSettings
 _DrawArrow:
     ldax #_Arrows_sXfer_arr  ; param: data pointer
@@ -412,7 +487,7 @@ _DrawArrow:
     ldax #_Arrows_sXfer_arr + kArrowsSize * 2
     @transfer:
     jsr Func_BufferPpuTransfer
-    jsr FuncC_Title_TransferExample
+    jsr FuncC_Title_TransferTable
 _DrawBars:
     lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
     ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
@@ -461,13 +536,13 @@ _DrawBar:
 _kArrowStart = Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsFirstRow \
     + kSettingsArrowCol
     .linecont -
-    ;; The "もどる" item is 2 rows further down, below the example.
+    ;; The "もどる" item is 8 rows further down, below the table.
 _Arrows_sXfer_arr:
     .linecont +
     .repeat eSetting::NUM_VALUES, current
     .repeat eSetting::NUM_VALUES, item
     d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + \
-        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 2)
+        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 8)
     .byte 1
     .if current = item
     .byte kTileIdBgArrowRight
