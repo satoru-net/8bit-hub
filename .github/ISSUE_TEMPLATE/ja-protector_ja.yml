@@ -1,12 +1,12 @@
-name: "日本語版: 守護者プロテクター / Protector"
-description: "「守護者プロテクター」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Protector"
+name: "日本語版: プロテクター 〜病院を まもれ〜 / Protector"
+description: "「プロテクター 〜病院を まもれ〜」日本語版の 不具合・訳の まちがい / Bugs or translation mistakes in the Japanese version of Protector"
 title: "[protector_ja] "
 labels: ["日本語版"]
 body:
   - type: markdown
     attributes:
       value: |
-        **守護者プロテクター 日本語版** (Protector) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/protector_ja
+        **プロテクター 〜病院を まもれ〜 日本語版** (Protector) の 報告です。 遊ぶ: https://8bit-hub.satoru.net/run/protector_ja
         8BIT-HUB の 非公式の 日本語版に ついての 報告を 受けつけます。元の ゲーム そのものの ことは、元の 作者へ お願いします。
         Reports about the unofficial Japanese version on 8BIT-HUB. For the original game, please contact its author.
   - type: dropdown
