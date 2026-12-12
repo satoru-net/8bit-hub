@@ -1,49 +1,59 @@
 8BIT-HUB / RE-8
 Copyright (c) 2026 satorunet. All rights reserved.
 
-This repository as a whole is NOT under an open-source license.
+This repository is NOT open source. It is published for reading only.
 
 1. Our own code (everything except the items in 2 and 3)
-   The source is published so that you can read it. Please do not copy,
-   modify, redistribute or reuse it without permission from satorunet.
-   Exception: games that you make on 8BIT-HUB / RE-8, including ones based on
-   our samples, are yours. You may share and distribute them, including the
-   RE-8 runtime code that the compiler puts into the ROM.
+   You may not copy, modify, redistribute or reuse it, in whole or in part,
+   without prior written permission from satorunet.
+   This does not affect games that you make on 8BIT-HUB / RE-8: those are
+   yours, and you may distribute their ROMs, including the RE-8 runtime code
+   that the compiler puts into them.
 
-2. permitted/ (games by other authors)
-   These games belong to their authors. satorunet does not license them to
-   you. Each folder has its own LICENSE, chosen by the author of the game.
-   The parts we added (Japanese versions, mods, scripts) follow the README in
-   each folder. Where the original is under the GPL, they are under the GPL too.
-   Where a README does not say otherwise, our parts are all rights reserved.
+2. permitted/ (games by other authors) - NOT free to use as is
+   These games belong to their authors. They are here because each author gave
+   permission to this site. That permission does not extend to you.
+   To use anything under permitted/, you must have the permission of the
+   author of that game. satorunet cannot give it for them.
+   The LICENSE file in each folder is the author's own statement of what the
+   author permits and on what conditions. Read it, and contact the author for
+   anything it does not clearly permit. This notice does not change the terms
+   set by the authors.
+   The parts we added (Japanese versions, mods, scripts) are all rights
+   reserved, except where the original game is under the GPL; there, our parts
+   are under the GPL as well.
 
 3. Third-party parts
    re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License), the
    Misaki font glyphs in re8/font8.js, and other third-party files keep their
    own licenses.
 
-Copies obtained earlier under the MIT License keep the terms they came with.
+Copies obtained earlier under other terms keep the terms they came with.
 
 ----------------------------------------------------------------------
 
-この リポジトリは、全体としては オープンソース ライセンスでは ありません。
+この リポジトリは オープンソースでは ありません。読んで もらう ためだけに
+公開して います。
 
 1. 自作の 部分 (2 と 3 の ほか ぜんぶ)
-   読んで もらう ために 公開して います。satorunet の 許可なしに、コピー・改造・
-   再配布・再利用を しないで ください。
-   ただし、8BIT-HUB / RE-8 で あなたが 作った ゲーム (サンプルを もとに した
-   ものも) は あなたの ものです。ROM に 入る RE-8 の 実行用の コードも 含めて、
-   自由に 配れます。
+   satorunet の 書面 (メールなど) での 許可なしに、全部でも 一部でも、コピー・
+   改造・再配布・再利用は できません。
+   8BIT-HUB / RE-8 で あなたが 作った ゲームは べつです。あなたの もので、ROM に
+   入る RE-8 の 実行用の コードも 含めて 配れます。
 
-2. permitted/ (ほかの 作者の ゲーム)
-   それぞれの 作者の ものです。satorunet が 使用を 許可する ものでは ありません。
-   各 フォルダの LICENSE (作者が 決めた もの) に したがって ください。
-   この サイトで 足した 部分 (日本語版・改造・スクリプト) は、各 フォルダの
-   README に 書いた とおりです。元が GPL の ゲームでは、足した 部分も GPL です。
-   README に 書いて いない ときは all rights reserved です。
+2. permitted/ (ほかの 作者の ゲーム) - そのまま 利用できる ものでは ありません
+   それぞれの 作者の ものです。作者が この サイトに 許可を くれたので 置いて
+   います。その 許可は、あなたには 及びません。
+   permitted/ の ものを 利用するには、その ゲームの 作者の 許可が かならず
+   必要です。satorunet が 代わりに 許可する ことは できません。
+   各 フォルダの LICENSE は、作者が 何を どんな 条件で 許可して いるかを、作者が
+   自分で 書いた ものです。かならず 読み、はっきり 許可されて いない ことは 作者に
+   聞いて ください。この 文は、作者が 決めた 条件を 変える ものでは ありません。
+   この サイトで 足した 部分 (日本語版・改造・スクリプト) は all rights reserved
+   です。ただし 元の ゲームが GPL の ときは、足した 部分も GPL です。
 
 3. 他の 人が 作った 部品
    re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (MIT License)、
    re8/font8.js の 美咲フォントの 字形 などは、それぞれの ライセンスの ままです。
 
-以前に MIT License で 入手した コピーは、その ときの 条件の ままです。
+以前に ほかの 条件で 入手した コピーは、その ときの 条件の ままです。

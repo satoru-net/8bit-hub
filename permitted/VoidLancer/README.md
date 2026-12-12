@@ -1,5 +1,9 @@
 # VOID LANCER 日本語版 (非公式)
 
+> **そのまま 利用できる ものでは ありません。** この ゲームは 作者の もので、利用には 作者の 許可が かならず 必要です (作者が 許可して いる ことと 条件は `LICENSE`)。8BIT-HUB が もらった 許可は、あなたには 及びません。
+>
+> **Not free to use as is.** This game belongs to its author, and you must have the author's permission to use it (`LICENSE` states what the author permits and on what conditions). The permission given to 8BIT-HUB does not extend to you.
+
 NES の たてスクロール シューティング **VOID LANCER** に、かなの 日本語を 足した 版です。
 
 - 元の ゲーム: **VOID LANCER** — 作者 **Riyoway** さん
