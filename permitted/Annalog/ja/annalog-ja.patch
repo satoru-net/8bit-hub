@@ -4374,7 +4374,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/area.asm ja/source/src/a
  
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/chr.asm
 --- original/src/chr.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/chr.asm	2026-12-12 16:12:18.823669896 +0900
++++ ja/source/src/chr.asm	2026-12-12 16:44:40.938904596 +0900
 @@ -526,6 +526,63 @@
  
  ;;;=========================================================================;;;
@@ -5689,7 +5689,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/l
 +;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src/linker.cfg
 --- original/src/linker.cfg	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/linker.cfg	2026-12-12 16:27:51.051636919 +0900
++++ ja/source/src/linker.cfg	2026-12-12 16:44:40.939904640 +0900
 @@ -66,6 +66,40 @@
    PRGA_1B: bank=$1b, start=$a000, size=$2000, type=ro, file=%O, fill=yes;
    PRGC_1C: bank=$1c, start=$c000, size=$2000, type=ro, file=%O, fill=yes;
@@ -6696,8 +6696,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 16:36:14.825942129 +0900
-@@ -0,0 +1,559 @@
++++ ja/source/src/settings.asm	2026-12-12 16:44:40.953157764 +0900
+@@ -0,0 +1,617 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6763,9 +6763,10 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +
 +;;; The screen X-positions and widths (in tiles) of the two choices.
 +kSettingsJapaneseObjX  = 16 * kTileWidthPx
-+kSettingsJapaneseWidth = 5
++kSettingsJapaneseWidth = 5  ; "にほんご"
 +kSettingsOriginalObjX  = 24 * kTileWidthPx
-+kSettingsOriginalWidth = 4
++kSettingsOriginalWidth = 4  ; "えいご"
++kSettingsEnglishWidth  = 3  ; "JPN" or "ENG"
 +
 +;;; The nametable tile row and column for the top-left corner of the table of
 +;;; instruction names (just below the item for the instruction names), its width
@@ -6781,12 +6782,12 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    Current_eSetting .byte
 +    ;; The bLang value that is being edited.
 +    Lang_bLang       .byte
-+    ;; The Zp_LangCode_u8 value that the table of instruction names on the
-+    ;; screen was drawn for, or kTableNotDrawn.
++    ;; The Zp_LangWhole_u8 and Zp_LangCode_u8 values that the text and the table
++    ;; of instruction names on the screen were drawn for.
++    TextLang_u8      .byte
 +    TableLang_u8     .byte
 +.ENDSTRUCT
 +Zp_Settings_sState := Zp_RoomState
-+kTableNotDrawn = $ff
 +
 +;;;=========================================================================;;;
 +
@@ -6834,38 +6835,59 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    rts
 +.ENDPROC
 +
-+;;; The PPU transfer entries for the text on the settings screen.
-+.PROC DataC_Title_SettingsText_sXfer_arr
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 14
-+    .byte 4
-+    .byte $8d, $ae, $92, $81  ; "せってい"
++;;; The PPU transfer entries for the text on the settings screen, in Japanese and
++;;; in English.  Both write exactly the same tiles, so that either can replace
++;;; the other, and both are small enough to buffer along with the arrows.
++.PROC DataC_Title_SettingsTextJa_sXfer_arr
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 12
++    .byte 8
++    .byte " ", " ", $8d, $ae, $92, $81, " ", " "  ; "  せってい"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
 +    .byte 12
 +    .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 4
-+    .byte 9
-+    .byte $31, $27, $40, "-", $a3, " ", $85, $81, $ab  ; "メニューや かいわ"
++    .byte 12
++    .byte $31, $27, $40, "-", $a3, " ", $85, $81, $ab, " ", " ", " "  ; "メニューや かいわ"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
-+    .byte 5
-+    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 24
-+    .byte 4
-+    .byte $83, $81, $89, $b2  ; "えいご"
++    .byte 12
++    .byte $95, $9d, $ad, $89, $b2, " ", " ", " ", $83, $81, $89, $b2  ; "にほんご   えいご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 4
-+    .byte 9
-+    .byte $86, $85, $81, $98, " ", $a1, $81, $a9, $81  ; "きかいの めいれい"
++    .byte 12
++    .byte $86, $85, $81, $98, " ", $a1, $81, $a9, $81, " ", " ", " "  ; "きかいの めいれい"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
-+    .byte 5
-+    .byte $95, $9d, $ad, $89, $b2  ; "にほんご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 24
-+    .byte 4
-+    .byte $83, $81, $89, $b2  ; "えいご"
++    .byte 12
++    .byte $95, $9d, $ad, $89, $b2, " ", " ", " ", $83, $81, $89, $b2  ; "にほんご   えいご"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
 +    .byte 4
 +    .byte $a2, $93, $b2, $a8  ; "もどる"
 +    d_xfer_terminator
 +.ENDPROC
-+.ASSERT .sizeof(DataC_Title_SettingsText_sXfer_arr) <= $100, error
++.PROC DataC_Title_SettingsTextEn_sXfer_arr
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 12
++    .byte 8
++    .byte "SETTINGS"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
++    .byte 12
++    .byte " -Language- "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 4
++    .byte 12
++    .byte "Menu,Talk   "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
++    .byte 12
++    .byte "JPN     ENG "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 4
++    .byte 12
++    .byte "ProgramCode "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
++    .byte 12
++    .byte "JPN     ENG "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
++    .byte 4
++    .byte "Back"
++    d_xfer_terminator
++.ENDPROC
++.ASSERT .sizeof(DataC_Title_SettingsTextJa_sXfer_arr) + 16 <= $80, error
++.ASSERT .sizeof(DataC_Title_SettingsTextEn_sXfer_arr) + 16 <= $80, error
 +
 +;;; The PPU transfer entries for the borders of the table of instruction
 +;;; names.
@@ -7118,8 +7140,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    lda #eSetting::Whole
 +    sta Zp_Settings_sState + sState::Current_eSetting
 +    .assert eSetting::Whole = 0, error
-+    lda #kTableNotDrawn
-+    sta Zp_Settings_sState + sState::TableLang_u8
 +    lda #0
 +    bit Zp_LangWhole_u8
 +    bpl @wholeJapanese
@@ -7135,14 +7155,14 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    jsr FuncC_Title_ClearNametableTiles
 +    ldy #$00  ; param: attribute byte
 +    jsr Func_FillUpperAttributeTable
-+    ldax #DataC_Title_SettingsText_sXfer_arr  ; param: data pointer
++    jsr FuncC_Title_GetSettingsText  ; returns AX
++    jsr Func_DirectPpuTransfer
++    jsr FuncC_Title_GetSettingsNames  ; returns AX
 +    jsr Func_DirectPpuTransfer
 +    ldax #DataC_Title_SettingsTable_sXfer_arr  ; param: data pointer
 +    jsr Func_DirectPpuTransfer
-+    ;; Set CHR banks (the settings screen always has kana).
-+    lda #<.bank(Ppu_ChrBgFontUpperJa)
-+    sta Zp_Chr04Bank_u8
-+    main_chr00_bank Ppu_ChrBgFontLowerJa
++    ;; Set CHR banks.  FuncC_Title_GetSettingsText has already set the ones for
++    ;; the letters and the katakana.  The hiragana are always available.
 +    main_chr08_bank Ppu_ChrBgFontKana
 +    main_chr10_bank Ppu_ChrObjAnnaNormal  ; for the cursor tiles
 +    ;; Fade in.
@@ -7156,26 +7176,60 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    jmp Func_FadeInFromBlackToNormal
 +.ENDPROC
 +
-+;;; Buffers a PPU transfer to draw the names in the table of instruction names,
-+;;; if the setting has changed since they were last drawn.
-+.PROC FuncC_Title_TransferTable
++;;; Returns the text for the current language, and sets the CHR banks for it.  The
++;;; banks take effect in the next NMI, along with any buffered PPU transfers.
++;;; @return AX The PPU transfer entries for the text.
++.PROC FuncC_Title_GetSettingsText
++    lda #<.bank(Ppu_ChrBgFontUpperJa)
++    ora Zp_LangWhole_u8  ; original tiles are at bank + $80
++    sta Zp_Chr04Bank_u8
++    lda #<.bank(Ppu_ChrBgFontLowerJa)
++    ora Zp_LangWhole_u8
++    sta Zp_Chr00Bank_u8
++    ldy Zp_LangWhole_u8
++    sty Zp_Settings_sState + sState::TextLang_u8
++    bmi @original
++    ldax #DataC_Title_SettingsTextJa_sXfer_arr
++    rts
++    @original:
++    ldax #DataC_Title_SettingsTextEn_sXfer_arr
++    rts
++.ENDPROC
++
++;;; Returns the names for the table of instruction names.
++;;; @return AX The PPU transfer entries for the names.
++.PROC FuncC_Title_GetSettingsNames
++    ldy Zp_LangCode_u8
++    sty Zp_Settings_sState + sState::TableLang_u8
++    bmi @original
++    ldax #DataC_Title_SettingsNamesJa_sXfer_arr
++    rts
++    @original:
++    ldax #DataC_Title_SettingsNamesEn_sXfer_arr
++    rts
++.ENDPROC
++
++;;; Buffers a PPU transfer to redraw the text or the table of instruction names,
++;;; if its setting has changed since it was last drawn.  At most one of the two
++;;; settings can change per frame, so this never overfills the buffer.
++.PROC FuncC_Title_RedrawSettingsText
++    lda Zp_LangWhole_u8
++    cmp Zp_Settings_sState + sState::TextLang_u8
++    beq @textDone
++    jsr FuncC_Title_GetSettingsText  ; returns AX
++    jmp Func_BufferPpuTransfer
++    @textDone:
 +    lda Zp_LangCode_u8
 +    cmp Zp_Settings_sState + sState::TableLang_u8
 +    beq @done
-+    sta Zp_Settings_sState + sState::TableLang_u8
-+    tay  ; $00 for Japanese, $80 for original
-+    bmi @original
-+    ldax #DataC_Title_SettingsNamesJa_sXfer_arr  ; param: data pointer
-+    jmp Func_BufferPpuTransfer
-+    @original:
-+    ldax #DataC_Title_SettingsNamesEn_sXfer_arr  ; param: data pointer
++    jsr FuncC_Title_GetSettingsNames  ; returns AX
 +    jmp Func_BufferPpuTransfer
 +    @done:
 +    rts
 +.ENDPROC
 +
-+;;; Draws the arrow that points at the current item, the table of instruction
-+;;; names, and the bars behind the current choices.
++;;; Draws the arrow that points at the current item, the bars behind the current
++;;; choices, and any text that needs to be redrawn.
 +.PROC FuncC_Title_DrawSettings
 +_DrawArrow:
 +    ldax #_Arrows_sXfer_arr  ; param: data pointer
@@ -7187,7 +7241,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    ldax #_Arrows_sXfer_arr + kArrowsSize * 2
 +    @transfer:
 +    jsr Func_BufferPpuTransfer
-+    jsr FuncC_Title_TransferTable
++    jsr FuncC_Title_RedrawSettingsText
 +_DrawBars:
 +    lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
 +    ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
@@ -7204,6 +7258,10 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    ldx #kSettingsOriginalWidth - 1
 +    @setPos:
 +    sta T1  ; X-position
++    bit Zp_LangWhole_u8
++    bpl @setWidth
++    ldx #kSettingsEnglishWidth - 1
++    @setWidth:
 +    stx T2  ; width - 1
 +    @loop:
 +    jsr Func_AllocOneObject  ; preserves X and T0+, returns Y
