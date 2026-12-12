@@ -6488,8 +6488,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 10:02:32.454420487 +0900
-@@ -0,0 +1,487 @@
++++ ja/source/src/settings.asm	2026-12-12 16:04:14.720607664 +0900
+@@ -0,0 +1,490 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6627,9 +6627,12 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +
 +;;; The PPU transfer entries for the text on the settings screen.
 +.PROC DataC_Title_SettingsText_sXfer_arr
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 4 + 14
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 14
 +    .byte 4
 +    .byte $8d, $ae, $92, $81  ; "せってい"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
++    .byte 12
++    .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
 +    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 6
 +    .byte 5
 +    .byte $8d, $b2, $ad, $8f, $81  ; "ぜんたい"

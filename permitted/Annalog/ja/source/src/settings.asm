@@ -135,9 +135,12 @@ Zp_Settings_sState := Zp_RoomState
 
 ;;; The PPU transfer entries for the text on the settings screen.
 .PROC DataC_Title_SettingsText_sXfer_arr
-    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 4 + 14
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 14
     .byte 4
     .byte $8d, $ae, $92, $81  ; "せってい"
+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
+    .byte 12
+    .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
     d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 6
     .byte 5
     .byte $8d, $b2, $ad, $8f, $81  ; "ぜんたい"
