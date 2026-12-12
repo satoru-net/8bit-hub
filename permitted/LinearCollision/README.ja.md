@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります (`LICENSE`)。
+> **著作権は 元の 作者に あります。作者は この ゲームを GNU GPL v3 で 公開して います。** 元の ソースは 作者の GitHub に あります (`LICENSE`)。8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。
 
 NES の めいろの アクション **Linear Collision** (Photon in a Gauntlet of Doom) の 紹介と、作者の ソースへの リンクです。8BIT-HUB では 元の ゲームを そのまま のせて います (日本語版は ありません)。
 
