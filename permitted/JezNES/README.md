@@ -14,12 +14,27 @@ NES の 陣取りパズル **JezNES** に、かなの 日本語を 足した 版
   その 下書きを `ja/upstream-pr/` に 置きました (まだ 出して いません)。
 - 遊ぶ: https://8bit-hub.satoru.net/run/jeznes_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/boingoing/jeznes/tree/6554ee4d5819852aaea0806705e050e8a76d66c4** (日本語版などを 作る ときに 使った 版、2023-08-21)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/boingoing/jeznes original
+    git -C original checkout 6554ee4d5819852aaea0806705e050e8a76d66c4
+
+元の ROM (md5 `5d6baca880b0b8067bbf2973c5af909b`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/jeznes.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `6554ee4`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/jeznes.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
-| `original/jeznes.nes` | 元の ROM (作者の v0.4.0-alpha の リリースの jeznes.nes、そのまま) |
+| `original/` (ここには ありません) | 作者の 元の ソース (いちばん 新しい リリース `v0.4.0-alpha`、コミット `6554ee4` = main)。ライセンスは `original/License.txt` |
+| `original/jeznes.nes` (ここには ありません) | 元の ROM (作者の v0.4.0-alpha の リリースの jeznes.nes、そのまま) |
 | `ja/jeznes_ja.nes` | 日本語版の ROM |
 | `ja/jeznes_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -79,7 +94,7 @@ A Japanese (kana) version of the NES puzzle game **JezNES** by **Taylor Woll**
 This is an unofficial translation, made with the author's permission (by email, reply of 2026-12-09; recorded 2026-12-10); it is not affiliated with the author.
 Taylor said he would accept a pull request that adds Japanese as a build option; a draft is in `ja/upstream-pr/` (not opened yet).
 
-- `original/` holds the author's source at the latest release `v0.4.0-alpha` (`6554ee4`, same as main) and the official release ROM `jeznes.nes`.
+- `original/` (not included here) holds the author's source at the latest release `v0.4.0-alpha` (`6554ee4`, same as main) and the official release ROM `jeznes.nes`.
   (Rebased from v0.3.0-alpha on 2026-12-10; the screen text is the same.)
 - `ja/jeznes_ja.py` patches the original ROM into the Japanese one: `python3 ja/jeznes_ja.py ja/jeznes_ja.nes`.
   The four RLE nametables (title, playfield HUD, level up, game over) are unpacked, given kana text, repacked into free PRG space ($E000–)

@@ -13,12 +13,27 @@ NES の 雨つぶを 受ける ゲーム **Rainfall** に、かなの 日本語�
 - ヨーロッパ向け (PAL) の ROM です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/rainfall_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/bbossa/rainfall_nes/tree/84350fd9ff4fe4e454eb5f44b4e1ace428346301** (日本語版などを 作る ときに 使った 版、2026-03-06)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/bbossa/rainfall_nes original
+    git -C original checkout 84350fd9ff4fe4e454eb5f44b4e1ace428346301
+
+元の ROM は この 中の `bin/rainfall.nes` です (md5 `8b5ed881df58f067c1e8cb1f88e9d22d`)。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `84350fd`). Where this README says `original/`, it means a local copy made with the commands above; the original ROM is `bin/rainfall.nes` in it.
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/bin/rainfall.nes` | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ。ソースから ca65 / ld65 で ビルドしても 同じ バイトに なる) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `84350fd` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/bin/rainfall.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの。8BIT-HUB で 使って いる もの と 同じ。ソースから ca65 / ld65 で ビルドしても 同じ バイトに なる) |
 | `ja/rainfall_ja.nes` | 日本語版の ROM |
 | `ja/rainfall_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -63,7 +78,7 @@ A Japanese (kana) version of the NES game **Rainfall** by **Benjamin Bossa**, mu
 (https://github.com/bbossa/rainfall_nes, CC0 1.0).
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author. It is a PAL ROM.
 
-- `original/` holds the author's source at the latest commit (`84350fd`) including the ROM `bin/rainfall.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`84350fd`) including the ROM `bin/rainfall.nes`
   (identical to the one on 8BIT-HUB; rebuilding the source with ca65/ld65 gives the same bytes).
 - `ja/rainfall_ja.py` patches the original ROM into the Japanese one: `python3 ja/rainfall_ja.py ja/rainfall_ja.nes`.
   The title text pointer is moved to a new string in free PRG space ($9D00) that writes 「スタートで はじめる」 on row 20 and

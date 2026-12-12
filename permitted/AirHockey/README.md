@@ -13,12 +13,27 @@ NES の エアホッケー **Air Hockey** を、かなの 日本語に した �
 - CPU が 止まって ゲームが すすまなく なる バグも 直して あります (下の 「CPU が 止まる バグの 直し」)。
 - 遊ぶ: https://8bit-hub.satoru.net/run/airhockey_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/BThacker/nes_air_hockey_public/tree/42a70d57a3e73a74aa127d424a8f7f91d03be573** (日本語版などを 作る ときに 使った 版、2026-08-28)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/BThacker/nes_air_hockey_public original
+    git -C original checkout 42a70d57a3e73a74aa127d424a8f7f91d03be573
+
+元の ROM (md5 `a54d650449a987f389cad8ac4da3c90e`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/airhockey.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `42a70d5`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/airhockey.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/airhockey.nes` | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `42a70d5` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/airhockey.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの、REV1A)。ソースは NESFab 1.8 で `air_hockey_rev1A.nes` を 作る しくみですが、NESFab は ここに ないので、同じ ROM に なるかは 確かめて いません |
 | `ja/airhockey_ja.nes` | 日本語版の ROM |
 | `ja/airhockey_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `fix/airhockey_fix.py` | CPU が 止まる バグを 直す スクリプト (日本語版も これを 使う) |
@@ -87,7 +102,7 @@ It also fixes a bug where the CPU opponent stops and the game cannot continue (s
 
 Copyright (c) 2025 Brandon Thacker. See `LICENSE`.
 
-- `original/` holds the author's source at the latest commit (`42a70d5`) and the original ROM used on 8BIT-HUB (REV1A).
+- `original/` (not included here) holds the author's source at the latest commit (`42a70d5`) and the original ROM used on 8BIT-HUB (REV1A).
   The source builds `air_hockey_rev1A.nes` with NESFab 1.8; NESFab is not included, so a byte-for-byte rebuild was not checked.
 - `ja/airhockey_ja.py` patches the original ROM into the Japanese one: `python3 ja/airhockey_ja.py ja/airhockey_ja.nes`.
   Menu text tables are rewritten in place with kana tiles (Misaki font, `ja/kana8.json`, in unused tiles);

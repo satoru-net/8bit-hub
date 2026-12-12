@@ -14,12 +14,27 @@
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、**非公式の 日本語訳** です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/vaadivasal_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/DineshRichard/Vaadivasal-NES/tree/8a1f6d9c91fb81b635ac30238291713635ed3781** (日本語版などを 作る ときに 使った 版、2026-10-06)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/DineshRichard/Vaadivasal-NES original
+    git -C original checkout 8a1f6d9c91fb81b635ac30238291713635ed3781
+
+元の ROM (md5 `1f1a6920a3e8484b2546fc18c7f6eaec`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/vaadivasal.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `8a1f6d9`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/vaadivasal.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `8a1f6d9` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/vaadivasal.nes` | 元の ROM |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `8a1f6d9` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/vaadivasal.nes` (ここには ありません) | 元の ROM |
 | `ja/vaadivasal_ja.nes` | 日本語版の ROM |
 | `ja/vaadivasal_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -62,7 +77,7 @@ An **unofficial Japanese translation** of **Vaadivasal**, the Tamil NES game by 
 The Tamil in-game text has been translated into Japanese kana. This is not an official release by the author;
 it was made with the author's permission (by email, 2026-12-09).
 
-- `original/` holds the author's source at the latest commit (`8a1f6d9`) and the original ROM.
+- `original/` (not included here) holds the author's source at the latest commit (`8a1f6d9`) and the original ROM.
 - `ja/vaadivasal_ja.py` patches the original ROM into the Japanese one: `python3 ja/vaadivasal_ja.py ja/vaadivasal_ja.nes`.
   It rewrites the Tamil text in the four uncompressed nametables (title, arena, defeat, victory) and draws the kana
   (Misaki font, `ja/kana8.json`) into the tiles that held the Tamil text plus unused tiles. The author's logo is kept,

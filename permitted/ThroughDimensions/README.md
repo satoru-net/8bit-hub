@@ -13,12 +13,27 @@ NES の アクションパズル **Through Dimensions** に、かなの 日本�
 - 作者が 2026-12-10 に、ゲームの 中の 作者名を なおした ROM を 送って くれました。この 日本語版は その 新しい ROM から 作ります。
 - 遊ぶ: https://8bit-hub.satoru.net/run/throughdim_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/through-dimensions/tree/791489f0181d4309be1f5d68d4c41377b3292478** (日本語版などを 作る ときに 使った 版、2026-12-09)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/through-dimensions original
+    git -C original checkout 791489f0181d4309be1f5d68d4c41377b3292478
+
+元の ROM (md5 `9f4f86de1ed667da37a108f791f29a5f`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/throughdim.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `791489f`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/throughdim.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
-| `original/throughdim.nes` | 元の ROM (作者が 送って くれた もの。8BIT-HUB で 使って いる もの と 同じ) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `791489f`「Fixing attribution」を そのまま)。ライセンスは `original/LICENSE` |
+| `original/throughdim.nes` (ここには ありません) | 元の ROM (作者が 送って くれた もの。8BIT-HUB で 使って いる もの と 同じ) |
 | `ja/throughdim_ja.nes` | 日本語版の ROM |
 | `ja/throughdim_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -80,7 +95,7 @@ A Japanese (kana) version of the NES action/puzzle game **Through Dimensions** (
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 It is built from the corrected ROM the author sent on 2026-12-10 (with the fixed in-game attribution).
 
-- `original/` holds the author's source at the latest commit (`791489f`, "Fixing attribution") and the original ROM `throughdim.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`791489f`, "Fixing attribution") and the original ROM `throughdim.nes`
   (md5 `9f4f86de1ed667da37a108f791f29a5f`).
 - `ja/throughdim_ja.py` patches the original ROM into the Japanese one: `python3 ja/throughdim_ja.py ja/throughdim_ja.nes`
   (output md5 `0c25e57521205fc8dc06368c89ac97f3`).

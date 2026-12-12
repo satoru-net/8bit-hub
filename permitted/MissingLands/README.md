@@ -11,12 +11,27 @@
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/missing-lands/tree/f6394cec82c3d3f7fdd9fc141ed7f029efd6df87** (日本語版などを 作る ときに 使った 版、2024-01-26)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/missing-lands original
+    git -C original checkout f6394cec82c3d3f7fdd9fc141ed7f029efd6df87
+
+元の ROM (md5 `ea9600ffee6fec0a635d66975d296023`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/missinglands.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `f6394ce`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/missinglands.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `f6394ce` を そのまま) |
-| `original/missinglands.nes` | 元の ROM (8BIT-HUB で 使って いる もの) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `f6394ce` を そのまま) |
+| `original/missinglands.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの) |
 | `ja/missinglands_ja.nes` | 日本語版の ROM |
 | `ja/missinglands_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -84,7 +99,7 @@ A Japanese (kana) version of the NES game **Missing Lands** by **IGW Games (Sara
 (https://github.com/potatolain/missing-lands, MIT license), made in 48 hours for Ludum Dare 38.
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 
-- `original/` holds the author's source at the latest commit (`f6394ce`) and the original ROM `missinglands.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`f6394ce`) and the original ROM `missinglands.nes`
   (md5 `ea9600ffee6fec0a635d66975d296023`).
 - `ja/missinglands_ja.py` patches the original ROM into the Japanese one (md5 `cde8194f770342a27a642bbb77cbbfc7`, reproducible):
   `python3 ja/missinglands_ja.py ja/missinglands_ja.nes`.

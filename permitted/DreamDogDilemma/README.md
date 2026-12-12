@@ -11,12 +11,27 @@
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/dream-dog-dilemma/tree/e573a6544895084fb48811733731361f2fa76717** (日本語版などを 作る ときに 使った 版、2025-08-06)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/dream-dog-dilemma original
+    git -C original checkout e573a6544895084fb48811733731361f2fa76717
+
+元の ROM (md5 `023acd1323f8dfa0fd753b2a76d507b6`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/dreamdog.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `e573a65`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/dreamdog.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `e573a65` を そのまま) |
-| `original/dreamdog.nes` | 元の ROM (8BIT-HUB で 使って いる もの。md5 `023acd1323f8dfa0fd753b2a76d507b6`) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `e573a65` を そのまま) |
+| `original/dreamdog.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの。md5 `023acd1323f8dfa0fd753b2a76d507b6`) |
 | `ja/dreamdog_ja.nes` | 日本語版の ROM (md5 `cbb71ad3ef9eb24106b6687e702a7048`) |
 | `ja/dreamdog_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -81,7 +96,7 @@ A Japanese (kana) version of the NES Ludum Dare 49 game **Dream Dog Dilemma** by
 (https://github.com/potatolain/dream-dog-dilemma, MIT license).
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 
-- `original/` holds the author's source at the latest commit (`e573a65`) and the original ROM `dreamdog.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`e573a65`) and the original ROM `dreamdog.nes`
   (md5 `023acd1323f8dfa0fd753b2a76d507b6`).
 - `ja/dreamdog_ja.py` patches the original ROM into the Japanese one (reproducible; md5 `cbb71ad3ef9eb24106b6687e702a7048`):
   `python3 ja/dreamdog_ja.py ja/dreamdog_ja.nes`.

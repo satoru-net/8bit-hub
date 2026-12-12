@@ -12,6 +12,21 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 版です。
 - この 版も Unlicense (パブリックドメイン) と して 置きます。かなの 字形は 美咲フォント (門真なむ氏) です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/mmuszkow/2048-nes/tree/d0b2841384b7881619e53863d5bb7a27263ccccd** (日本語版などを 作る ときに 使った 版、2019-02-21)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/mmuszkow/2048-nes original
+    git -C original checkout d0b2841384b7881619e53863d5bb7a27263ccccd
+
+元の ROM は この 中の `2048.nes` です (md5 `641551f079494b522c1310d7947133d9`)。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `d0b2841`). Where this README says `original/`, it means a local copy made with the commands above; the original ROM is `2048.nes` in it.
+
 ## 元と ちがう ところ
 
 - はじめの 画面と、おわりの 文 (右の はしに たてに 出る) を かなに しました。
@@ -30,7 +45,7 @@ NES の ゲーム **2048** に、かなの 日本語と、タイルが すべる
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の コミット `d0b2841` を そのまま)。`original/2048.nes` は 元の ROM |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の コミット `d0b2841` を そのまま)。`original/2048.nes` は 元の ROM |
 | `ja/2048_ja.nes` | 日本語版の ROM |
 | `ja/2048_ja.py` | 元の ソースから 日本語版を 作る スクリプト (訳した 文と 足した C の コードも この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8) |

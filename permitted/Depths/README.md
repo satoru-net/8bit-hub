@@ -13,12 +13,27 @@ NES の ゲーム **Depths** に、かなの 日本語を 足した 版です。
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - **ちゅうい**: この ゲームは じさつ (きえたい きもち) を あつかって います。元の ゲームと 同じく、はじめの 画面に その ことを 書いて あります。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/depths/tree/301b3be4d9f681545907c0bae76916cde70afe00** (日本語版などを 作る ときに 使った 版、2024-02-08)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/depths original
+    git -C original checkout 301b3be4d9f681545907c0bae76916cde70afe00
+
+元の ROM (md5 `22346d1c733dd6ce1ea53a992a7aaa37`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/depths.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `301b3be`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/depths.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の `release` の いちばん 新しい コミット `301b3be` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/depths.nes` | 元の ROM (サイトの 「Rom Download」 の `ld44.latest.nes`) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の `release` の いちばん 新しい コミット `301b3be` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/depths.nes` (ここには ありません) | 元の ROM (サイトの 「Rom Download」 の `ld44.latest.nes`) |
 | `ja/depths_ja.nes` | 日本語版の ROM |
 | `ja/depths_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -78,7 +93,7 @@ A Japanese (kana) version of the NES game **Depths** by **Sarah Parker** (IGW Ga
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 Content note: like the original, the game deals with passive suicidal ideation, and says so on its intro screen.
 
-- `original/` holds the author's source at the latest `release` commit (`301b3be`), plus the original ROM `depths.nes`
+- `original/` (not included here) holds the author's source at the latest `release` commit (`301b3be`), plus the original ROM `depths.nes`
   (md5 `22346d1c733dd6ce1ea53a992a7aaa37`, the site's "Rom Download").
 - `ja/depths_ja.py` patches the original ROM into the Japanese one: `python3 ja/depths_ja.py ja/depths_ja.nes`
   (reproducible, md5 `bf2a6d4d4bc1a572fe8c870200751867`). Only text data and CHR are changed, plus 12 immediate operands

@@ -11,12 +11,27 @@ NES の アクションゲーム **Closing In: Barney's Daring Escape** に、�
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/daring-escape/tree/88efb873cd6bc2e6d8f8dea8a100576e7c3a232d** (日本語版などを 作る ときに 使った 版、2024-01-26)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/daring-escape original
+    git -C original checkout 88efb873cd6bc2e6d8f8dea8a100576e7c3a232d
+
+元の ROM (md5 `db66ba50a468adca8955ec41555c81c2`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/daringescape.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `88efb87`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/daringescape.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `88efb87` を そのまま) |
-| `original/daringescape.nes` | 元の ROM (8BIT-HUB で 使って いる もの) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `88efb87` を そのまま) |
+| `original/daringescape.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの) |
 | `ja/daringescape_ja.nes` | 日本語版の ROM |
 | `ja/daringescape_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -118,7 +133,7 @@ A Japanese (kana) version of the NES game **Closing In: Barney's Daring Escape**
 (https://github.com/potatolain/daring-escape, MIT license), made for Ludum Dare 42.
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 
-- `original/` holds the author's source at the latest commit (`88efb87`) and the original ROM `daringescape.nes` (md5 `db66ba50a468adca8955ec41555c81c2`).
+- `original/` (not included here) holds the author's source at the latest commit (`88efb87`) and the original ROM `daringescape.nes` (md5 `db66ba50a468adca8955ec41555c81c2`).
 - `ja/daringescape_ja.py` patches the original ROM into the Japanese one (md5 `e6599a597498d2b491fb41bede745133`): `python3 ja/daringescape_ja.py ja/daringescape_ja.nes`.
   Kana glyphs (Misaki font, `ja/kana8.json`) go into the unused tiles $60–$DF of the menu CHR bank and are written as character codes $80–$FF
   (the engine draws character code − 0x20). Strings are overwritten in place; the one that does not fit (「いいえ」) moves to free space in PRG bank 2 ($BE20–)

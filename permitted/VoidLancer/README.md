@@ -11,12 +11,27 @@ NES の たてスクロール シューティング **VOID LANCER** に、かな
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`、https://github.com/Riyoway/void-lancer-nes/blob/main/LICENSE)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、**非公式の 日本語訳** です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/Riyoway/void-lancer-nes/tree/3eb87532f11d30dba2b7a8e3832a52213ab6b62b** (日本語版などを 作る ときに 使った 版、2026-09-06)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/Riyoway/void-lancer-nes original
+    git -C original checkout 3eb87532f11d30dba2b7a8e3832a52213ab6b62b
+
+元の ROM (md5 `811d61262ed7bd778f20727360b1ed8e`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/voidlancer.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `3eb8753`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/voidlancer.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
-| `original/voidlancer.nes` | 元の ROM (8BIT-HUB で 使って いる もの)。ソースから `python3 tools/build.py` で 作った ROM と 1 バイトも ちがわない |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の コミット `3eb8753`「Initial release v1.0.0」を そのまま)。ライセンスは `original/LICENSE` |
+| `original/voidlancer.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。ソースから `python3 tools/build.py` で 作った ROM と 1 バイトも ちがわない |
 | `ja/voidlancer_ja.nes` | 日本語版の ROM |
 | `ja/voidlancer_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -70,7 +85,7 @@ A Japanese (kana) version of the NES vertical shooter **VOID LANCER** by **Riyow
 (source https://github.com/Riyoway/void-lancer-nes, MIT license: https://github.com/Riyoway/void-lancer-nes/blob/main/LICENSE).
 This is an **unofficial Japanese translation**, made with the author's permission (by email); it is not affiliated with the author.
 
-- `original/` holds the author's source at commit `3eb8753` ("Initial release v1.0.0"), plus the original ROM `voidlancer.nes`
+- `original/` (not included here) holds the author's source at commit `3eb8753` ("Initial release v1.0.0"), plus the original ROM `voidlancer.nes`
   (md5 `811d61262ed7bd778f20727360b1ed8e`). Building that commit with `python3 tools/build.py` gives a byte-identical ROM.
 - `ja/voidlancer_ja.py` patches the original ROM into the Japanese one: `python3 ja/voidlancer_ja.py ja/voidlancer_ja.nes`
   (reproducible, md5 `175b1e360be16d135371315897518a41`). Only nametable bytes and background CHR are changed; no code is touched:

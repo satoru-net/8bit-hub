@@ -13,12 +13,27 @@ NES の 水そう ゲーム **FINes** を、かなの 日本語に した 版で
 - 作者に よると、この ゲームは まだ とちゅう (完成して いない) です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/fines_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/agg23/FINes/tree/1e7bc43bfeee67198d2dc21dcbf625552ce8866c** (日本語版などを 作る ときに 使った 版、2021-02-28)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/agg23/FINes original
+    git -C original checkout 1e7bc43bfeee67198d2dc21dcbf625552ce8866c
+
+元の ROM (md5 `ee6d6e24e0dcf659da8b919fda3eb853`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/fines.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `1e7bc43`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/fines.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `1e7bc43` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/fines.nes` | 元の ROM (8BIT-HUB で 使って いる もの) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `1e7bc43` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/fines.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの) |
 | `ja/fines_ja.nes` | 日本語版の ROM |
 | `ja/fines_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -90,7 +105,7 @@ The author notes that the game is unfinished.
 
 Copyright (c) 2021 Adam Gastineau. See `LICENSE`.
 
-- `original/` holds the author's source at the latest commit (`1e7bc43`) and the original ROM used on 8BIT-HUB.
+- `original/` (not included here) holds the author's source at the latest commit (`1e7bc43`) and the original ROM used on 8BIT-HUB.
 - `ja/fines_ja.py` patches the original ROM into the Japanese one: `python3 ja/fines_ja.py ja/fines_ja.nes`.
   Every string is rewritten in place with the same length (padded with spaces; line breaks kept at the same index),
   so the code and its timing are unchanged. Kana glyphs (Misaki font, `ja/kana8.json`) go into CHR bank 1 (menus)

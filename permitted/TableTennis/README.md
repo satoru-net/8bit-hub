@@ -12,6 +12,21 @@ NES の 2 人用 ピンポン ゲーム **8-Bit Table Tennis** を、1 人で CP
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 改造は 作者が 作った ものでは ありません。作者の Michael Billington さんに 許可を頂いています (2026-12-09)。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/mike42/8bit-table-tennis/tree/21dae94d845ee527ebe40a42e41f8a0a0c8f25dd** (日本語版などを 作る ときに 使った 版、2026-07-12)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/mike42/8bit-table-tennis original
+    git -C original checkout 21dae94d845ee527ebe40a42e41f8a0a0c8f25dd
+
+元の ROM (md5 `be098f06a6f4e428b7bcc06b077a6922`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/table_tennis.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `21dae94`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/table_tennis.nes` (md5 above).
+
 ## あそびかた
 
 - 題の 画面で SELECT か 上下・左右で えらぶ: `VS: < CPU EASY >` → `CPU NORMAL` → `CPU HARD` → `2 PLAYERS` (はじめは CPU NORMAL)。START で はじまる
@@ -54,8 +69,8 @@ EASY と NORMAL は ボールの 少し 前の 高さを おいかけます。HA
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `21dae94` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/table_tennis.nes` | 元の ROM (GitHub の リリース v1.0 と 同じ もの) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `21dae94` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/table_tennis.nes` (ここには ありません) | 元の ROM (GitHub の リリース v1.0 と 同じ もの) |
 | `cpu/table_tennis_cpu.nes` | CPU たいせん版の ROM |
 | `cpu/table_tennis_cpu.py` | 元の ROM から CPU たいせん版を 作る スクリプト |
 
@@ -124,7 +139,7 @@ It is not made by or affiliated with the author, and is published with the kind 
   Commands: 25 lock (0/1/2), 27/28 finger Y on the left/right half (0–239, or −1 = $FFFF for none), 29/30 taps on the left/right half since the last read.
   Without these ports (JSNES on other sites, other emulators, hardware) the writes do nothing and reads return 0 or open-bus junk,
   so the ROM ignores touch until it has read −1 at least once, and treats any Y outside 0–239 as no finger. Controller and keyboard play are unchanged.
-- `original/` holds the author's source at the latest commit (`21dae94`) and the original ROM (same as release v1.0).
+- `original/` (not included here) holds the author's source at the latest commit (`21dae94`) and the original ROM (same as release v1.0).
 - `cpu/table_tennis_cpu.py` patches the original ROM byte-for-byte into `cpu/table_tennis_cpu.nes`:
   it redirects the two `jsr gamepad_poll_player2` calls ($81C5 title, $8212 game) to new code at $87A0,
   adds `:` `<` `>` glyphs in unused background tiles $5D–$5F, and uses RAM $0700–$074C. Ball physics and scoring are unchanged.

@@ -12,11 +12,26 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 - この 日本語版は、作者から 2026-12-11 に 翻訳の 許可を もらって 作りました。作者が 作った ものでは ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/protector_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/Khopa/protector_ldjam46/tree/983d6ce2163b2cda0406c6f4a58595e1e0eb6ad7** (日本語版などを 作る ときに 使った 版、2020-04-26)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/Khopa/protector_ldjam46 original
+    git -C original checkout 983d6ce2163b2cda0406c6f4a58595e1e0eb6ad7
+
+元の ROM は この 中の `protector.nes` です (md5 `12b27f817bdf937f79b662f14e048192`)。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `983d6ce`). Where this README says `original/`, it means a local copy made with the commands above; the original ROM is `protector.nes` in it.
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソースと ROM (コミット `983d6ce`) |
+| `original/` (ここには ありません) | 作者の 元の ソースと ROM (コミット `983d6ce`) |
 | `ja/protector_ja.nes` | 日本語版の ROM |
 | `ja/protector_ja.py` | 元の ROM から 日本語版を 作る スクリプト。しくみは はじめの 説明に あります |
 | `ja/kana8.json` | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏) |

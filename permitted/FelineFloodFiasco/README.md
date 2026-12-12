@@ -12,12 +12,27 @@
 - この 日本語版は、作者から 2026-12-10 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/felineflood_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/potatolain/feline-flood-fiasco/tree/0b5f73b3378e19c72c494710dbd46c040a14d783** (日本語版などを 作る ときに 使った 版、2024-01-26)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/potatolain/feline-flood-fiasco original
+    git -C original checkout 0b5f73b3378e19c72c494710dbd46c040a14d783
+
+元の ROM (md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/felineflood.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `0b5f73b`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/felineflood.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
-| `original/felineflood.nes` | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `0b5f73b` を そのまま)。ライセンスは `original/LICENSE` |
+| `original/felineflood.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
 | `ja/felineflood_ja.nes` | 日本語版の ROM |
 | `ja/felineflood_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -80,7 +95,7 @@ A Japanese (kana) version of the NES puzzle game **Feline Flood Fiasco** (Ludum 
 (https://github.com/potatolain/feline-flood-fiasco, MIT license).
 This is an unofficial translation, made with the author's permission (by email, 2026-12-10); it is not affiliated with the author.
 
-- `original/` holds the author's source at the latest commit (`0b5f73b`) and the original ROM `felineflood.nes`
+- `original/` (not included here) holds the author's source at the latest commit (`0b5f73b`) and the original ROM `felineflood.nes`
   (md5 `88855f15d87d8a48e8f11fa81f1fa7bd`; it is the Retro Puzzle Maker build, so some strings differ from the source).
 - `ja/felineflood_ja.py` patches the original ROM into the Japanese one: `python3 ja/felineflood_ja.py ja/felineflood_ja.nes`.
   It checks the input md5 and is reproducible. It rewrites the raw nametables (title, how-to-play, ending) and the

@@ -12,12 +12,27 @@ NES の 落ち物 パズル **Dúshlán** を、かなの 日本語に した �
 - この 日本語版は、作者から 2026-12-09 に メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 - 遊ぶ: https://8bit-hub.satoru.net/run/dushlan_ja (8BIT-HUB)
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/soiaf/Dushlan/tree/ff9f8646e3d968185942fe6c91bd7e9da574c7fa** (日本語版などを 作る ときに 使った 版、2017-03-22)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/soiaf/Dushlan original
+    git -C original checkout ff9f8646e3d968185942fe6c91bd7e9da574c7fa
+
+元の ROM は この 中の `dushlan.nes` です (md5 `562731c16429c8948fe4b40072db1903`)。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `ff9f864`). Where this README says `original/`, it means a local copy made with the commands above; the original ROM is `dushlan.nes` in it.
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の いちばん 新しい コミット `ff9f864` を そのまま)。ライセンスは `original/license.txt` |
-| `original/dushlan.nes` | 元の ROM (ソースに 入って いる もの) |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の いちばん 新しい コミット `ff9f864` を そのまま)。ライセンスは `original/license.txt` |
+| `original/dushlan.nes` (ここには ありません) | 元の ROM (ソースに 入って いる もの) |
 | `ja/dushlan_ja.nes` | 日本語版の ROM |
 | `ja/dushlan_ja.py` | 元の ROM から 日本語版を 作る スクリプト |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -94,7 +109,7 @@ This is an unofficial translation, made with the author's permission (by email, 
 Copyright (c) 2016 Peter McQuillan. All rights reserved. See `LICENSE` for the redistribution conditions and disclaimer.
 The name of the author is not used to endorse or promote this translation.
 
-- `original/` holds the author's source at the latest commit (`ff9f864`) and the original ROM.
+- `original/` (not included here) holds the author's source at the latest commit (`ff9f864`) and the original ROM.
 - `ja/dushlan_ja.py` patches the original ROM into the Japanese one: `python3 ja/dushlan_ja.py ja/dushlan_ja.nes`.
   The text strings are rewritten in place as kana tile numbers (Misaki font, `ja/kana8.json`, in unused tiles);
   the SAVED/SCORE/GHOST/LINES/BOMBS/Off label tiles are redrawn in kana; HIGH/NEXT are changed in the RLE nametable;

@@ -11,12 +11,27 @@ NES の ゲーム **ZorchenRunner** (runner.nes) に、かなの 日本語を �
   - 作者が 元の ゲームに つけた ライセンス: MIT ライセンス (`LICENSE`)。ライセンスの 権利は 元の 作者に あります
 - この 日本語版は、作者から メールで 翻訳の 許可を もらって 作りました。元の 作者とは 関係の ない、非公式の 訳です。
 
+## 元の ソース
+
+作者の 元の ソースは、この リポジトリには **置いて いません**。作者の GitHub を 見て ください。
+
+- **https://github.com/zorchenhimer/nes-runner/tree/47537be0ccb8baeb8462547a1c08888ee2a6cfac** (日本語版などを 作る ときに 使った 版、2019-06-25)
+
+下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+
+    git clone https://github.com/zorchenhimer/nes-runner original
+    git -C original checkout 47537be0ccb8baeb8462547a1c08888ee2a6cfac
+
+元の ROM (md5 `1b208eb0cd261f343aedb36210a54c6a`) は 上の ソースには 入って いません。作者の ページや リリースの ものを `original/runner.nes` に 置きます。
+
+The author's original source is **not included here**. See the author's GitHub (link above, commit `47537be`). Where this README says `original/`, it means a local copy made with the commands above, plus the original ROM saved as `original/runner.nes` (md5 above).
+
 ## 中身
 
 | 場所 | 何か |
 |---|---|
-| `original/` | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
-| `original/runner.nes` | 元の ROM (8BIT-HUB で 使って いる もの)。`v1` の ソースを ビルドすると この ROM と 1 バイトも ちがわない |
+| `original/` (ここには ありません) | 作者の 元の ソース (GitHub の タグ `v1`、コミット `47537be`「Final names added to the list」を そのまま) |
+| `original/runner.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの)。`v1` の ソースを ビルドすると この ROM と 1 バイトも ちがわない |
 | `ja/runner_ja.nes` | 日本語版の ROM |
 | `ja/runner_ja.py` | 元の ROM から 日本語版を 作る スクリプト (訳した 文も ぜんぶ この 中) |
 | `ja/kana8.json` | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
@@ -111,7 +126,7 @@ A Japanese (kana) version of the NES game **ZorchenRunner** (runner.nes) by **Zo
 (source https://github.com/zorchenhimer/nes-runner, MIT license, see `LICENSE`).
 This is an unofficial translation, made with the author's permission (by email); it is not affiliated with the author.
 
-- `original/` holds the author's source at tag `v1` (commit `47537be`, "Final names added to the list"), plus the original ROM
+- `original/` (not included here) holds the author's source at tag `v1` (commit `47537be`, "Final names added to the list"), plus the original ROM
   `runner.nes` (md5 `1b208eb0cd261f343aedb36210a54c6a`, the ROM used on 8BIT-HUB). Building `v1` reproduces this ROM byte for byte;
   the latest commit `e6b5fe2` (2020-04-29) has later fixes and does not match it.
 - `ja/runner_ja.py` patches the original ROM into `ja/runner_ja.nes` (reproducible, md5 `dbafa6c0f9fef4ab69ede0fb9d87a47f`):
