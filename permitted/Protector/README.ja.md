@@ -2,7 +2,7 @@
 
 English: [README.md](README.md)
 
-> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス (`LICENSE`) に したがって ください。
+> **権利は すべて 元の 作者に あります。** 8BIT-HUB は、ライセンスで 自由に 使える ゲームでも、かならず 元の 作者の 許可を もらってから のせて います。使う ときは、作者が 決めた ライセンス ([`LICENSE`](LICENSE)) に したがって ください。
 
 NES の シューティング **Protector** に、かなの 日本語を 足した 版です。
 
@@ -18,7 +18,7 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 
 - [https://github.com/Khopa/protector_ldjam46/tree/983d6ce2163b2cda0406c6f4a58595e1e0eb6ad7](https://github.com/Khopa/protector_ldjam46/tree/983d6ce2163b2cda0406c6f4a58595e1e0eb6ad7) (日本語版などを 作る ときに 使った 版、2020-04-26)
 
-下の 説明に 出て くる `original/` は、これを 手もとに 置いた フォルダの ことです。
+下の 説明に 出て くる [`original/`](original/) は、これを 手もとに 置いた フォルダの ことです。
 
     rm -r original      # ここに ある のは README だけ
     git clone https://github.com/Khopa/protector_ldjam46 original
@@ -30,10 +30,10 @@ NES の シューティング **Protector** に、かなの 日本語を 足し�
 
 | 場所 | 何か |
 |---|---|
-| `original/` (ここには 作者の ページへの リンクだけ) | 作者の 元の ソースと ROM (コミット `983d6ce`) |
+| [`original/`](original/) (ここには 作者の ページへの リンクだけ) | 作者の 元の ソースと ROM (コミット `983d6ce`) |
 | `ja/protector_ja.nes` | 日本語版の ROM |
-| `ja/protector_ja.py` | 元の ROM から 日本語版を 作る スクリプト。しくみは はじめの 説明に あります |
-| `ja/kana8.json` | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏) |
+| [`ja/protector_ja.py`](ja/protector_ja.py) | 元の ROM から 日本語版を 作る スクリプト。しくみは はじめの 説明に あります |
+| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏) |
 
 ## 作り方
 
@@ -72,5 +72,5 @@ python3 ja/protector_ja.py ja/protector_ja.nes
 
 ## ライセンス
 
-元の ゲームは **MIT ライセンス** です (`LICENSE`、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
+元の ゲームは **MIT ライセンス** です ([`LICENSE`](LICENSE)、作者が 決めた もの)。権利は すべて 元の 作者に あります。使う ときは、この ライセンスに したがって ください。
 かなの 字形は 美咲フォント (門真なむ氏、https://littlelimit.net/misaki.htm) の 決まりに したがいます。
