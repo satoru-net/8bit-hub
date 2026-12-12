@@ -56,10 +56,11 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 |---|---|---|
 | にほんご | にほんご | ぜんぶ 日本語 (はじめは これ) |
 | にほんご | えいご | 命令の 名前だけ 元の 英語 (COPY, GOTO, IF …) |
-| えいご | (えいご) | ぜんぶ 元の 英語 |
+| えいご | にほんご | 英語で、命令の 名前だけ 日本語 |
+| えいご | えいご | ぜんぶ 元の 英語 |
 
-- ROM を 384KB から 768KB に 大きく した (PRG 512KB、CHR 256KB)。文は 3 とおり 入って いる (`build/text2asm.py` の Ja / En / Jx)。
-- 「きかいの めいれい: えいご」の ときの 文は `ja/source/ja/text2_code.txt`。
+- ROM を 384KB から 768KB に 大きく した (PRG 512KB、CHR 256KB)。文は 4 とおり 入って いる (`build/text2asm.py` の Ja / En / Jx / Ej)。
+- 「きかいの めいれい: えいご」の ときに 入れかわる 文は、日本語が `ja/source/ja/text2_code.txt`、その 逆 (英語 + 日本語の 命令) が `ja/source/ja/text2_en_code.txt`。
 - 元の 英語の 図や 字の 絵は、日本語の 絵の バンクの 番号 + $80 に ある。
 
 ## 訳した 文 (おもな もの)
