@@ -89,11 +89,11 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0, `re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License, `re8/acorn-LICENSE.txt`)
 - Kana and symbols in `re8/font8.js`: Misaki Gothic 2nd by Num Kadoma (under the Misaki font license)
-- `permitted/`: **all rights, including the right to license, belong to the original authors.** This site only has permission to show and translate the games. They are not free to use as is: you must have the original author's permission (see [permitted/README.md](permitted/README.md) and each folder's `LICENSE`)
+- `permitted/`: **all rights, including the right to license, belong to the original authors.** If you use a game, follow the license its author chose (`LICENSE` in each folder; see [permitted/README.md](permitted/README.md))
 
 ## permitted/
 
-> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. As far as possible, we send you to the author's own pages for the original source. We keep no copy here: the README in `original/` links to the author's pages and to the exact version we used. The same goes for GPL games, and the source of their Japanese versions is in `ja/`. For GPL games, the GPL itself is the author's permission.
+> **All rights in these games belong to their original authors.** Even when a game's license already allows free use, 8BIT-HUB **always asks the original author for permission** before listing it. The same goes for Japanese versions and mods. If you use a game yourself, follow the license its author chose (`LICENSE` in each folder). As far as possible, we send you to the author's own pages for the original source. We keep no copy here: the README in `original/` links to the author's pages and to the exact version we used. The same goes for GPL games, and the source of their Japanese versions is in `ja/`. For GPL games, the GPL itself is the author's permission.
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 

@@ -15,13 +15,12 @@ parts.
    author allowed it). satorunet holds no rights in the games, claims none of
    its own in the Japanese versions or mods, and has no right to license them
    to anyone.
-   They are not free to use as is. To use anything under permitted/, you must
-   have the permission of the original author. The permission given to this
-   site does not extend to you. The LICENSE in each folder states what the
-   author permits and on what conditions; this notice does not change it.
-   GPL games must come with their source when they are distributed, so the
-   original source is in original/ and, where there is a Japanese version, its
-   source is in ja/. For these games, the GPL itself is the author's permission.
+   If you use anything under permitted/, follow the license its author chose
+   (LICENSE in each folder); this notice does not change it. For anything that
+   license does not cover, ask the original author. The permission given to
+   this site is for this site only.
+   The original source is not kept here: the README in original/ links to the
+   author's pages. The source of the Japanese versions and mods is here.
 
 3. Third-party parts
    re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License, by its
@@ -43,13 +42,12 @@ permitted/ (ほかの 作者の ゲーム) と、他の 人が 作った 部品�
    (許可を もらった ゲームでは 改造も)。satorunet は ゲームの 権利を 持たず、
    日本語版や 改造版に ついても 自分の 権利を 主張しません。だれかに 利用を 許可
    する 権利も ありません。
-   そのまま 利用できる ものでは ありません。permitted/ の ものを 利用するには、
-   元の 作者の 許可が かならず 必要です。この サイトが もらった 許可は、あなたには
-   及びません。作者が 許可して いる ことと 条件は、各 フォルダの LICENSE に
-   あります。この 文は、それを 変える ものでは ありません。
-   GPL の ゲームは、配る ときに ソースも 渡す ことが 条件なので、original/ に
-   元の ソース、日本語版が ある ものは ja/ に その ソースを 置いて います。
-   GPL の ゲームでは、GPL が 作者の 許可に あたります。
+   permitted/ の ものを 使う ときは、作者が 決めた ライセンス (各 フォルダの
+   LICENSE) に したがって ください。この 文は、それを 変える ものでは ありません。
+   LICENSE に 書いて いない ことは、元の 作者に 聞いて ください。この サイトが
+   もらった 許可は、この サイトだけの ものです。
+   元の ソースは ここに 置かず、original/ の README から 作者の ページへ 案内して
+   います。日本語版や 改造版の ソースは ここに あります。
 
 3. 他の 人が 作った 部品
    re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (その 作者の MIT
