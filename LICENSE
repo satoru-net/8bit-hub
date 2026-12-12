@@ -19,9 +19,11 @@ parts.
    have the permission of the original author. The permission given to this
    site does not extend to you. The LICENSE in each folder states what the
    author permits and on what conditions; this notice does not change it.
-   For the GPL games (Annalog, Codemaster, LinearCollision), publishing the
-   source is a condition of use, so the original source is provided in
-   original/.
+   The GPL games (Annalog, Codemaster, LinearCollision) must come with their
+   source when they are distributed, so the original source is in original/ and
+   the source of the Japanese version is in ja/ (LinearCollision has no
+   Japanese version, so only original/). For these three, the GPL itself is the
+   author's permission.
 
 3. Third-party parts
    re8/jsnes.min.js (Apache License 2.0), re8/acorn.js (MIT License, by its
@@ -47,8 +49,10 @@ permitted/ (ほかの 作者の ゲーム) と、他の 人が 作った 部品�
    元の 作者の 許可が かならず 必要です。この サイトが もらった 許可は、あなたには
    及びません。作者が 許可して いる ことと 条件は、各 フォルダの LICENSE に
    あります。この 文は、それを 変える ものでは ありません。
-   GPL の ゲーム (Annalog・Codemaster・LinearCollision) は、ソースの 公表が 利用の
-   条件なので、original/ に 元の ソースを 示して います。
+   GPL の ゲーム (Annalog・Codemaster・LinearCollision) は、配る ときに ソースも
+   渡す ことが 条件なので、original/ に 元の ソース、ja/ に 日本語版の ソースを
+   置いて います (LinearCollision は 日本語版が ないので original/ だけ)。
+   この 3 本は、GPL が 作者の 許可に あたります。
 
 3. 他の 人が 作った 部品
    re8/jsnes.min.js (Apache License 2.0)、re8/acorn.js (その 作者の MIT

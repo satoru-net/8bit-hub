@@ -18,7 +18,7 @@ Programs always run inside the console. The page never runs your JavaScript dire
 | `re8/` | The site itself, exactly as deployed on 8bit-hub.satoru.net |
 | `samples/` | Source of our own sample games |
 | `tools/` | A command-line tool to build the samples into ROMs |
-| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. For the GPL games, publishing the source is a condition of use, so the original source is provided there. Each folder has its own `LICENSE`. |
+| `permitted/` | Homebrew games by other authors, published with their permission. `ja/` holds the unofficial Japanese version we made. The authors' original source is not kept here: `original/` holds only a README that links to the author's GitHub and the exact version we used. The GPL games must come with their source when they are distributed, so for those `original/` holds the original source itself. Each folder has its own `LICENSE`. |
 
 ## re8/
 
@@ -93,7 +93,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 ## permitted/
 
-> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. For the GPL games (`Annalog`, `Codemaster`, `LinearCollision`), publishing the source is a condition of use, so the original source is provided in `original/`.
+> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. The GPL games (`Annalog`, `Codemaster`, `LinearCollision`) must come with their source when they are distributed, so the original source is in `original/` and the source of the Japanese version is in `ja/` (`LinearCollision` has no Japanese version, so only `original/`). For these three, the GPL itself is the author's permission.
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
