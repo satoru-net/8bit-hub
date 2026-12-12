@@ -10,7 +10,7 @@
 
 **そのまま 利用できる ものでは ありません。** 利用 (コピー・改造・再配布・ほかの サイトや 作品での 使用など) には、**元の 作者の 許可が かならず 必要** です。8BIT-HUB が もらった 許可は、あなたには 及びません。作者が 許可して いる ことと その 条件は、各 フォルダの `LICENSE` に あります。書いて いない ことは、元の 作者に 聞いて ください。
 
-GPL の ゲーム (`Annalog`・`Codemaster`・`LinearCollision`) は、配る ときに ソースも 渡す ことが 条件なので、`original/` に 元の ソース、`ja/` に 日本語版の ソースを 置いて います (`LinearCollision` は 日本語版が ないので `original/` だけ)。この 3 本は、GPL が 作者の 許可に あたります。
+GPL の ゲームは、配る ときに ソースも 渡す ことが 条件なので、`original/` に 元の ソース、日本語版が ある ものは `ja/` に その ソースを 置いて います。GPL の ゲームでは、GPL が 作者の 許可に あたります。
 
 ROM の ファイル (`*.nes`) は、どの ゲームも この リポジトリに 入れて いません。
 
@@ -24,6 +24,6 @@ The copyright in these games, and the right to decide how they are licensed, bel
 
 **Not free to use as is.** To use a game (copy, modify, redistribute, or include it in another site or work), **you must have the permission of its original author**. The permission given to 8BIT-HUB does not extend to you. The `LICENSE` in each folder states what the author permits and on what conditions. For anything it does not cover, ask the original author.
 
-The GPL games (`Annalog`, `Codemaster`, `LinearCollision`) must come with their source when they are distributed, so the original source is in `original/` and the source of the Japanese version is in `ja/` (`LinearCollision` has no Japanese version, so only `original/`). For these three, the GPL itself is the author's permission.
+GPL games must come with their source when they are distributed, so the original source is in `original/` and, where there is a Japanese version, its source is in `ja/`. For these games, the GPL itself is the author's permission.
 
 ROM files (`*.nes`) are not kept in this repository for any game.

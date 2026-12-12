@@ -93,7 +93,7 @@ The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voic
 
 ## permitted/
 
-> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. The GPL games (`Annalog`, `Codemaster`, `LinearCollision`) must come with their source when they are distributed, so the original source is in `original/` and the source of the Japanese version is in `ja/` (`LinearCollision` has no Japanese version, so only `original/`). For these three, the GPL itself is the author's permission.
+> **All rights in these games belong to their original authors.** 8BIT-HUB only has permission to show and translate them (and to modify some of them), and holds no licensing rights. They are not free to use as is: you must have the permission of the original author. GPL games must come with their source when they are distributed, so the original source is in `original/` and, where there is a Japanese version, its source is in `ja/`. For these games, the GPL itself is the author's permission.
 
 Every game here is published **with its author's permission**. The Japanese versions and mods are **unofficial** and were made by this site with the author's permission; they are not made or endorsed by the original authors.
 
