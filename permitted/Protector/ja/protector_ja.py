@@ -22,7 +22,8 @@ FONT = json.load(open(os.path.join(HERE, 'kana8.json'), encoding='utf-8'))
 # ---------- かなの タイル (どの 画面でも スプライトでも 使って いない 番号) ----------
 FREE = [0x88, 0x89, *range(0x8c, 0x90), 0x9e, 0x9f, 0xa0, 0xa1, 0xa2, 0xae, 0xaf, 0xb0, *range(0xb7, 0xc0), *range(0xc7, 0xd0),
         *range(0xd7, 0xdf), *range(0xe7, 0xf0), 0xf0, *range(0xf7, 0x100), 0x4f, 0x52, 0x55, 0x59, 0x5f, 0x6f, 0x78, 0x7f,
-        *range(0x02, 0x08), 0x0a, 0x0b, *range(0x1b, 0x20), *range(0x3b, 0x40)]
+        0x02, *range(0x04, 0x08), 0x0a, 0x0b, *range(0x1b, 0x20), *range(0x3b, 0x40)]
+ALL = set(FREE)
 TILES = {}
 def tile(c):
     if c == ' ': return 0
@@ -90,6 +91,7 @@ for name, ts in SCREENS.items():
     at = once(head(name)); o, n = unrle(at); assert len(o) == 1024
     a = at - P + 0xc000; pool.append([a, a + n])
     ref = [i for i in range(P, C - 4) if d[i] == 0xa9 and d[i + 1] == a & 255 and d[i + 2] == 0xa2 and d[i + 3] == a >> 8]; assert len(ref) == 1, (name, ref)
+    assert not set(o[:960]) & ALL, (name, '使って いる タイルを つぶす')
     for r, x, s, w in ts:
         t = row(s); w = max(w, len(t)); assert x + w <= 32
         o[r * 32 + x:r * 32 + x + w] = t + [0] * (w - len(t))
