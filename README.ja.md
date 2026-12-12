@@ -18,7 +18,7 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `re8/` | サイトの 本体 (8bit-hub.satoru.net に 置いて いる もの そのまま) |
 | `samples/` | 自作の ゲームの ソース |
 | `tools/` | サンプルを コマンドで ROM に する 道具 |
-| `permitted/` | 作者の 許可を 得た ゲーム。`permitted/<題名>/original/` に 作者の 元の ソース、`ja/` に この サイトで 作った 日本語版 (ライセンスは それぞれの フォルダの `LICENSE`) |
+| `permitted/` | 作者の 許可を 得た ゲーム。`ja/` に この サイトで 作った 日本語版。作者の 元の ソースは 置かず、`original/` には 作者の GitHub と 使った 版の ソースへ リンクする README だけを 置いて います。GPL の ゲーム (`Annalog`・`Codemaster`・`LinearCollision`) は、GPL の 決まりに したがって ソースを 全部 置いて います (ライセンスは それぞれの フォルダの `LICENSE`) |
 
 ## re8/
 
@@ -85,17 +85,19 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 
 ## ライセンス
 
-- この リポジトリの 自作の 部分: MIT License (`LICENSE`)
+- **こちらで 新しく 作った 部分** (サイト・コンパイラ・サンプル・道具): MIT License。それ 以上の 権利は 主張しません。自由に 使って ください (`LICENSE`)。**`permitted/` は 入りません**
 - `re8/jsnes.min.js`: JSNES (Apache License 2.0、`re8/jsnes-LICENSE.txt`)
 - `re8/acorn.js`: acorn (MIT License、`re8/acorn-LICENSE.txt`)
 - `re8/font8.js` の かなと 記号: 美咲ゴシック第2 (門真なむ 氏、美咲フォントの ライセンスに したがう)
-- `permitted/`: それぞれの ゲームの ライセンス (各 フォルダの `LICENSE`)
+- `permitted/`: **ライセンスの 権利も ふくめて、権利は すべて 元の 作者に あります。** この サイトは、のせる 許可と 翻訳の 許可を もらって いる だけです。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です ([permitted/README.md](permitted/README.md) と 各 フォルダの `LICENSE`)。GPL の ゲームだけは、GPL の 条件を 守れば だれでも 利用できます
 
 ## permitted/
 
+> **ここの ゲームの 権利は、すべて 元の 作者に あります。** 8BIT-HUB は、のせる 許可と 翻訳の 許可 (一部は 改造も) を もらって いる だけで、ライセンスの 権利は 持って いません。そのまま 利用できる ものでは なく、利用には 元の 作者の 許可が かならず 必要です。(`Annalog`・`Codemaster`・`LinearCollision` は GPL v3 なので、その 条件を 守れば だれでも 利用できます)
+
 ここの ゲームは どれも、**作者の 許可を もらって** のせて います。日本語版と 改造版は、作者の 許可を もらって この サイトが 作った **非公式** の もの です (元の 作者が 作った もの では ありません)。
 
-| フォルダ | ゲーム | 作者 | ライセンス | リンク | 日本語版 | 改造版 |
+| フォルダ | ゲーム | 作者 | 元の ゲームの ライセンス (作者が 決めた もの) | リンク | 日本語版 | 改造版 |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | ✓ | – |
 | `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
@@ -122,4 +124,4 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `JezNES` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | ✓ | – |
 | `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | ✓ | – |
-| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | ✓ | – |
+| `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | – | – |
