@@ -76,6 +76,8 @@ def lan():
     for old, ja in ((bytes.fromhex('48494a4b49'), 'スタート '), (bytes.fromhex('4c4d4e4f'), 'コード '), (bytes.fromhex('505152'), 'おと ')):
         o = r.d.find(old, r.at(0xE92E), r.at(0xEA01)); assert o > 0, old.hex()
         r.put(o - 16 + r.B, old, T(ja))
+    # コードを 入れる 画面から もどると、命令が「CODE」を 1 字ずつ 書きなおす (LDA #字 / STA $2007 が 4 つ)。ここも かなに する
+    for i, (old, new) in enumerate(zip(bytes.fromhex('4c4d4e4f'), T('コード '))): r.put(0x8E57 + i * 5, [0xA9, old, 0x8D, 0x07, 0x20], [0xA9, new, 0x8D, 0x07, 0x20])
     W = lambda t, sp=0: [sp if c == ' ' else en[c] for c in t]
     r.put(0xEA05, W('LEVEL'), J('ステージ ', 0x80)); r.put(0xEA0D, W('DONE'), J(' できた', 0x80)); r.put(0xEA16, W('TIME'), J(' じかん', 0x80))
     r.put(0x92B5, W('RESUME'), J('つづける  ')); r.put(0x92D1, W('RESTART'), J('やりなおす  ')); r.put(0x92ED, W('MAIN MENU'), J('メニューへ    '))

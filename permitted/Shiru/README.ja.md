@@ -26,7 +26,7 @@ NES の ゲーム **Zooming Secretary**・**Chase**・**Lawn Mower**・**Lan Mas
 | Zooming Secretary | `original/zooming_secretary.nes` (`c639bd1a3bec2cf6e995c3c0a795fb69`) | `ja/zooming_secretary_ja.nes` (`0b827572c29ce11824c2be1c0ebf1121`) | https://8bit-hub.satoru.net/run/zooming_secretary_ja |
 | Chase | `original/chase.nes` (`012ee9519970ea1b531c18960c58260e`) | `ja/chase_ja.nes` (`44e70371561ad7d46e9599fd322badff`) | https://8bit-hub.satoru.net/run/chase_ja |
 | Lawn Mower | `original/lawn_mower.nes` (`7bb697f710354e1fd9a3a7a91135b461`) | `ja/lawn_mower_ja.nes` (`e1644e5792c4f50ab380b0a3a033d595`) | https://8bit-hub.satoru.net/run/lawn_mower_ja |
-| Lan Master | `original/lan_master.nes` (`84c63d46b8da0537f2481f69a06e5197`) | `ja/lan_master_ja.nes` (`db32634e62f585a55697d26efa056380`) | https://8bit-hub.satoru.net/run/lan_master_ja |
+| Lan Master | `original/lan_master.nes` (`84c63d46b8da0537f2481f69a06e5197`) | `ja/lan_master_ja.nes` (`c62aca483e7d68e96261de3ba227aa8b`) | https://8bit-hub.satoru.net/run/lan_master_ja |
 
 ROM の ファイルは この リポジトリに 入れて いません。
 
