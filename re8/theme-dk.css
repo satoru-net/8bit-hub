@@ -252,10 +252,8 @@ html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { 
 /* スマホ: 下タブが 出て いても フッターが 下まで 読める ように、タブの 高さ ぶん 空ける (2026-12-12) */
 @media (max-width: 959px) { html.fc.th-dk.dk footer.sitefoot { padding-bottom: calc(90px + env(safe-area-inset-bottom)); } }
 
-/* ゲームを 開いて いる 画面では、下タブと フッターの「遊ぶ・入門・作る」を 出さない (2026-12-13)。一覧へは ロゴで もどる */
-html.fc.th-dk.dk body.t-play:not(.nogame) footer.sitefoot a:is([href="/"], [href="/#learn"], [href="/#make"])[data-en] { display: none; }
+/* ゲームを 開いて いる 画面では、スマホの 下タブを 出さない。ゲームの 一覧まで スクロールしたら (html.atlist、index.html) 出す (2026-12-13) */
 @media (max-width: 959px) {
-  html.fc.th-dk.dk body.t-play:not(.nogame) .mast nav { display: none !important; }
-  html.fc.th-dk.dk body.t-play:not(.nogame) { padding-bottom: 0; }
-  html.fc.th-dk.dk body.t-play:not(.nogame) footer.sitefoot { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+  html.fc.th-dk.dk .mast nav { transition: transform .25s ease, visibility .25s; }
+  html.fc.th-dk.dk:not(.atlist) body.t-play:not(.nogame) .mast nav { transform: translateY(110%); visibility: hidden; }
 }
