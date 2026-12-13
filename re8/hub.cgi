@@ -421,29 +421,46 @@ def og_card(shot, title, sub='', desc='', ai='', ja=False):
     F = lambda z: ImageFont.truetype(FB, z)
     BG, PANEL, LINE, INK, INK2, INK3, ACC = '#1f1e1c', '#2d2c29', '#3a3935', '#ecebe7', '#a9a59d', '#77736c', '#d9825b'
     im = Image.new('RGB', (1200, 630), BG); d = ImageDraw.Draw(im)
+    # 字形が ない 字 (α など) だけ、ほかの フォントで 書く (2026-12-13)
+    FALL = [p for p in ('/usr/local/share/fonts/zen/ZenMaruGothic-Bold.ttf', '/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf') if os.path.exists(p)]
+    probe = {p: ImageFont.truetype(p, 24) for p in [FB] + FALL}; none = {p: bytes(q.getmask('\U0010ffff')) for p, q in probe.items()}; memo = {}
+    def face(ch):
+        if ch not in memo: memo[ch] = FB if ch.isspace() else next((p for p in probe if bytes(probe[p].getmask(ch)) != none[p]), FB)
+        return memo[ch]
+    def runs(tx, f):
+        out = []
+        for ch in tx:
+            p = face(ch)
+            if out and out[-1][0] == p: out[-1][1] += ch
+            else: out.append([p, ch])
+        return [(f if p == FB else ImageFont.truetype(p, f.size), s) for p, s in out]
+    def tlen(tx, f): return sum(d.textlength(s, font=g) for g, s in runs(tx, f))
+    def put(x, y, tx, f, fill):
+        base = y + f.getmetrics()[0]
+        for g, s in runs(tx, f): d.text((x, base), s, font=g, fill=fill, anchor='ls'); x += d.textlength(s, font=g)
     d.rounded_rectangle((36, 36, 644, 594), radius=22, fill=PANEL, outline=LINE, width=2)
     w, h = shot.size; sc = min(568 / w, 518 / h); sw, sh = int(w * sc), int(h * sc)
     im.paste(shot.convert('RGB').resize((sw, sh), Image.NEAREST), (340 - sw // 2, 315 - sh // 2))
     def wrap(t, f, mw):
         out, cur = [], ''
         for ch in (t or '').replace('\n', ' '):
-            if d.textlength(cur + ch, font=f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
+            if tlen(cur + ch, f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
             else: cur += ch
         return out + [cur] if cur.strip() else out
     x, mw, y = 684, 480, 62
     title = re.sub(r'\s*(日本語版|Japanese ver\.)$', '', title or '')
     main, _, rest = title.partition(' ― ')
     if not rest and ' 〜' in title: main, _, rest = title.partition(' 〜'); rest = '〜' + rest   # 「グルニオ2 〜地下室大冒険〜」も 2 段に   # 「アナログ ― 地下の…」は 2 段に (― は 字形が ない ことが ある)
-    for ln in wrap(main, F(52), mw)[:3]: d.text((x, y), ln, font=F(52), fill=INK); y += 66
-    for ln in wrap(rest, F(32), mw)[:2]: d.text((x, y), ln, font=F(32), fill=INK); y += 44
+    for ln in wrap(main, F(52), mw)[:3]: put(x, y, ln, F(52), INK); y += 66
+    for ln in wrap(rest, F(32), mw)[:2]: put(x, y, ln, F(32), INK); y += 44
     d.rounded_rectangle((x, y + 8, x + 56, y + 14), radius=3, fill=ACC); y += 36
     sx = x
     for tx, bg, fg in ((('AI', '#3b5fc0', '#ffffff'),) if ai else ()) + ((('日本語版', '#ffd23f', '#1b1a18'),) if ja else ()):
         tw = d.textlength(tx, font=F(22)); d.rounded_rectangle((sx, y + 1, sx + tw + 20, y + 33), radius=6, fill=bg); d.text((sx + 10, y + 3), tx, font=F(22), fill=fg); sx += tw + 32
     sl = wrap(sub, F(28), mw - (sx - x))[:2]
-    for i, ln in enumerate(sl): d.text((sx, y + i * 38), ln, font=F(28), fill=INK2)
+    for i, ln in enumerate(sl): put(sx, y + i * 38, ln, F(28), INK2)
     y += (54 + 38 * (len(sl) - 1)) if sl else (54 if ai else 0)
-    for ln in wrap(desc, F(28), mw)[:6]: d.text((x, y), ln, font=F(28), fill='#cfccc5'); y += 42
+    for ln in wrap(desc, F(28), mw)[:6]: put(x, y, ln, F(28), '#cfccc5'); y += 42
     # 下: ロゴの しるし (左上の マークと 同じ 形) と サイト名
     u, lx, ly = 6, x, 548
     for (cx, cy, cw, chh, c) in ((0, 0, 1, 5, INK), (4, 0, 1, 5, INK), (1, 2, 3, 1, ACC), (2, 0, 1, 1, INK3), (2, 4, 1, 1, INK3)):
