@@ -427,7 +427,7 @@
   // ≡ メニューや 通知から: 一覧で お気に入り / プレイ履歴を 出す
   window.h8go = g => { if (typeof showGenre !== 'function' || document.body.classList.contains('upage')) { location.href = '/?g=' + g; return; }
     if (typeof tab === 'function' && !document.body.classList.contains('t-play')) tab('play', true);
-    fmode = g; try { localStorage.setItem(FM, g); } catch (_) {} const q = document.getElementById('gq'); if (q && q.value) q.value = '';
+    fmode = g; try { localStorage.setItem(FM, g); } catch (_) {} const q = document.getElementById('gq'); if (q && q.value) { q.value = ''; if (window.gqSync) gqSync(); }
     showGenre('all'); const w = document.getElementById('gfavw'); const to = w && !w.hidden ? w : document.getElementById('playlist');
     if (to) setTimeout(() => to.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50); };
   document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); window.h8go(a.dataset.go); const sn = document.getElementById('sidenav'); if (sn && !sn.hidden) { const x = sn.querySelector('.sd-x'); if (x) x.click(); } });
