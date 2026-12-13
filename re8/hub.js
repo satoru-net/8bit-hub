@@ -227,7 +227,7 @@
   async function pickPost(id, b, fly = true) {
     const playing = !!(LAB.started && nes);
     markGame(null); H.cur = { id }; mark(id); if (window.h8played) h8played('p:' + id); document.getElementById('err').textContent = '';
-    try { history.replaceState(null, '', '/p/' + id); } catch (_) {}
+    try { history.replaceState(null, '', '/p/' + id + (window.sortQ ? sortQ() : '')); } catch (_) {}
     const ani = fly && b ? insertCart(b) : null;
     try {
       const d = await api({ a: 'get', id }); if (d.error) throw new Error(tt(d.error)); H.cur = d;
