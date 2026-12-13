@@ -34,7 +34,7 @@ English: [README.md](README.md)
 | `original/felineflood.nes` (ここには ありません) | 元の ROM (8BIT-HUB で 使って いる もの。md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
 | `ja/felineflood_ja.nes` | 日本語版の ROM |
 | [`ja/felineflood_ja.py`](ja/felineflood_ja.py) | 元の ROM から 日本語版を 作る スクリプト |
-| [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。かなと 記号は 美咲ゴシック第2 (門真なむ氏) |
+| [`ja/kana8.json`](ja/kana8.json) | 文字の 字形 (8×8)。かな・記号・漢字の「使」は 美咲ゴシック第2 (門真なむ氏) |
 
 元の ROM は Retro Puzzle Maker の データを あてた もので、ソースの 文 (たとえば 「You have won!」) と 少し ちがいます。
 スクリプトは ソースでは なく 元の ROM を 読みます。
@@ -61,7 +61,7 @@ python3 ja/felineflood_ja.py ja/felineflood_ja.nes
 | 元 | 日本語 |
 |---|---|
 | Feline Flood Fiasco! | ネコホテル おおみず そうどう! |
-| Created With | つかった どうぐ: |
+| Created With | 使ったツール: |
 | Level: | レベル: |
 | How To Play | あそびかた |
 | Save the cats! | ねこを たすけよう! |

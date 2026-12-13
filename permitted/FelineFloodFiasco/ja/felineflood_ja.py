@@ -10,7 +10,7 @@
 #    (「Your time:」の あとに 時間を 書くので、その 文字列は 長さを 変えない)
 #  - 元の ゲームは 背景も スプライトも パターン表 0 を 使い、パターン表 1 は まるごと 空。そこへ 表 0 を 写して、背景だけ 表 1 に 向ける
 #    (始めに $2000 へ 書く 値 $80 → $90)。表 0 は 元の まま なので スプライト (主人公・ねこ・数字) は 変わらない
-#  - かなの 字形 (美咲フォント 8x8) は、表 1 の 主人公の 絵 ($40〜$7F、背景では 使わない) と、
+#  - かなと「使」の 字形 (美咲フォント 8x8) は、表 1 の 主人公の 絵 ($40〜$7F、背景では 使わない) と、
 #    日本語に したあと 使わない ASCII、空の タイルに 描く。元の 字と 同じ 色 3 (面 0 と 1)
 #  - うごけない ときに 上に 出る 「Stuck? ...」は、38 字 ぜんぶを 画面に 書く (0 で 止まらない) ので、長さを 変えない
 #  - 画面の 上の 「Level:」は、プログラムが 1 字ずつ 書く (lda #字 / jsr vram_put が 6 回)。その 字を 「  レベル:」に かえる
@@ -125,7 +125,7 @@ for (scr, r), (o, s, al) in TR_NAM.items():
 
 # ---------- はじめの 画面 「Created With」 (同じ 12 ます) ----------
 ob = bytes(ord(c) + 0x60 for c in 'Created With'); assert d[P:C].count(ob) == 1
-a = d.index(ob, P); t = enc(' つかった どうぐ: '); t += bytes([0x80]) * (len(ob) - len(t)); assert len(t) == len(ob) and 0 not in t; d[a:a + len(ob)] = t
+a = d.index(ob, P); t = enc('   使ったツール:'); t += bytes([0x80]) * (len(ob) - len(t)); assert len(t) == len(ob) and 0 not in t; d[a:a + len(ob)] = t
 
 # ---------- 画面の 上の 「Level:」 (lda #字 / jsr vram_put) ----------
 LEVEL = 0xd6b8

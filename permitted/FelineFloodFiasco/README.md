@@ -34,7 +34,7 @@ The original ROM (md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) is not in that source.
 | `original/felineflood.nes` (not here) | The original ROM (the one used on 8BIT-HUB, md5 `88855f15d87d8a48e8f11fa81f1fa7bd`) |
 | `ja/felineflood_ja.nes` | The Japanese ROM |
 | [`ja/felineflood_ja.py`](ja/felineflood_ja.py) | Script that makes the Japanese version from the original ROM |
-| [`ja/kana8.json`](ja/kana8.json) | Kana glyphs (8×8). Kana and symbols are from Misaki Gothic 2nd by Num Kadoma |
+| [`ja/kana8.json`](ja/kana8.json) | Glyphs (8×8). The kana, the symbols and the kanji 使 are from Misaki Gothic 2nd by Num Kadoma |
 
 The original ROM has Retro Puzzle Maker data applied to it, so some text (for example "You have won!") differs slightly from the source.
 The script reads the original ROM, not the source.
@@ -59,7 +59,7 @@ Kept in the original language: "Ludum Dare #50 (04/22)", "Copyright 2022", and t
 | Original | Japanese |
 |---|---|
 | Feline Flood Fiasco! | ネコホテル おおみず そうどう! |
-| Created With | つかった どうぐ: |
+| Created With | 使ったツール: |
 | Level: | レベル: |
 | How To Play | あそびかた |
 | Save the cats! | ねこを たすけよう! |
