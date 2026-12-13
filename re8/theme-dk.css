@@ -248,6 +248,7 @@ html.fc.th-dk.dk #playlist > #gqw { margin: 0; }
   html.fc.th-dk.dk #playlist:has(> #gsort:not([hidden])) > .gh { margin-right: 20px !important; }
   html.fc.th-dk.dk #playlist > #gsort { margin-right: auto; }
 }
+@media (min-width: 960px) and (max-width: 1060px) { html.fc.th-dk.dk #playlist > #gqw { flex-basis: 220px; } }   /* せまい PC でも 検索を 同じ 行に */
 @media (max-width: 959px) {
   html.fc.th-dk.dk #playlist > #gcatw > #gtabs.dd { left: auto; right: 0; }   /* ジャンルの 一覧が 右に はみ出さない ように */
 }
