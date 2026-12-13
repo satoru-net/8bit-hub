@@ -445,6 +445,7 @@ def og_card(shot, title, sub='', desc='', ai='', ja=False):
         out, cur = [], ''
         for ch in (t or '').replace('\n', ' '):
             if tlen(cur + ch, f) > mw and re.search(r' [α-ω]$', cur): out.append(cur[:-2].rstrip()); cur = cur[-1] + ch   # 「α版」を 行の 間で 分けない
+            elif tlen(cur + ch, f) > mw and re.match(r'[A-Za-z]', ch) and (m := re.search(r'(?<= )[A-Za-z]+$', cur)): out.append(cur[:m.start()].rstrip()); cur = m.group() + ch   # 英語の 単語を 途中で 分けない
             elif tlen(cur + ch, f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
             else: cur += ch
         return out + [cur] if cur.strip() else out
