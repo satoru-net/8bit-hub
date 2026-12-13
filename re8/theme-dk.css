@@ -244,6 +244,9 @@ html.fc.th-dk.dk #playlist > #gqw { margin: 0; }
   html.fc.th-dk.dk #playlist > :is(.gh, #gsort) { order: -2; }
   html.fc.th-dk.dk #playlist > :is(#gqbtn, #gqw) { order: -1; }
   html.fc.th-dk.dk #playlist > #gqw { flex: 0 1 300px; width: auto; }
+  /* ならびは 見出しの すぐ 右 (左よせ)、検索だけ 右はし (2026-12-14) */
+  html.fc.th-dk.dk #playlist:has(> #gsort:not([hidden])) > .gh { margin-right: 20px !important; }
+  html.fc.th-dk.dk #playlist > #gsort { margin-right: auto; }
 }
 @media (max-width: 959px) {
   html.fc.th-dk.dk #playlist > #gcatw > #gtabs.dd { left: auto; right: 0; }   /* ジャンルの 一覧が 右に はみ出さない ように */
