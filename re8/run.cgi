@@ -45,7 +45,9 @@ full = html.unescape(b.group(1))
 name = full.split(' (')[0]
 goal = PUBL.get('howto', {}).get(gid, {}).get('goal', '')
 e = lambda x: html.escape(x, quote=True)
-title = f'{name} | 8BIT-HUB'
+# 元の タイトルも 題に 入れる (「走れ秘書！ / Zooming Secretary | 8BIT-HUB」)。名前と 同じ ときは 入れない。index.html の setHash と 同じ 形に する
+orig = re.sub(r' \([^()]*\)$', '', PUBL.get('howto', {}).get(gid, {}).get('orig') or '')
+title = name + (f' / {orig}' if orig and orig.lower() not in name.lower() else '') + ' | 8BIT-HUB'
 desc = goal or full
 url = f'{U}run/{gid}'
 card = BASE / 'card' / f'{gid}.png'
