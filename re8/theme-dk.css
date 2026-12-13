@@ -242,9 +242,9 @@ html.fc.th-dk.dk #playlist > .gh { margin-right: auto !important; }
 html.fc.th-dk.dk #playlist > #gqw { margin: 0; }
 @media (min-width: 960px) {
   html.fc.th-dk.dk #playlist > :is(.gh, #gsort) { order: -2; }
-  html.fc.th-dk.dk #playlist > :is(#gqbtn, #gqw) { order: -1; }
+  html.fc.th-dk.dk #playlist > :is(#gqbtn, #gqw) { order: -3; }   /* 検索は 見出しの 左 (2026-12-14) */
   html.fc.th-dk.dk #playlist > #gqw { flex: 0 1 300px; width: auto; }
-  /* ならびは 見出しの すぐ 右 (左よせ)、検索だけ 右はし (2026-12-14) */
+  /* ならびは 見出しの すぐ 右 (左よせ) (2026-12-14) */
   html.fc.th-dk.dk #playlist:has(> #gsort:not([hidden])) > .gh { margin-right: 20px !important; }
   html.fc.th-dk.dk #playlist > #gsort { margin-right: auto; }
 }
