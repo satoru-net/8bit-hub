@@ -444,7 +444,8 @@ def og_card(shot, title, sub='', desc='', ai='', ja=False):
     def wrap(t, f, mw):
         out, cur = [], ''
         for ch in (t or '').replace('\n', ' '):
-            if tlen(cur + ch, f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
+            if tlen(cur + ch, f) > mw and re.search(r' [α-ω]$', cur): out.append(cur[:-2].rstrip()); cur = cur[-1] + ch   # 「α版」を 行の 間で 分けない
+            elif tlen(cur + ch, f) > mw: out.append(cur.rstrip()); cur = ch.lstrip()
             else: cur += ch
         return out + [cur] if cur.strip() else out
     x, mw, y = 684, 480, 62
