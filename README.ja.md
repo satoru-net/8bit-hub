@@ -100,14 +100,9 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | フォルダ | ゲーム | 作者 | 元の ゲームの ライセンス (作者が 決めた もの) | リンク | 日本語版 | 改造版 |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (パブリックドメイン) | [ソース](https://github.com/AnthonyBongers/GhostsAndGraves), [サイト](https://bongers.ca/) | ✓ | – |
-| `TwinDragons` | Twin Dragons (α版) | Antonio Montes (Garydos) | zlib | [ソース](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
 | `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [ソース](https://github.com/DineshRichard/Vaadivasal-NES), [サイト](https://simulatedsphere.com) | ✓ | – |
 | `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [ソース](https://github.com/mike42/8bit-table-tennis) | – | ✓ (CPU 対戦) |
 | `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [ソース](https://github.com/soiaf/Dushlan) | ✓ | – |
-| `OpenNESPong` | Pong | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Pong) | ✓ | – |
-| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Snake) | ✓ | – |
-| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [ソース](https://github.com/sebastiandine/openNES-Breakout) | ✓ | – |
-| `Petris` | Petris | Mark T. Tomczak | MIT | [ソース](https://github.com/fixermark/petris) | ✓ | – |
 | `AirHockey` | Air Hockey | Brandon Thacker (音楽: Grayson Solis) | MIT | [ソース](https://github.com/BThacker/nes_air_hockey_public) | ✓ | ✓ (バグ直し) |
 | `FINes` | FINes | Adam Gastineau | MIT | [ソース](https://github.com/agg23/FINes) | ✓ | – |
 | `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (音楽: Ozzed, CC BY-SA 3.0) | Unlicense (パブリックドメイン) | [ソース](https://github.com/arhneu/gruniozerca) | ✓ | – |
@@ -122,6 +117,9 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/daring-escape/) | ✓ | – |
 | `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [サイト](https://depths.nes.science) | ✓ | – |
 | `JezNES` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | ✓ | – |
-| `SnakeNES` | Snake | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | ✓ | – |
+| `Protector` | Protector | Khopa | MIT | [ソース](https://github.com/Khopa/protector_ldjam46) | ✓ | – |
+| `2048` | 2048 | mmuszkow (Maciek) | Unlicense (パブリックドメイン) | [ソース](https://github.com/mmuszkow/2048-nes) | ✓ | ✓ (タイルの 動き・モード) |
+| `Runner` | ZorchenRunner | Zorchenhimer (Nick) | MIT | [ソース](https://github.com/zorchenhimer/nes-runner) | ✓ | ✓ (バグ直し) |
+| `VoidLancer` | VOID LANCER | Riyoway | MIT | [ソース](https://github.com/Riyoway/void-lancer-nes) | ✓ | – |
 | `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | – | – |

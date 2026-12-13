@@ -100,14 +100,9 @@ Every game here is published **with its author's permission**. The Japanese vers
 | Folder | Game | Author | License of the original game (set by its author) | Link | JP | Mod |
 |---|---|---|---|---|---|---|
 | `GhostsAndGraves` | Ghosts And Graves | Anthony Bongers | Unlicense (public domain) | [source](https://github.com/AnthonyBongers/GhostsAndGraves), [site](https://bongers.ca/) | ✓ | – |
-| `TwinDragons` | Twin Dragons (alpha) | Antonio Montes (Garydos) | zlib | [source](https://github.com/Garydos/twin-dragons-nes) | ✓ | – |
 | `Vaadivasal` | Vaadivasal | Dinesh Richard | MIT | [source](https://github.com/DineshRichard/Vaadivasal-NES), [site](https://simulatedsphere.com) | ✓ | – |
 | `TableTennis` | 8-Bit Table Tennis | Michael Billington | MIT | [source](https://github.com/mike42/8bit-table-tennis) | – | ✓ (CPU opponent) |
 | `Dushlan` | Dúshlán | Peter McQuillan | BSD 3-Clause | [source](https://github.com/soiaf/Dushlan) | ✓ | – |
-| `OpenNESPong` | Pong | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Pong) | ✓ | – |
-| `OpenNESSnake` | Snake | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Snake) | ✓ | – |
-| `OpenNESBreakout` | Breakout | Sebastian Dine | zlib | [source](https://github.com/sebastiandine/openNES-Breakout) | ✓ | – |
-| `Petris` | Petris | Mark T. Tomczak | MIT | [source](https://github.com/fixermark/petris) | ✓ | – |
 | `AirHockey` | Air Hockey | Brandon Thacker (music: Grayson Solis) | MIT | [source](https://github.com/BThacker/nes_air_hockey_public) | ✓ | ✓ (bug fix) |
 | `FINes` | FINes | Adam Gastineau | MIT | [source](https://github.com/agg23/FINes) | ✓ | – |
 | `Gruniozerca` | Gruniożerca | Łukasz Kur, Ryszard Brzukała (music: Ozzed, CC BY-SA 3.0) | Unlicense (public domain) | [source](https://github.com/arhneu/gruniozerca) | ✓ | – |
@@ -122,8 +117,10 @@ Every game here is published **with its author's permission**. The Japanese vers
 | `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [site](https://igwgames.com/classic-gaming/daring-escape/) | ✓ | – |
 | `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [site](https://depths.nes.science) | ✓ | – |
 | `JezNES` | JezNES | Taylor Woll | MIT | [source](https://github.com/boingoing/jeznes) | ✓ | – |
-| `SnakeNES` | Snake | Mibi88 | BSD 3-Clause | [source](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (music: Thomas Pons) | CC0 | [source](https://github.com/bbossa/rainfall_nes) | ✓ | – |
 | `Protector` | Protector | Khopa | MIT | [source](https://github.com/Khopa/protector_ldjam46) | ✓ | – |
+| `2048` | 2048 | mmuszkow (Maciek) | Unlicense (public domain) | [source](https://github.com/mmuszkow/2048-nes) | ✓ | ✓ (sliding tiles and modes) |
+| `Runner` | ZorchenRunner | Zorchenhimer (Nick) | MIT | [source](https://github.com/zorchenhimer/nes-runner) | ✓ | ✓ (bug fix) |
+| `VoidLancer` | VOID LANCER | Riyoway | MIT | [source](https://github.com/Riyoway/void-lancer-nes) | ✓ | – |
 | `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [source](https://github.com/ComprosoftCEO/LinearCollision) | – | – |
 
