@@ -251,3 +251,11 @@ html.fc.th-dk.dk #playlist > #gqw { margin: 0; }
 html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { margin-top: 28px; }   /* 遊んで いる とき: 上の 説明書と はなす */
 /* スマホ: 下タブが 出て いても フッターが 下まで 読める ように、タブの 高さ ぶん 空ける (2026-12-12) */
 @media (max-width: 959px) { html.fc.th-dk.dk footer.sitefoot { padding-bottom: calc(90px + env(safe-area-inset-bottom)); } }
+
+/* ゲームを 開いて いる 画面では、下タブと フッターの「遊ぶ・入門・作る」を 出さない (2026-12-13)。一覧へは ロゴで もどる */
+html.fc.th-dk.dk body.t-play:not(.nogame) footer.sitefoot a:is([href="/"], [href="/#learn"], [href="/#make"])[data-en] { display: none; }
+@media (max-width: 959px) {
+  html.fc.th-dk.dk body.t-play:not(.nogame) .mast nav { display: none !important; }
+  html.fc.th-dk.dk body.t-play:not(.nogame) { padding-bottom: 0; }
+  html.fc.th-dk.dk body.t-play:not(.nogame) footer.sitefoot { padding-bottom: calc(26px + env(safe-area-inset-bottom)); }
+}
