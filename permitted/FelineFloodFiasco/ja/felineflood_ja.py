@@ -10,12 +10,11 @@
 #    (「Your time:」の あとに 時間を 書くので、その 文字列は 長さを 変えない)
 #  - 元の ゲームは 背景も スプライトも パターン表 0 を 使い、パターン表 1 は まるごと 空。そこへ 表 0 を 写して、背景だけ 表 1 に 向ける
 #    (始めに $2000 へ 書く 値 $80 → $90)。表 0 は 元の まま なので スプライト (主人公・ねこ・数字) は 変わらない
-#  - かなと「使」の 字形 (美咲フォント 8x8) は、表 1 の 主人公の 絵 ($40〜$7F、背景では 使わない) と、
+#  - かなの 字形 (美咲フォント 8x8) は、表 1 の 主人公の 絵 ($40〜$7F、背景では 使わない) と、
 #    日本語に したあと 使わない ASCII、空の タイルに 描く。元の 字と 同じ 色 3 (面 0 と 1)
 #  - うごけない ときに 上に 出る 「Stuck? ...」は、38 字 ぜんぶを 画面に 書く (0 で 止まらない) ので、長さを 変えない
 #  - 画面の 上の 「Level:」は、プログラムが 1 字ずつ 書く (lda #字 / jsr vram_put が 6 回)。その 字を 「  レベル:」に かえる
-#  - はじめの 画面は neslib の RLE。「Created With」の 12 ますだけ 同じ 長さで 書きかえる
-#  - 「Ludum Dare #50 (04/22)」「Copyright 2022」と、道具の 名前 「NES Puzzle Maker / https://puzzle.nes.science」は そのまま
+#  - 「Ludum Dare #50 (04/22)」「Copyright 2022」と、はじめの 画面の 「Created With / NES Puzzle Maker / https://puzzle.nes.science」は そのまま
 import sys, os, json, hashlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROM = os.path.join(HERE, '..', 'original', 'felineflood.nes')
@@ -78,7 +77,7 @@ TR_NAM = {
 # ---------- タイル ----------
 # 日本語に したあとも 画面に 出る 英語 (この 字の タイルは さわらない)
 KEEP = ['Ludum Dare #50 (04/22)', 'Copyright 2022',
-        'NES Puzzle Maker', 'https://puzzle.nes.science',
+        'Created With', 'NES Puzzle Maker', 'https://puzzle.nes.science',
         '0123456789/:', 'n/a', ' -!()?']
 used = set(''.join(KEEP))
 d[C + 0x1000:C + 0x2000] = d[C:C + 0x1000]                         # 背景用の 写し
@@ -122,10 +121,6 @@ for (scr, r), (o, s, al) in TR_NAM.items():
     assert 1 <= x and x + len(t) <= 31 and set(line[x:x + len(t)]) <= {0x80}, (s, x)   # 空いた 所 だけに 書く
     line[x:x + len(t)] = t
     d[row:row + 32] = line
-
-# ---------- はじめの 画面 「Created With」 (同じ 12 ます) ----------
-ob = bytes(ord(c) + 0x60 for c in 'Created With'); assert d[P:C].count(ob) == 1
-a = d.index(ob, P); t = enc('   使ったツール:'); t += bytes([0x80]) * (len(ob) - len(t)); assert len(t) == len(ob) and 0 not in t; d[a:a + len(ob)] = t
 
 # ---------- 画面の 上の 「Level:」 (lda #字 / jsr vram_put) ----------
 LEVEL = 0xd6b8
