@@ -122,6 +122,6 @@ RE-8 は、ブラウザの 中で 8 ビットの ゲーム機を エミュレー
 | `ClosingIn` | Closing In: Barney's Daring Escape | IGW Games (Sarah Parker) | MIT | [サイト](https://igwgames.com/classic-gaming/daring-escape/) | ✓ | – |
 | `Depths` | Depths | IGW Games (Sarah Parker) | MIT | [サイト](https://depths.nes.science) | ✓ | – |
 | `JezNES` | JezNES | Taylor Woll | MIT | [ソース](https://github.com/boingoing/jeznes) | ✓ | – |
-| `SnakeNES` | Snake NES | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | ✓ | – |
+| `SnakeNES` | Snake | Mibi88 | BSD 3-Clause | [ソース](https://github.com/mibi88/snake_nes) | ✓ | – |
 | `Rainfall` | Rainfall | Benjamin Bossa (音楽: Thomas Pons) | CC0 | [ソース](https://github.com/bbossa/rainfall_nes) | ✓ | – |
 | `LinearCollision` | Linear Collision | Bryan McClain (ComprosoftCEO) | GPL v3 | [ソース](https://github.com/ComprosoftCEO/LinearCollision) | – | – |
