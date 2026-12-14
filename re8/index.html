@@ -786,7 +786,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '205277';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '208655';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1444,12 +1444,20 @@ function padPoll() {
 // スタートボタンで 一時停止 (この サイトで 作った ゲーム・音楽・自分の プログラム)。止まって いる 間は 画面の 色を 少し 変える
 // ほかの 作者の ゲームは スタートを ゲームに わたす (タイトルで スタートを 使う ため)
 // 自動の 一時停止 (2026-12-14): ほかの アプリや タブに 行った とき・スクロールで 画面が 見えなく なった とき・音を 止められた とき。
-// もどっても すぐには 動かさず、タップ (か スタート) を 待つ。タップの 中で 音を 再開しないと、iPhone では BGM が 出ない ため
+// もどったら 音を 再開して みて、音の 処理が 動いたら 自動で つづき。動かない とき (iPhone は タップの 中で ないと 音を 出せない ことが ある) だけ タップ (か スタート) を 待つ
 let paused = false, autoP = false;
 function autoPause() { if (nes && !paused) { autoP = true; pauseSet(true); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); }); addEventListener('pagehide', autoPause);
-if (window.IntersectionObserver) { let t = 0; const out = () => { const b = cv.getBoundingClientRect(), v = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return !b.height || v < b.height * .1; };
-  new IntersectionObserver(() => { clearTimeout(t); t = setTimeout(() => { if (out()) autoPause(); }, 300); }, { threshold: [0, .1] }).observe(cv); }
+const cvOut = () => { const b = cv.getBoundingClientRect(), v = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return !b.height || v < b.height * .1; };
+let backT = 0;
+function autoBack() { if (!autoP || backT || document.hidden || cvOut()) return;
+  if (!ac) return pauseSet(false);
+  const c = ac, n = acTick, t0 = performance.now(); rr = rw; try { c.resume().catch(() => {}); } catch (_) {}
+  backT = setInterval(() => { const stop = () => { clearInterval(backT); backT = 0; };
+    if (!autoP || ac !== c) return stop();
+    if (document.hidden || cvOut() || performance.now() - t0 > 1200) { stop(); try { c.ran = false; c.suspend(); } catch (_) {} return; }
+    if (c.state === 'running' && acTick > n + 1) { stop(); pauseSet(false); } }, 50); }
+document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); else autoBack(); }); addEventListener('pagehide', autoPause); addEventListener('pageshow', autoBack); addEventListener('focus', autoBack);
+if (window.IntersectionObserver) { let t = 0; new IntersectionObserver(() => { clearTimeout(t); t = setTimeout(() => { if (cvOut()) autoPause(); else autoBack(); }, 300); }, { threshold: [0, .1] }).observe(cv); }
 const pausable = () => !!nes && (!curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur'));   // みんなの ゲーム (RE-8 の JS で 作った もの) も スタートで 止まる
 function pauseSet(p) { const au = autoP; if (!p) autoP = false; paused = !!p; cv.classList.toggle('paused', paused); const m = $('pausemsg');
   if (paused) { m.firstChild.textContent = T2(autoP ? '⏸ 一時停止中 (タップで つづき)' : '⏸ 一時停止中 (スタートで つづき)'); Object.assign(m.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); }
