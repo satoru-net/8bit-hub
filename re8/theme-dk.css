@@ -262,6 +262,3 @@ html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { 
   html.fc.th-dk.dk .mast nav { transition: transform .25s ease, visibility .25s; }
   html.fc.th-dk.dk:not(.atlist) body.t-play:not(.nogame) .mast nav { transform: translateY(110%); visibility: hidden; }
 }
-/* マウスを のせた カセットの 写し (index.html の hovcart) */
-html.fc.th-dk.dk button.flycart.hovcart { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 0 12px; z-index: 60; transition: transform .16s ease-out, opacity .14s; filter: drop-shadow(0 12px 18px #000c); }
-@media (prefers-reduced-motion: reduce) { html.fc.th-dk.dk button.flycart.hovcart { transition: none; } }
