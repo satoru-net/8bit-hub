@@ -63,22 +63,36 @@ code = bytes([0xA0, 0x00,                  # ldy #0
 assert code[31] == 0xD0 and 33 + (code[32] - 256) == 22 and code[-3] == 0xD0 and len(code) - 1 + (code[-2] - 256) == 2   # 分岐の 行き先
 rom[P + NEW - 0x8000:P + NEW - 0x8000 + len(code)] = code
 rom[P + 0x0959:P + 0x095C] = bytes([0x4C, NEW & 0xFF, NEW >> 8])
-# B を 押しながら 歩くと 2 倍の 速さ (2026-12-16、持ち主の 指示)。main の「jsr update_position」($805A) を
-# 下の 手順に かえ、B が 押されて いれば update_position を もう 1 回 よぶ (1 回目で 消える player_moving を もどして)。
-# 元の con1 は ときどき 乱れる (作者も ソースに メモ) ので、B は ここで コントローラーを 読みなおして 見る
+# ふだんの 歩きを 元の 2 倍の 速さに (2026-12-16、持ち主の 指示)。main の「jsr update_position」($805A) を
+# 下の 手順に かえ、update_position を 2 回 よぶ (1 回目で 消える player_moving を もどして)
 UP = bytes([0x20, 0x67, 0x8A]); assert rom[P + 0x005A:P + 0x005D] == UP and rom[P + 0x0A67:P + 0x0A6B] == bytes([0xA5, 0x03, 0xF0, 0x78])
-DASH = 0xF080; assert not any(rom[P + DASH - 0x8000 - 8:P + DASH - 0x8000 + 40])
+DASH = 0xF080; assert not any(rom[P + DASH - 0x8000 - 8:P + DASH - 0x8000 + 96])
 code = bytes([0xA5, 0x03, 0x48,            # lda player_moving / pha
   0x20, 0x67, 0x8A,                        # jsr update_position
-  0xA9, 0x01, 0x8D, 0x16, 0x40,            # lda #1 / sta $4016   (読みなおし)
-  0x4A, 0x8D, 0x16, 0x40,                  # lsr / sta $4016
-  0xAD, 0x16, 0x40,                        # lda $4016  (A ボタン、すてる)
-  0xAD, 0x16, 0x40, 0x29, 0x01, 0xA8,      # lda $4016 / and #1 / tay   (B ボタン)
-  0x68, 0xAA, 0x98, 0xF0, 0x05,            # pla / tax / tya / beq おわり
-  0x86, 0x03, 0x20, 0x67, 0x8A,            # stx player_moving / jsr update_position
-  0x60])                                   # おわり: rts
-assert code[27] == 0xF0 and 29 + code[28] == len(code) - 1   # 分岐の 行き先
+  0x68, 0x85, 0x03,                        # pla / sta player_moving
+  0x4C, 0x67, 0x8A])                       # jmp update_position
 rom[P + DASH - 0x8000:P + DASH - 0x8000 + len(code)] = code
 rom[P + 0x005A:P + 0x005D] = bytes([0x20, DASH & 0xFF, DASH >> 8])
+# 元からの バグ直し: clear_text ($892A) は 7 行 (224 バイト) を 1 回の vblank で 書くので 時間が 足りず、
+# 描いて いる 最中に はみ出して 窓の 線が こわれる。1 行ずつ vblank を 待って 消す 手順に かえる
+CL = bytes([0x20, 0x9E, 0x81, 0xA9, 0x26, 0x8D, 0x06, 0x20, 0xA9, 0xA0, 0x8D, 0x06, 0x20, 0xA0, 0x07])
+assert rom[P + 0x092A:P + 0x092A + len(CL)] == CL
+CLR = 0xF0C0
+code = bytes([0xA0, 0x00,                  # ldy #0
+  0x20, 0x9E, 0x81,                        # L: jsr wait_vblank
+  0x98, 0x0A, 0x0A, 0x0A, 0x0A, 0x0A,      # tya / asl ×5  (行 × 32)
+  0x18, 0x69, 0xA0, 0x48,                  # clc / adc #$a0 / pha
+  0xA9, 0x26, 0x69, 0x00, 0x8D, 0x06, 0x20,# lda #$26 / adc #0 / sta $2006
+  0x68, 0x8D, 0x06, 0x20,                  # pla / sta $2006
+  0xA9, 0x64, 0x8D, 0x07, 0x20,            # 左の 線
+  0xA9, 0x20, 0xA2, 0x1E,                  # lda #' ' / ldx #30
+  0x8D, 0x07, 0x20, 0xCA, 0xD0, 0xFA,      # I: sta $2007 / dex / bne I
+  0xA9, 0x65, 0x8D, 0x07, 0x20,            # 右の 線
+  0xA9, 0x00, 0x8D, 0x05, 0x20, 0x8D, 0x05, 0x20,  # スクロールを 0 に
+  0xC8, 0xC0, 0x07, 0xD0, 0xC7,            # iny / cpy #7 / bne L
+  0x60])
+assert code[39] == 0xD0 and 41 + code[40] - 256 == 35 and code[-3] == 0xD0 and len(code) - 1 + code[-2] - 256 == 2
+rom[P + CLR - 0x8000:P + CLR - 0x8000 + len(code)] = code
+rom[P + 0x092A:P + 0x092D] = bytes([0x4C, CLR & 0xFF, CLR >> 8])
 open(sys.argv[1], 'wb').write(rom)
 print('kana %d / %d tiles' % (len(kana), len(SLOTS)))
