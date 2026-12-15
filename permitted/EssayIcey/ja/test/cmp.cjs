@@ -1,0 +1,4 @@
+const fs=require('fs'),vm=require('vm');global.window=global;vm.runInThisContext(fs.readFileSync('/var/www/sites/8bit-hub.satoru.net/jsnes.min.js','utf8'));const C=jsnes.Controller;
+function run(f){let fb;const n=new jsnes.NES({onFrame:b=>{fb=b},onAudioSample(){}});n.loadROM(fs.readFileSync(f).toString('binary'));const shots=[];let seed=3;const rnd=()=>(seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;let held=null;
+for(let i=1;i<=6000;i++){if(i==120)n.buttonDown(1,C.BUTTON_START);if(i==126)n.buttonUp(1,C.BUTTON_START);if(i>300&&i%20==0){if(held)n.buttonUp(1,held);held=C['BUTTON_'+['UP','DOWN','LEFT','RIGHT'][rnd()*4|0]];n.buttonDown(1,held)}n.frame();if(i%500==0)shots.push(Array.from(fb).join(','))}return shots}
+const a=run('/root/basicmag/re8/permitted-src/EssayIcey/essay_icey.nes'),b=run('../essayicey_ja.nes');console.log(a.map((x,i)=>x===b[i]?'same':'DIFF').join(' '));
