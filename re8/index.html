@@ -78,6 +78,7 @@
   #menu .mh0 { border-top: 0; margin-top: 0; }
   #menu #toprog[hidden] + .mh { border-top: 0; margin-top: 0; }
   #menu .mh { color: #ffd23f; font-size: 12px; padding: 8px 10px 2px; border-top: 1px solid #5a554b; margin-top: 4px; }
+  #menu #shareh { border-top: 0; margin-top: 0; }   /* 上の セーブ・ロードの 線と かさならない ように (2026-12-15) */
   #go { background: #ffd23f; color: #000; border-color: #ffd23f; }
   #howto .s .bl { display: block; }
   #howto .s .ln { display: flex; gap: .3em; white-space: nowrap; } #howto .s .ln a.url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 長い URL は … で 省略 */
@@ -786,7 +787,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '302979';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '303026';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
