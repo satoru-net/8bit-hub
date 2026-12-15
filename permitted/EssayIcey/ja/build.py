@@ -37,5 +37,9 @@ for en, ja in END:
     o = en.encode(); assert rom.count(o) == 1, en
     s = ''.join(PUN.get(c, c) for c in ja); p = (32 - len(s)) // 2
     rom[rom.find(o):rom.find(o) + 32] = enc(' ' * p + s, 32)
+# 題の 画面の「CHUCKS CHALLENGE」(= チャックの 挑戦) を かなに (2026-12-16、持ち主の 指示)。字の 番号 = タイルの 番号
+o = bytes(8) + b'CHUCKS\x00CHALLENGE' + bytes(8); assert rom.count(o) == 1
+s = 'チャックの ちょうせん'; p = (32 - len(s)) // 2
+rom[rom.find(o):rom.find(o) + 32] = bytes(M[c] if c in M else 0 for c in ' ' * p + s + ' ' * (32 - p - len(s)))
 open(sys.argv[1], 'wb').write(rom)
 print('kana %d / %d tiles' % (len(kana), len(SLOTS)))
