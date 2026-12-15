@@ -7,13 +7,16 @@ import sys, os, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from text import T, END
 FONT = json.load(open(H + '/../../ColdStarving/ja/kana8.json', encoding='utf-8'))
 rom = bytearray(open(H + '/../original/essay_icey.nes', 'rb').read()); CHR = 16 + 0x8000
-PUN = {'、': ',', '。': '.'}
+PUN = {}  # 。、 は 下の 空きタイルに 本物の 形で 置く (2026-12-16。前は . , で 代用)
 allc = set(c for v in T.values() for s in v for c in s) | set(c for _, j in END for c in j)
-kana = sorted(c for c in allc if ord(c) > 127 and c not in PUN)
+kana = sorted(c for c in allc if ord(c) > 127 and c not in '。、')
 SLOTS = list(range(0xa0, 0x100)) + list(range(0x68, 0x70)) + list(range(0x5b, 0x60)) + list(range(0x19, 0x20)) + list(range(0x22, 0x2c))
 assert len(kana) <= len(SLOTS), (len(kana), len(SLOTS))
 for t in SLOTS: assert not any(rom[CHR + t * 16:CHR + t * 16 + 16]), hex(t)
 M = dict(zip(kana, SLOTS))
+# かなの 置き場は 満員なので、。と 、 は 空いて いて 文に 出ない「/」「-」の タイルに 置く
+assert not any(rom[CHR + 0x2f * 16:CHR + 0x30 * 16]) and not any(rom[CHR + 0x2d * 16:CHR + 0x2e * 16])
+M['。'] = 0x2f; M['、'] = 0x2d
 for c, t in M.items():
     g = bytes(FONT[c]); rom[CHR + t * 16:CHR + t * 16 + 16] = g + g
 def enc(s, w):
