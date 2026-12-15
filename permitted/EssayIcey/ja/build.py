@@ -44,24 +44,50 @@ for en, ja in END:
 o = bytes(8) + b'CHUCKS\x00CHALLENGE' + bytes(8); assert rom.count(o) == 1
 s = 'チャックの ちょうせん'; p = (32 - len(s)) // 2
 rom[rom.find(o):rom.find(o) + 32] = bytes(M[c] if c in M else 0 for c in ' ' * p + s + ' ' * (32 - p - len(s)))
-# 会話を 1 行 おきに 出す (行が つまって 読みにくい ため、2026-12-16)。窓は 7 行 あるので 0・2・4・6 行目に 書く。
-# write_text ($8959) を あき場所 ($F040) の 新しい 手順へ とばす。1 行ごとに vblank を 待つ (書く 量は 元と 同じ 128 バイト)
+# 会話を 1 行 おきに、1 字ずつ「ピッ」と 鳴らして 出す (2026-12-16、持ち主の 指示)。窓は 7 行 あるので 0・2・4・6 行目に 書く。
+# write_text ($8959) を あき場所の 新しい 手順へ とばす。vblank ごとに「空白・線を まとめて + 字 1 つ」を 書き、字なら 音を 出す。
+# 音は 使われて いない DMC (サンプル) の 音で 鳴らす (曲の 4 つの 音を じゃま しない)。番地 $07F0 は 空いて いる RAM
 P = 16
+def asm(org, items):   # 小さな アセンブラ: bytes / ('L', 名前) で 場所 / ('B', 命令, 名前) で 分岐 / ('A', 命令, 名前) で 絶対番地
+    lab, out, fix = {}, bytearray(), []
+    for it in items:
+        if isinstance(it, bytes): out += it
+        elif it[0] == 'L': lab[it[1]] = org + len(out)
+        elif it[0] == 'B': out += bytes([it[1], 0]); fix.append(('B', len(out) - 1, it[2]))
+        elif it[0] == 'A': out += bytes([it[1], 0, 0]); fix.append(('A', len(out) - 2, it[2]))
+    for k, at, nm in fix:
+        if k == 'B': d = lab[nm] - (org + at + 1); assert -128 <= d < 128; out[at] = d & 0xFF
+        else: out[at:at + 2] = bytes([lab[nm] & 0xFF, lab[nm] >> 8])
+    return bytes(out)
 W = bytes([0xA0, 0x00, 0xA2, 0x80, 0x20, 0x9E, 0x81, 0xA9, 0x26, 0x8D, 0x06, 0x20, 0xA9, 0xA0, 0x8D, 0x06, 0x20, 0xB1, 0x09])
 assert rom[P + 0x0959:P + 0x0959 + len(W)] == W
-NEW = 0xF040; assert not any(rom[P + NEW - 0x8000 - 3:P + NEW - 0x8000 + 64])
-code = bytes([0xA0, 0x00,                  # ldy #0
-  0x20, 0x9E, 0x81,                        # L: jsr wait_vblank
-  0x98, 0x0A, 0x18, 0x69, 0xA0, 0x48,      # tya / asl / clc / adc #$a0 / pha   (下の 位: A0 E0 20 60)
-  0xA9, 0x26, 0x69, 0x00, 0x8D, 0x06, 0x20,# lda #$26 / adc #0 / sta $2006       (上の 位: 26 26 27 27)
-  0x68, 0x8D, 0x06, 0x20,                  # pla / sta $2006
-  0xB1, 0x09, 0x8D, 0x07, 0x20, 0xC8,      # I: lda (arg1),y / sta $2007 / iny
-  0x98, 0x29, 0x1F, 0xD0, 0xF5,            # tya / and #$1f / bne I
-  0xA9, 0x00, 0x8D, 0x05, 0x20, 0x8D, 0x05, 0x20,  # スクロールを 0 に もどす
-  0xC0, 0x80, 0xD0, 0xD5,                  # cpy #$80 / bne L
-  0x60])                                   # rts
-assert code[31] == 0xD0 and 33 + (code[32] - 256) == 22 and code[-3] == 0xD0 and len(code) - 1 + (code[-2] - 256) == 2   # 分岐の 行き先
+NEW = 0xF100; SMP = 0xF200; assert not any(rom[P + NEW - 0x8000 - 16:P + SMP - 0x8000 + 64])
+code = asm(NEW, [b'\xA0\x00',                # ldy #0
+  ('L', 'L'), b'\x20\x9E\x81',              # L: jsr wait_vblank
+  b'\x98\x29\xE0\x8D\xF0\x07',           # tya / and #$e0 / sta $07f0     (行 × 32)
+  b'\x98\x18\x6D\xF0\x07',                # tya / clc / adc $07f0          (y + 行 × 32 = 1 行 おき)
+  b'\x18\x69\xA0\x48',                     # clc / adc #$a0 / pha
+  b'\xA9\x26\x69\x00\x8D\x06\x20',      # lda #$26 / adc #0 / sta $2006
+  b'\x68\x8D\x06\x20',                     # pla / sta $2006
+  ('L', 'I'), b'\xB1\x09\x8D\x07\x20\xC8',  # I: lda (arg1),y / sta $2007 / iny
+  b'\xC9\x20', ('B', 0xF0, 'S'),             # 空白なら 音なし
+  b'\xC9\x64', ('B', 0xF0, 'S'),             # 左の 線
+  b'\xC9\x65', ('B', 0xF0, 'S'),             # 右の 線
+  b'\xA9\x0F\x8D\x10\x40',                # 字: DMC の 速さ 15 (くり返し なし)
+  b'\xA9\x40\x8D\x11\x40',                # 音の 高さの 起点
+  bytes([0xA9, (SMP - 0xC000) // 64, 0x8D, 0x12, 0x40]),   # サンプルの 番地
+  b'\xA9\x02\x8D\x13\x40',                # 長さ 33 バイト (約 8 ミリ秒)
+  b'\xA9\x0F\x8D\x15\x40\xA9\x1F\x8D\x15\x40',   # DMC を 止めて から 鳴らす (ほかの 4 つは 鳴らした まま)
+  ('A', 0x4C, 'N'),                            # jmp N  (字 1 つで この vblank は おわり)
+  ('L', 'S'), b'\x98\x29\x1F', ('B', 0xD0, 'I'),   # S: 同じ 行の あいだは 続けて 書く
+  ('L', 'N'), b'\xA9\x00\x8D\x05\x20\x8D\x05\x20',   # N: スクロールを 0 に
+  b'\xC0\x80', ('B', 0xD0, 'L'),             # cpy #$80 / bne L
+  b'\x60'])
+assert NEW + len(code) <= SMP
 rom[P + NEW - 0x8000:P + NEW - 0x8000 + len(code)] = code
+# 音の サンプル: 1 が 12 回・0 が 12 回 (約 1380 Hz の 三角波) を 33 バイト ぶん。ビットは 下の 位から
+bits = ([1] * 12 + [0] * 12) * 11
+rom[P + SMP - 0x8000:P + SMP - 0x8000 + 33] = bytes(sum(bits[k * 8 + b] << b for b in range(8)) for k in range(33))
 rom[P + 0x0959:P + 0x095C] = bytes([0x4C, NEW & 0xFF, NEW >> 8])
 # ふだんの 歩きを 元の 2 倍、B を 押して いる 間は 4 倍の 速さに (2026-12-16、持ち主の 指示)。
 # main の「jsr update_position」($805A) を 下の 手順に かえ、update_position を 2 回 (B なら 4 回) よぶ
