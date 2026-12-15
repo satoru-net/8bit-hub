@@ -262,5 +262,3 @@ html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { 
   html.fc.th-dk.dk .mast nav { transition: transform .25s ease, visibility .25s; }
   html.fc.th-dk.dk:not(.atlist) body.t-play:not(.nogame) .mast nav { transform: translateY(110%); visibility: hidden; }
 }
-/* 共有ボタンは ≡ の 中に しまった (2026-12-15)。上の バーには 出さない */
-html #player > .bar #shareb { display: none !important; }

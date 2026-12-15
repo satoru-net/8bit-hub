@@ -78,7 +78,6 @@
   #menu .mh0 { border-top: 0; margin-top: 0; }
   #menu #toprog[hidden] + .mh { border-top: 0; margin-top: 0; }
   #menu .mh { color: #ffd23f; font-size: 12px; padding: 8px 10px 2px; border-top: 1px solid #5a554b; margin-top: 4px; }
-  #menu #shareh { border-top: 0; margin-top: 0; }   /* 上の セーブ・ロードの 線と かさならない ように (2026-12-15) */
   #go { background: #ffd23f; color: #000; border-color: #ffd23f; }
   #howto .s .bl { display: block; }
   #howto .s .ln { display: flex; gap: .3em; white-space: nowrap; } #howto .s .ln a.url { min-width: 0; overflow: hidden; text-overflow: ellipsis; }   /* 長い URL は … で 省略 */
@@ -306,7 +305,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=31a24d82">
+<link rel="stylesheet" href="/theme-dk.css?v=910271e1">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -639,7 +638,7 @@ while (true) {
   <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/rainfall"><img src="thumb/rainfall.png?v=6ee13302" alt="" width="34" height="32" loading="lazy"><span data-en="Rainfall">レインフォール 〜雨ふり雲〜</span></a><a href="/run/ghostsgraves"><img src="thumb/ghostsgraves.png?v=b49bcf02" alt="" width="34" height="32" loading="lazy"><span data-en="Ghosts And Graves">おばけとお墓</span></a><a href="/run/twindragons"><img src="thumb/twindragons.png?v=fe5c673c" alt="" width="34" height="32" loading="lazy"><span data-en="Twin Dragons Alpha">ツインドラゴンズ α版</span></a><a href="/run/annalog"><img src="thumb/annalog.png?v=f4188ace" alt="" width="34" height="32" loading="lazy"><span data-en="Annalog">アナログ ― 地下の機械と遺跡</span></a><a href="/run/gruniozerca"><img src="thumb/gruniozerca.png?v=4c29c824" alt="" width="34" height="32" loading="lazy"><span data-en="Gruniożerca">グルニョ 〜ニンジンキャッチ〜</span></a><a href="/run/vaadivasal"><img src="thumb/vaadivasal.png?v=c0201744" alt="" width="34" height="32" loading="lazy"><span data-en="Vaadivasal">暴れ牛ヴァーディヴァーサル</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
-<div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh mh2" id="shareh">共有</div><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh mh2" id="sramh" hidden>ゲームの セーブ</div><button id="sramx" type="button" hidden>💾 セーブを ファイルに 書き出す</button><button id="sramin" type="button" hidden>📂 セーブを ファイルから 読みこむ…</button><input id="sramf" type="file" accept=".sav,.srm,application/octet-stream" hidden><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
+<div id="sharem" role="menu" hidden><button type="button" data-sh="url">🔗 URL をコピー</button><button type="button" data-sh="x">𝕏 X (Twitter) に投稿</button><button type="button" data-sh="shotx">𝕏 スクショつきで X に投稿</button><button type="button" data-sh="shot">📷 スクショを撮る</button><button type="button" data-sh="copy">📋 画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告 ↗</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト ↗</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース ↗</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh mh2" id="sramh" hidden>ゲームの セーブ</div><button id="sramx" type="button" hidden>💾 セーブを ファイルに 書き出す</button><button id="sramin" type="button" hidden>📂 セーブを ファイルから 読みこむ…</button><input id="sramf" type="file" accept=".sav,.srm,application/octet-stream" hidden><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
 <script src="en.js?v=812232e6"></script>
 <script src="lang.js?v=b7a00eeb"></script>
 <script src="acorn.js?v=ab4da577"></script>
@@ -787,7 +786,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '349446';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '355793';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -897,13 +896,12 @@ document.addEventListener('click', e => { const b = e.target.closest('#player > 
   const put = () => { if (el.hidden) { ar.hidden = true; return; } const r = bt.getBoundingClientRect(), mt = parseFloat(el.style.top) || 0; ar.style.left = (r.left + r.width / 2 + scrollX - 8) + 'px'; ar.style.top = (mt - 7) + 'px'; ar.hidden = false; };
   new MutationObserver(put).observe(el, { attributes: true, attributeFilter: ['hidden', 'style'] }); });
 // 共有 (BASIC-HUB と 同じ): URL の コピー・X・LINE・スクショ。≡ とは 別の ボタン (2026-12-10)
-{ const sm = $('sharem'), sb = $('shareb'), Ts = x => (window.T ? T(x) : x), say = m => window.h8toast ? h8toast(m, $('menub')) : null;   // 共有ボタンは かくれて いるので ≡ の そばに 出す
+{ const sm = $('sharem'), sb = $('shareb'), Ts = x => (window.T ? T(x) : x), say = m => window.h8toast ? h8toast(m, sb) : null;
   // 共有を 開いて いる 間は ゲームを 止める (その 時の 画面を スクショ できる ように)。閉じたら つづき (自分で 止めて いた ときは そのまま)
   let sp = false; const hold = on => { if (on && nes && !paused) { pauseSet(true); sp = true; } else if (!on && sp) { sp = false; if (paused) pauseSet(false); } };
   const show = on => { sm.hidden = !on; sb.setAttribute('aria-expanded', on); hold(on); if (on) { menuShow(false); const r = sb.getBoundingClientRect(); sm.style.top = (r.bottom + scrollY + 10) + 'px'; sm.style.left = Math.max(8, Math.min(r.right + scrollX - sm.offsetWidth, scrollX + innerWidth - sm.offsetWidth - 8)) + 'px'; } };
   sb.onclick = e => { e.stopPropagation(); show(sm.hidden); };
-  // 共有ボタンは ≡ の 中に しまう (持ち主の 指示 2026-12-15)。「スクショを撮る」は ≡ の 画面の 📷 と 同じ なので 入れない
-  { const h = $('shareh'); [...sm.querySelectorAll('button')].reverse().forEach(b => { if (b.dataset.sh === 'shot') return; h.after(b); b.addEventListener('click', e => { menuShow(false); sm.onclick(e); }); }); }
+  // 共有は ≡ の 中に しまわず 別ボタンの まま (持ち主 2026-12-16: 一度 しまったが もどした)
   addEventListener('click', e => { if (!sm.hidden && !sm.contains(e.target) && e.target !== sb) show(false); });
   sm.onclick = e => { const b = e.target.closest('button'); if (!b) return; show(false);
     const url = location.origin + location.pathname + location.search.replace(/^\?sort=\w+$/, ''), text = document.title.split(' | ')[0] + ' (8BIT-HUB)', q = encodeURIComponent, k = b.dataset.sh;
