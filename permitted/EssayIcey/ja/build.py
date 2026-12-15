@@ -6,6 +6,14 @@
 import sys, os, json
 H = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, H); from text import T, END
 FONT = json.load(open(H + '/../../ColdStarving/ja/kana8.json', encoding='utf-8'))
+# かなを 少し 横長に: 7×7 の 字の 列を 1 本 ふやして 8 はばに し、1 行 下げて 英字と 下を そろえる
+def wide(g):
+    R = [[(g[y] >> (7 - x)) & 1 for x in range(7)] for y in range(7)]
+    C = [[R[y][x] for y in range(7)] for x in range(7)]
+    b = min(range(6), key=lambda x: (sum(p != q for p, q in zip(C[x], C[x + 1])), abs(x - 3)))
+    C = C[:b + 1] + [C[b]] + C[b + 1:]
+    return [0] + [sum(C[x][y] << (7 - x) for x in range(8)) for y in range(7)]
+FONT = {k: wide(v) for k, v in FONT.items()}
 rom = bytearray(open(H + '/../original/essay_icey.nes', 'rb').read()); CHR = 16 + 0x8000
 PUN = {'、': ',', '。': '.'}
 allc = set(c for v in T.values() for s in v for c in s) | set(c for _, j in END for c in j)
