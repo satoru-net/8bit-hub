@@ -262,3 +262,20 @@ html.fc.th-dk.dk body.t-play #player:has(> #gtitle:not([hidden])) ~ #playlist { 
   html.fc.th-dk.dk .mast nav { transition: transform .25s ease, visibility .25s; }
   html.fc.th-dk.dk:not(.atlist) body.t-play:not(.nogame) .mast nav { transform: translateY(110%); visibility: hidden; }
 }
+
+/* セーブ・ロードの 窓 (fit.js の #slots)。ファミコン色 (クリーム色の 空き枠) の 名残を ダークに (2026-12-16) */
+html.fc.th-dk.dk #slotback { background: rgba(0,0,0,.6); }
+html.fc.th-dk.dk #slots { background: var(--panel) !important; color: var(--ink); border: 1px solid var(--line) !important; border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.5) !important; }
+html.fc.th-dk.dk #slots b { color: var(--ink) !important; }
+html.fc.th-dk.dk #slots .none { color: var(--ink2) !important; }
+html.fc.th-dk.dk #slots button { background: var(--panel2) !important; color: var(--ink) !important; border: 1px solid var(--line) !important; border-radius: 10px; box-shadow: none !important; }
+html.fc.th-dk.dk #slots button:not(:disabled):hover { border-color: var(--ink3) !important; }
+html.fc.th-dk.dk #slots button small { color: var(--ink2) !important; }
+html.fc.th-dk.dk #slots .pic { border: 1px solid var(--line) !important; border-radius: 6px; }
+/* 空きの 枠: 点線で うすく (ロードでは おせない) */
+html.fc.th-dk.dk #slots button:has(> span.pic) { background: transparent !important; border-style: dashed !important; }
+html.fc.th-dk.dk #slots button:disabled { opacity: 1 !important; background: transparent !important; color: var(--ink3) !important; border-style: dashed !important; cursor: default; }
+html.fc.th-dk.dk #slots button:disabled small { color: var(--ink3) !important; }
+html.fc.th-dk.dk #slots span.pic { background: var(--side) !important; border: 1px dashed var(--line) !important; }
+html.fc.th-dk.dk #slots #slotx { background: none !important; border: 0 !important; color: var(--ink2) !important; }
+html.fc.th-dk.dk #slots #slotx:hover { color: var(--ink) !important; }
