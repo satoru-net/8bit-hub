@@ -41,5 +41,24 @@ for en, ja in END:
 o = bytes(8) + b'CHUCKS\x00CHALLENGE' + bytes(8); assert rom.count(o) == 1
 s = 'チャックの ちょうせん'; p = (32 - len(s)) // 2
 rom[rom.find(o):rom.find(o) + 32] = bytes(M[c] if c in M else 0 for c in ' ' * p + s + ' ' * (32 - p - len(s)))
+# 会話を 1 行 おきに 出す (行が つまって 読みにくい ため、2026-12-16)。窓は 7 行 あるので 0・2・4・6 行目に 書く。
+# write_text ($8959) を あき場所 ($F040) の 新しい 手順へ とばす。1 行ごとに vblank を 待つ (書く 量は 元と 同じ 128 バイト)
+P = 16
+W = bytes([0xA0, 0x00, 0xA2, 0x80, 0x20, 0x9E, 0x81, 0xA9, 0x26, 0x8D, 0x06, 0x20, 0xA9, 0xA0, 0x8D, 0x06, 0x20, 0xB1, 0x09])
+assert rom[P + 0x0959:P + 0x0959 + len(W)] == W
+NEW = 0xF040; assert not any(rom[P + NEW - 0x8000 - 3:P + NEW - 0x8000 + 64])
+code = bytes([0xA0, 0x00,                  # ldy #0
+  0x20, 0x9E, 0x81,                        # L: jsr wait_vblank
+  0x98, 0x0A, 0x18, 0x69, 0xA0, 0x48,      # tya / asl / clc / adc #$a0 / pha   (下の 位: A0 E0 20 60)
+  0xA9, 0x26, 0x69, 0x00, 0x8D, 0x06, 0x20,# lda #$26 / adc #0 / sta $2006       (上の 位: 26 26 27 27)
+  0x68, 0x8D, 0x06, 0x20,                  # pla / sta $2006
+  0xB1, 0x09, 0x8D, 0x07, 0x20, 0xC8,      # I: lda (arg1),y / sta $2007 / iny
+  0x98, 0x29, 0x1F, 0xD0, 0xF5,            # tya / and #$1f / bne I
+  0xA9, 0x00, 0x8D, 0x05, 0x20, 0x8D, 0x05, 0x20,  # スクロールを 0 に もどす
+  0xC0, 0x80, 0xD0, 0xD5,                  # cpy #$80 / bne L
+  0x60])                                   # rts
+assert code[31] == 0xD0 and 33 + (code[32] - 256) == 22 and code[-3] == 0xD0 and len(code) - 1 + (code[-2] - 256) == 2   # 分岐の 行き先
+rom[P + NEW - 0x8000:P + NEW - 0x8000 + len(code)] = code
+rom[P + 0x0959:P + 0x095C] = bytes([0x4C, NEW & 0xFF, NEW >> 8])
 open(sys.argv[1], 'wb').write(rom)
 print('kana %d / %d tiles' % (len(kana), len(SLOTS)))
