@@ -170,20 +170,28 @@ addr = Ppu_Nametable0_sName + kScreenWidthTiles * row + kSettingsArrowCol
     and #kLangMagicMask
     cmp #kLangMagic
     beq @valid
+    cmp #kPrevLangMagic
+    beq @prevVersion
     cmp #kOldLangMagic
     beq @oldVersion
-    lda #0  ; all Japanese
-    beq FuncC_Title_SetLanguage  ; unconditional
+    lda #bLang::EasyRules  ; all Japanese, easy rules
+    bne FuncC_Title_SetLanguage  ; unconditional
+    @prevVersion:
+    lda Sram_Language_u8
+    and #bLang::WholeOriginal | bLang::CodeOriginal
+    ora #bLang::EasyRules
+    bne FuncC_Title_SetLanguage  ; unconditional
     @oldVersion:
     lda Sram_Language_u8
     and #bLang::WholeOriginal
     beq @oldJapanese
-    lda #bLang::WholeOriginal | bLang::CodeOriginal
+    lda #bLang::WholeOriginal | bLang::CodeOriginal | bLang::EasyRules
     bne FuncC_Title_SetLanguage  ; unconditional
     @oldJapanese:
     lda Sram_Language_u8
     and #bLang::CodeOriginal  ; (bit 2 is part of the old magic number)
-    bpl FuncC_Title_SetLanguage  ; unconditional
+    ora #bLang::EasyRules
+    bne FuncC_Title_SetLanguage  ; unconditional
     @valid:
     lda Sram_Language_u8
     and #<~kLangMagicMask  ; param: bLang value

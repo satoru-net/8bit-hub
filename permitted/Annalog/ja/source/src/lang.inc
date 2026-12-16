@@ -4,7 +4,11 @@
 ;;;=========================================================================;;;
 
 ;;; The value of the upper bits of Sram_Language_u8 when it is valid.
-kLangMagic     = %10101000
+;;; (2026-12-16) Changed from %10101000 so that the easy rules become the
+;;; default: saves with the previous magic keep their languages and get easy
+;;; rules turned on.
+kLangMagic     = %10110000
+kPrevLangMagic = %10101000
 ;;; The value that earlier versions used.  In those versions, WholeOriginal meant
 ;;; that the instruction names were original too, whatever CodeOriginal was.
 kOldLangMagic  = %10100000

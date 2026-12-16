@@ -6619,15 +6619,19 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/header.asm ja/source/src
  .ASSERT (64 << kSramShift) = __SRAM_SIZE__, error
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/lang.inc
 --- original/src/lang.inc	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/lang.inc	2026-12-16 12:45:18.295199992 +0900
-@@ -0,0 +1,22 @@
++++ ja/source/src/lang.inc	2026-12-16 13:41:00.042572947 +0900
+@@ -0,0 +1,26 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) Language settings for the Japanese version of Annalog. ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
 +;;;=========================================================================;;;
 +
 +;;; The value of the upper bits of Sram_Language_u8 when it is valid.
-+kLangMagic     = %10101000
++;;; (2026-12-16) Changed from %10101000 so that the easy rules become the
++;;; default: saves with the previous magic keep their languages and get easy
++;;; rules turned on.
++kLangMagic     = %10110000
++kPrevLangMagic = %10101000
 +;;; The value that earlier versions used.  In those versions, WholeOriginal meant
 +;;; that the instruction names were original too, whatever CodeOriginal was.
 +kOldLangMagic  = %10100000
@@ -8342,8 +8346,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/mermaid_hut6.asm j
      bne @noHiHatSound
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-16 12:45:18.316176623 +0900
-@@ -0,0 +1,669 @@
++++ ja/source/src/settings.asm	2026-12-16 13:41:00.042855362 +0900
+@@ -0,0 +1,677 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -8516,20 +8520,28 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    and #kLangMagicMask
 +    cmp #kLangMagic
 +    beq @valid
++    cmp #kPrevLangMagic
++    beq @prevVersion
 +    cmp #kOldLangMagic
 +    beq @oldVersion
-+    lda #0  ; all Japanese
-+    beq FuncC_Title_SetLanguage  ; unconditional
++    lda #bLang::EasyRules  ; all Japanese, easy rules
++    bne FuncC_Title_SetLanguage  ; unconditional
++    @prevVersion:
++    lda Sram_Language_u8
++    and #bLang::WholeOriginal | bLang::CodeOriginal
++    ora #bLang::EasyRules
++    bne FuncC_Title_SetLanguage  ; unconditional
 +    @oldVersion:
 +    lda Sram_Language_u8
 +    and #bLang::WholeOriginal
 +    beq @oldJapanese
-+    lda #bLang::WholeOriginal | bLang::CodeOriginal
++    lda #bLang::WholeOriginal | bLang::CodeOriginal | bLang::EasyRules
 +    bne FuncC_Title_SetLanguage  ; unconditional
 +    @oldJapanese:
 +    lda Sram_Language_u8
 +    and #bLang::CodeOriginal  ; (bit 2 is part of the old magic number)
-+    bpl FuncC_Title_SetLanguage  ; unconditional
++    ora #bLang::EasyRules
++    bne FuncC_Title_SetLanguage  ; unconditional
 +    @valid:
 +    lda Sram_Language_u8
 +    and #<~kLangMagicMask  ; param: bLang value

@@ -6,7 +6,7 @@
 
 A version of the NES action puzzle game **Annalog** with its dialog and menus in Japanese kana.
 It also adds a **settings menu, 「せってい」**, to the title menu, which the original game does not have. The language of "menus and dialog" and of "machine instructions" can each be set to Japanese or English.
-It also adds optional **"Easy" machine rules** (きかいの きまり: やさしい), a mod of the game rules made with the author's OK. They are off by default.
+It also adds optional **"Easy" machine rules** (きかいの きまり: やさしい), a mod of the game rules made with the author's OK. They are on by default (choose ふつう for the original rules).
 
 - Original game: **Annalog**, by **Matthew D. Steele**
   - Source: https://github.com/mdsteele/annalog
@@ -40,7 +40,7 @@ ROM files (`*.nes`) are not kept in this repository. The Japanese ROM can be bui
 | [`ja/source/`](ja/source/) | The complete source of the Japanese version ([`original/`](original/) plus the Japanese changes) |
 | [`ja/annalog-ja.patch`](ja/annalog-ja.patch) | The difference between [`original/`](original/) and [`ja/source/`](ja/source/) (`diff -ruN`) |
 | [`ja/annalog_ja.py`](ja/annalog_ja.py) | The build script |
-| `ja/annalog_ja.nes` | The Japanese ROM (md5 `76a7dc6f984a3c15fb78828c487b3be1`) |
+| `ja/annalog_ja.nes` | The Japanese ROM (md5 `8f702626ad9a6e0e6b0dece6c653dbf4`) |
 | [`ja/kana8.json`](ja/kana8.json) | Kana glyphs (8×8), from Misaki Gothic 2nd by Num Kadoma. The same as [`ja/source/build/misaki8.json`](ja/source/build/misaki8.json) |
 
 ## How to build
@@ -52,7 +52,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. It builds [`original/`](original/) with `GIT_REV=v1.0.0` and checks that the result is byte-for-byte the same as the original ROM.
-2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `76a7dc6f…`).
+2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `8f702626…`).
 3. With [`build/ja_check.py`](ja/source/build/ja_check.py), it checks that the 495 messages in the ROM match the translation.
 
 Both are built in a temporary folder, so this folder stays clean. If cc65 is not in your PATH, set `CC65_BIN=/path/to/cc65/bin`.
@@ -86,7 +86,7 @@ You can choose the language in 「せってい」 (Settings) on the title menu. 
 
 ## Easy machine rules (2026-12-16, a mod)
 
-「せってい」 also has **きかいの きまり (machine rules): ふつう (Normal) / やさしい (Easy)**. Normal is the default and plays exactly like the original. Easy is a modification made by this site; the author, Matthew D. Steele, said it is fine to share it as long as people know it is a modded version.
+「せってい」 also has **きかいの きまり (machine rules): ふつう (Normal) / やさしい (Easy)**. Easy is the default (since 2026-12-16); Normal plays exactly like the original. Easy is a modification made by this site; the author, Matthew D. Steele, said it is fine to share it as long as people know it is a modded version.
 
 With Easy rules ([`src/machine.asm`](ja/source/src/machine.asm)):
 
