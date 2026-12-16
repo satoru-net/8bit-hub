@@ -32,10 +32,11 @@ for l in src:
     if m and cur in T: blocks.setdefault(cur, []).append(m.group(1))
 def box(lines): return b'\x64' + b'\x65\x64'.join(l for l in lines) + b'\x65'
 assert set(blocks) == set(T), set(blocks) ^ set(T)
+ADDR = {}   # 会話の 名前 → CPU の 番地 (声を 変える 表に 使う)
 for k, ja in T.items():
     o = box([s.encode() for s in blocks[k]]); assert rom.count(o) == 1, (k, rom.count(o))
     n = box([enc(s, 30) for s in (ja + [''] * 4)[:4]]); assert len(n) == 128
-    i = rom.find(o); rom[i:i + 128] = n
+    i = rom.find(o); rom[i:i + 128] = n; ADDR[k] = 0x8000 + i - 16
 for en, ja in END:
     o = en.encode(); assert rom.count(o) == 1, en
     s = ''.join(PUN.get(c, c) for c in ja); p = (32 - len(s)) // 2
@@ -57,12 +58,34 @@ def asm(org, items):   # 小さな アセンブラ: bytes / ('L', 名前) で �
         elif it[0] == 'A': out += bytes([it[1], 0, 0]); fix.append(('A', len(out) - 2, it[2]))
     for k, at, nm in fix:
         if k == 'B': d = lab[nm] - (org + at + 1); assert -128 <= d < 128; out[at] = d & 0xFF
-        else: out[at:at + 2] = bytes([lab[nm] & 0xFF, lab[nm] >> 8])
+        else: a = lab[nm.split('+')[0]] + int(nm.split('+')[1] if '+' in nm else 0); out[at:at + 2] = bytes([a & 0xFF, a >> 8])
     return bytes(out)
 W = bytes([0xA0, 0x00, 0xA2, 0x80, 0x20, 0x9E, 0x81, 0xA9, 0x26, 0x8D, 0x06, 0x20, 0xA9, 0xA0, 0x8D, 0x06, 0x20, 0xB1, 0x09])
 assert rom[P + 0x0959:P + 0x0959 + len(W)] == W
-NEW = 0xF100; SMP = 0xF200; assert not any(rom[P + NEW - 0x8000 - 16:P + SMP - 0x8000 + 64])
-code = asm(NEW, [b'\xA0\x00',                # ldy #0
+NEW = 0xF100; SMP = 0xF300; assert not any(rom[P + NEW - 0x8000 - 16:P + SMP - 0x8000 + 0xC0])
+# 声: キャラごとに DMC の 速さ (高さ) と サンプル (音色) を かえる。会話の 番地で 表を ひく
+SA, SB, SC = SMP, SMP + 0x40, SMP + 0x80     # A: 三角波 / B: 高い 三角波 / C: ざらざら (ジャックの なぞの ことば)
+VOICE = [  # (速さ, サンプル)  およその 高さ
+  (14, SA),   # 0 チャック: 1040 Hz
+  (11, SA),   # 1 ジョン (上司): 580 Hz、低く えらそう
+  (15, SA),   # 2 ジェリー: 1380 Hz、気弱
+  (13, SB),   # 3 ケン: 1780 Hz、さわがしい
+  (13, SA),   # 4 アレックス: 890 Hz
+  (14, SC),   # 5 ジャック: ざらざら
+  (12, SA),   # 6 スコット: 700 Hz
+  (9, SA),    # 7 よっぱらいの スコット: 470 Hz
+  (15, SB)]   # 8 コンピューター: 2760 Hz、電子音
+WHO = {'john': 1, 'jerry': 2, 'ken': 3, 'alex': 4, 'jack': 5, 'scott': 6, 'comp': 8}
+def who(k): return 7 if k == 'scott_text_12' else WHO.get(k.split('_')[0], 0)
+TAB = b''.join(bytes([ADDR[k] & 0xFF, ADDR[k] >> 8, who(k)]) for k in T); assert len(TAB) < 256
+code = asm(NEW, [b'\xA2\x00',                # ldx #0
+  ('L', 'T'), ('A', 0xBD, 'TAB'), b'\xC5\x09', ('B', 0xD0, 'X'),   # 表の 番地と arg1・arg2 を くらべる
+  ('A', 0xBD, 'TAB+1'), b'\xC5\x0A', ('B', 0xD0, 'X'),
+  ('A', 0xBD, 'TAB+2'), ('A', 0x4C, 'V'),
+  ('L', 'X'), b'\xE8\xE8\xE8', bytes([0xE0, len(TAB)]), ('B', 0xD0, 'T'),
+  b'\xA9\x00',                               # 表に なければ チャックの 声
+  ('L', 'V'), b'\x8D\xF1\x07',
+  b'\xA0\x00',                               # ldy #0
   ('L', 'L'), b'\x20\x9E\x81',              # L: jsr wait_vblank
   b'\x98\x29\xE0\x8D\xF0\x07',           # tya / and #$e0 / sta $07f0     (行 × 32)
   b'\x98\x18\x6D\xF0\x07',                # tya / clc / adc $07f0          (y + 行 × 32 = 1 行 おき)
@@ -73,21 +96,25 @@ code = asm(NEW, [b'\xA0\x00',                # ldy #0
   b'\xC9\x20', ('B', 0xF0, 'S'),             # 空白なら 音なし
   b'\xC9\x64', ('B', 0xF0, 'S'),             # 左の 線
   b'\xC9\x65', ('B', 0xF0, 'S'),             # 右の 線
-  b'\xA9\x0F\x8D\x10\x40',                # 字: DMC の 速さ 15 (くり返し なし)
-  b'\xA9\x40\x8D\x11\x40',                # 音の 高さの 起点
-  bytes([0xA9, (SMP - 0xC000) // 64, 0x8D, 0x12, 0x40]),   # サンプルの 番地
+  b'\xAE\xF1\x07',                         # ldx $07f1  (この 会話の 声)
+  ('A', 0xBD, 'VR'), b'\x8D\x10\x40',       # lda VR,x / sta $4010  (速さ = 高さ)
+  b'\xA9\x40\x8D\x11\x40',                # 音の 起点
+  ('A', 0xBD, 'VS'), b'\x8D\x12\x40',       # lda VS,x / sta $4012  (サンプル = 音色)
   b'\xA9\x02\x8D\x13\x40',                # 長さ 33 バイト (約 8 ミリ秒)
   b'\xA9\x0F\x8D\x15\x40\xA9\x1F\x8D\x15\x40',   # DMC を 止めて から 鳴らす (ほかの 4 つは 鳴らした まま)
   ('A', 0x4C, 'N'),                            # jmp N  (字 1 つで この vblank は おわり)
   ('L', 'S'), b'\x98\x29\x1F', ('B', 0xD0, 'I'),   # S: 同じ 行の あいだは 続けて 書く
   ('L', 'N'), b'\xA9\x00\x8D\x05\x20\x8D\x05\x20',   # N: スクロールを 0 に
   b'\xC0\x80', ('B', 0xD0, 'L'),             # cpy #$80 / bne L
-  b'\x60'])
+  b'\x60',
+  ('L', 'TAB'), TAB, ('L', 'VR'), bytes(r for r, _ in VOICE), ('L', 'VS'), bytes((a - 0xC000) // 64 for _, a in VOICE)])
 assert NEW + len(code) <= SMP
 rom[P + NEW - 0x8000:P + NEW - 0x8000 + len(code)] = code
 # 音の サンプル: 1 が 12 回・0 が 12 回 (約 1380 Hz の 三角波) を 33 バイト ぶん。ビットは 下の 位から
-bits = ([1] * 12 + [0] * 12) * 11
-rom[P + SMP - 0x8000:P + SMP - 0x8000 + 33] = bytes(sum(bits[k * 8 + b] << b for b in range(8)) for k in range(33))
+def put(at, bits): rom[P + at - 0x8000:P + at - 0x8000 + 33] = bytes(sum(bits[k * 8 + b] << b for b in range(8)) for k in range(33))
+put(SA, ([1] * 12 + [0] * 12) * 11)
+put(SB, ([1] * 6 + [0] * 6) * 22)
+import random; rnd = random.Random(8); put(SC, [rnd.randint(0, 1) for _ in range(264)])
 rom[P + 0x0959:P + 0x095C] = bytes([0x4C, NEW & 0xFF, NEW >> 8])
 # ふだんの 歩きを 元の 2 倍、B を 押して いる 間は 4 倍の 速さに (2026-12-16、持ち主の 指示)。
 # main の「jsr update_position」($805A) を 下の 手順に かえ、update_position を 2 回 (B なら 4 回) よぶ
