@@ -71,7 +71,7 @@ VOICE = [  # (速さ, サンプル)  およその 高さ
   (15, SA),   # 2 ジェリー: 1380 Hz、気弱
   (13, SB),   # 3 ケン: 1780 Hz、さわがしい
   (13, SA),   # 4 アレックス: 890 Hz
-  (14, SC),   # 5 ジャック: ざらざら
+  (14, SA),   # 5 ジャック: 字ごとに 高く 低く とんちんかん (JR の 表)
   (12, SA),   # 6 スコット: 700 Hz
   (9, SA),    # 7 よっぱらいの スコット: 470 Hz
   (15, SB)]   # 8 コンピューター: 2760 Hz、電子音
@@ -97,7 +97,10 @@ code = asm(NEW, [b'\xA2\x00',                # ldx #0
   b'\xC9\x64', ('B', 0xF0, 'S'),             # 左の 線
   b'\xC9\x65', ('B', 0xF0, 'S'),             # 右の 線
   b'\xAE\xF1\x07',                         # ldx $07f1  (この 会話の 声)
-  ('A', 0xBD, 'VR'), b'\x8D\x10\x40',       # lda VR,x / sta $4010  (速さ = 高さ)
+  b'\xE0\x05', ('B', 0xD0, 'R'),             # ジャック (5) だけ 字ごとに 高さを とびとびに
+  b'\x98\x29\x07\xAA', ('A', 0xBD, 'JR'), ('A', 0x4C, 'R2'),   # tya / and #7 / tax / lda JR,x
+  ('L', 'R'), ('A', 0xBD, 'VR'),               # lda VR,x  (速さ = 高さ)
+  ('L', 'R2'), b'\x8D\x10\x40\xAE\xF1\x07',   # sta $4010 / ldx $07f1
   b'\xA9\x40\x8D\x11\x40',                # 音の 起点
   ('A', 0xBD, 'VS'), b'\x8D\x12\x40',       # lda VS,x / sta $4012  (サンプル = 音色)
   b'\xA9\x02\x8D\x13\x40',                # 長さ 33 バイト (約 8 ミリ秒)
@@ -107,7 +110,8 @@ code = asm(NEW, [b'\xA2\x00',                # ldx #0
   ('L', 'N'), b'\xA9\x00\x8D\x05\x20\x8D\x05\x20',   # N: スクロールを 0 に
   b'\xC0\x80', ('B', 0xD0, 'L'),             # cpy #$80 / bne L
   b'\x60',
-  ('L', 'TAB'), TAB, ('L', 'VR'), bytes(r for r, _ in VOICE), ('L', 'VS'), bytes((a - 0xC000) // 64 for _, a in VOICE)])
+  ('L', 'TAB'), TAB, ('L', 'VR'), bytes(r for r, _ in VOICE), ('L', 'VS'), bytes((a - 0xC000) // 64 for _, a in VOICE),
+  ('L', 'JR'), bytes([15, 10, 13, 8, 14, 11, 15, 9])])   # ジャックの 高さの 順 (1380〜470 Hz を 行き来)
 assert NEW + len(code) <= SMP
 rom[P + NEW - 0x8000:P + NEW - 0x8000 + len(code)] = code
 # 音の サンプル: 1 が 12 回・0 が 12 回 (約 1380 Hz の 三角波) を 33 バイト ぶん。ビットは 下の 位から
