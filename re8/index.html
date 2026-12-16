@@ -314,7 +314,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=69a4fbd7">
+<link rel="stylesheet" href="/theme-dk.css?v=d14dc7ce">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -795,7 +795,7 @@ function start(code) {
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '382098';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '382471';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
@@ -1870,6 +1870,10 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   new MutationObserver(() => hide()).observe(tg, { attributes: true, attributeFilter: ['hidden'] });
   pl.addEventListener('pointerdown', e => { if (!tg.hidden || e.target === x || e.target.closest('#pad, .bar')) return; peek(); }, true);
 })();
+</script>
+<script>/* スマホの 下の メニューを、フッターが 見えて いる 間は かくす (2026-12-16)。フッターが 画面の 下から 60px 以上 見えたら かくす */
+(() => { const f = document.querySelector('footer.sitefoot'), h = document.documentElement.classList; if (!f || !window.IntersectionObserver) return;
+  new IntersectionObserver(es => es.forEach(e => h.toggle('navoff', e.isIntersecting)), { rootMargin: '0px 0px -60px 0px' }).observe(f); })();
 </script>
 </body>
 </html>

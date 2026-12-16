@@ -279,3 +279,9 @@ html.fc.th-dk.dk #slots button:disabled small { color: var(--ink3) !important; }
 html.fc.th-dk.dk #slots span.pic { background: var(--side) !important; border: 1px dashed var(--line) !important; }
 html.fc.th-dk.dk #slots #slotx { background: none !important; border: 0 !important; color: var(--ink2) !important; }
 html.fc.th-dk.dk #slots #slotx:hover { color: var(--ink) !important; }
+/* スマホの 下の メニュー: ページの 下の フッターが 見えて いる 間は 下に かくす (フッターの 字が メニューで かくれない ように、2026-12-16) */
+@media (max-width: 959px) {
+  html.fc.th-dk.dk .mast nav { transition: transform .2s ease, opacity .2s ease; }
+  html.fc.th-dk.dk.navoff .mast nav { transform: translateY(110%); opacity: 0; pointer-events: none; }
+}
+@media (max-width: 959px) and (prefers-reduced-motion: reduce) { html.fc.th-dk.dk .mast nav { transition: none; } }
