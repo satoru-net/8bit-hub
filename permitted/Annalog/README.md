@@ -119,6 +119,10 @@ With Easy rules ([`src/machine.asm`](ja/source/src/machine.asm)):
 
 The title screen does not show 「にほんごばん (ひこうしき)」 ("Japanese version (unofficial)").
 
+## Screenshots and the comparison table
+
+The screenshots (`ja/shots/`) and the comparison table of all the text (`ja/compare.html`) show scenes from late in the game, so they are not public, to avoid spoilers. `ja/shots.mjs` (takes the screenshots) and `ja/compare.py` (makes the table) are here, so you can make them yourself.
+
 ## License
 
 The same as the original game: **GNU GPL v3 or later** ([`LICENSE`](LICENSE)). The Japanese changes and the scripts are under the same license.
