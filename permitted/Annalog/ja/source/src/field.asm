@@ -91,8 +91,9 @@ _OpcodeTable_u8_arr:
     OPCODE_TABLE _WidthTable_u8_arr
 _WidthTable_u8_arr:
 _OpEmpty:
-_OpNop:
     .byte 5
+_OpNop:
+    .byte 2  ; (Easy version) "RET"
 _OpCopy:
     .byte 0, 0, 0
 _OpAdd:
@@ -344,8 +345,11 @@ _SetOpcode:
     jsr FuncA_Console_GetCurrentOpcode  ; returns Y
     sty T0  ; old eOpcode value
     pla  ; new eOpcode value
+    cmp #eOpcode::Nop
+    beq @changed  ; (Easy version) may be changing from NOP to RET
     cmp T0  ; old eOpcode value
     beq _Return  ; opcode is unchanged
+    @changed:
     tay  ; new eOpcode value
     lda Zp_ConsoleInstNumber_u8
     mul #.sizeof(sIns)
@@ -382,11 +386,15 @@ _OpSync:
 _OpGoto:
 _OpAct:
 _OpEnd:
-_OpNop:
     tya  ; new eOpcode value
     mul #$10
+_SetOpByte:
     sta Ram_Console_sProgram + sProgram::Code_sIns_arr + sIns::Op_byte, x
     jmp _ZeroArgByteAndFieldNumber
+_OpNop:
+    ;; (Easy version) The NOP menu item is the RET instruction.
+    lda #eOpcode::Nop * $10 + 1
+    bne _SetOpByte  ; unconditional
 _OpCopy:
     ;; If coming from ADD/SUB/MUL, just remove third arg.
     lda T0  ; old eOpcode value
@@ -513,6 +521,20 @@ _OpBeep:
     lda #eOpcode::Beep * $10 + $02
     sta Ram_Console_sProgram + sProgram::Code_sIns_arr + sIns::Op_byte, x
     bne _ZeroArgByteAndFieldNumber  ; unconditional
+.ENDPROC
+
+;;; (Easy version) Determines if the currently-selected instruction, which must
+;;; be a NOP, is actually a RET instruction.
+;;; @return Z Cleared if this is a RET instruction, set if it's a plain NOP.
+;;; @preserve Y, T0+
+.EXPORT FuncA_Console_IsRetInstruction
+.PROC FuncA_Console_IsRetInstruction
+    lda Zp_ConsoleInstNumber_u8
+    mul #.sizeof(sIns)
+    tax
+    lda Ram_Console_sProgram + sProgram::Code_sIns_arr + sIns::Op_byte, x
+    and #$0f
+    rts
 .ENDPROC
 
 ;;; Returns the opcode for the currently-selected instruction.

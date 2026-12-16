@@ -7,14 +7,16 @@
 kLangMagic     = %10101000
 ;;; The value that earlier versions used.  In those versions, WholeOriginal meant
 ;;; that the instruction names were original too, whatever CodeOriginal was.
-kOldLangMagic  = %10100100
-kLangMagicMask = %11111100
+kOldLangMagic  = %10100000
+kLangMagicMask = %11111000
 
 ;;; The lower bits of Sram_Language_u8.  Each bit is set if that part of the game
 ;;; is in the original English, or cleared if it is in Japanese.
 .SCOPE bLang
     WholeOriginal = %00000001  ; everything but instruction names
     CodeOriginal  = %00000010  ; machine instruction names
+    ;; (Easy version) Not a language: set if the easy machine rules are on.
+    EasyRules     = %00000100
 .ENDSCOPE
 
 ;;;=========================================================================;;;

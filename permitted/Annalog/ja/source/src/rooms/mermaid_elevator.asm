@@ -46,6 +46,7 @@
 .IMPORT Ppu_ChrObjFactory
 .IMPORT Ram_MachineGoalVert_u8_arr
 .IMPORTZP Zp_AvatarPosY_i16
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_Previous_eRoom
 .IMPORTZP Zp_RoomState
 
@@ -268,8 +269,11 @@ _Passages_sPassage_arr:
 .ENDPROC
 
 .PROC FuncA_Room_MermaidElevatorJet_Reset
+    bit Zp_EasyReturn_u8
+    bmi @keepLever
     lda #0
     sta Zp_RoomState + sElevatorState::LowerJetUpperLever_u8
+    @keepLever:
     ldx #kLowerJetLowerLeverDeviceIndex  ; param: device index
     jsr FuncA_Room_ResetLever
     fall FuncA_Room_MermaidElevatorJet_Init

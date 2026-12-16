@@ -88,6 +88,7 @@
 .IMPORTZP Zp_Buffered_sIrq
 .IMPORTZP Zp_Camera_bScroll
 .IMPORTZP Zp_Chr04Bank_u8
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_FrameCounter_u8
 .IMPORTZP Zp_NextIrq_int_ptr
 .IMPORTZP Zp_RoomScrollY_u8
@@ -954,12 +955,15 @@ _FireballAngle_u8_arr2_arr:
     ldx #kLeverRightDeviceIndex  ; param: device index
     jsr FuncA_Room_ResetLever
     jsr FuncA_Room_MachineCannonReset
+    bit Zp_EasyReturn_u8
+    bmi @return  ; (Easy version) not being reprogrammed
     ;; If the boss is currently shooting/spraying, switch to waiting mode (to
     ;; avoid the player cheesing by reprogramming the machine every time the
     ;; boss opens an eye).
     lda Zp_RoomState + sState::Current_eBossMode
     cmp #kFirstOpenEyeMode
     bge FuncA_Room_BossGarden_StartWaiting
+    @return:
     rts
 .ENDPROC
 

@@ -53,6 +53,12 @@ kMaxTestMachinePosY = 9
 .EXPORTZP Zp_Current_sRoom
 Zp_Current_sRoom: .tag sRoom
 
+.EXPORTZP Zp_EasyRules_u8
+Zp_EasyRules_u8: .res 1
+
+.EXPORTZP Zp_EasyReturn_u8
+Zp_EasyReturn_u8: .res 1
+
 .EXPORTZP Zp_P1ButtonsHeld_bJoypad
 Zp_P1ButtonsHeld_bJoypad: .res 1
 
@@ -91,6 +97,11 @@ TestProgram:
     .word $0000
     .word $0000
 .ASSERT * - TestProgram = .sizeof(sProgram), error
+.ENDPROC
+
+.EXPORT FuncM_MachineReturnHome
+.PROC FuncM_MachineReturnHome
+    rts
 .ENDPROC
 
 .PROC Data_Machines_sMachine_arr
@@ -203,6 +214,8 @@ _Draw:
     cld
     ldx #$ff
     txs
+    lda #0
+    sta Zp_EasyRules_u8  ; use the original rules
 SetMachineIndex:
     lda #kMaxProgramLength
     sta Zp_MachineMaxInstructions_u8

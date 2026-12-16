@@ -67,6 +67,7 @@
 .IMPORT Ram_ProgressFlags_arr
 .IMPORTZP Zp_Buffered_sIrq
 .IMPORTZP Zp_Chr04Bank_u8
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_RoomState
 
 ;;;=========================================================================;;;
@@ -533,6 +534,8 @@ _Done:
     ldx #kLeverRightDeviceIndex  ; param: device index
     jsr FuncA_Room_ResetLever
 _ResetBreakbleWall:
+    bit Zp_EasyReturn_u8
+    bmi @done  ; (Easy version) not a normal reset
     lda Zp_RoomState + sState::BreakableWallUpperHits_u8
     ora Zp_RoomState + sState::BreakableWallLowerHits_u8
     beq @done

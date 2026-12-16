@@ -92,6 +92,7 @@
 .IMPORTZP Zp_Active_sIrq
 .IMPORTZP Zp_Buffered_sIrq
 .IMPORTZP Zp_Chr04Bank_u8
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_FrameCounter_u8
 .IMPORTZP Zp_IrqTmp_byte
 .IMPORTZP Zp_NextIrq_int_ptr
@@ -452,6 +453,8 @@ _ReadR:
 ;;; @prereq PRGA_Room is loaded.
 .PROC FuncC_Boss_CryptWinch_Reset
 _MakeBossDodge:
+    bit Zp_EasyReturn_u8
+    bmi @done  ; (Easy version) not being reprogrammed
     ;; To prevent cheesing the boss, if the boss is in Firing or Waiting mode
     ;; when the machine is reset or reprogrammed, make it dodge to safety
     ;; (under one of the terrain blocks) and shoot back.

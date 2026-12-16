@@ -29,10 +29,16 @@
 .IMPORT FuncA_Machine_PlaySfxEnd
 .IMPORT FuncA_Machine_PlaySfxError
 .IMPORT FuncA_Machine_PlaySfxSync
+.IMPORT FuncM_MachineReturnHome
 .IMPORT Func_IsFlagSet
 .IMPORT Sram_Programs_sProgram_arr
 .IMPORTZP Zp_Current_sRoom
+.IMPORTZP Zp_EasyReturn_u8
+.IMPORTZP Zp_EasyRules_u8
 .IMPORTZP Zp_P1ButtonsHeld_bJoypad
+
+;;; (Easy version) How many times a TIL may loop back before giving up.
+kEasyTilLimit = 10
 
 ;;;=========================================================================;;;
 
@@ -116,6 +122,15 @@ Ram_MachineState1_byte_arr: .res kMaxMachines
 Ram_MachineState2_byte_arr: .res kMaxMachines
 .EXPORT Ram_MachineState3_byte_arr
 Ram_MachineState3_byte_arr: .res kMaxMachines
+
+;;; (Easy version) How many times in a row each machine's TIL has looped back
+;;; without its condition becoming true.  Under the easy rules, once this
+;;; reaches kEasyTilLimit, the TIL gives up and moves on to the next line.
+Ram_MachineEasyTilCount_u8_arr: .res kMaxMachines
+;;; Bit 7 (kEasyRanBit) is set once the machine has run any instruction other
+;;; than RET since it last started (or returned home).  A RET with nothing run
+;;; before it is skipped, so that a RET on the first line doesn't loop forever.
+kEasyRanBit = $80
 
 ;;;=========================================================================;;;
 
@@ -229,6 +244,7 @@ _ReadRegB:
     sta Ram_MachineRegA_u8_arr, x
     sta Ram_MachineWait_u8_arr, x
     sta Ram_MachineSlowdown_u8_arr, x
+    sta Ram_MachineEasyTilCount_u8_arr, x
     rts
 .ENDPROC
 
@@ -259,6 +275,8 @@ _ReadRegB:
 ;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
 ;;; @param A The eMachine::Reset* value to set as the new machine status.
 .PROC FuncA_Room_MachineReset
+    ldy #0
+    sty Zp_EasyReturn_u8
     ;; If the machine is already resetting, just change its status (in case
     ;; we're changing from one kind of reset to another).
     ldx Zp_MachineIndex_u8  ; param: machine index
@@ -274,10 +292,33 @@ _ReadRegB:
     jmp Func_MachineCall
 .ENDPROC
 
+;;; (Easy version) Makes the current machine return to its initial position, and
+;;; then go on with the instruction after the RET (2026-12-16: it used to start
+;;; again from the first instruction).  When it gets back, the RET runs again,
+;;; but since nothing has run since the return, it is skipped.  Unlike a normal
+;;; reset, this doesn't reset levers, damaged walls, or boss modes.
+;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+;;; @prereq The machine is not already resetting.
+.EXPORT FuncA_Room_MachineReturnHome
+.PROC FuncA_Room_MachineReturnHome
+    lda #$ff
+    sta Zp_EasyReturn_u8
+    ldx Zp_MachineIndex_u8  ; param: machine index
+    lda Ram_MachinePc_u8_arr, x
+    pha  ; the RET's PC
+    lda #eMachine::ResetRun  ; param: machine status
+    jsr FuncA_Room_ZeroMachineVarsAndSetStatus  ; preserves X
+    pla  ; the RET's PC
+    sta Ram_MachinePc_u8_arr, x
+    ldy #sMachine::Reset_func_ptr  ; param: function pointer offset
+    jmp Func_MachineCall
+.ENDPROC
+
 ;;; Initializes state for all machines in the room.
 .EXPORT FuncA_Room_InitAllMachines
 .PROC FuncA_Room_InitAllMachines
     ldx #0
+    stx Zp_EasyReturn_u8
     beq @while  ; unconditional
     @loop:
     jsr Func_SetMachineIndex  ; preserves X
@@ -349,10 +390,16 @@ _ReadRegB:
 ;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
 .EXPORT FuncA_Machine_Error
 .PROC FuncA_Machine_Error
+    ;; (Easy version) Under the easy rules, leave the machine in Running mode, so
+    ;; that it continues with the next instruction.
+    bit Zp_EasyRules_u8
+    bmi @done
     ldx Zp_MachineIndex_u8
     lda #eMachine::Error
     sta Ram_MachineStatus_eMachine_arr, x
     jmp FuncA_Machine_PlaySfxError
+    @done:
+    rts
 .ENDPROC
 
 ;;; Puts the current machine into Working mode (which blocks execution until
@@ -523,6 +570,16 @@ _ExecInstruction:
     lda (Zp_Current_sProgram_ptr), y
     sta Zp_Current_sIns + 1
     .assert .sizeof(sIns) = 2, error
+    ;; (Easy version) Remember that this machine has run something other than a
+    ;; RET (opcode byte $f1-$ff) since it started.
+    cmp #$f1
+    bge @isRet
+    pha
+    lda Ram_MachineEasyTilCount_u8_arr, x
+    ora #kEasyRanBit
+    sta Ram_MachineEasyTilCount_u8_arr, x
+    pla
+    @isRet:
     ;; Branch based on opcode.
     .assert sIns::Op_byte = 1, error
     and #$f0
@@ -548,13 +605,26 @@ _ExecInstruction:
     d_entry table, If,    _OpIf
     d_entry table, Til,   _OpTil
     d_entry table, Act,   _OpAct
-    d_entry table, Move,  _OpMove
+    d_entry table, Move,  FuncA_Machine_EasyOpMove  ; (Easy version)
     d_entry table, Rest,  _OpRest
     d_entry table, Beep,  _OpBeep
     d_entry table, End,   _OpEnd
-    d_entry table, Nop,   FuncA_Machine_IncrementPc
+    d_entry table, Nop,   _OpNop
     D_END
 .ENDREPEAT
+_OpNop:
+    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
+    lda Zp_Current_sIns + sIns::Op_byte
+    and #$0f
+    beq @nop
+    ;; (Easy version) If nothing has run since the machine started (or got
+    ;; back home), it is already home, so go on to the next instruction.
+    lda Ram_MachineEasyTilCount_u8_arr, x
+    .assert kEasyRanBit = $80, error
+    bpl @nop
+    jmp FuncM_MachineReturnHome
+    @nop:
+    jmp FuncA_Machine_IncrementPc
 _OpEnd:
     lda #eMachine::Halted
     sta Ram_MachineStatus_eMachine_arr, x
@@ -625,11 +695,9 @@ _OpSkip:
 _OpIf:
     jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
     beq FuncA_Machine_IncrementPc
-    ldx #2
-    bne FuncA_Machine_IncrementPcByX  ; unconditional
+    jmp FuncA_Machine_SkipFalseIf
 _OpTil:
-    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
-    beq FuncA_Machine_IncrementPc
+    jmp FuncA_Machine_EasyOpTil  ; (Easy version)
 _DecrementPc:
     ldx Zp_MachineIndex_u8
     lda Ram_MachinePc_u8_arr, x
@@ -755,6 +823,134 @@ _OpEmpty:
     ldx Zp_MachineIndex_u8
     sta Ram_MachinePc_u8_arr, x
     rts
+.ENDPROC
+
+;;; (Easy version) Determines if the instruction after the current one is a TIL
+;;; whose condition is already true.  Zp_Current_sIns and the PC are kept.
+;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+;;; @prereq Zp_Current_sProgram_ptr is initialized.
+;;; @return C Set if the next instruction is a TIL whose condition is true.
+.PROC FuncA_Machine_EasyTilIsTrue
+    lda Zp_Current_sIns + 0
+    pha
+    lda Zp_Current_sIns + 1
+    pha
+    ldx Zp_MachineIndex_u8
+    lda Ram_MachinePc_u8_arr, x
+    pha  ; current PC
+    jsr FuncA_Machine_IncrementPc  ; returns X
+    lda Ram_MachinePc_u8_arr, x
+    mul #.sizeof(sIns)
+    tay
+    lda (Zp_Current_sProgram_ptr), y
+    sta Zp_Current_sIns + 0
+    iny
+    lda (Zp_Current_sProgram_ptr), y
+    sta Zp_Current_sIns + 1
+    pla  ; current PC
+    sta Ram_MachinePc_u8_arr, x
+    .assert sIns::Op_byte = 1, error
+    lda Zp_Current_sIns + 1
+    and #$f0
+    cmp #eOpcode::Til * $10
+    bne @false
+    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
+    bne @false
+    sec
+    bcs @restore  ; unconditional
+    @false:
+    clc
+    @restore:
+    pla
+    sta Zp_Current_sIns + 1
+    pla
+    sta Zp_Current_sIns + 0
+    rts
+.ENDPROC
+
+;;; (Easy version) Under the easy rules, a MOVE directly followed by a TIL
+;;; checks the TIL condition first, and skips both if it's already true.
+.PROC FuncA_Machine_EasyOpMove
+    bit Zp_EasyRules_u8
+    bpl @move
+    jsr FuncA_Machine_EasyTilIsTrue  ; returns C
+    bcc @move
+    ldx Zp_MachineIndex_u8
+    lda Ram_MachineEasyTilCount_u8_arr, x
+    and #kEasyRanBit
+    sta Ram_MachineEasyTilCount_u8_arr, x
+    ldx #2  ; param: num instructions
+    jmp FuncA_Machine_IncrementPcByX
+    @move:
+    jmp FuncA_Machine_ExecuteNext::_OpMove
+.ENDPROC
+
+;;; (Easy version) Advances the program counter past an IF instruction whose
+;;; condition is false.  Normally, that means skipping one instruction after the
+;;; IF.  Under the easy rules, an IF applies to all of the instructions up to the
+;;; next IF (or the end of the program), and IFs that directly follow each other
+;;; work as "and", so this skips the rest of those IFs and then everything up to
+;;; the next IF (or back to the start of the program).
+;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+;;; @prereq Zp_Current_sProgram_ptr is initialized.
+;;; @return X The current machine index.
+.PROC FuncA_Machine_SkipFalseIf
+    bit Zp_EasyRules_u8
+    bmi @skipIfs
+    ldx #2  ; param: num instructions
+    jmp FuncA_Machine_IncrementPcByX
+    @skipIfs:
+    jsr _Advance  ; returns X, Z, and C
+    bcs @done  ; wrapped around
+    beq @skipIfs  ; another IF
+    @skipBody:
+    jsr _Advance  ; returns X, Z, and C
+    bcs @done  ; wrapped around
+    bne @skipBody  ; not an IF
+    @done:
+    rts
+_Advance:
+    ;; Increments the program counter.  Sets C if it wrapped around; otherwise,
+    ;; sets Z if the new instruction is an IF.
+    jsr FuncA_Machine_IncrementPc  ; returns X
+    sec
+    lda Ram_MachinePc_u8_arr, x
+    beq @return
+    mul #.sizeof(sIns)
+    tay
+    .assert sIns::Op_byte = 1, error
+    iny
+    lda (Zp_Current_sProgram_ptr), y
+    and #$f0
+    eor #eOpcode::If * $10  ; sets Z if this is an IF
+    clc
+    @return:
+    rts
+.ENDPROC
+
+;;; (Easy version) A TIL whose condition is false normally loops back to the
+;;; instruction before it forever.  Under the easy rules, it gives up after
+;;; kEasyTilLimit tries in a row and goes on to the next instruction.
+.PROC FuncA_Machine_EasyOpTil
+    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
+    beq @tilTrue
+    bit Zp_EasyRules_u8
+    bpl @loopBack
+    ldx Zp_MachineIndex_u8
+    inc Ram_MachineEasyTilCount_u8_arr, x
+    lda Ram_MachineEasyTilCount_u8_arr, x
+    and #<~kEasyRanBit
+    cmp #kEasyTilLimit
+    bge @tilDone
+    @loopBack:
+    jmp FuncA_Machine_ExecuteNext::_DecrementPc
+    @tilTrue:
+    ldx Zp_MachineIndex_u8
+    @tilDone:
+    lda Ram_MachineEasyTilCount_u8_arr, x
+    and #kEasyRanBit
+    sta Ram_MachineEasyTilCount_u8_arr, x
+    jmp FuncA_Machine_IncrementPc
 .ENDPROC
 
 ;;; Writes a value to a register of the current machine.

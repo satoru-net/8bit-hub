@@ -23,6 +23,9 @@
 ;;;=========================================================================;;;
 
 ;;; Opcode values for program instructions.
+;;;
+;;; (Easy version) A NOP whose low nibble is nonzero is a RET instruction, which
+;;; returns the machine to its initial position, then jumps to program start.
 .ENUM eOpcode
     Empty = $0  ; (no args)        Jumps to program start (in zero cycles).
     Copy  = $1  ; r, r/i           Sets register to value of second arg.

@@ -6,6 +6,7 @@
 
 A version of the NES action puzzle game **Annalog** with its dialog and menus in Japanese kana.
 It also adds a **settings menu, 「せってい」**, to the title menu, which the original game does not have. The language of "menus and dialog" and of "machine instructions" can each be set to Japanese or English.
+It also adds optional **"Easy" machine rules** (きかいの きまり: やさしい), a mod of the game rules made with the author's OK. They are off by default.
 
 - Original game: **Annalog**, by **Matthew D. Steele**
   - Source: https://github.com/mdsteele/annalog
@@ -39,7 +40,7 @@ ROM files (`*.nes`) are not kept in this repository. The Japanese ROM can be bui
 | [`ja/source/`](ja/source/) | The complete source of the Japanese version ([`original/`](original/) plus the Japanese changes) |
 | [`ja/annalog-ja.patch`](ja/annalog-ja.patch) | The difference between [`original/`](original/) and [`ja/source/`](ja/source/) (`diff -ruN`) |
 | [`ja/annalog_ja.py`](ja/annalog_ja.py) | The build script |
-| `ja/annalog_ja.nes` | The Japanese ROM (md5 `246c7f8d7eeabc7892d2527cfac36054`) |
+| `ja/annalog_ja.nes` | The Japanese ROM (md5 `76a7dc6f984a3c15fb78828c487b3be1`) |
 | [`ja/kana8.json`](ja/kana8.json) | Kana glyphs (8×8), from Misaki Gothic 2nd by Num Kadoma. The same as [`ja/source/build/misaki8.json`](ja/source/build/misaki8.json) |
 
 ## How to build
@@ -51,7 +52,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. It builds [`original/`](original/) with `GIT_REV=v1.0.0` and checks that the result is byte-for-byte the same as the original ROM.
-2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `246c7f8d…`).
+2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `76a7dc6f…`).
 3. With [`build/ja_check.py`](ja/source/build/ja_check.py), it checks that the 495 messages in the ROM match the translation.
 
 Both are built in a temporary folder, so this folder stays clean. If cc65 is not in your PATH, set `CC65_BIN=/path/to/cc65/bin`.
@@ -82,6 +83,17 @@ You can choose the language in 「せってい」 (Settings) on the title menu. 
 - The ROM grew from 384KB to 768KB (512KB PRG, 256KB CHR). It holds the text in 4 forms (Ja / En / Jx / Ej in [`build/text2asm.py`](ja/source/build/text2asm.py)).
 - The text that is swapped in when the instructions are set to English is in [`ja/source/ja/text2_code.txt`](ja/source/ja/text2_code.txt); for the opposite case (English with Japanese instructions) it is in [`ja/source/ja/text2_en_code.txt`](ja/source/ja/text2_en_code.txt).
 - The original English pictures and letter graphics are at the Japanese graphics' bank number + $80.
+
+## Easy machine rules (2026-12-16, a mod)
+
+「せってい」 also has **きかいの きまり (machine rules): ふつう (Normal) / やさしい (Easy)**. Normal is the default and plays exactly like the original. Easy is a modification made by this site; the author, Matthew D. Steele, said it is fine to share it as long as people know it is a modded version.
+
+With Easy rules ([`src/machine.asm`](ja/source/src/machine.asm)):
+
+- A MOVE or ACT that a machine cannot do is skipped instead of stopping the machine with an error.
+- An IF applies to every instruction up to the next IF (or the end of the program). IFs in a row work as "and".
+- A new instruction, **かえる (RET)**: the machine goes back to its starting position and then goes on to the next instruction. If it is already there (nothing has run since it started or came back), it just goes on. Put it on the first line to start every loop from the same place. Levers, damaged walls and bosses are not reset. It is stored as a NOP with a nonzero low nibble ($f1) and appears in the instruction menu only under Easy rules.
+- A MOVE directly followed by a TIL checks the TIL condition first and skips both if it is already true. A TIL gives up after 10 tries in a row and goes on to the next instruction.
 
 ## Translated text (main lines)
 

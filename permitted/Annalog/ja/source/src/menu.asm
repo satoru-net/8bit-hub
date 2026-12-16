@@ -28,6 +28,7 @@
 .IMPORT FuncA_Console_DrawMenuCursor
 .IMPORT FuncA_Console_GetCurrentFieldType
 .IMPORT FuncA_Console_GetCurrentFieldValue
+.IMPORT FuncA_Console_IsRetInstruction
 .IMPORT FuncA_Console_IsInstructionEmpty
 .IMPORT FuncA_Console_MoveMenuCursor
 .IMPORT FuncA_Console_SetCurrentFieldValue
@@ -487,6 +488,9 @@ _Cancel:
     jsr FuncA_Console_GetCurrentFieldValue  ; returns A
     cmp #eOpcode::Nop
     bne _ExitMenuAndContinueEditing  ; not editing a NOP opcode
+    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
+    jsr FuncA_Console_IsRetInstruction  ; returns Z
+    bne _ExitMenuAndContinueEditing
     lda #eOpcode::Empty
     sta Zp_MenuItem_u8
     .assert eOpcode::Empty = 0, error

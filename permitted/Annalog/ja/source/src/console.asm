@@ -824,8 +824,15 @@ _DrawStatus:
 _RestoreXAndWrite7Spaces:
     ldx T4  ; PPU transfer array index
     jmp _Write7Spaces
-_OpEmpty:
 _OpNop:
+    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
+    lda T0  ; Op_byte
+    and #$0f
+    beq _OpEmpty
+    ldya #DataA_Console_RetName_u8_arr
+    jsr _WriteString3
+    jmp _Write4Spaces
+_OpEmpty:
     ldya #@string
     jsr _WriteString5
     jmp _Write2Spaces
@@ -839,11 +846,9 @@ _OpCopy:
     jsr _WriteLowRegisterOrImmediate
     jmp _Write4Spaces
 _OpSync:
-    ldya #@string
+    ldya #DataA_Console_SyncName_u8_arr
     jsr _WriteString5
     jmp _Write2Spaces
-    @string: .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
-    .byte "SYNC "  ; (Settings version) original name
 _OpAdd:
     lda #'+'
     jmp _WriteBinop
@@ -859,7 +864,7 @@ _OpMul:
     @write:
     jmp _WriteBinop
 _OpGoto:
-    ldya #@string
+    ldya #DataA_Console_GotoName_u8_arr
     jsr _WriteString5
     lda T0  ; Op_byte
     and #$0f
@@ -868,18 +873,14 @@ _OpGoto:
     sta Ram_PpuTransfer_arr, x
     inx
     jmp _Write1Space
-    @string: .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
-    .byte "GOTO "  ; (Settings version) original name
 _OpSkip:
-    ldya #@string
+    ldya #DataA_Console_SkipName_u8_arr
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
-    .byte "SKIP "  ; (Settings version) original name
 _OpIf:
-    ldya #@string
+    ldya #DataA_Console_IfName_u8_arr
     jsr _WriteString3
     lda T1  ; Arg_byte
     jsr _WriteLowRegisterOrImmediate
@@ -887,10 +888,8 @@ _OpIf:
     lda T1  ; Arg_byte
     jsr _WriteHighRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte $a2, $8b, " "  ; (Japanese version) "IF "
-    .byte "IF "  ; (Settings version) original name
 _OpTil:
-    ldya #@string
+    ldya #DataA_Console_TilName_u8_arr
     jsr _WriteString3
     jsr _Write1Space
     lda T1  ; Arg_byte
@@ -898,16 +897,12 @@ _OpTil:
     jsr _WriteComparisonOperator
     lda T1  ; Arg_byte
     jmp _WriteHighRegisterOrImmediate
-    @string: .byte $9e, $92, $b2  ; (Japanese version) "TIL"
-    .byte "TIL"  ; (Settings version) original name
 _OpAct:
-    ldya #@string
+    ldya #DataA_Console_ActName_u8_arr
     jsr _WriteString3
     jmp _Write4Spaces
-    @string: .byte $91, $85, $82  ; (Japanese version) "ACT"
-    .byte "ACT"  ; (Settings version) original name
 _OpMove:
-    ldya #@string
+    ldya #DataA_Console_MoveName_u8_arr
     jsr _WriteString5
     lda T0  ; Op_byte
     .assert eDir::NUM_VALUES = 4, error
@@ -921,30 +916,22 @@ _OpMove:
     sta Ram_PpuTransfer_arr, x
     inx
     jmp _Write1Space
-    @string: .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
-    .byte "MOVE "  ; (Settings version) original name
 _OpRest:
-    ldya #@string
+    ldya #DataA_Console_RestName_u8_arr
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
-    .byte "REST "  ; (Settings version) original name
 _OpBeep:
-    ldya #@string
+    ldya #DataA_Console_BeepName_u8_arr
     jsr _WriteString5
     lda T0  ; Op_byte
     jsr _WriteLowRegisterOrImmediate
     jmp _Write1Space
-    @string: .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
-    .byte "BEEP "  ; (Settings version) original name
 _OpEnd:
-    ldya #@string
+    ldya #DataA_Console_EndName_u8_arr
     jsr _WriteString3
     jmp _Write4Spaces
-    @string: .byte $84, $ab, $a7  ; (Japanese version) "END"
-    .byte "END"  ; (Settings version) original name
 _WriteString3:
     ;; (Settings version) The 3 Japanese bytes are followed by the 3 bytes of
     ;; the original name.
@@ -1044,6 +1031,94 @@ _WriteComparisonOperator:
     sta Ram_PpuTransfer_arr, x
     inx
     rts
+.ENDPROC
+
+;;; The Japanese name of the SYNC instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_SyncName_u8_arr
+.PROC DataA_Console_SyncName_u8_arr
+    .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
+    .byte "SYNC "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the GOTO instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_GotoName_u8_arr
+.PROC DataA_Console_GotoName_u8_arr
+    .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
+    .byte "GOTO "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the SKIP instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_SkipName_u8_arr
+.PROC DataA_Console_SkipName_u8_arr
+    .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
+    .byte "SKIP "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the IF instruction, followed by the English one,
+;;; three bytes each.
+.EXPORT DataA_Console_IfName_u8_arr
+.PROC DataA_Console_IfName_u8_arr
+    .byte $a2, $8b, " "  ; (Japanese version) "IF "
+    .byte "IF "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the TIL instruction, followed by the English one,
+;;; three bytes each.
+.EXPORT DataA_Console_TilName_u8_arr
+.PROC DataA_Console_TilName_u8_arr
+    .byte $9e, $92, $b2  ; (Japanese version) "TIL"
+    .byte "TIL"  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the ACT instruction, followed by the English one,
+;;; three bytes each.
+.EXPORT DataA_Console_ActName_u8_arr
+.PROC DataA_Console_ActName_u8_arr
+    .byte $91, $85, $82  ; (Japanese version) "ACT"
+    .byte "ACT"  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the MOVE instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_MoveName_u8_arr
+.PROC DataA_Console_MoveName_u8_arr
+    .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
+    .byte "MOVE "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the REST instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_RestName_u8_arr
+.PROC DataA_Console_RestName_u8_arr
+    .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
+    .byte "REST "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the BEEP instruction, followed by the English one,
+;;; five bytes each.
+.EXPORT DataA_Console_BeepName_u8_arr
+.PROC DataA_Console_BeepName_u8_arr
+    .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
+    .byte "BEEP "  ; (Settings version) original name
+.ENDPROC
+
+;;; The Japanese name of the END instruction, followed by the English one,
+;;; three bytes each.
+.EXPORT DataA_Console_EndName_u8_arr
+.PROC DataA_Console_EndName_u8_arr
+    .byte $84, $ab, $a7  ; (Japanese version) "END"
+    .byte "END"  ; (Settings version) original name
+.ENDPROC
+
+;;; (Easy version) The Japanese name of the RET instruction, followed by the
+;;; English one, three bytes each.
+.EXPORT DataA_Console_RetName_u8_arr
+.PROC DataA_Console_RetName_u8_arr
+    .byte $85, $83, $a8
+    .byte "RET"
 .ENDPROC
 
 ;;; Determines if the current instruction number is beyond the first empty

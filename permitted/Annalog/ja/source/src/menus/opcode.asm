@@ -25,12 +25,25 @@
 .INCLUDE "../menu.inc"
 .INCLUDE "../program.inc"
 
+.IMPORT DataA_Console_ActName_u8_arr
+.IMPORT DataA_Console_BeepName_u8_arr
+.IMPORT DataA_Console_EndName_u8_arr
+.IMPORT DataA_Console_GotoName_u8_arr
+.IMPORT DataA_Console_RetName_u8_arr
+.IMPORT DataA_Console_IfName_u8_arr
+.IMPORT DataA_Console_MoveName_u8_arr
+.IMPORT DataA_Console_RestName_u8_arr
+.IMPORT DataA_Console_SkipName_u8_arr
+.IMPORT DataA_Console_SyncName_u8_arr
+.IMPORT DataA_Console_TilName_u8_arr
+.IMPORT FuncA_Console_IsRetInstruction
 .IMPORT Ram_MenuCols_u8_arr
 .IMPORT Ram_MenuRows_u8_arr
 .IMPORT Ram_ProgressFlags_arr
 .IMPORTZP Zp_ConsoleNumInstRows_u8
 .IMPORTZP Zp_Current_sMachine_ptr
 .IMPORTZP Zp_Current_sMenu_ptr
+.IMPORTZP Zp_EasyRules_u8
 .IMPORTZP Zp_LangCode_u8
 .IMPORTZP Zp_LangWhole_u8
 .IMPORTZP Zp_MenuItem_u8
@@ -61,25 +74,25 @@ kOpcodeMenuRightCol = 5
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2  ; (Japanese version)
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
     d_addr Copy,  _LabelCopy
-    d_addr Sync,  _LabelSync
+    d_addr Sync,  DataA_Console_SyncName_u8_arr
     d_addr Add,   _LabelAdd
     d_addr Sub,   _LabelSub
     d_addr Mul,   _LabelMul
-    d_addr Goto,  _LabelGoto
-    d_addr Skip,  _LabelSkip
-    d_addr If,    _LabelIf
-    d_addr Til,   _LabelTil
-    d_addr Act,   _LabelAct
-    d_addr Move,  _LabelMove
-    d_addr Rest,  _LabelRest
-    d_addr Beep,  _LabelBeep
-    d_addr End,   _LabelEnd
-    d_addr Nop,   _LabelNop
+    d_addr Goto,  DataA_Console_GotoName_u8_arr
+    d_addr Skip,  DataA_Console_SkipName_u8_arr
+    d_addr If,    DataA_Console_IfName_u8_arr
+    d_addr Til,   DataA_Console_TilName_u8_arr
+    d_addr Act,   DataA_Console_ActName_u8_arr
+    d_addr Move,  DataA_Console_MoveName_u8_arr
+    d_addr Rest,  DataA_Console_RestName_u8_arr
+    d_addr Beep,  DataA_Console_BeepName_u8_arr
+    d_addr End,   DataA_Console_EndName_u8_arr
+    d_addr Nop,   DataA_Console_RetName_u8_arr
     D_END
     d_addr OnUp_func_ptr,    _OnUp
     d_addr OnDown_func_ptr,  _OnDown
@@ -88,20 +101,9 @@ kOpcodeMenuRightCol = 5
     D_END
 _LabelEmpty: .byte $88, $8c  ; (Japanese version) "DELETE"
 _LabelCopy:  .byte $82, $91, $8c  ; (Japanese version) "COPY"
-_LabelSync:  .byte $80, $ab, $8d, $a8  ; (Japanese version) "SYNC"
 _LabelAdd:   .byte $8f, $8c  ; (Japanese version) "ADD"
 _LabelSub:   .byte $9a, $87  ; (Japanese version) "SUB"
 _LabelMul:   .byte $85, $88, $a8  ; (Japanese version) "MUL"
-_LabelGoto:  .byte $93, $9b, $b2  ; (Japanese version) "GOTO"
-_LabelSkip:  .byte $93, $99, $b2, $8c  ; (Japanese version) "SKIP"
-_LabelIf:    .byte $a2, $8b  ; (Japanese version) "IF"
-_LabelTil:   .byte $9e, $92, $b2  ; (Japanese version) "TIL"
-_LabelAct:   .byte $91, $85, $82  ; (Japanese version) "ACT"
-_LabelMove:  .byte $82, $89, $b2, $87  ; (Japanese version) "MOVE"
-_LabelRest:  .byte $a3, $8c, $a0  ; (Japanese version) "REST"
-_LabelBeep:  .byte $94, $a6, $8c  ; (Japanese version) "BEEP"
-_LabelEnd:   .byte $84, $ab, $a7  ; (Japanese version) "END"
-_LabelNop:   .byte $94, $8b  ; (Japanese version) "NOP"
 _OnRight:
     ldx Zp_MenuItem_u8
     lda Ram_MenuRows_u8_arr, x
@@ -158,9 +160,29 @@ _UpFromCol:
     ;; If we found any such item, set it as the new selected item.
     lda T3  ; best new item so far
     bmi @doNotSet
-    @wrapAroundToBottom:
     sta Zp_MenuItem_u8
     @doNotSet:
+    rts
+    @wrapAroundToBottom:
+    sta T3  ; new item (eOpcode::Empty)
+    beq _SetItemToT3OrRet  ; unconditional
+;;; (Easy version) Sets the menu item to T3, unless that's the "delete" item and
+;;; we're in the right column and the RET item is present, in which case this
+;;; picks the RET item instead.
+_SetItemToT3OrRet:
+    ldx T3  ; new item
+    bne @setItem
+    lda T1  ; current menu col
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq @setItem
+    lda Ram_MenuRows_u8_arr + eOpcode::Nop
+    bmi @setItem
+    lda Ram_MenuCols_u8_arr + eOpcode::Nop
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq @setItem
+    ldx #eOpcode::Nop
+    @setItem:
+    stx Zp_MenuItem_u8
     rts
 _OnDown:
     ldx Zp_MenuItem_u8
@@ -170,6 +192,11 @@ _OnDown:
     sta T0  ; current menu row
     lda Ram_MenuCols_u8_arr, x
     sta T1  ; current menu col
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq @notRet
+    cpx #eOpcode::Nop
+    beq _WrapAroundToTop  ; (Easy version) RET is on the bottom row
+    @notRet:
     ;; If we don't find anything else, default to the "delete" option at the
     ;; bottom.
     ldy Zp_ConsoleNumInstRows_u8
@@ -195,10 +222,10 @@ _OnDown:
     dex
     bpl @loop
     ;; Set whatever we found as the new selected item.
-    ldx T3  ; best new item so far
-    stx Zp_MenuItem_u8
-    rts
+    jmp _SetItemToT3OrRet
 _WrapAroundToTop:
+    lda Zp_MenuNominalCol_u8
+    sta T1  ; nominal menu col
     lda #eOpcode::Empty
     sta T3  ; best new item so far
     ;; Check all menu items, and pick one in the top row (there are at most two
@@ -209,7 +236,7 @@ _WrapAroundToTop:
     lda Ram_MenuRows_u8_arr, x
     bne @continue  ; not in top row
     lda Ram_MenuCols_u8_arr, x
-    cmp Zp_MenuNominalCol_u8
+    cmp T1  ; nominal menu col
     beq @isBest
     stx T3  ; best new item so far
     @continue:
@@ -249,47 +276,36 @@ _OnLeft:
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
+    .byte 2, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
     d_addr Copy,  _LabelCopy
-    d_addr Sync,  _LabelSync
+    d_addr Sync,  DataA_Console_SyncName_u8_arr + 5
     d_addr Add,   _LabelAdd
     d_addr Sub,   _LabelSub
     d_addr Mul,   _LabelMul
-    d_addr Goto,  _LabelGoto
-    d_addr Skip,  _LabelSkip
-    d_addr If,    _LabelIf
-    d_addr Til,   _LabelTil
-    d_addr Act,   _LabelAct
-    d_addr Move,  _LabelMove
-    d_addr Rest,  _LabelRest
-    d_addr Beep,  _LabelBeep
-    d_addr End,   _LabelEnd
-    d_addr Nop,   _LabelNop
+    d_addr Goto,  DataA_Console_GotoName_u8_arr + 5
+    d_addr Skip,  DataA_Console_SkipName_u8_arr + 5
+    d_addr If,    DataA_Console_IfName_u8_arr + 3
+    d_addr Til,   DataA_Console_TilName_u8_arr + 3
+    d_addr Act,   DataA_Console_ActName_u8_arr + 3
+    d_addr Move,  DataA_Console_MoveName_u8_arr + 5
+    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
+    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
+    d_addr End,   DataA_Console_EndName_u8_arr + 3
+    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
     D_END
     d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
     d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
     d_addr OnLeft_func_ptr,  DataA_Console_Opcode_sMenu::_OnLeft
     d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
     D_END
-_LabelEmpty: .byte "delete"
+_LabelEmpty: .byte "del"  ; (Easy version) shortened so that RET fits
 _LabelCopy:  .byte "COPY"
-_LabelSync:  .byte "SYNC"
 _LabelAdd:   .byte "ADD"
 _LabelSub:   .byte "SUB"
 _LabelMul:   .byte "MUL"
-_LabelGoto:  .byte "GOTO"
-_LabelSkip:  .byte "SKIP"
-_LabelIf:    .byte "IF"
-_LabelTil:   .byte "TIL"
-_LabelAct:   .byte "ACT"
-_LabelMove:  .byte "MOVE"
-_LabelRest:  .byte "REST"
-_LabelBeep:  .byte "BEEP"
-_LabelEnd:   .byte "END"
-_LabelNop:   .byte "NOP"
 .ENDPROC
 
 ;;; (Settings version) The Japanese menu with the original names.
@@ -301,21 +317,21 @@ _LabelNop:   .byte "NOP"
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
-    d_addr Copy,  _LabelCopy
-    d_addr Sync,  _LabelSync
-    d_addr Add,   _LabelAdd
-    d_addr Sub,   _LabelSub
-    d_addr Mul,   _LabelMul
-    d_addr Goto,  _LabelGoto
-    d_addr Skip,  _LabelSkip
-    d_addr If,    _LabelIf
-    d_addr Til,   _LabelTil
-    d_addr Act,   _LabelAct
-    d_addr Move,  _LabelMove
-    d_addr Rest,  _LabelRest
-    d_addr Beep,  _LabelBeep
-    d_addr End,   _LabelEnd
-    d_addr Nop,   _LabelNop
+    d_addr Copy,  DataA_Console_OpcodeEn_sMenu::_LabelCopy
+    d_addr Sync,  DataA_Console_SyncName_u8_arr + 5
+    d_addr Add,   DataA_Console_OpcodeEn_sMenu::_LabelAdd
+    d_addr Sub,   DataA_Console_OpcodeEn_sMenu::_LabelSub
+    d_addr Mul,   DataA_Console_OpcodeEn_sMenu::_LabelMul
+    d_addr Goto,  DataA_Console_GotoName_u8_arr + 5
+    d_addr Skip,  DataA_Console_SkipName_u8_arr + 5
+    d_addr If,    DataA_Console_IfName_u8_arr + 3
+    d_addr Til,   DataA_Console_TilName_u8_arr + 3
+    d_addr Act,   DataA_Console_ActName_u8_arr + 3
+    d_addr Move,  DataA_Console_MoveName_u8_arr + 5
+    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
+    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
+    d_addr End,   DataA_Console_EndName_u8_arr + 3
+    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
     D_END
     d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
     d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -323,21 +339,6 @@ _LabelNop:   .byte "NOP"
     d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
     D_END
 _LabelEmpty: .byte $88, $8c  ; "けす"
-_LabelCopy:  .byte "COPY"
-_LabelSync:  .byte "SYNC"
-_LabelAdd:   .byte "ADD"
-_LabelSub:   .byte "SUB"
-_LabelMul:   .byte "MUL"
-_LabelGoto:  .byte "GOTO"
-_LabelSkip:  .byte "SKIP"
-_LabelIf:    .byte "IF"
-_LabelTil:   .byte "TIL"
-_LabelAct:   .byte "ACT"
-_LabelMove:  .byte "MOVE"
-_LabelRest:  .byte "REST"
-_LabelBeep:  .byte "BEEP"
-_LabelEnd:   .byte "END"
-_LabelNop:   .byte "NOP"
 .ENDPROC
 
 ;;; (Settings version) The original English menu with Japanese names.
@@ -345,25 +346,25 @@ _LabelNop:   .byte "NOP"
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 5, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1
+    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
     d_addr Copy,  DataA_Console_Opcode_sMenu::_LabelCopy
-    d_addr Sync,  DataA_Console_Opcode_sMenu::_LabelSync
+    d_addr Sync,  DataA_Console_SyncName_u8_arr
     d_addr Add,   DataA_Console_Opcode_sMenu::_LabelAdd
     d_addr Sub,   DataA_Console_Opcode_sMenu::_LabelSub
     d_addr Mul,   DataA_Console_Opcode_sMenu::_LabelMul
-    d_addr Goto,  DataA_Console_Opcode_sMenu::_LabelGoto
-    d_addr Skip,  DataA_Console_Opcode_sMenu::_LabelSkip
-    d_addr If,    DataA_Console_Opcode_sMenu::_LabelIf
-    d_addr Til,   DataA_Console_Opcode_sMenu::_LabelTil
-    d_addr Act,   DataA_Console_Opcode_sMenu::_LabelAct
-    d_addr Move,  DataA_Console_Opcode_sMenu::_LabelMove
-    d_addr Rest,  DataA_Console_Opcode_sMenu::_LabelRest
-    d_addr Beep,  DataA_Console_Opcode_sMenu::_LabelBeep
-    d_addr End,   DataA_Console_Opcode_sMenu::_LabelEnd
-    d_addr Nop,   DataA_Console_Opcode_sMenu::_LabelNop
+    d_addr Goto,  DataA_Console_GotoName_u8_arr
+    d_addr Skip,  DataA_Console_SkipName_u8_arr
+    d_addr If,    DataA_Console_IfName_u8_arr
+    d_addr Til,   DataA_Console_TilName_u8_arr
+    d_addr Act,   DataA_Console_ActName_u8_arr
+    d_addr Move,  DataA_Console_MoveName_u8_arr
+    d_addr Rest,  DataA_Console_RestName_u8_arr
+    d_addr Beep,  DataA_Console_BeepName_u8_arr
+    d_addr End,   DataA_Console_EndName_u8_arr
+    d_addr Nop,   DataA_Console_RetName_u8_arr
     D_END
     d_addr OnUp_func_ptr,   DataA_Console_Opcode_sMenu::_OnUp
     d_addr OnDown_func_ptr, DataA_Console_Opcode_sMenu::_OnDown
@@ -392,13 +393,6 @@ _LabelNop:   .byte "NOP"
     ldax #DataA_Console_OpcodeEn_sMenu
     @setMenu:
     stax Zp_Current_sMenu_ptr
-_SelectDeleteInsteadOfNop:
-    lda Zp_MenuItem_u8
-    cmp #eOpcode::Nop
-    bne @done
-    lda #eOpcode::Empty
-    sta Zp_MenuItem_u8
-    @done:
 _SetColumnsForAllMenuItems:
     ldx #kMaxMenuItems - 1
     @loop:
@@ -450,7 +444,9 @@ _SetRowsForMenuLeftColumn:
     and #bMachine::MoveH | bMachine::MoveV
     beq @noMoveOpcode
     stx Ram_MenuRows_u8_arr + eOpcode::Move
+    inx
     @noMoveOpcode:
+    stx T0  ; num rows used in the left column, not counting "delete"
     ;; Put an entry for the EMPTY opcode on the last row of the menu.
     ldx Zp_ConsoleNumInstRows_u8
     dex
@@ -492,7 +488,41 @@ _SetRowsForMenuRightColumn:
     .assert bMachine::Act = $80, error
     bpl @noActOpcode
     stx Ram_MenuRows_u8_arr + eOpcode::Act
+    inx
     @noActOpcode:
+_SetRowForRetOpcode:
+    ;; (Easy version) The RET opcode is only available with the easy rules.
+    bit Zp_EasyRules_u8
+    bpl @noRetOpcode
+    ;; Normally, put it on the last row, to the right of "delete".
+    ldy Zp_ConsoleNumInstRows_u8
+    dey
+    cpx Zp_ConsoleNumInstRows_u8
+    blt @setRetRow
+    ;; If the right column is full, then use the left column instead.  If that's
+    ;; full too, then there's no room for the RET opcode.
+    cpy T0  ; num rows used in the left column, not counting "delete"
+    beq @noRetOpcode
+    ldy T0  ; num rows used in the left column, not counting "delete"
+    lda #kOpcodeMenuLeftCol
+    sta Ram_MenuCols_u8_arr + eOpcode::Nop
+    @setRetRow:
+    sty Ram_MenuRows_u8_arr + eOpcode::Nop
+    @noRetOpcode:
+_SelectDeleteInsteadOfNop:
+    lda Zp_MenuItem_u8
+    cmp #eOpcode::Nop
+    bne @done
+    ;; (Easy version) If this is a RET instruction, then keep it selected (if
+    ;; the RET menu item is present).
+    lda Ram_MenuRows_u8_arr + eOpcode::Nop
+    bmi @delete
+    jsr FuncA_Console_IsRetInstruction  ; returns Z
+    bne @done
+    @delete:
+    lda #eOpcode::Empty
+    sta Zp_MenuItem_u8
+    @done:
     rts
 _Columns_u8_arr:
     D_ARRAY .enum, eOpcode

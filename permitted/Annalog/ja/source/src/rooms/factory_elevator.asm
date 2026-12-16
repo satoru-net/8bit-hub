@@ -72,6 +72,7 @@
 .IMPORTZP Zp_AvatarPosY_i16
 .IMPORTZP Zp_AvatarState_bAvatar
 .IMPORTZP Zp_Current_sMachine_ptr
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_FloatingHud_bHud
 .IMPORTZP Zp_Next_eCutscene
 .IMPORTZP Zp_Previous_eRoom
@@ -467,8 +468,11 @@ _StoreElevatorState:
 
 ;;; @prereq PRGA_Room is loaded.
 .PROC FuncC_Factory_ElevatorUpperJet_Reset
+    bit Zp_EasyReturn_u8
+    bmi @keepLever
     lda #0
     sta Zp_RoomState + sElevatorState::UpperJetUpperLever_u8
+    @keepLever:
     ldx #kUpperJetLowerLeverDeviceIndex  ; param: device index
     jsr FuncA_Room_ResetLever
     fall FuncC_Factory_ElevatorUpperJet_Init
@@ -484,8 +488,11 @@ _StoreElevatorState:
 .PROC FuncC_Factory_ElevatorLowerJet_Reset
     ldx #kLowerJetUpperLeverDeviceIndex  ; param: device index
     jsr FuncA_Room_ResetLever
+    bit Zp_EasyReturn_u8
+    bmi @keepLever
     lda #0
     sta Zp_RoomState + sElevatorState::LowerJetLowerLever_u8
+    @keepLever:
     fall FuncC_Factory_ElevatorLowerJet_Init
 .ENDPROC
 

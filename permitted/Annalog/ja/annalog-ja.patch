@@ -5099,7 +5099,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
  ;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/src/console.asm
 --- original/src/console.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/console.asm	2026-12-12 09:52:27.919819404 +0900
++++ ja/source/src/console.asm	2026-12-16 12:45:18.289935552 +0900
 @@ -84,6 +84,8 @@
  .IMPORTZP Zp_Current_sMachine_ptr
  .IMPORTZP Zp_Current_sProgram_ptr
@@ -5122,7 +5122,21 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
  _SetScrollGoal:
      .assert sMachine::ScrollGoalX_u16 = 1 + sMachine::Status_eDiagram, error
      iny  ; now Y is sMachine::ScrollGoalX_u16 + 0
-@@ -824,6 +830,7 @@
+@@ -818,12 +824,20 @@
+ _RestoreXAndWrite7Spaces:
+     ldx T4  ; PPU transfer array index
+     jmp _Write7Spaces
+-_OpEmpty:
+ _OpNop:
++    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
++    lda T0  ; Op_byte
++    and #$0f
++    beq _OpEmpty
++    ldya #DataA_Console_RetName_u8_arr
++    jsr _WriteString3
++    jmp _Write4Spaces
++_OpEmpty:
+     ldya #@string
      jsr _WriteString5
      jmp _Write2Spaces
      @string: .byte " ----"
@@ -5130,17 +5144,19 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
  _OpCopy:
      lda T0  ; Op_byte
      jsr _WriteLowRegisterOrImmediate
-@@ -835,7 +842,8 @@
-     ldya #@string
+@@ -832,10 +846,9 @@
+     jsr _WriteLowRegisterOrImmediate
+     jmp _Write4Spaces
+ _OpSync:
+-    ldya #@string
++    ldya #DataA_Console_SyncName_u8_arr
      jsr _WriteString5
      jmp _Write2Spaces
 -    @string: .byte "SYNC "
-+    @string: .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
-+    .byte "SYNC "  ; (Settings version) original name
  _OpAdd:
      lda #'+'
      jmp _WriteBinop
-@@ -843,7 +851,12 @@
+@@ -843,10 +856,15 @@
      lda #'-'
      jmp _WriteBinop
  _OpMul:
@@ -5152,85 +5168,85 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
 +    @write:
      jmp _WriteBinop
  _OpGoto:
-     ldya #@string
-@@ -855,14 +868,16 @@
+-    ldya #@string
++    ldya #DataA_Console_GotoName_u8_arr
+     jsr _WriteString5
+     lda T0  ; Op_byte
+     and #$0f
+@@ -855,16 +873,14 @@
      sta Ram_PpuTransfer_arr, x
      inx
      jmp _Write1Space
 -    @string: .byte "GOTO "
-+    @string: .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
-+    .byte "GOTO "  ; (Settings version) original name
  _OpSkip:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_SkipName_u8_arr
      jsr _WriteString5
      lda T0  ; Op_byte
      jsr _WriteLowRegisterOrImmediate
      jmp _Write1Space
 -    @string: .byte "SKIP "
-+    @string: .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
-+    .byte "SKIP "  ; (Settings version) original name
  _OpIf:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_IfName_u8_arr
      jsr _WriteString3
-@@ -872,7 +887,8 @@
+     lda T1  ; Arg_byte
+     jsr _WriteLowRegisterOrImmediate
+@@ -872,9 +888,8 @@
      lda T1  ; Arg_byte
      jsr _WriteHighRegisterOrImmediate
      jmp _Write1Space
 -    @string: .byte "IF "
-+    @string: .byte $a2, $8b, " "  ; (Japanese version) "IF "
-+    .byte "IF "  ; (Settings version) original name
  _OpTil:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_TilName_u8_arr
      jsr _WriteString3
-@@ -882,12 +898,14 @@
+     jsr _Write1Space
+     lda T1  ; Arg_byte
+@@ -882,14 +897,12 @@
      jsr _WriteComparisonOperator
      lda T1  ; Arg_byte
      jmp _WriteHighRegisterOrImmediate
 -    @string: .byte "TIL"
-+    @string: .byte $9e, $92, $b2  ; (Japanese version) "TIL"
-+    .byte "TIL"  ; (Settings version) original name
  _OpAct:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_ActName_u8_arr
      jsr _WriteString3
      jmp _Write4Spaces
 -    @string: .byte "ACT"
-+    @string: .byte $91, $85, $82  ; (Japanese version) "ACT"
-+    .byte "ACT"  ; (Settings version) original name
  _OpMove:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_MoveName_u8_arr
      jsr _WriteString5
-@@ -903,46 +921,64 @@
+     lda T0  ; Op_byte
+     .assert eDir::NUM_VALUES = 4, error
+@@ -903,46 +916,56 @@
      sta Ram_PpuTransfer_arr, x
      inx
      jmp _Write1Space
 -    @string: .byte "MOVE "
-+    @string: .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
-+    .byte "MOVE "  ; (Settings version) original name
  _OpRest:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_RestName_u8_arr
      jsr _WriteString5
      lda T0  ; Op_byte
      jsr _WriteLowRegisterOrImmediate
      jmp _Write1Space
 -    @string: .byte "REST "
-+    @string: .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
-+    .byte "REST "  ; (Settings version) original name
  _OpBeep:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_BeepName_u8_arr
      jsr _WriteString5
      lda T0  ; Op_byte
      jsr _WriteLowRegisterOrImmediate
      jmp _Write1Space
 -    @string: .byte "BEEP "
-+    @string: .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
-+    .byte "BEEP "  ; (Settings version) original name
  _OpEnd:
-     ldya #@string
+-    ldya #@string
++    ldya #DataA_Console_EndName_u8_arr
      jsr _WriteString3
      jmp _Write4Spaces
 -    @string: .byte "END"
-+    @string: .byte $84, $ab, $a7  ; (Japanese version) "END"
-+    .byte "END"  ; (Settings version) original name
  _WriteString3:
 +    ;; (Settings version) The 3 Japanese bytes are followed by the 3 bytes of
 +    ;; the original name.
@@ -5270,6 +5286,101 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
      bne @loop
      rts
  _WriteBinop:
+@@ -1010,6 +1033,94 @@
+     rts
+ .ENDPROC
+ 
++;;; The Japanese name of the SYNC instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_SyncName_u8_arr
++.PROC DataA_Console_SyncName_u8_arr
++    .byte $80, $ab, $8d, $a8, " "  ; (Japanese version) "SYNC "
++    .byte "SYNC "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the GOTO instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_GotoName_u8_arr
++.PROC DataA_Console_GotoName_u8_arr
++    .byte $93, $9b, $b2, " ", " "  ; (Japanese version) "GOTO "
++    .byte "GOTO "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the SKIP instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_SkipName_u8_arr
++.PROC DataA_Console_SkipName_u8_arr
++    .byte $93, $99, $b2, $8c, " "  ; (Japanese version) "SKIP "
++    .byte "SKIP "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the IF instruction, followed by the English one,
++;;; three bytes each.
++.EXPORT DataA_Console_IfName_u8_arr
++.PROC DataA_Console_IfName_u8_arr
++    .byte $a2, $8b, " "  ; (Japanese version) "IF "
++    .byte "IF "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the TIL instruction, followed by the English one,
++;;; three bytes each.
++.EXPORT DataA_Console_TilName_u8_arr
++.PROC DataA_Console_TilName_u8_arr
++    .byte $9e, $92, $b2  ; (Japanese version) "TIL"
++    .byte "TIL"  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the ACT instruction, followed by the English one,
++;;; three bytes each.
++.EXPORT DataA_Console_ActName_u8_arr
++.PROC DataA_Console_ActName_u8_arr
++    .byte $91, $85, $82  ; (Japanese version) "ACT"
++    .byte "ACT"  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the MOVE instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_MoveName_u8_arr
++.PROC DataA_Console_MoveName_u8_arr
++    .byte $82, $89, $b2, $87, " "  ; (Japanese version) "MOVE "
++    .byte "MOVE "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the REST instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_RestName_u8_arr
++.PROC DataA_Console_RestName_u8_arr
++    .byte $a3, $8c, $a0, " ", " "  ; (Japanese version) "REST "
++    .byte "REST "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the BEEP instruction, followed by the English one,
++;;; five bytes each.
++.EXPORT DataA_Console_BeepName_u8_arr
++.PROC DataA_Console_BeepName_u8_arr
++    .byte $94, $a6, $8c, " ", " "  ; (Japanese version) "BEEP "
++    .byte "BEEP "  ; (Settings version) original name
++.ENDPROC
++
++;;; The Japanese name of the END instruction, followed by the English one,
++;;; three bytes each.
++.EXPORT DataA_Console_EndName_u8_arr
++.PROC DataA_Console_EndName_u8_arr
++    .byte $84, $ab, $a7  ; (Japanese version) "END"
++    .byte "END"  ; (Settings version) original name
++.ENDPROC
++
++;;; (Easy version) The Japanese name of the RET instruction, followed by the
++;;; English one, three bytes each.
++.EXPORT DataA_Console_RetName_u8_arr
++.PROC DataA_Console_RetName_u8_arr
++    .byte $85, $83, $a8
++    .byte "RET"
++.ENDPROC
++
+ ;;; Determines if the current instruction number is beyond the first empty
+ ;;; instruction in the program.
+ ;;; @return Z Set if the previous instruction is empty; cleared if the previous
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/credits.asm ja/source/src/credits.asm
 --- original/src/credits.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/credits.asm	2026-12-13 01:06:38.411640642 +0900
@@ -5388,6 +5499,26 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/debug.asm ja/source/src/
  _ResetBgAttributes:
      ldax #DataA_Console_UndoDebugAttr_sXfer_arr  ; param: data pointer
      jsr Func_BufferPpuTransfer
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/devices/lever.asm ja/source/src/devices/lever.asm
+--- original/src/devices/lever.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/devices/lever.asm	2026-12-16 12:45:18.291207668 +0900
+@@ -32,6 +32,7 @@
+ .IMPORT Func_PlaySfxLeverOn
+ .IMPORT Ram_DeviceAnim_u8_arr
+ .IMPORT Ram_DeviceTarget_byte_arr
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_RoomState
+ 
+ ;;;=========================================================================;;;
+@@ -139,6 +140,8 @@
+ ;;; @param X The device index for the lever.
+ .EXPORT FuncA_Room_ResetLever
+ .PROC FuncA_Room_ResetLever
++    bit Zp_EasyReturn_u8
++    bmi @done  ; (Easy version) RET instructions don't reset levers
+     ldy Ram_DeviceTarget_byte_arr, x
+     lda Zp_RoomState, y
+     beq @done
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/diagram.asm ja/source/src/diagram.asm
 --- original/src/diagram.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/diagram.asm	2026-12-12 22:32:33.111704511 +0900
@@ -5879,6 +6010,42 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/epilogue_ja.asm ja/sourc
 +.ENDPROC
 +
 +;;;=========================================================================;;;
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/explore.asm ja/source/src/explore.asm
+--- original/src/explore.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/explore.asm	2026-12-16 12:45:18.292612907 +0900
+@@ -43,6 +43,7 @@
+ .IMPORT FuncA_Avatar_ToggleFloatingHud
+ .IMPORT FuncA_Avatar_ToggleLeverDevice
+ .IMPORT FuncA_Machine_ExecuteAll
++.IMPORT FuncA_Machine_ExecuteNext
+ .IMPORT FuncA_Objects_Draw1x1Shape
+ .IMPORT FuncA_Objects_DrawAllActors
+ .IMPORT FuncA_Objects_DrawAllDevices
+@@ -54,6 +55,7 @@
+ .IMPORT FuncA_Objects_SetShapePosToAvatarCenter
+ .IMPORT FuncA_Room_CallRoomTick
+ .IMPORT FuncA_Room_InitAllMachinesAndCallRoomEnter
++.IMPORT FuncA_Room_MachineReturnHome
+ .IMPORT FuncA_Terrain_DirectDrawWindowTopBorder
+ .IMPORT FuncA_Terrain_InitRoomScrollAndNametables
+ .IMPORT FuncM_DrawObjectsForRoomAndProcessFrame
+@@ -272,6 +274,16 @@
+     jmp_prga FuncA_Objects_DrawObjectsForRoom
+ .ENDPROC
+ 
++;;; (Easy version) Calls FuncA_Room_MachineReturnHome for the current machine,
++;;; then switches back to the PRGA_Machine bank.
++;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
++.EXPORT FuncM_MachineReturnHome
++.PROC FuncM_MachineReturnHome
++    jsr_prga FuncA_Room_MachineReturnHome
++    main_prga_bank FuncA_Machine_ExecuteNext
++    rts
++.ENDPROC
++
+ ;;;=========================================================================;;;
+ 
+ .SEGMENT "PRGA_Avatar"
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/fake.asm
 --- original/src/fake.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/fake.asm	2026-12-12 16:27:51.052558702 +0900
@@ -6323,6 +6490,70 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
      .addr _CoreDump1_u8_arr19
      .addr _CoreDump2_u8_arr19
      .addr _CoreDump3_u8_arr19
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/field.asm ja/source/src/field.asm
+--- original/src/field.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/field.asm	2026-12-16 12:45:18.293906873 +0900
+@@ -91,8 +91,9 @@
+     OPCODE_TABLE _WidthTable_u8_arr
+ _WidthTable_u8_arr:
+ _OpEmpty:
+-_OpNop:
+     .byte 5
++_OpNop:
++    .byte 2  ; (Easy version) "RET"
+ _OpCopy:
+     .byte 0, 0, 0
+ _OpAdd:
+@@ -344,8 +345,11 @@
+     jsr FuncA_Console_GetCurrentOpcode  ; returns Y
+     sty T0  ; old eOpcode value
+     pla  ; new eOpcode value
++    cmp #eOpcode::Nop
++    beq @changed  ; (Easy version) may be changing from NOP to RET
+     cmp T0  ; old eOpcode value
+     beq _Return  ; opcode is unchanged
++    @changed:
+     tay  ; new eOpcode value
+     lda Zp_ConsoleInstNumber_u8
+     mul #.sizeof(sIns)
+@@ -382,11 +386,15 @@
+ _OpGoto:
+ _OpAct:
+ _OpEnd:
+-_OpNop:
+     tya  ; new eOpcode value
+     mul #$10
++_SetOpByte:
+     sta Ram_Console_sProgram + sProgram::Code_sIns_arr + sIns::Op_byte, x
+     jmp _ZeroArgByteAndFieldNumber
++_OpNop:
++    ;; (Easy version) The NOP menu item is the RET instruction.
++    lda #eOpcode::Nop * $10 + 1
++    bne _SetOpByte  ; unconditional
+ _OpCopy:
+     ;; If coming from ADD/SUB/MUL, just remove third arg.
+     lda T0  ; old eOpcode value
+@@ -515,6 +523,20 @@
+     bne _ZeroArgByteAndFieldNumber  ; unconditional
+ .ENDPROC
+ 
++;;; (Easy version) Determines if the currently-selected instruction, which must
++;;; be a NOP, is actually a RET instruction.
++;;; @return Z Cleared if this is a RET instruction, set if it's a plain NOP.
++;;; @preserve Y, T0+
++.EXPORT FuncA_Console_IsRetInstruction
++.PROC FuncA_Console_IsRetInstruction
++    lda Zp_ConsoleInstNumber_u8
++    mul #.sizeof(sIns)
++    tax
++    lda Ram_Console_sProgram + sProgram::Code_sIns_arr + sIns::Op_byte, x
++    and #$0f
++    rts
++.ENDPROC
++
+ ;;; Returns the opcode for the currently-selected instruction.
+ ;;; @return Y The eOpcode value.
+ ;;; @preserve T0+
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/finale.asm ja/source/src/finale.asm
 --- original/src/finale.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/finale.asm	2026-12-12 09:52:27.925686510 +0900
@@ -6388,8 +6619,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/header.asm ja/source/src
  .ASSERT (64 << kSramShift) = __SRAM_SIZE__, error
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/lang.inc
 --- original/src/lang.inc	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/lang.inc	2026-12-12 16:27:51.052688910 +0900
-@@ -0,0 +1,20 @@
++++ ja/source/src/lang.inc	2026-12-16 12:45:18.295199992 +0900
+@@ -0,0 +1,22 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) Language settings for the Japanese version of Annalog. ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -6399,14 +6630,16 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/lang.inc ja/source/src/l
 +kLangMagic     = %10101000
 +;;; The value that earlier versions used.  In those versions, WholeOriginal meant
 +;;; that the instruction names were original too, whatever CodeOriginal was.
-+kOldLangMagic  = %10100100
-+kLangMagicMask = %11111100
++kOldLangMagic  = %10100000
++kLangMagicMask = %11111000
 +
 +;;; The lower bits of Sram_Language_u8.  Each bit is set if that part of the game
 +;;; is in the original English, or cleared if it is in Japanese.
 +.SCOPE bLang
 +    WholeOriginal = %00000001  ; everything but instruction names
 +    CodeOriginal  = %00000010  ; machine instruction names
++    ;; (Easy version) Not a language: set if the easy machine rules are on.
++    EasyRules     = %00000100
 +.ENDSCOPE
 +
 +;;;=========================================================================;;;
@@ -6653,6 +6886,327 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/linker.cfg ja/source/src
 +  CHR_BgFontLowerEn: load=CHR1_9A, type=ro;
 +  CHR_BgFontUpperEn: load=CHR1_9B, type=ro;
  }
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/machine.asm ja/source/src/machine.asm
+--- original/src/machine.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/machine.asm	2026-12-16 12:50:17.637949755 +0900
+@@ -29,11 +29,17 @@
+ .IMPORT FuncA_Machine_PlaySfxEnd
+ .IMPORT FuncA_Machine_PlaySfxError
+ .IMPORT FuncA_Machine_PlaySfxSync
++.IMPORT FuncM_MachineReturnHome
+ .IMPORT Func_IsFlagSet
+ .IMPORT Sram_Programs_sProgram_arr
+ .IMPORTZP Zp_Current_sRoom
++.IMPORTZP Zp_EasyReturn_u8
++.IMPORTZP Zp_EasyRules_u8
+ .IMPORTZP Zp_P1ButtonsHeld_bJoypad
+ 
++;;; (Easy version) How many times a TIL may loop back before giving up.
++kEasyTilLimit = 10
++
+ ;;;=========================================================================;;;
+ 
+ .ZEROPAGE
+@@ -117,6 +123,15 @@
+ .EXPORT Ram_MachineState3_byte_arr
+ Ram_MachineState3_byte_arr: .res kMaxMachines
+ 
++;;; (Easy version) How many times in a row each machine's TIL has looped back
++;;; without its condition becoming true.  Under the easy rules, once this
++;;; reaches kEasyTilLimit, the TIL gives up and moves on to the next line.
++Ram_MachineEasyTilCount_u8_arr: .res kMaxMachines
++;;; Bit 7 (kEasyRanBit) is set once the machine has run any instruction other
++;;; than RET since it last started (or returned home).  A RET with nothing run
++;;; before it is skipped, so that a RET on the first line doesn't loop forever.
++kEasyRanBit = $80
++
+ ;;;=========================================================================;;;
+ 
+ .SEGMENT "PRG8"
+@@ -229,6 +244,7 @@
+     sta Ram_MachineRegA_u8_arr, x
+     sta Ram_MachineWait_u8_arr, x
+     sta Ram_MachineSlowdown_u8_arr, x
++    sta Ram_MachineEasyTilCount_u8_arr, x
+     rts
+ .ENDPROC
+ 
+@@ -259,6 +275,8 @@
+ ;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+ ;;; @param A The eMachine::Reset* value to set as the new machine status.
+ .PROC FuncA_Room_MachineReset
++    ldy #0
++    sty Zp_EasyReturn_u8
+     ;; If the machine is already resetting, just change its status (in case
+     ;; we're changing from one kind of reset to another).
+     ldx Zp_MachineIndex_u8  ; param: machine index
+@@ -274,10 +292,33 @@
+     jmp Func_MachineCall
+ .ENDPROC
+ 
++;;; (Easy version) Makes the current machine return to its initial position, and
++;;; then go on with the instruction after the RET (2026-12-16: it used to start
++;;; again from the first instruction).  When it gets back, the RET runs again,
++;;; but since nothing has run since the return, it is skipped.  Unlike a normal
++;;; reset, this doesn't reset levers, damaged walls, or boss modes.
++;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
++;;; @prereq The machine is not already resetting.
++.EXPORT FuncA_Room_MachineReturnHome
++.PROC FuncA_Room_MachineReturnHome
++    lda #$ff
++    sta Zp_EasyReturn_u8
++    ldx Zp_MachineIndex_u8  ; param: machine index
++    lda Ram_MachinePc_u8_arr, x
++    pha  ; the RET's PC
++    lda #eMachine::ResetRun  ; param: machine status
++    jsr FuncA_Room_ZeroMachineVarsAndSetStatus  ; preserves X
++    pla  ; the RET's PC
++    sta Ram_MachinePc_u8_arr, x
++    ldy #sMachine::Reset_func_ptr  ; param: function pointer offset
++    jmp Func_MachineCall
++.ENDPROC
++
+ ;;; Initializes state for all machines in the room.
+ .EXPORT FuncA_Room_InitAllMachines
+ .PROC FuncA_Room_InitAllMachines
+     ldx #0
++    stx Zp_EasyReturn_u8
+     beq @while  ; unconditional
+     @loop:
+     jsr Func_SetMachineIndex  ; preserves X
+@@ -349,10 +390,16 @@
+ ;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+ .EXPORT FuncA_Machine_Error
+ .PROC FuncA_Machine_Error
++    ;; (Easy version) Under the easy rules, leave the machine in Running mode, so
++    ;; that it continues with the next instruction.
++    bit Zp_EasyRules_u8
++    bmi @done
+     ldx Zp_MachineIndex_u8
+     lda #eMachine::Error
+     sta Ram_MachineStatus_eMachine_arr, x
+     jmp FuncA_Machine_PlaySfxError
++    @done:
++    rts
+ .ENDPROC
+ 
+ ;;; Puts the current machine into Working mode (which blocks execution until
+@@ -523,6 +570,16 @@
+     lda (Zp_Current_sProgram_ptr), y
+     sta Zp_Current_sIns + 1
+     .assert .sizeof(sIns) = 2, error
++    ;; (Easy version) Remember that this machine has run something other than a
++    ;; RET (opcode byte $f1-$ff) since it started.
++    cmp #$f1
++    bge @isRet
++    pha
++    lda Ram_MachineEasyTilCount_u8_arr, x
++    ora #kEasyRanBit
++    sta Ram_MachineEasyTilCount_u8_arr, x
++    pla
++    @isRet:
+     ;; Branch based on opcode.
+     .assert sIns::Op_byte = 1, error
+     and #$f0
+@@ -548,13 +605,26 @@
+     d_entry table, If,    _OpIf
+     d_entry table, Til,   _OpTil
+     d_entry table, Act,   _OpAct
+-    d_entry table, Move,  _OpMove
++    d_entry table, Move,  FuncA_Machine_EasyOpMove  ; (Easy version)
+     d_entry table, Rest,  _OpRest
+     d_entry table, Beep,  _OpBeep
+     d_entry table, End,   _OpEnd
+-    d_entry table, Nop,   FuncA_Machine_IncrementPc
++    d_entry table, Nop,   _OpNop
+     D_END
+ .ENDREPEAT
++_OpNop:
++    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
++    lda Zp_Current_sIns + sIns::Op_byte
++    and #$0f
++    beq @nop
++    ;; (Easy version) If nothing has run since the machine started (or got
++    ;; back home), it is already home, so go on to the next instruction.
++    lda Ram_MachineEasyTilCount_u8_arr, x
++    .assert kEasyRanBit = $80, error
++    bpl @nop
++    jmp FuncM_MachineReturnHome
++    @nop:
++    jmp FuncA_Machine_IncrementPc
+ _OpEnd:
+     lda #eMachine::Halted
+     sta Ram_MachineStatus_eMachine_arr, x
+@@ -625,11 +695,9 @@
+ _OpIf:
+     jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
+     beq FuncA_Machine_IncrementPc
+-    ldx #2
+-    bne FuncA_Machine_IncrementPcByX  ; unconditional
++    jmp FuncA_Machine_SkipFalseIf
+ _OpTil:
+-    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
+-    beq FuncA_Machine_IncrementPc
++    jmp FuncA_Machine_EasyOpTil  ; (Easy version)
+ _DecrementPc:
+     ldx Zp_MachineIndex_u8
+     lda Ram_MachinePc_u8_arr, x
+@@ -757,6 +825,134 @@
+     rts
+ .ENDPROC
+ 
++;;; (Easy version) Determines if the instruction after the current one is a TIL
++;;; whose condition is already true.  Zp_Current_sIns and the PC are kept.
++;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
++;;; @prereq Zp_Current_sProgram_ptr is initialized.
++;;; @return C Set if the next instruction is a TIL whose condition is true.
++.PROC FuncA_Machine_EasyTilIsTrue
++    lda Zp_Current_sIns + 0
++    pha
++    lda Zp_Current_sIns + 1
++    pha
++    ldx Zp_MachineIndex_u8
++    lda Ram_MachinePc_u8_arr, x
++    pha  ; current PC
++    jsr FuncA_Machine_IncrementPc  ; returns X
++    lda Ram_MachinePc_u8_arr, x
++    mul #.sizeof(sIns)
++    tay
++    lda (Zp_Current_sProgram_ptr), y
++    sta Zp_Current_sIns + 0
++    iny
++    lda (Zp_Current_sProgram_ptr), y
++    sta Zp_Current_sIns + 1
++    pla  ; current PC
++    sta Ram_MachinePc_u8_arr, x
++    .assert sIns::Op_byte = 1, error
++    lda Zp_Current_sIns + 1
++    and #$f0
++    cmp #eOpcode::Til * $10
++    bne @false
++    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
++    bne @false
++    sec
++    bcs @restore  ; unconditional
++    @false:
++    clc
++    @restore:
++    pla
++    sta Zp_Current_sIns + 1
++    pla
++    sta Zp_Current_sIns + 0
++    rts
++.ENDPROC
++
++;;; (Easy version) Under the easy rules, a MOVE directly followed by a TIL
++;;; checks the TIL condition first, and skips both if it's already true.
++.PROC FuncA_Machine_EasyOpMove
++    bit Zp_EasyRules_u8
++    bpl @move
++    jsr FuncA_Machine_EasyTilIsTrue  ; returns C
++    bcc @move
++    ldx Zp_MachineIndex_u8
++    lda Ram_MachineEasyTilCount_u8_arr, x
++    and #kEasyRanBit
++    sta Ram_MachineEasyTilCount_u8_arr, x
++    ldx #2  ; param: num instructions
++    jmp FuncA_Machine_IncrementPcByX
++    @move:
++    jmp FuncA_Machine_ExecuteNext::_OpMove
++.ENDPROC
++
++;;; (Easy version) Advances the program counter past an IF instruction whose
++;;; condition is false.  Normally, that means skipping one instruction after the
++;;; IF.  Under the easy rules, an IF applies to all of the instructions up to the
++;;; next IF (or the end of the program), and IFs that directly follow each other
++;;; work as "and", so this skips the rest of those IFs and then everything up to
++;;; the next IF (or back to the start of the program).
++;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
++;;; @prereq Zp_Current_sProgram_ptr is initialized.
++;;; @return X The current machine index.
++.PROC FuncA_Machine_SkipFalseIf
++    bit Zp_EasyRules_u8
++    bmi @skipIfs
++    ldx #2  ; param: num instructions
++    jmp FuncA_Machine_IncrementPcByX
++    @skipIfs:
++    jsr _Advance  ; returns X, Z, and C
++    bcs @done  ; wrapped around
++    beq @skipIfs  ; another IF
++    @skipBody:
++    jsr _Advance  ; returns X, Z, and C
++    bcs @done  ; wrapped around
++    bne @skipBody  ; not an IF
++    @done:
++    rts
++_Advance:
++    ;; Increments the program counter.  Sets C if it wrapped around; otherwise,
++    ;; sets Z if the new instruction is an IF.
++    jsr FuncA_Machine_IncrementPc  ; returns X
++    sec
++    lda Ram_MachinePc_u8_arr, x
++    beq @return
++    mul #.sizeof(sIns)
++    tay
++    .assert sIns::Op_byte = 1, error
++    iny
++    lda (Zp_Current_sProgram_ptr), y
++    and #$f0
++    eor #eOpcode::If * $10  ; sets Z if this is an IF
++    clc
++    @return:
++    rts
++.ENDPROC
++
++;;; (Easy version) A TIL whose condition is false normally loops back to the
++;;; instruction before it forever.  Under the easy rules, it gives up after
++;;; kEasyTilLimit tries in a row and goes on to the next instruction.
++.PROC FuncA_Machine_EasyOpTil
++    jsr FuncA_Machine_EvalConditional  ; sets Z if condition is true
++    beq @tilTrue
++    bit Zp_EasyRules_u8
++    bpl @loopBack
++    ldx Zp_MachineIndex_u8
++    inc Ram_MachineEasyTilCount_u8_arr, x
++    lda Ram_MachineEasyTilCount_u8_arr, x
++    and #<~kEasyRanBit
++    cmp #kEasyTilLimit
++    bge @tilDone
++    @loopBack:
++    jmp FuncA_Machine_ExecuteNext::_DecrementPc
++    @tilTrue:
++    ldx Zp_MachineIndex_u8
++    @tilDone:
++    lda Ram_MachineEasyTilCount_u8_arr, x
++    and #kEasyRanBit
++    sta Ram_MachineEasyTilCount_u8_arr, x
++    jmp FuncA_Machine_IncrementPc
++.ENDPROC
++
+ ;;; Writes a value to a register of the current machine.
+ ;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+ ;;; @param A The value to write (0-9).
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menu.asm ja/source/src/menu.asm
+--- original/src/menu.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/menu.asm	2026-12-16 12:45:18.297905583 +0900
+@@ -28,6 +28,7 @@
+ .IMPORT FuncA_Console_DrawMenuCursor
+ .IMPORT FuncA_Console_GetCurrentFieldType
+ .IMPORT FuncA_Console_GetCurrentFieldValue
++.IMPORT FuncA_Console_IsRetInstruction
+ .IMPORT FuncA_Console_IsInstructionEmpty
+ .IMPORT FuncA_Console_MoveMenuCursor
+ .IMPORT FuncA_Console_SetCurrentFieldValue
+@@ -487,6 +488,9 @@
+     jsr FuncA_Console_GetCurrentFieldValue  ; returns A
+     cmp #eOpcode::Nop
+     bne _ExitMenuAndContinueEditing  ; not editing a NOP opcode
++    ;; (Easy version) A NOP with a nonzero low nibble is a RET instruction.
++    jsr FuncA_Console_IsRetInstruction  ; returns Z
++    bne _ExitMenuAndContinueEditing
+     lda #eOpcode::Empty
+     sta Zp_MenuItem_u8
+     .assert eOpcode::Empty = 0, error
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/debug.asm ja/source/src/menus/debug.asm
 --- original/src/menus/debug.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/menus/debug.asm	2026-12-12 09:52:27.923754172 +0900
@@ -6802,26 +7356,73 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/erase.asm ja/sourc
  .ENDPROC
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
 --- original/src/menus/opcode.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/menus/opcode.asm	2026-12-12 16:27:51.052341931 +0900
-@@ -31,6 +31,8 @@
++++ ja/source/src/menus/opcode.asm	2026-12-16 12:45:18.299493989 +0900
+@@ -25,12 +25,27 @@
+ .INCLUDE "../menu.inc"
+ .INCLUDE "../program.inc"
+ 
++.IMPORT DataA_Console_ActName_u8_arr
++.IMPORT DataA_Console_BeepName_u8_arr
++.IMPORT DataA_Console_EndName_u8_arr
++.IMPORT DataA_Console_GotoName_u8_arr
++.IMPORT DataA_Console_RetName_u8_arr
++.IMPORT DataA_Console_IfName_u8_arr
++.IMPORT DataA_Console_MoveName_u8_arr
++.IMPORT DataA_Console_RestName_u8_arr
++.IMPORT DataA_Console_SkipName_u8_arr
++.IMPORT DataA_Console_SyncName_u8_arr
++.IMPORT DataA_Console_TilName_u8_arr
++.IMPORT FuncA_Console_IsRetInstruction
+ .IMPORT Ram_MenuCols_u8_arr
+ .IMPORT Ram_MenuRows_u8_arr
+ .IMPORT Ram_ProgressFlags_arr
  .IMPORTZP Zp_ConsoleNumInstRows_u8
  .IMPORTZP Zp_Current_sMachine_ptr
  .IMPORTZP Zp_Current_sMenu_ptr
++.IMPORTZP Zp_EasyRules_u8
 +.IMPORTZP Zp_LangCode_u8
 +.IMPORTZP Zp_LangWhole_u8
  .IMPORTZP Zp_MenuItem_u8
  .IMPORTZP Zp_MenuNominalCol_u8
  
-@@ -59,7 +61,7 @@
+@@ -59,47 +74,36 @@
      D_STRUCT sMenu
      d_byte Type_eField, eField::Opcode
      d_byte WidthsMinusOne_u8_arr
 -    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
-+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1  ; (Japanese version)
++    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2  ; (Japanese version)
      d_addr Labels_u8_arr_ptr_arr
      D_ARRAY .enum, eOpcode, kSizeofAddr
      d_addr Empty, _LabelEmpty
-@@ -84,22 +86,22 @@
+     d_addr Copy,  _LabelCopy
+-    d_addr Sync,  _LabelSync
++    d_addr Sync,  DataA_Console_SyncName_u8_arr
+     d_addr Add,   _LabelAdd
+     d_addr Sub,   _LabelSub
+     d_addr Mul,   _LabelMul
+-    d_addr Goto,  _LabelGoto
+-    d_addr Skip,  _LabelSkip
+-    d_addr If,    _LabelIf
+-    d_addr Til,   _LabelTil
+-    d_addr Act,   _LabelAct
+-    d_addr Move,  _LabelMove
+-    d_addr Rest,  _LabelRest
+-    d_addr Beep,  _LabelBeep
+-    d_addr End,   _LabelEnd
+-    d_addr Nop,   _LabelNop
++    d_addr Goto,  DataA_Console_GotoName_u8_arr
++    d_addr Skip,  DataA_Console_SkipName_u8_arr
++    d_addr If,    DataA_Console_IfName_u8_arr
++    d_addr Til,   DataA_Console_TilName_u8_arr
++    d_addr Act,   DataA_Console_ActName_u8_arr
++    d_addr Move,  DataA_Console_MoveName_u8_arr
++    d_addr Rest,  DataA_Console_RestName_u8_arr
++    d_addr Beep,  DataA_Console_BeepName_u8_arr
++    d_addr End,   DataA_Console_EndName_u8_arr
++    d_addr Nop,   DataA_Console_RetName_u8_arr
+     D_END
+     d_addr OnUp_func_ptr,    _OnUp
+     d_addr OnDown_func_ptr,  _OnDown
      d_addr OnLeft_func_ptr,  _OnLeft
      d_addr OnRight_func_ptr, _OnRight
      D_END
@@ -6843,24 +7444,80 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 -_LabelNop:   .byte "NOP"
 +_LabelEmpty: .byte $88, $8c  ; (Japanese version) "DELETE"
 +_LabelCopy:  .byte $82, $91, $8c  ; (Japanese version) "COPY"
-+_LabelSync:  .byte $80, $ab, $8d, $a8  ; (Japanese version) "SYNC"
 +_LabelAdd:   .byte $8f, $8c  ; (Japanese version) "ADD"
 +_LabelSub:   .byte $9a, $87  ; (Japanese version) "SUB"
 +_LabelMul:   .byte $85, $88, $a8  ; (Japanese version) "MUL"
-+_LabelGoto:  .byte $93, $9b, $b2  ; (Japanese version) "GOTO"
-+_LabelSkip:  .byte $93, $99, $b2, $8c  ; (Japanese version) "SKIP"
-+_LabelIf:    .byte $a2, $8b  ; (Japanese version) "IF"
-+_LabelTil:   .byte $9e, $92, $b2  ; (Japanese version) "TIL"
-+_LabelAct:   .byte $91, $85, $82  ; (Japanese version) "ACT"
-+_LabelMove:  .byte $82, $89, $b2, $87  ; (Japanese version) "MOVE"
-+_LabelRest:  .byte $a3, $8c, $a0  ; (Japanese version) "REST"
-+_LabelBeep:  .byte $94, $a6, $8c  ; (Japanese version) "BEEP"
-+_LabelEnd:   .byte $84, $ab, $a7  ; (Japanese version) "END"
-+_LabelNop:   .byte $94, $8b  ; (Japanese version) "NOP"
  _OnRight:
      ldx Zp_MenuItem_u8
      lda Ram_MenuRows_u8_arr, x
-@@ -242,13 +244,153 @@
+@@ -156,10 +160,30 @@
+     ;; If we found any such item, set it as the new selected item.
+     lda T3  ; best new item so far
+     bmi @doNotSet
+-    @wrapAroundToBottom:
+     sta Zp_MenuItem_u8
+     @doNotSet:
+     rts
++    @wrapAroundToBottom:
++    sta T3  ; new item (eOpcode::Empty)
++    beq _SetItemToT3OrRet  ; unconditional
++;;; (Easy version) Sets the menu item to T3, unless that's the "delete" item and
++;;; we're in the right column and the RET item is present, in which case this
++;;; picks the RET item instead.
++_SetItemToT3OrRet:
++    ldx T3  ; new item
++    bne @setItem
++    lda T1  ; current menu col
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq @setItem
++    lda Ram_MenuRows_u8_arr + eOpcode::Nop
++    bmi @setItem
++    lda Ram_MenuCols_u8_arr + eOpcode::Nop
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq @setItem
++    ldx #eOpcode::Nop
++    @setItem:
++    stx Zp_MenuItem_u8
++    rts
+ _OnDown:
+     ldx Zp_MenuItem_u8
+     .assert eOpcode::Empty = 0, error
+@@ -168,6 +192,11 @@
+     sta T0  ; current menu row
+     lda Ram_MenuCols_u8_arr, x
+     sta T1  ; current menu col
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq @notRet
++    cpx #eOpcode::Nop
++    beq _WrapAroundToTop  ; (Easy version) RET is on the bottom row
++    @notRet:
+     ;; If we don't find anything else, default to the "delete" option at the
+     ;; bottom.
+     ldy Zp_ConsoleNumInstRows_u8
+@@ -193,10 +222,10 @@
+     dex
+     bpl @loop
+     ;; Set whatever we found as the new selected item.
+-    ldx T3  ; best new item so far
+-    stx Zp_MenuItem_u8
+-    rts
++    jmp _SetItemToT3OrRet
+ _WrapAroundToTop:
++    lda Zp_MenuNominalCol_u8
++    sta T1  ; nominal menu col
+     lda #eOpcode::Empty
+     sta T3  ; best new item so far
+     ;; Check all menu items, and pick one in the top row (there are at most two
+@@ -207,7 +236,7 @@
+     lda Ram_MenuRows_u8_arr, x
+     bne @continue  ; not in top row
+     lda Ram_MenuCols_u8_arr, x
+-    cmp Zp_MenuNominalCol_u8
++    cmp T1  ; nominal menu col
+     beq @isBest
+     stx T3  ; best new item so far
+     @continue:
+@@ -242,21 +271,128 @@
      rts
  .ENDPROC
  
@@ -6869,47 +7526,36 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    D_STRUCT sMenu
 +    d_byte Type_eField, eField::Opcode
 +    d_byte WidthsMinusOne_u8_arr
-+    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
++    .byte 2, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
 +    d_addr Labels_u8_arr_ptr_arr
 +    D_ARRAY .enum, eOpcode, kSizeofAddr
 +    d_addr Empty, _LabelEmpty
 +    d_addr Copy,  _LabelCopy
-+    d_addr Sync,  _LabelSync
++    d_addr Sync,  DataA_Console_SyncName_u8_arr + 5
 +    d_addr Add,   _LabelAdd
 +    d_addr Sub,   _LabelSub
 +    d_addr Mul,   _LabelMul
-+    d_addr Goto,  _LabelGoto
-+    d_addr Skip,  _LabelSkip
-+    d_addr If,    _LabelIf
-+    d_addr Til,   _LabelTil
-+    d_addr Act,   _LabelAct
-+    d_addr Move,  _LabelMove
-+    d_addr Rest,  _LabelRest
-+    d_addr Beep,  _LabelBeep
-+    d_addr End,   _LabelEnd
-+    d_addr Nop,   _LabelNop
++    d_addr Goto,  DataA_Console_GotoName_u8_arr + 5
++    d_addr Skip,  DataA_Console_SkipName_u8_arr + 5
++    d_addr If,    DataA_Console_IfName_u8_arr + 3
++    d_addr Til,   DataA_Console_TilName_u8_arr + 3
++    d_addr Act,   DataA_Console_ActName_u8_arr + 3
++    d_addr Move,  DataA_Console_MoveName_u8_arr + 5
++    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
++    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
++    d_addr End,   DataA_Console_EndName_u8_arr + 3
++    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
 +    D_END
 +    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
 +    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
 +    d_addr OnLeft_func_ptr,  DataA_Console_Opcode_sMenu::_OnLeft
 +    d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
 +    D_END
-+_LabelEmpty: .byte "delete"
++_LabelEmpty: .byte "del"  ; (Easy version) shortened so that RET fits
 +_LabelCopy:  .byte "COPY"
-+_LabelSync:  .byte "SYNC"
 +_LabelAdd:   .byte "ADD"
 +_LabelSub:   .byte "SUB"
 +_LabelMul:   .byte "MUL"
-+_LabelGoto:  .byte "GOTO"
-+_LabelSkip:  .byte "SKIP"
-+_LabelIf:    .byte "IF"
-+_LabelTil:   .byte "TIL"
-+_LabelAct:   .byte "ACT"
-+_LabelMove:  .byte "MOVE"
-+_LabelRest:  .byte "REST"
-+_LabelBeep:  .byte "BEEP"
-+_LabelEnd:   .byte "END"
-+_LabelNop:   .byte "NOP"
 +.ENDPROC
 +
 +;;; (Settings version) The Japanese menu with the original names.
@@ -6921,21 +7567,21 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    d_addr Labels_u8_arr_ptr_arr
 +    D_ARRAY .enum, eOpcode, kSizeofAddr
 +    d_addr Empty, _LabelEmpty
-+    d_addr Copy,  _LabelCopy
-+    d_addr Sync,  _LabelSync
-+    d_addr Add,   _LabelAdd
-+    d_addr Sub,   _LabelSub
-+    d_addr Mul,   _LabelMul
-+    d_addr Goto,  _LabelGoto
-+    d_addr Skip,  _LabelSkip
-+    d_addr If,    _LabelIf
-+    d_addr Til,   _LabelTil
-+    d_addr Act,   _LabelAct
-+    d_addr Move,  _LabelMove
-+    d_addr Rest,  _LabelRest
-+    d_addr Beep,  _LabelBeep
-+    d_addr End,   _LabelEnd
-+    d_addr Nop,   _LabelNop
++    d_addr Copy,  DataA_Console_OpcodeEn_sMenu::_LabelCopy
++    d_addr Sync,  DataA_Console_SyncName_u8_arr + 5
++    d_addr Add,   DataA_Console_OpcodeEn_sMenu::_LabelAdd
++    d_addr Sub,   DataA_Console_OpcodeEn_sMenu::_LabelSub
++    d_addr Mul,   DataA_Console_OpcodeEn_sMenu::_LabelMul
++    d_addr Goto,  DataA_Console_GotoName_u8_arr + 5
++    d_addr Skip,  DataA_Console_SkipName_u8_arr + 5
++    d_addr If,    DataA_Console_IfName_u8_arr + 3
++    d_addr Til,   DataA_Console_TilName_u8_arr + 3
++    d_addr Act,   DataA_Console_ActName_u8_arr + 3
++    d_addr Move,  DataA_Console_MoveName_u8_arr + 5
++    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
++    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
++    d_addr End,   DataA_Console_EndName_u8_arr + 3
++    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
 +    D_END
 +    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
 +    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -6943,21 +7589,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    d_addr OnRight_func_ptr, DataA_Console_Opcode_sMenu::_OnRight
 +    D_END
 +_LabelEmpty: .byte $88, $8c  ; "けす"
-+_LabelCopy:  .byte "COPY"
-+_LabelSync:  .byte "SYNC"
-+_LabelAdd:   .byte "ADD"
-+_LabelSub:   .byte "SUB"
-+_LabelMul:   .byte "MUL"
-+_LabelGoto:  .byte "GOTO"
-+_LabelSkip:  .byte "SKIP"
-+_LabelIf:    .byte "IF"
-+_LabelTil:   .byte "TIL"
-+_LabelAct:   .byte "ACT"
-+_LabelMove:  .byte "MOVE"
-+_LabelRest:  .byte "REST"
-+_LabelBeep:  .byte "BEEP"
-+_LabelEnd:   .byte "END"
-+_LabelNop:   .byte "NOP"
 +.ENDPROC
 +
 +;;; (Settings version) The original English menu with Japanese names.
@@ -6965,25 +7596,25 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    D_STRUCT sMenu
 +    d_byte Type_eField, eField::Opcode
 +    d_byte WidthsMinusOne_u8_arr
-+    .byte 5, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 1
++    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2
 +    d_addr Labels_u8_arr_ptr_arr
 +    D_ARRAY .enum, eOpcode, kSizeofAddr
 +    d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
 +    d_addr Copy,  DataA_Console_Opcode_sMenu::_LabelCopy
-+    d_addr Sync,  DataA_Console_Opcode_sMenu::_LabelSync
++    d_addr Sync,  DataA_Console_SyncName_u8_arr
 +    d_addr Add,   DataA_Console_Opcode_sMenu::_LabelAdd
 +    d_addr Sub,   DataA_Console_Opcode_sMenu::_LabelSub
 +    d_addr Mul,   DataA_Console_Opcode_sMenu::_LabelMul
-+    d_addr Goto,  DataA_Console_Opcode_sMenu::_LabelGoto
-+    d_addr Skip,  DataA_Console_Opcode_sMenu::_LabelSkip
-+    d_addr If,    DataA_Console_Opcode_sMenu::_LabelIf
-+    d_addr Til,   DataA_Console_Opcode_sMenu::_LabelTil
-+    d_addr Act,   DataA_Console_Opcode_sMenu::_LabelAct
-+    d_addr Move,  DataA_Console_Opcode_sMenu::_LabelMove
-+    d_addr Rest,  DataA_Console_Opcode_sMenu::_LabelRest
-+    d_addr Beep,  DataA_Console_Opcode_sMenu::_LabelBeep
-+    d_addr End,   DataA_Console_Opcode_sMenu::_LabelEnd
-+    d_addr Nop,   DataA_Console_Opcode_sMenu::_LabelNop
++    d_addr Goto,  DataA_Console_GotoName_u8_arr
++    d_addr Skip,  DataA_Console_SkipName_u8_arr
++    d_addr If,    DataA_Console_IfName_u8_arr
++    d_addr Til,   DataA_Console_TilName_u8_arr
++    d_addr Act,   DataA_Console_ActName_u8_arr
++    d_addr Move,  DataA_Console_MoveName_u8_arr
++    d_addr Rest,  DataA_Console_RestName_u8_arr
++    d_addr Beep,  DataA_Console_BeepName_u8_arr
++    d_addr End,   DataA_Console_EndName_u8_arr
++    d_addr Nop,   DataA_Console_RetName_u8_arr
 +    D_END
 +    d_addr OnUp_func_ptr,   DataA_Console_Opcode_sMenu::_OnUp
 +    d_addr OnDown_func_ptr, DataA_Console_Opcode_sMenu::_OnDown
@@ -7012,8 +7643,68 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    ldax #DataA_Console_OpcodeEn_sMenu
 +    @setMenu:
      stax Zp_Current_sMenu_ptr
- _SelectDeleteInsteadOfNop:
-     lda Zp_MenuItem_u8
+-_SelectDeleteInsteadOfNop:
+-    lda Zp_MenuItem_u8
+-    cmp #eOpcode::Nop
+-    bne @done
+-    lda #eOpcode::Empty
+-    sta Zp_MenuItem_u8
+-    @done:
+ _SetColumnsForAllMenuItems:
+     ldx #kMaxMenuItems - 1
+     @loop:
+@@ -308,7 +444,9 @@
+     and #bMachine::MoveH | bMachine::MoveV
+     beq @noMoveOpcode
+     stx Ram_MenuRows_u8_arr + eOpcode::Move
++    inx
+     @noMoveOpcode:
++    stx T0  ; num rows used in the left column, not counting "delete"
+     ;; Put an entry for the EMPTY opcode on the last row of the menu.
+     ldx Zp_ConsoleNumInstRows_u8
+     dex
+@@ -350,7 +488,41 @@
+     .assert bMachine::Act = $80, error
+     bpl @noActOpcode
+     stx Ram_MenuRows_u8_arr + eOpcode::Act
++    inx
+     @noActOpcode:
++_SetRowForRetOpcode:
++    ;; (Easy version) The RET opcode is only available with the easy rules.
++    bit Zp_EasyRules_u8
++    bpl @noRetOpcode
++    ;; Normally, put it on the last row, to the right of "delete".
++    ldy Zp_ConsoleNumInstRows_u8
++    dey
++    cpx Zp_ConsoleNumInstRows_u8
++    blt @setRetRow
++    ;; If the right column is full, then use the left column instead.  If that's
++    ;; full too, then there's no room for the RET opcode.
++    cpy T0  ; num rows used in the left column, not counting "delete"
++    beq @noRetOpcode
++    ldy T0  ; num rows used in the left column, not counting "delete"
++    lda #kOpcodeMenuLeftCol
++    sta Ram_MenuCols_u8_arr + eOpcode::Nop
++    @setRetRow:
++    sty Ram_MenuRows_u8_arr + eOpcode::Nop
++    @noRetOpcode:
++_SelectDeleteInsteadOfNop:
++    lda Zp_MenuItem_u8
++    cmp #eOpcode::Nop
++    bne @done
++    ;; (Easy version) If this is a RET instruction, then keep it selected (if
++    ;; the RET menu item is present).
++    lda Ram_MenuRows_u8_arr + eOpcode::Nop
++    bmi @delete
++    jsr FuncA_Console_IsRetInstruction  ; returns Z
++    bne @done
++    @delete:
++    lda #eOpcode::Empty
++    sta Zp_MenuItem_u8
++    @done:
+     rts
+ _Columns_u8_arr:
+     D_ARRAY .enum, eOpcode
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/mmc3.inc ja/source/src/mmc3.inc
 --- original/src/mmc3.inc	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/mmc3.inc	2026-12-11 13:34:28.797110358 +0900
@@ -7089,8 +7780,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/newgame.asm ja/source/sr
      sta Sram_LastSafe_eRoom
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nmi.asm
 --- original/src/nmi.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/nmi.asm	2026-12-12 16:27:51.052809803 +0900
-@@ -47,6 +47,26 @@
++++ ja/source/src/nmi.asm	2026-12-16 12:45:18.300791280 +0900
+@@ -47,6 +47,40 @@
  .EXPORTZP Zp_Chr04Bank_u8
  Zp_Chr04Bank_u8: .res 1
  
@@ -7114,10 +7805,24 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/nmi.asm ja/source/src/nm
 +.EXPORTZP Zp_LangCode_u8
 +Zp_LangCode_u8: .res 1
 +
++;;; (Easy version) $00 for the original machine rules, or $80 for the easy ones:
++;;;   * A MOVE or ACT that can't be done does nothing, instead of stopping the
++;;;     machine with an error.
++;;;   * An IF applies to all of the instructions up to the next IF, instead of
++;;;     just one, and IFs that directly follow each other work as "and".
++.EXPORTZP Zp_EasyRules_u8
++Zp_EasyRules_u8: .res 1
++
++;;; (Easy version) $ff if the most recent machine reset was caused by a RET
++;;; instruction, or $00 if it was a normal reset.  A RET instruction only moves
++;;; the machine itself; it doesn't reset levers, damaged walls, or boss modes.
++.EXPORTZP Zp_EasyReturn_u8
++Zp_EasyReturn_u8: .res 1
++
  ;;; The NMI handler will copy this to Hw_PpuMask_wo when Zp_NmiReady_bool is
  ;;; set.
  .EXPORTZP Zp_Render_bPpuMask
-@@ -146,6 +166,16 @@
+@@ -146,6 +180,16 @@
      ;; CHR04.
      lda Zp_Chr04Bank_u8
      sta Hw_Mmc3BankData_wo
@@ -7340,6 +8045,19 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/pause.asm ja/source/src/
      pla
      jmp Int_NoopIrq
  .ENDPROC
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/program.inc ja/source/src/program.inc
+--- original/src/program.inc	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/program.inc	2026-12-16 12:45:18.302327778 +0900
+@@ -23,6 +23,9 @@
+ ;;;=========================================================================;;;
+ 
+ ;;; Opcode values for program instructions.
++;;;
++;;; (Easy version) A NOP whose low nibble is nonzero is a RET instruction, which
++;;; returns the machine to its initial position, then jumps to program start.
+ .ENUM eOpcode
+     Empty = $0  ; (no args)        Jumps to program start (in zero cycles).
+     Copy  = $1  ; r, r/i           Sets register to value of second arg.
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/prologue.asm ja/source/src/prologue.asm
 --- original/src/prologue.asm	2026-11-28 11:37:37.000000000 +0900
 +++ ja/source/src/prologue.asm	2026-12-12 09:52:27.926186770 +0900
@@ -7420,10 +8138,212 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/reset.asm ja/source/src/
  _WaitForSecondVBlank:
      ;; Wait for the second VBlank.  After this, the PPU should be warmed up.
      bit Hw_PpuStatus_ro  ; Reading this implicitly clears the VBlank bit.
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/boss_crypt.asm ja/source/src/rooms/boss_crypt.asm
+--- original/src/rooms/boss_crypt.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/boss_crypt.asm	2026-12-16 12:45:18.304061029 +0900
+@@ -92,6 +92,7 @@
+ .IMPORTZP Zp_Active_sIrq
+ .IMPORTZP Zp_Buffered_sIrq
+ .IMPORTZP Zp_Chr04Bank_u8
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_FrameCounter_u8
+ .IMPORTZP Zp_IrqTmp_byte
+ .IMPORTZP Zp_NextIrq_int_ptr
+@@ -452,6 +453,8 @@
+ ;;; @prereq PRGA_Room is loaded.
+ .PROC FuncC_Boss_CryptWinch_Reset
+ _MakeBossDodge:
++    bit Zp_EasyReturn_u8
++    bmi @done  ; (Easy version) not being reprogrammed
+     ;; To prevent cheesing the boss, if the boss is in Firing or Waiting mode
+     ;; when the machine is reset or reprogrammed, make it dodge to safety
+     ;; (under one of the terrain blocks) and shoot back.
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/boss_garden.asm ja/source/src/rooms/boss_garden.asm
+--- original/src/rooms/boss_garden.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/boss_garden.asm	2026-12-16 12:45:18.305602027 +0900
+@@ -88,6 +88,7 @@
+ .IMPORTZP Zp_Buffered_sIrq
+ .IMPORTZP Zp_Camera_bScroll
+ .IMPORTZP Zp_Chr04Bank_u8
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_FrameCounter_u8
+ .IMPORTZP Zp_NextIrq_int_ptr
+ .IMPORTZP Zp_RoomScrollY_u8
+@@ -954,12 +955,15 @@
+     ldx #kLeverRightDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
+     jsr FuncA_Room_MachineCannonReset
++    bit Zp_EasyReturn_u8
++    bmi @return  ; (Easy version) not being reprogrammed
+     ;; If the boss is currently shooting/spraying, switch to waiting mode (to
+     ;; avoid the player cheesing by reprogramming the machine every time the
+     ;; boss opens an eye).
+     lda Zp_RoomState + sState::Current_eBossMode
+     cmp #kFirstOpenEyeMode
+     bge FuncA_Room_BossGarden_StartWaiting
++    @return:
+     rts
+ .ENDPROC
+ 
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/core_elevator.asm ja/source/src/rooms/core_elevator.asm
+--- original/src/rooms/core_elevator.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/core_elevator.asm	2026-12-16 12:45:18.306974435 +0900
+@@ -47,6 +47,7 @@
+ .IMPORT Ppu_ChrObjFactory
+ .IMPORT Ram_MachineGoalVert_u8_arr
+ .IMPORTZP Zp_AvatarPosY_i16
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_Previous_eRoom
+ .IMPORTZP Zp_RoomState
+ 
+@@ -303,8 +304,11 @@
+ .PROC FuncA_Room_CoreElevatorJet_Reset
+     ldx #kUpperJetUpperLeverDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
++    bit Zp_EasyReturn_u8
++    bmi @keepLever
+     lda #0
+     sta Zp_RoomState + sElevatorState::UpperJetLowerLever_u8
++    @keepLever:
+     fall FuncA_Room_CoreElevatorJet_Init
+ .ENDPROC
+ 
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/crypt_south.asm ja/source/src/rooms/crypt_south.asm
+--- original/src/rooms/crypt_south.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/crypt_south.asm	2026-12-16 12:45:18.308334549 +0900
+@@ -72,6 +72,7 @@
+ .IMPORT Ram_ProgressFlags_arr
+ .IMPORTZP Zp_AvatarPlatformIndex_u8
+ .IMPORTZP Zp_Camera_bScroll
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_PointX_i16
+ .IMPORTZP Zp_PointY_i16
+ .IMPORTZP Zp_RoomScrollY_u8
+@@ -464,6 +465,8 @@
+ 
+ .PROC FuncC_Crypt_SouthWinch_Reset
+ _ResetBreakbleFloor:
++    bit Zp_EasyReturn_u8
++    bmi @done  ; (Easy version) not a normal reset
+     lda Zp_RoomState + sState::WeakFloorBlink_u8
+     bne @done  ; floor is already blinking
+     lda Zp_RoomState + sState::WeakFloorHp_u8
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/crypt_tomb.asm ja/source/src/rooms/crypt_tomb.asm
+--- original/src/rooms/crypt_tomb.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/crypt_tomb.asm	2026-12-16 12:45:18.309686919 +0900
+@@ -67,6 +67,7 @@
+ .IMPORT Ram_PlatformTop_i16_0_arr
+ .IMPORT Ram_PlatformType_ePlatform_arr
+ .IMPORT Ram_ProgressFlags_arr
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_PointX_i16
+ .IMPORTZP Zp_PointY_i16
+ .IMPORTZP Zp_RoomState
+@@ -484,6 +485,8 @@
+ 
+ .PROC FuncC_Crypt_TombWinch_ContinueResetting
+ _ResetBreakbleFloor:
++    bit Zp_EasyReturn_u8
++    bmi @done  ; (Easy version) not a normal reset
+     lda Zp_RoomState + sState::WeakFloorBlink_u8
+     bne @done  ; floors are already blinking
+     lda Zp_RoomState + sState::WeakFloorHp_u8_arr2 + 0
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/factory_elevator.asm ja/source/src/rooms/factory_elevator.asm
+--- original/src/rooms/factory_elevator.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/factory_elevator.asm	2026-12-16 12:45:18.310978271 +0900
+@@ -72,6 +72,7 @@
+ .IMPORTZP Zp_AvatarPosY_i16
+ .IMPORTZP Zp_AvatarState_bAvatar
+ .IMPORTZP Zp_Current_sMachine_ptr
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_FloatingHud_bHud
+ .IMPORTZP Zp_Next_eCutscene
+ .IMPORTZP Zp_Previous_eRoom
+@@ -467,8 +468,11 @@
+ 
+ ;;; @prereq PRGA_Room is loaded.
+ .PROC FuncC_Factory_ElevatorUpperJet_Reset
++    bit Zp_EasyReturn_u8
++    bmi @keepLever
+     lda #0
+     sta Zp_RoomState + sElevatorState::UpperJetUpperLever_u8
++    @keepLever:
+     ldx #kUpperJetLowerLeverDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
+     fall FuncC_Factory_ElevatorUpperJet_Init
+@@ -484,8 +488,11 @@
+ .PROC FuncC_Factory_ElevatorLowerJet_Reset
+     ldx #kLowerJetUpperLeverDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
++    bit Zp_EasyReturn_u8
++    bmi @keepLever
+     lda #0
+     sta Zp_RoomState + sElevatorState::LowerJetLowerLever_u8
++    @keepLever:
+     fall FuncC_Factory_ElevatorLowerJet_Init
+ .ENDPROC
+ 
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/garden_tower.asm ja/source/src/rooms/garden_tower.asm
+--- original/src/rooms/garden_tower.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/garden_tower.asm	2026-12-16 12:45:18.312306669 +0900
+@@ -67,6 +67,7 @@
+ .IMPORT Ram_ProgressFlags_arr
+ .IMPORTZP Zp_Buffered_sIrq
+ .IMPORTZP Zp_Chr04Bank_u8
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_RoomState
+ 
+ ;;;=========================================================================;;;
+@@ -533,6 +534,8 @@
+     ldx #kLeverRightDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
+ _ResetBreakbleWall:
++    bit Zp_EasyReturn_u8
++    bmi @done  ; (Easy version) not a normal reset
+     lda Zp_RoomState + sState::BreakableWallUpperHits_u8
+     ora Zp_RoomState + sState::BreakableWallLowerHits_u8
+     beq @done
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/mermaid_elevator.asm ja/source/src/rooms/mermaid_elevator.asm
+--- original/src/rooms/mermaid_elevator.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/mermaid_elevator.asm	2026-12-16 12:45:18.313611671 +0900
+@@ -46,6 +46,7 @@
+ .IMPORT Ppu_ChrObjFactory
+ .IMPORT Ram_MachineGoalVert_u8_arr
+ .IMPORTZP Zp_AvatarPosY_i16
++.IMPORTZP Zp_EasyReturn_u8
+ .IMPORTZP Zp_Previous_eRoom
+ .IMPORTZP Zp_RoomState
+ 
+@@ -268,8 +269,11 @@
+ .ENDPROC
+ 
+ .PROC FuncA_Room_MermaidElevatorJet_Reset
++    bit Zp_EasyReturn_u8
++    bmi @keepLever
+     lda #0
+     sta Zp_RoomState + sElevatorState::LowerJetUpperLever_u8
++    @keepLever:
+     ldx #kLowerJetLowerLeverDeviceIndex  ; param: device index
+     jsr FuncA_Room_ResetLever
+     fall FuncA_Room_MermaidElevatorJet_Init
+diff -ruN -x __pycache__ -x '*.nes' -x out original/src/rooms/mermaid_hut6.asm ja/source/src/rooms/mermaid_hut6.asm
+--- original/src/rooms/mermaid_hut6.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/src/rooms/mermaid_hut6.asm	2026-12-16 12:45:18.314928536 +0900
+@@ -482,8 +482,8 @@
+     jsr FuncA_Machine_GenericTryMoveY
+     ;; If trying to move resulted in an error, we're done.
+     lda Ram_MachineStatus_eMachine_arr + kDrumsMachineIndex
+-    cmp #eMachine::Error
+-    beq @done
++    cmp #eMachine::Working  ; (Easy version) an error might leave it Running
++    bne @done
+     ;; If we moved down successfully, play a hi-hat sound.
+     lda Ram_MachineGoalVert_u8_arr + kDrumsMachineIndex
+     bne @noHiHatSound
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/src/settings.asm
 --- original/src/settings.asm	1970-01-01 09:00:00.000000000 +0900
-+++ ja/source/src/settings.asm	2026-12-12 16:44:40.953157764 +0900
-@@ -0,0 +1,617 @@
++++ ja/source/src/settings.asm	2026-12-16 12:45:18.316176623 +0900
+@@ -0,0 +1,669 @@
 +;;;=========================================================================;;;
 +;;; (Settings version) The language settings screen.                           ;;;
 +;;; Annalog is Copyright 2022 Matthew D. Steele, GNU GPL v3 or later.         ;;;
@@ -7461,6 +8381,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.IMPORT Ram_Oam_sObj_arr64
 +.IMPORT Sram_Language_u8
 +.IMPORTZP Zp_Chr04Bank_u8
++.IMPORTZP Zp_EasyRules_u8
 +.IMPORTZP Zp_LangCode_u8
 +.IMPORTZP Zp_LangWhole_u8
 +.IMPORTZP Zp_P1ButtonsPressed_bJoypad
@@ -7475,14 +8396,16 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.ENUM eSetting
 +    Whole
 +    Code
++    Easy
 +    Back
 +    NUM_VALUES
 +.ENDENUM
 +
-+;;; The nametable tile row for the first item, and the number of tile rows
-+;;; between items.
-+kSettingsFirstRow  = 9
-+kSettingsRowStride = 4
++;;; The nametable tile rows for the items.
++kSettingsWholeRow = 7
++kSettingsCodeRow  = 10
++kSettingsEasyRow  = 22
++kSettingsBackRow  = 25
 +
 +;;; The nametable tile column for the arrow that points at the current item.
 +kSettingsArrowCol = 2
@@ -7498,7 +8421,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +;;; instruction names (just below the item for the instruction names), its width
 +;;; in tiles, and its number of rows of names.  It looks like the opcode menu in
 +;;; the console window: the same borders, and the same two columns of names.
-+kTableTopRow  = kSettingsFirstRow + kSettingsRowStride + 2
++kTableTopRow  = kSettingsCodeRow + 2
 +kTableLeftCol = 15
 +.DEFINE kTableWidth 11
 +.DEFINE kTableNameRows 7
@@ -7514,6 +8437,72 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    TableLang_u8     .byte
 +.ENDSTRUCT
 +Zp_Settings_sState := Zp_RoomState
++
++;;;=========================================================================;;;
++
++;;; Emits a PPU transfer entry that draws or erases the arrow for one item.
++.MACRO _Arrow current, item, row
++    .local addr
++addr = Ppu_Nametable0_sName + kScreenWidthTiles * row + kSettingsArrowCol
++    d_xfer_header kPpuCtrlFlagsHorz, addr
++    .byte 1
++    .if current = item
++    .byte kTileIdBgArrowRight
++    .else
++    .byte ' '
++    .endif
++.ENDMACRO
++
++;;;=========================================================================;;;
++
++.SEGMENT "PRG8"
++
++;;; The PPU transfer entries for the names in the table, in the original English.
++.PROC Data_SettingsNamesEn_sXfer_arr
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "BEEP END "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 2) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "REST MUL "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 3) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "SYNC SUB "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 4) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "COPY ADD "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 5) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "SKIP TIL "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 6) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "GOTO IF  "
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * (kTableTopRow + 7) + kTableLeftCol + 1
++    .linecont -
++    .byte kTableWidth - 2
++    .byte "MOVE ACT "
++    d_xfer_terminator
++.ENDPROC
 +
 +;;;=========================================================================;;;
 +
@@ -7534,12 +8523,16 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    @oldVersion:
 +    lda Sram_Language_u8
 +    and #bLang::WholeOriginal
-+    beq @valid
++    beq @oldJapanese
 +    lda #bLang::WholeOriginal | bLang::CodeOriginal
 +    bne FuncC_Title_SetLanguage  ; unconditional
++    @oldJapanese:
++    lda Sram_Language_u8
++    and #bLang::CodeOriginal  ; (bit 2 is part of the old magic number)
++    bpl FuncC_Title_SetLanguage  ; unconditional
 +    @valid:
 +    lda Sram_Language_u8
-+    and #bLang::WholeOriginal | bLang::CodeOriginal  ; param: bLang value
++    and #<~kLangMagicMask  ; param: bLang value
 +    fall FuncC_Title_SetLanguage
 +.ENDPROC
 +
@@ -7555,9 +8548,16 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    sta Zp_LangWhole_u8
 +    tya
 +    lsr a  ; now C is CodeOriginal
++    tay
 +    lda #0
 +    ror a
 +    sta Zp_LangCode_u8
++    .assert bLang::EasyRules = 4, error
++    tya
++    lsr a  ; now C is EasyRules
++    lda #0
++    ror a
++    sta Zp_EasyRules_u8
 +    rts
 +.ENDPROC
 +
@@ -7565,55 +8565,74 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +;;; in English.  Both write exactly the same tiles, so that either can replace
 +;;; the other, and both are small enough to buffer along with the arrows.
 +.PROC DataC_Title_SettingsTextJa_sXfer_arr
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 12
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 2 + 12
 +    .byte 8
 +    .byte " ", " ", $8d, $ae, $92, $81, " ", " "  ; "  せってい"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 4 + 10
 +    .byte 12
 +    .byte "-", $88, $b2, $ad, $89, $b2, " ", $8d, $ae, $92, $81, "-"  ; "ーげんご せっていー"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 4
-+    .byte 12
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsWholeRow + 4
++    .linecont -
++    .byte 24
 +    .byte $31, $27, $40, "-", $a3, " ", $85, $81, $ab, " ", " ", " "  ; "メニューや かいわ"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
-+    .byte 12
 +    .byte $95, $9d, $ad, $89, $b2, " ", " ", " ", $83, $81, $89, $b2  ; "にほんご   えいご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 4
-+    .byte 12
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsCodeRow + 4
++    .linecont -
++    .byte 24
 +    .byte $86, $85, $81, $98, " ", $a1, $81, $a9, $81, " ", " ", " "  ; "きかいの めいれい"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
-+    .byte 12
 +    .byte $95, $9d, $ad, $89, $b2, " ", " ", " ", $83, $81, $89, $b2  ; "にほんご   えいご"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsEasyRow + 4
++    .linecont -
++    .byte 24
++    .byte $86, $85, $81, $98, " ", $86, $9e, $a7, " ", " ", " ", " "  ; "きかいの きまり"
++    .byte " ", $9b, $91, $82, " ", " ", " ", " ", $a3, $8a, $8b, $81  ; " ふつう    やさしい"
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsBackRow + 4
 +    .byte 4
 +    .byte $a2, $93, $b2, $a8  ; "もどる"
 +    d_xfer_terminator
 +.ENDPROC
 +.PROC DataC_Title_SettingsTextEn_sXfer_arr
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 3 + 12
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 2 + 12
 +    .byte 8
 +    .byte "SETTINGS"
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 6 + 10
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 4 + 10
 +    .byte 12
 +    .byte " -Language- "
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 4
-+    .byte 12
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsWholeRow + 4
++    .linecont -
++    .byte 24
 +    .byte "Menu,Talk   "
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 9 + 16
-+    .byte 12
 +    .byte "JPN     ENG "
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 4
-+    .byte 12
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsCodeRow + 4
++    .linecont -
++    .byte 24
 +    .byte "ProgramCode "
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 13 + 16
-+    .byte 12
 +    .byte "JPN     ENG "
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * 25 + 4
++    .linecont +
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
++        kScreenWidthTiles * kSettingsEasyRow + 4
++    .linecont -
++    .byte 24
++    .byte "Easy Rules  "
++    .byte "OFF     ON  "
++    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsBackRow + 4
 +    .byte 4
 +    .byte "Back"
 +    d_xfer_terminator
 +.ENDPROC
-+.ASSERT .sizeof(DataC_Title_SettingsTextJa_sXfer_arr) + 16 <= $80, error
-+.ASSERT .sizeof(DataC_Title_SettingsTextEn_sXfer_arr) + 16 <= $80, error
++;;; The text is never buffered in the same frame as the arrows.
++.ASSERT .sizeof(DataC_Title_SettingsTextJa_sXfer_arr) <= $80, error
++.ASSERT .sizeof(DataC_Title_SettingsTextEn_sXfer_arr) <= $80, error
 +
 +;;; The PPU transfer entries for the borders of the table of instruction
 +;;; names.
@@ -7704,53 +8723,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    d_xfer_terminator
 +.ENDPROC
 +
-+;;; The PPU transfer entries for the names in the table, in the original English.
-+.PROC DataC_Title_SettingsNamesEn_sXfer_arr
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 1) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "BEEP END "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 2) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "REST MUL "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 3) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "SYNC SUB "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 4) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "COPY ADD "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 5) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "SKIP TIL "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 6) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "GOTO IF  "
-+    .linecont +
-+    d_xfer_header kPpuCtrlFlagsHorz, Ppu_Nametable0_sName + \
-+        kScreenWidthTiles * (kTableTopRow + 7) + kTableLeftCol + 1
-+    .linecont -
-+    .byte kTableWidth - 2
-+    .byte "MOVE ACT "
-+    d_xfer_terminator
-+.ENDPROC
-+
 +;;; Mode for the language settings screen.
 +;;; @prereq Rendering is disabled.
 +.EXPORT MainC_Title_Settings
@@ -7818,7 +8790,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +.ENDPROC
 +
 +;;; Changes the current setting, depending on which buttons are pressed.
-+;;; @prereq The current eSetting is Whole or Code.
++;;; @prereq The current eSetting is not Back.
 +.PROC FuncC_Title_ChangeSetting
 +    ldx Zp_Settings_sState + sState::Current_eSetting
 +    lda Zp_Settings_sState + sState::Lang_bLang
@@ -7853,6 +8825,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    D_ARRAY .enum, eSetting, 1
 +    d_byte Whole, bLang::WholeOriginal
 +    d_byte Code,  bLang::CodeOriginal
++    d_byte Easy,  bLang::EasyRules
 +    d_byte Back,  0
 +    D_END
 +.ENDPROC
@@ -7875,6 +8848,10 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    bpl @codeJapanese
 +    ora #bLang::CodeOriginal
 +    @codeJapanese:
++    bit Zp_EasyRules_u8
++    bpl @normalRules
++    ora #bLang::EasyRules
++    @normalRules:
 +    sta Zp_Settings_sState + sState::Lang_bLang
 +    ;; Draw the screen.
 +    ldxy #Ppu_Nametable0_sName  ; param: nametable addr
@@ -7931,13 +8908,14 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    ldax #DataC_Title_SettingsNamesJa_sXfer_arr
 +    rts
 +    @original:
-+    ldax #DataC_Title_SettingsNamesEn_sXfer_arr
++    ldax #Data_SettingsNamesEn_sXfer_arr
 +    rts
 +.ENDPROC
 +
 +;;; Buffers a PPU transfer to redraw the text or the table of instruction names,
-+;;; if its setting has changed since it was last drawn.  At most one of the two
-+;;; settings can change per frame, so this never overfills the buffer.
++;;; if its setting has changed since it was last drawn, or else one to draw the
++;;; arrow that points at the current item.  Only one of these is done per frame,
++;;; so this never overfills the buffer.
 +.PROC FuncC_Title_RedrawSettingsText
 +    lda Zp_LangWhole_u8
 +    cmp Zp_Settings_sState + sState::TextLang_u8
@@ -7947,33 +8925,49 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    @textDone:
 +    lda Zp_LangCode_u8
 +    cmp Zp_Settings_sState + sState::TableLang_u8
-+    beq @done
++    beq @drawArrow
 +    jsr FuncC_Title_GetSettingsNames  ; returns AX
 +    jmp Func_BufferPpuTransfer
-+    @done:
-+    rts
++    @drawArrow:
++    ldy Zp_Settings_sState + sState::Current_eSetting
++    lda _Arrows_sXfer_arr_ptr_1_arr, y
++    ldx _Arrows_sXfer_arr_ptr_0_arr, y
++    jmp Func_BufferPpuTransfer
++.REPEAT 2, table
++    D_TABLE_LO table, _Arrows_sXfer_arr_ptr_0_arr
++    D_TABLE_HI table, _Arrows_sXfer_arr_ptr_1_arr
++    D_TABLE .enum, eSetting
++    d_entry table, Whole, (_Arrows_sXfer_arr + kArrowsSize * 0)
++    d_entry table, Code,  (_Arrows_sXfer_arr + kArrowsSize * 1)
++    d_entry table, Easy,  (_Arrows_sXfer_arr + kArrowsSize * 2)
++    d_entry table, Back,  (_Arrows_sXfer_arr + kArrowsSize * 3)
++    D_END
++.ENDREPEAT
++_Arrows_sXfer_arr:
++    .repeat eSetting::NUM_VALUES, current
++    _Arrow current, eSetting::Whole, kSettingsWholeRow
++    _Arrow current, eSetting::Code,  kSettingsCodeRow
++    _Arrow current, eSetting::Easy,  kSettingsEasyRow
++    _Arrow current, eSetting::Back,  kSettingsBackRow
++    d_xfer_terminator
++    .endrepeat
++kArrowsSize = 5 * eSetting::NUM_VALUES + 1
++.ASSERT * - _Arrows_sXfer_arr = kArrowsSize * eSetting::NUM_VALUES, error
 +.ENDPROC
 +
 +;;; Draws the arrow that points at the current item, the bars behind the current
 +;;; choices, and any text that needs to be redrawn.
 +.PROC FuncC_Title_DrawSettings
-+_DrawArrow:
-+    ldax #_Arrows_sXfer_arr  ; param: data pointer
-+    ldy Zp_Settings_sState + sState::Current_eSetting
-+    beq @transfer
-+    ldax #_Arrows_sXfer_arr + kArrowsSize
-+    dey
-+    beq @transfer
-+    ldax #_Arrows_sXfer_arr + kArrowsSize * 2
-+    @transfer:
-+    jsr Func_BufferPpuTransfer
 +    jsr FuncC_Title_RedrawSettingsText
 +_DrawBars:
-+    lda #kSettingsFirstRow * kTileHeightPx - 1  ; param: Y-position
++    lda #kSettingsWholeRow * kTileHeightPx - 1  ; param: Y-position
 +    ldy Zp_LangWhole_u8  ; param: $00 for Japanese, $80 for original
 +    jsr _DrawBar
-+    lda #(kSettingsFirstRow + kSettingsRowStride) * kTileHeightPx - 1
++    lda #kSettingsCodeRow * kTileHeightPx - 1
 +    ldy Zp_LangCode_u8  ; param: $00 for Japanese, $80 for original
++    jsr _DrawBar
++    lda #kSettingsEasyRow * kTileHeightPx - 1
++    ldy Zp_EasyRules_u8  ; param: $00 for normal, $80 for easy
 +_DrawBar:
 +    sta T0  ; Y-position
 +    lda #kSettingsJapaneseObjX
@@ -8016,28 +9010,6 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/settings.asm ja/source/s
 +    dex
 +    bpl @loop
 +    rts
-+    .linecont +
-+_kArrowStart = Ppu_Nametable0_sName + kScreenWidthTiles * kSettingsFirstRow \
-+    + kSettingsArrowCol
-+    .linecont -
-+    ;; The "もどる" item is 8 rows further down, below the table.
-+_Arrows_sXfer_arr:
-+    .linecont +
-+    .repeat eSetting::NUM_VALUES, current
-+    .repeat eSetting::NUM_VALUES, item
-+    d_xfer_header kPpuCtrlFlagsHorz, _kArrowStart + \
-+        kScreenWidthTiles * (kSettingsRowStride * item + (item / eSetting::Back) * 8)
-+    .byte 1
-+    .if current = item
-+    .byte kTileIdBgArrowRight
-+    .else
-+    .byte ' '
-+    .endif
-+    .endrepeat
-+    d_xfer_terminator
-+    .endrepeat
-+kArrowsSize = 5 * eSetting::NUM_VALUES + 1
-+.ASSERT * - _Arrows_sXfer_arr = kArrowsSize * eSetting::NUM_VALUES, error
 +.ENDPROC
 +
 +;;;=========================================================================;;;
@@ -14358,3 +15330,40 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/tests/lint.py ja/source/test
  
  LOCAL_PROC_NAME = re.compile(r'^_[a-zA-Z0-9_]+$')  # e.g. _Foobar
  PRGA_PROC_NAME = re.compile(  # e.g. FuncA_SegmentName_Foobar
+diff -ruN -x __pycache__ -x '*.nes' -x out original/tests/machine.asm ja/source/tests/machine.asm
+--- original/tests/machine.asm	2026-11-28 11:37:37.000000000 +0900
++++ ja/source/tests/machine.asm	2026-12-16 12:45:18.317558235 +0900
+@@ -53,6 +53,12 @@
+ .EXPORTZP Zp_Current_sRoom
+ Zp_Current_sRoom: .tag sRoom
+ 
++.EXPORTZP Zp_EasyRules_u8
++Zp_EasyRules_u8: .res 1
++
++.EXPORTZP Zp_EasyReturn_u8
++Zp_EasyReturn_u8: .res 1
++
+ .EXPORTZP Zp_P1ButtonsHeld_bJoypad
+ Zp_P1ButtonsHeld_bJoypad: .res 1
+ 
+@@ -93,6 +99,11 @@
+ .ASSERT * - TestProgram = .sizeof(sProgram), error
+ .ENDPROC
+ 
++.EXPORT FuncM_MachineReturnHome
++.PROC FuncM_MachineReturnHome
++    rts
++.ENDPROC
++
+ .PROC Data_Machines_sMachine_arr
+ TestMachine:
+     D_STRUCT sMachine
+@@ -203,6 +214,8 @@
+     cld
+     ldx #$ff
+     txs
++    lda #0
++    sta Zp_EasyRules_u8  ; use the original rules
+ SetMachineIndex:
+     lda #kMaxProgramLength
+     sta Zp_MachineMaxInstructions_u8

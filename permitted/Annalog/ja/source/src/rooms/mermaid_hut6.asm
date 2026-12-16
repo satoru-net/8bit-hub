@@ -482,8 +482,8 @@ _MachineLight:
     jsr FuncA_Machine_GenericTryMoveY
     ;; If trying to move resulted in an error, we're done.
     lda Ram_MachineStatus_eMachine_arr + kDrumsMachineIndex
-    cmp #eMachine::Error
-    beq @done
+    cmp #eMachine::Working  ; (Easy version) an error might leave it Running
+    bne @done
     ;; If we moved down successfully, play a hi-hat sound.
     lda Ram_MachineGoalVert_u8_arr + kDrumsMachineIndex
     bne @noHiHatSound

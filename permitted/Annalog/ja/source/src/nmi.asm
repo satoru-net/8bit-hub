@@ -67,6 +67,20 @@ Zp_LangWhole_u8: .res 1
 .EXPORTZP Zp_LangCode_u8
 Zp_LangCode_u8: .res 1
 
+;;; (Easy version) $00 for the original machine rules, or $80 for the easy ones:
+;;;   * A MOVE or ACT that can't be done does nothing, instead of stopping the
+;;;     machine with an error.
+;;;   * An IF applies to all of the instructions up to the next IF, instead of
+;;;     just one, and IFs that directly follow each other work as "and".
+.EXPORTZP Zp_EasyRules_u8
+Zp_EasyRules_u8: .res 1
+
+;;; (Easy version) $ff if the most recent machine reset was caused by a RET
+;;; instruction, or $00 if it was a normal reset.  A RET instruction only moves
+;;; the machine itself; it doesn't reset levers, damaged walls, or boss modes.
+.EXPORTZP Zp_EasyReturn_u8
+Zp_EasyReturn_u8: .res 1
+
 ;;; The NMI handler will copy this to Hw_PpuMask_wo when Zp_NmiReady_bool is
 ;;; set.
 .EXPORTZP Zp_Render_bPpuMask

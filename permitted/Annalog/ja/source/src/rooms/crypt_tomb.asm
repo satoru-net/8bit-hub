@@ -67,6 +67,7 @@
 .IMPORT Ram_PlatformTop_i16_0_arr
 .IMPORT Ram_PlatformType_ePlatform_arr
 .IMPORT Ram_ProgressFlags_arr
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_PointX_i16
 .IMPORTZP Zp_PointY_i16
 .IMPORTZP Zp_RoomState
@@ -484,6 +485,8 @@ _Finished:
 
 .PROC FuncC_Crypt_TombWinch_ContinueResetting
 _ResetBreakbleFloor:
+    bit Zp_EasyReturn_u8
+    bmi @done  ; (Easy version) not a normal reset
     lda Zp_RoomState + sState::WeakFloorBlink_u8
     bne @done  ; floors are already blinking
     lda Zp_RoomState + sState::WeakFloorHp_u8_arr2 + 0

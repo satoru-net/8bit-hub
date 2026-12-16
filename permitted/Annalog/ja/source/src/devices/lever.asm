@@ -32,6 +32,7 @@
 .IMPORT Func_PlaySfxLeverOn
 .IMPORT Ram_DeviceAnim_u8_arr
 .IMPORT Ram_DeviceTarget_byte_arr
+.IMPORTZP Zp_EasyReturn_u8
 .IMPORTZP Zp_RoomState
 
 ;;;=========================================================================;;;
@@ -139,6 +140,8 @@ _NoAnimate:
 ;;; @param X The device index for the lever.
 .EXPORT FuncA_Room_ResetLever
 .PROC FuncA_Room_ResetLever
+    bit Zp_EasyReturn_u8
+    bmi @done  ; (Easy version) RET instructions don't reset levers
     ldy Ram_DeviceTarget_byte_arr, x
     lda Zp_RoomState, y
     beq @done

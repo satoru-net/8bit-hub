@@ -43,6 +43,7 @@
 .IMPORT FuncA_Avatar_ToggleFloatingHud
 .IMPORT FuncA_Avatar_ToggleLeverDevice
 .IMPORT FuncA_Machine_ExecuteAll
+.IMPORT FuncA_Machine_ExecuteNext
 .IMPORT FuncA_Objects_Draw1x1Shape
 .IMPORT FuncA_Objects_DrawAllActors
 .IMPORT FuncA_Objects_DrawAllDevices
@@ -54,6 +55,7 @@
 .IMPORT FuncA_Objects_SetShapePosToAvatarCenter
 .IMPORT FuncA_Room_CallRoomTick
 .IMPORT FuncA_Room_InitAllMachinesAndCallRoomEnter
+.IMPORT FuncA_Room_MachineReturnHome
 .IMPORT FuncA_Terrain_DirectDrawWindowTopBorder
 .IMPORT FuncA_Terrain_InitRoomScrollAndNametables
 .IMPORT FuncM_DrawObjectsForRoomAndProcessFrame
@@ -270,6 +272,16 @@ _FadeIn:
 .EXPORT FuncM_DrawObjectsForRoom
 .PROC FuncM_DrawObjectsForRoom
     jmp_prga FuncA_Objects_DrawObjectsForRoom
+.ENDPROC
+
+;;; (Easy version) Calls FuncA_Room_MachineReturnHome for the current machine,
+;;; then switches back to the PRGA_Machine bank.
+;;; @prereq Zp_MachineIndex_u8 and Zp_Current_sMachine_ptr are initialized.
+.EXPORT FuncM_MachineReturnHome
+.PROC FuncM_MachineReturnHome
+    jsr_prga FuncA_Room_MachineReturnHome
+    main_prga_bank FuncA_Machine_ExecuteNext
+    rts
 .ENDPROC
 
 ;;;=========================================================================;;;
