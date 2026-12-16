@@ -347,7 +347,7 @@ for sid, title, intro, head, rows in sections:
 page = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annalog — Japanese translation side by side</title>
-<meta name="robots" content="noindex">
+
 <style>
 :root {{ --bg: #f7f4ec; --card: #fff; --ink: #24211c; --dim: #6d665a; --line: #e2dccd; --accent: #8c1d1d; }}
 * {{ box-sizing: border-box; }}
