@@ -61,6 +61,15 @@ CC65=/path/to/cc65 MOD_LANG=en python3 ja/2048_ja.py ja/2048_mod.nes   # English
 
 It copies [`original/`](original/) to a temporary folder, rewrites `2048.c` (text, palette, added features), `2048.chr`, `2048.cfg` and `crt0.s`, and builds with cc65. `original/` is not changed.
 
+## Bug-fix build of the original (fix/)
+
+A build of the author's original game with only bugs fixed (2026-12-16), made for the author to check. The look and the rules are the same as the original.
+Play: https://8bit-hub.satoru.net/run/2048_fix (not in the game list)
+
+- `fix/fix2048.py` makes the fixed `2048.c` from the original source; `fix/2048-fixes.patch` is the same change as a diff; `fix/2048_fix.nes` is the ROM (16K, NROM-128, like the original).
+- Fixed: the second merge in `move(PAD_DOWN)` (wrong cells), two merges in one line ([2,2,2,2] -> [4,4,0,0]), the notification counter now goes down at most once per frame, unused sprites are placed off screen (y=240), `prev_map` is reset on restart (the whole board is redrawn), and `check_state()` looks for 2048 before empty cells.
+- Build: `python3 fix/fix2048.py original/2048.c 2048.c`, then build `2048.c` with cc65 as in the original `make.sh`.
+
 ## License
 
 The original game is under the **Unlicense (public domain)** ([`LICENSE`](LICENSE), chosen by the author). All rights belong to the original author. If you use it, follow this license.

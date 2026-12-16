@@ -1,0 +1,90 @@
+--- a/2048.c
++++ b/2048.c
+@@ -243,7 +243,9 @@
+                     map[i][2] = map[i][3];
+                     map[i][3] = 0;
+                     ret = 1;
+-                } else if(MAP_VAL(map[i][1]) != 0 && MAP_VAL(map[i][2]) == MAP_VAL(map[i][1])) {
++                }
++                // 2nd merge in the same line (e.g. [2,2,2,2] -> [4,4,0,0])
++                if(MAP_VAL(map[i][1]) != 0 && MAP_VAL(map[i][2]) == MAP_VAL(map[i][1])) {
+                     map[i][1]++;
+                     map[i][1] |= NOTIFY_FLAG;
+                     map[i][2] = map[i][3];
+@@ -288,7 +290,9 @@
+                     map[i][1] = map[i][0];
+                     map[i][0] = 0;
+                     ret = 1;
+-                } else if(MAP_VAL(map[i][2]) != 0 && MAP_VAL(map[i][1]) == MAP_VAL(map[i][2])) {
++                }
++                // 2nd merge in the same line (e.g. [2,2,2,2] -> [4,4,0,0])
++                if(MAP_VAL(map[i][2]) != 0 && MAP_VAL(map[i][1]) == MAP_VAL(map[i][2])) {
+                     map[i][2]++;
+                     map[i][2] |= NOTIFY_FLAG;
+                     map[i][1] = map[i][0];
+@@ -333,7 +337,9 @@
+                     map[2][j] = map[3][j];
+                     map[3][j] = 0;
+                     ret = 1;
+-                } else if(MAP_VAL(map[1][j]) != 0 && MAP_VAL(map[2][j]) == MAP_VAL(map[1][j])) {
++                }
++                // 2nd merge in the same line (e.g. [2,2,2,2] -> [4,4,0,0])
++                if(MAP_VAL(map[1][j]) != 0 && MAP_VAL(map[2][j]) == MAP_VAL(map[1][j])) {
+                     map[1][j]++;
+                     map[1][j] |= NOTIFY_FLAG;
+                     map[2][j] = map[3][j];
+@@ -378,11 +384,13 @@
+                     map[1][j] = map[0][j];
+                     map[0][j] = 0;
+                     ret = 1;
+-                } else if(MAP_VAL(map[2][j]) != 0 && MAP_VAL(map[1][j]) == MAP_VAL(map[2][j])) {
++                }
++                // 2nd merge in the same line (e.g. [2,2,2,2] -> [4,4,0,0])
++                if(MAP_VAL(map[2][j]) != 0 && MAP_VAL(map[1][j]) == MAP_VAL(map[2][j])) {
+                     map[2][j]++;
+-                    map[3][j] |= NOTIFY_FLAG;
++                    map[2][j] |= NOTIFY_FLAG;
+                     map[1][j] = map[0][j];
+-                    map[1][j] = 0;
++                    map[0][j] = 0;
+                     ret = 1;
+                 } else if(MAP_VAL(map[1][j]) != 0 && MAP_VAL(map[0][j]) == MAP_VAL(map[1][j])) {
+                     map[1][j]++;
+@@ -410,14 +418,14 @@
+                 oam_buff = oam_spr(x+4, y, 0x1B, 0, oam_buff);
+                 MAP_SET_NOTIFY(j, i, notify-1);
+             } else {
+-                oam_buff = oam_spr(0, 0, 0, 0, oam_buff);
+-                oam_buff = oam_spr(0, 0, 0, 0, oam_buff);
++                oam_buff = oam_spr(0, 240, 0, 0, oam_buff); // off screen
++                oam_buff = oam_spr(0, 240, 0, 0, oam_buff);
+             }
+             x += 48;
+         }
+         y += 48;
+     }
+-    //ppu_wait_nmi();
++    ppu_wait_nmi(); // one frame per count, so the notification stays for 15 frames
+ }
+ 
+ #define NO_CHANGE 0
+@@ -427,10 +435,10 @@
+ // checks if you lost or won the game
+ unsigned char __fastcall__ check_state(void) {
+     static unsigned char i, j;
+-    if(count_empty() != 0) return NO_CHANGE;
+     for(i=0; i<MAP_H; i++)
+         for(j=0; j<MAP_W; j++)
+             if(MAP_VAL(map[i][j]) == 11) return GAME_WON; // "2048"
++    if(count_empty() != 0) return NO_CHANGE;
+     for(i=0; i<MAP_H-1; i++)
+         for(j=0; j<MAP_W; j++)
+             if(MAP_VAL(map[i][j]) == MAP_VAL(map[i+1][j])) return NO_CHANGE;
+@@ -468,6 +476,7 @@
+         // re-init map
+         game_on = 1;
+         memfill(map, 0, MAP_SIZE);
++        memfill(prev_map, 0xFF, MAP_SIZE); // force a full redraw of the board
+         oam_clear();        
+         add_cell();
+         add_cell();
