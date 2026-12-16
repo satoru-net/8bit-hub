@@ -285,3 +285,16 @@ html.fc.th-dk.dk #slots #slotx:hover { color: var(--ink) !important; }
   html.fc.th-dk.dk.navoff .mast nav { transform: translateY(110%); opacity: 0; pointer-events: none; }
 }
 @media (max-width: 959px) and (prefers-reduced-motion: reduce) { html.fc.th-dk.dk .mast nav { transition: none; } }
+/* PC: サムネを 大きく (約 85 → 約 130。2026-12-16 ユーザーの 希望) */
+@media (min-width: 960px) {
+  html.fc.th-dk.dk #games.gl, html.fc.th-dk.dk #ugames.gl, html.fc.th-dk.dk #gfav.gl { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 18px 14px; }
+  html.fc.th-dk.dk #gfav.fscroll > *, html.fc.th-dk.dk #gfav.fscroll.ffit > * { flex: 0 0 133px; }
+  html.fc.th-dk.dk #games button, html.fc.th-dk.dk #ugames button, html.fc.th-dk.dk #gfav button { font-size: 12px; }
+}
+
+/* 全画面: PC の .wrap の 余白 (上 20・下 40) と 画面の 上の 8 を 消す。残ると 大きさの 計算より はみ出して 上が 見切れる (2026-12-16) */
+html.fc.th-dk.dk.lab-full .wrap { padding: 0 !important; max-width: none; }
+html.fc.th-dk.dk.lab-full #cv, html.fc.th-dk.dk.lab-full #scr { margin: 0 !important; }
+
+/* 外部サイトへの リンクに アイコン (ドット絵、2026-12-16)。この サイトの 中の リンクと mailto: には つけない。つけたくない ときは class="noext" */
+a[href^="http"]:not([href^="https://8bit-hub.satoru.net"]):not([href^="http://8bit-hub.satoru.net"]):not(.noext)::after { content: ""; display: inline-block; width: 9px; height: 9px; margin-left: 4px; vertical-align: 0; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Crect x='0' y='2' width='1' height='7'/%3E%3Crect x='0' y='8' width='7' height='1'/%3E%3Crect x='6' y='5' width='1' height='4'/%3E%3Crect x='0' y='2' width='4' height='1'/%3E%3Crect x='5' y='0' width='4' height='1'/%3E%3Crect x='8' y='0' width='1' height='4'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3C/svg%3E") no-repeat center / contain; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9' shape-rendering='crispEdges'%3E%3Crect x='0' y='2' width='1' height='7'/%3E%3Crect x='0' y='8' width='7' height='1'/%3E%3Crect x='6' y='5' width='1' height='4'/%3E%3Crect x='0' y='2' width='4' height='1'/%3E%3Crect x='5' y='0' width='4' height='1'/%3E%3Crect x='8' y='0' width='1' height='4'/%3E%3Crect x='7' y='1' width='1' height='1'/%3E%3Crect x='6' y='2' width='1' height='1'/%3E%3Crect x='5' y='3' width='1' height='1'/%3E%3Crect x='4' y='4' width='1' height='1'/%3E%3C/svg%3E") no-repeat center / contain; }

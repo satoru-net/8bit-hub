@@ -139,7 +139,7 @@
     h.innerHTML = `<div class="uprof big">${avatar(d.name, 72, d.icon)}<div class="ui"><h1 class="ud"></h1><small class="uid">@${ea(d.name)}</small>` +
       '<p class="ubio" hidden></p>' +
       `<p class="ustat"><span><b>${d.posts}</b> <span>8BIT-HUB の ゲーム</span></span>` + (d.basic_posts ? `<span><b>${d.basic_posts}</b> <span>BASIC-HUB の 作品</span></span>` : '') + (d.me && d.stock ? `<span><b>${d.stock}</b> <span>ストック (自分だけ)</span></span>` : '') + (day ? `<span><span>登録</span> ${day}</span>` : '') + '</p>' +
-      '<p class="ulinks">' + (d.basic_posts ? `<a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span> ↗</a>` : '') +   // BASIC-HUB で 作品を 出して いる 人だけ
+      '<p class="ulinks">' + (d.basic_posts ? `<a href="${ea(d.hub)}" target="_blank" rel="noopener"><span>BASIC-HUB の プロフィール</span></a>` : '') +   // BASIC-HUB で 作品を 出して いる 人だけ
 
       (d.me ? ' <a href="/#make" class="upost3"><span>＋ 作って 投稿する</span></a>' : '') + ' <a href="/" class="uall"><span>← みんなのゲーム</span></a></p></div></div>';
     h.querySelector('.ud').textContent = d.display;
@@ -415,7 +415,9 @@
   let fexp = false;
   const fclamp = () => { const box = document.getElementById('gfav'); if (!box) return; let more = fw.querySelector('.fmore');
     if (!more) { more = Object.assign(document.createElement('a'), { href: '#', className: 'fmore' }); more.onclick = e => { e.preventDefault(); fexp = !fexp; fclamp(); }; box.after(more); }
-    const cs = [...box.children], sp = matchMedia('(max-width: 640px)').matches && cs.length > 0;
+    // PC でも「プレイした ゲーム」は 1 行 (横に すべらせる。2026-12-16)。お気に入りは PC では 今まで どおり
+    const isHist = (fw.querySelector('.fsw [aria-selected=true]') || {}).dataset?.m === 'hist';
+    const cs = [...box.children], sp = (matchMedia('(max-width: 640px)').matches || isHist) && cs.length > 0;
     box.classList.toggle('fscroll', sp && !fexp);   // スマホ: 1 行で 横に すべらせて 見る
     box.classList.toggle('ffit', cs.length <= 4);   // 4 本 までは 下の 一覧と 同じ 幅・同じ 位置に そろえる (右が あまって 左に よって 見えない ように)
     if (!sp) { more.hidden = true; return; }
