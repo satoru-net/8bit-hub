@@ -872,7 +872,7 @@ def page(con, uri):
             f'<meta property="og:url" content="{url}">\n<meta property="og:image" content="{img}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{e(title)}">\n'
             f'<meta name="twitter:description" content="{e(desc)}">\n<meta name="twitter:image" content="{img}">')
-    pg = re.sub(r'<title>.*?</title>', lambda _: meta, pg, count=1, flags=re.S)
+    pg = re.sub(r'<title>.*?</title>(\s*<!--topog-->.*?<!--/topog-->)?', lambda _: meta, pg, count=1, flags=re.S)
     send(pg, ctype='text/html; charset=utf-8', extra='Cache-Control: no-cache\r\n')
 
 

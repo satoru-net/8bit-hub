@@ -24,7 +24,7 @@ if uri.split('?')[0] == '/search':
     t = (f'「{q}」の ゲーム | 8BIT-HUB' if q else '検索 | 8BIT-HUB')
     meta = (f'<title>{e(t)}</title>\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="8BIT-HUB">\n'
             f'<meta property="og:title" content="{e(t)}">\n<meta name="robots" content="noindex">')
-    send(re.sub(r'<title>.*?</title>', lambda _: meta, page, count=1, flags=re.S))
+    send(re.sub(r'<title>.*?</title>(\s*<!--topog-->.*?<!--/topog-->)?', lambda _: meta, page, count=1, flags=re.S))
     sys.exit(0)
 m = re.search(r'/run/([A-Za-z0-9_.-]{1,40})$', uri)
 gid = m.group(1) if m else ''
@@ -64,5 +64,5 @@ meta = (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}
         f'<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
         f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{e(title)}">\n'
         f'<meta name="twitter:description" content="{e(desc)}">\n<meta name="twitter:image" content="{img}">')
-page = re.sub(r'<title>.*?</title>', lambda _: meta, page, count=1, flags=re.S)
+page = re.sub(r'<title>.*?</title>(\s*<!--topog-->.*?<!--/topog-->)?', lambda _: meta, page, count=1, flags=re.S)
 send(page)
