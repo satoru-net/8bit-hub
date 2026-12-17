@@ -13,12 +13,13 @@
         14・15 スマホの かたむき よこ・たて (-90〜90 度)・16 マウスの 右ボタン (1/0)
         23 MIDI (引数 1) か レトロ (0)・24 楽器 (引数 = パート × 256 + GM の 番号 1〜128。パート 0〜2 は ゲーム機の 3 音、3〜8 は 拡張音源 VRC7 の 6 音)。どちらも midi.js
         19 保存の なまえを えらぶ (文字列、32 バイトまで)・20 その なまえで 読む・21 その なまえで 保存 (引数)
+        31 ネット対戦の しるし: $401D が $4E、$401E が $B0 (ふだん) か $B1 (2P ネット対戦の 中)。2 人とも 同じ 答え。/netplay-detect.html
         25 画面の 固定 (引数 0 しない・1 1 人用・2 2 人用 左右)・26 いまの 固定 (✕ で 0)・27・28 左・右 半分の 指の y (0〜239、なければ -1 = $FFFF)・29・30 左・右 半分を さわった 回数 (聞くと 0)
    保存は この 端末の ブラウザの 中だけ (ROM ごとに 分ける)。 */
 (() => {
   'use strict';
   const C = window.RE8CHIP = {};
-  let nes = null, getAc = () => null, key = '', arg = 0, res = 0, slot = 0, gen = 0, cv = null;
+  let nes = null, getAc = () => null, key = '', arg = 0, res = 0, slot = 0, gen = 0, cv = null, npMode = false;
   const ctx = () => getAc();
   const str = a => { const b = []; for (let i = 0; i < 1024; i++) { const v = nes.cpu.mem[(a + i) & 0xFFFF]; if (!v) break; b.push(v); } return new TextDecoder().decode(new Uint8Array(b)); };
 
@@ -246,8 +247,14 @@ const pump = async () => {
   const dev = v => {
     const s16 = x => (x << 16) >> 16;
     if (v === 22) { xon = true; return; }
+    if (v === 31) { res = 0xB04E | (npMode ? 0x100 : 0); return; }   // ネット対戦の しるし (2026-12-17): $401D = $4E (N)、$401E = $B0 ふだん / $B1 2P ネット対戦中。2 人とも 同じ。ほかの 機械では 開いた バス ($40 など) で 合わない
     if (v === 23) { if (window.RE8MIDI) RE8MIDI.set(arg & 1); return; }                                   // sound.midi(1/0)
     if (v === 24) { if (window.RE8MIDI) RE8MIDI.inst(arg >> 8 & 0xFF, arg & 0xFF); return; }              // sound.inst(パート, GM の 番号)
+    if (npMode) {   // ネット対戦: 2 人で 同じに なる よう、タッチ・かたむき・マイク・とっておき (keep) は いつも「なし」(0)。書きこみ・声は 使わない
+      if (v === 27 || v === 28) { res = 0xFFFF; return; }
+      if (v === 6 || v === 21 || v === 25 || v === 9 || v === 8) return;
+      if (v >= 1 && v <= 5 || v === 10 || v >= 14 && v <= 16 || v === 20 || v === 26 || v === 29 || v === 30) { res = 0; return; }
+    }
     if (v === 1) { useTouch(); res = T.x; }
     else if (v === 2) { useTouch(); res = T.y; }
     else if (v === 3) { useTouch(); res = T.down; }
@@ -275,7 +282,7 @@ const pump = async () => {
     else if (v === 8) { try { navigator.vibrate && navigator.vibrate(Math.min(2000, (arg & 0xFFFF) * 17)); } catch (_) {} }
   };
 
-  /* ---- 音を ふやす 部品 (ナムコの N163 の まね) ----
+  /* ---- 音を ふやす 部品 (N163 の まね) ----
      カセットの 中に あった 音の 部品。128 バイトの 中の メモリに 波の 形 (4 ビット) と、チャンネルごとの 音の 高さ・音量を 置く。
      $F800 に 番地 (+$80 で 書くたびに 番地が 進む)、$4800 で 読み書き。$7F の 上位 4〜6 ビットが 使う チャンネル数 - 1。
      チャンネルは 7 番から 下へ 使い、15 クロックごとに 1 チャンネルずつ 順番に 鳴らす (だから 数を ふやすと 1 つずつの 速さが 下がる) */
@@ -294,7 +301,7 @@ const pump = async () => {
     return out / 4 / 112 * 0.25;
   };
 
-  /* ---- VRC6 (コナミ) の まね: 矩形波 2 つ (幅 8 段) と のこぎり波 1 つ。$9000〜$9002・$A000〜$A002・$B000〜$B002 ---- */
+  /* ---- VRC6 の まね: 矩形波 2 つ (幅 8 段) と のこぎり波 1 つ。$9000〜$9002・$A000〜$A002・$B000〜$B002 ---- */
   const V6 = { r: [new Uint8Array(3), new Uint8Array(3), new Uint8Array(3)], ph: [0, 0, 0] };
   const vrc6 = sr => {
     let out = 0;
@@ -307,7 +314,7 @@ const pump = async () => {
     return out / 15 * 0.09;
   };
 
-  /* ---- VRC7 (コナミ) の まね: ヤマハの FM 音源 (OPLL) を 小さく した もの。2 オペレーター、6 チャンネル。$9010 に 番地、$9030 に 値 ----
+  /* ---- VRC7 の まね: FM 音源 (OPLL) を 小さく した もの。2 オペレーター、6 チャンネル。$9010 に 番地、$9030 に 値 ----
      音色は 8 バイト (0: モジュレーター 1: キャリア の AM・ビブラート・持続・KSR・倍率 / 2: KSL・モジュレーターの 大きさ / 3: 波の 半分 切り・フィードバック / 4〜7: アタック・ディケイ・サスティン・リリース)。
      @0 は ゲームが 書く 自前の 音色 ($00〜$07)、@1〜@15 は 部品の 中に 焼いて ある 音色 (本物の 部品から 読み出された 値) */
   const V7ROM = [null, [3, 0x21, 5, 6, 0xE8, 0x81, 0x42, 0x27], [0x13, 0x41, 0x14, 0x0D, 0xD8, 0xF6, 0x23, 0x12], [0x11, 0x11, 8, 8, 0xFA, 0xB2, 0x20, 0x12], [0x31, 0x61, 0x0C, 7, 0xA8, 0x64, 0x61, 0x27],
@@ -349,7 +356,7 @@ const pump = async () => {
     }
     return out * 0.14;
   };
-  /* ---- ディスクシステム (FDS) の まね: 64 こ (6 ビット) の 波の 形を 1 チャンネルで 鳴らす。$4040〜$407F 波、$4080 音量、$4082・$4083 高さ、$4089 書きこみ と 全体の 音量 ----
+  /* ---- ディスク音源 (FDS) の まね: 64 こ (6 ビット) の 波の 形を 1 チャンネルで 鳴らす。$4040〜$407F 波、$4080 音量、$4082・$4083 高さ、$4089 書きこみ と 全体の 音量 ----
      本物に ある うねり (モジュレーション) は まだ まねて いない */
   const FD = { w: new Uint8Array(64), r: new Uint8Array(0x4B), ph: 0 };
   const fds = sr => {
@@ -364,9 +371,15 @@ const pump = async () => {
   C.ext = sr => { const x = n163(sr) + vrc6(sr) + vrc7(sr) + fds(sr), y = x - dcx + 0.995 * dcy; dcx = x; dcy = y; return y; };
 
   /* ---- ゲーム機に つなぐ ---- */
+  // ネット対戦の とき (netplay.js): 外の 入力を 0 に。arg・res なども 先読みの 状態保存に 入れる
+  C.np = on => { npMode = !!on; };
+  // JSNES の fromJSON は 中の 部品を 作りなおす ので、読みこみの あとに また つなぐ (netplay.js の 先読み・まとめ送り)
+  C.rewrap = n => { if (!n || !n.mmap || n.mmap.__w0) return; const m = npMode; C.attach(n, key, getAc); npMode = m; };
+  C.regs = () => [arg, res, slot, kname];
+  C.setRegs = a => { if (a) [arg, res, slot, kname] = a; };
   C.reset = () => { if (window.RE8MIDI) RE8MIDI.reset(); xon = false; N.ram.fill(0); N.ph.fill(0); N.adr = 0; N.inc = false; V6.r.forEach(r => r.fill(0)); V6.ph = [0, 0, 0]; v7reset(); FD.w.fill(0); FD.r.fill(0); FD.ph = 0; dcx = dcy = 0; VP.s = VP.p = VP.v = 10; lsec = 10; T.right = 0; C.muted = false; zmode = 1; gen++; heard = 0; try { rec && rec.abort(); } catch (_) {} sing(3); talk(3); singLoading = 0; arg = res = slot = 0; T.count = 0; T.down = 0; C.unlock(); T.used = false; if (cv) cv.style.touchAction = ''; };
   C.attach = (n, k, ac) => {
-    nes = n; key = k; getAc = ac;
+    nes = n; key = k; getAc = ac; npMode = false;
     const mm = n.mmap, w0 = mm.write.bind(mm), l0 = mm.load.bind(mm); mm.__w0 = w0;
     if (window.RE8MIDI) RE8MIDI.attach(n, ac);
     mm.write = (a, v) => {
@@ -385,15 +398,15 @@ const pump = async () => {
       if (a < 0x4018 || a > 0x401E) return w0(a, v);
       if (a === 0x4018) arg = (arg & 0xFF00) | v;
       else if (a === 0x4019) arg = (arg & 0xFF) | v << 8;
-      else if (a === 0x401A) sing(v);
-      else if (a === 0x401B) talk(v);
+      else if (a === 0x401A) { if (!npMode) sing(v); }
+      else if (a === 0x401B) { if (!npMode) talk(v); }
       else if (a === 0x401C) dev(v);
     };
     mm.load = a => {
       if (xon && a >= 0x4800 && a < 0x5000) { const v = N.ram[N.adr]; if (N.inc) N.adr = (N.adr + 1) & 0x7F; return v; }
       if (a < 0x401A || a > 0x401E) return l0(a);
-      if (a === 0x401A) return singState();
-      if (a === 0x401B) return talking || queue.length ? 1 : 0;
+      if (a === 0x401A) return npMode ? 0 : singState();
+      if (a === 0x401B) return npMode ? 0 : talking || queue.length ? 1 : 0;
       if (a === 0x401D) return res & 0xFF;
       if (a === 0x401E) return res >> 8 & 0xFF;
       return 0;

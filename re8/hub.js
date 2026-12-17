@@ -271,6 +271,7 @@
   function openPost() {
     if (!H.me) return needLogin();
     // まず ▶ 実行 (書き方の まちがいは ここで わかる)。3 秒 たったら 画面を サムネイルに
+    if (!window.fcjs && window.needCompiler) return needCompiler().then(openPost, () => {});   // コンパイラを 読んでから (2026-12-17)
     if (LAB.started) reset(); start();
     if (document.getElementById('err2').textContent) return;
     const e = H.edit || {}, ed = e.mode === 'edit', sa = e.mode === 'remix' && e.license === 'CC-BY-SA-4.0';

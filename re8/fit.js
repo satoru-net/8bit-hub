@@ -43,7 +43,7 @@
   // ブラウザの 都合 (アドレスバーの 出入り・キーボードなど) で ずれても、固定した 位置に もどす。メニューや 説明書の 窓の 中は 動かせる
   let lockY = null, holdT = 0;
   const holdAt = () => { clearTimeout(holdT); lockY = null; if (!LAB.free) holdT = setTimeout(() => { lockY = scrollY; }, 800); };   // なめらかに 動き おわって から 位置を おぼえる
-  const SCROLLER = '#menu, #sharem, #sidenav, #howto.big, textarea, input, select, .ed-menu';
+  const SCROLLER = '#menu, #sharem, #sidenav, #howto.big, #helpdlg, textarea, input, select, .ed-menu';
   document.addEventListener('touchmove', e => { if (LAB.free) return; if (e.target.closest && e.target.closest(SCROLLER)) return; if (e.cancelable) e.preventDefault(); }, { passive: false });
   addEventListener('scroll', () => { if (LAB.free || lockY === null || document.documentElement.classList.contains('lab-full')) return; if (Math.abs(scrollY - lockY) > .5) scrollTo(0, lockY); }, { passive: true });
   addEventListener('resize', () => { if (!LAB.free) { lockY = null; clearTimeout(holdT); holdT = setTimeout(() => { scroll(); holdAt(); }, 300); } });

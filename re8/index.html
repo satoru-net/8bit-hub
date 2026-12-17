@@ -28,7 +28,7 @@
   p { margin: 4px 0 10px; color: #cfc8b8; font-size: 13px; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; align-items: center; }
   button { font: 700 14px system-ui, sans-serif; border-radius: 8px; border: 1px solid #5a554b; background: #3d3a34; color: #f1ecdf; padding: 8px 12px; }
-  body.rom-mode .prog { display: none; }
+  body.rom-mode .prog, body.rom-mode #player #go, html.np-on #go { display: none; }   /* ▶ 実行 は 作る の プログラム だけ (ROM と 2P ネット対戦 では 出さない 2026-12-17) */
   /* プログラムは BASIC-HUB の ソースと 同じ: ふだんは たたんで おき、見たい 人だけ ひらく (ひらいたかは おぼえない) */
   .src-tg { display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 6px; padding: 10px 14px; text-align: left; } .src-tg small { opacity: .7; } .src-tg::after { content: '▾'; margin-left: auto; } .src-tg[aria-expanded=true]::after { content: '▴'; }
   #qsrc { margin: 10px 0; } .qs-tg { display: flex; align-items: center; gap: 8px; width: 100%; padding: 10px 14px; text-align: left; } .qs-tg small { opacity: .7; margin-left: auto; } .qs-tg[aria-expanded=true] { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
@@ -146,7 +146,6 @@
   #savewin p { font-size: 13px; line-height: 1.6; margin: 10px 2px; color: #e8e2d0; }
   #savewin .swb { display: flex; flex-wrap: wrap; gap: 8px; } #savewin .swb button { flex: 1 1 auto; } #savewin .swc { background: #444; }
   html[lang=en] .u { display: none; }
-  #sndb[aria-pressed=true] { color: #ffd23f; }
   #langb { float: right; font-size: 12px; padding: 3px 10px; margin-top: -2px; }
   #menu button:disabled { opacity: .4; }
   html[lang=en] #games button[data-priv] span::after { content: " (private)"; }
@@ -157,9 +156,13 @@
   #gtitle { margin: 2px 0 10px; } #gtitle h2 { margin: 0; color: #fff; font: 900 30px/1.2 system-ui, sans-serif; letter-spacing: .01em; overflow-wrap: anywhere; } #gtitle h2 small { font-size: .5em; font-weight: 700; color: #ffd23f; margin-left: .3em; }
   #gtitle .gm { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: 6px; font-size: 13px; color: #cfc8b8; } #gtitle .gg { background: #ffd23f22; color: #ffd23f; border: 1px solid #ffd23f66; border-radius: 99px; padding: 1px 10px; font-weight: 700; }
   @media (max-width: 640px) { #gtitle h2 { font-size: 23px; } }
+  #gtitle { position: relative; padding-right: 44px; } #gtclose { position: absolute; top: 2px; right: 0; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #55524c; background: #2a2926; color: #ecebe7; font: 700 20px/1 system-ui, sans-serif; cursor: pointer; display: grid; place-items: center; padding: 0; } #gtclose:hover { background: #3d3b37; }   /* 題の 右はしの ×: いつも 出す。押すと 画面の × と 同じ (2026-12-17) */
   #gclose { position: absolute; z-index: 7; width: 26px; height: 26px; transition: opacity .2s; padding: 0; border-radius: 50%; font-size: 16px; line-height: 1; display: flex; align-items: center; justify-content: center; background: #2d2c29; color: #ecebe7; border: 2px solid #55524c; box-shadow: 0 2px 6px #0008; }   /* ゲームを とじる: ゲーム画面の 右上 (2026-12-11) */
   #gclose:hover { background: #3d3b37; } @media (hover: hover) and (pointer: fine) { #gclose { opacity: 0; } #player:has(> #cv:hover, > #tapgo:hover, > #gclose:hover, > #gclose:focus-visible) > #gclose { opacity: 1; } }   /* PC は 画面に マウスを のせた ときだけ 出す */ body.nogame #gclose, html.lab-full #gclose, #player:not(:has(> #gtitle:not([hidden]))) > #gclose { display: none; }
   .logo { color: #fff; font: 900 28px/1 ui-monospace, Menlo, Consolas, monospace; letter-spacing: .02em; margin: 0; }
+  #gnf { display: flex; align-items: center; gap: 8px; margin: 6px 0; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line, #3a3935); background: #2d2c29; color: var(--ink, #ecebe7); font-size: 13px; transition: opacity .5s; }
+  #gnf.out { opacity: 0; } #gnf span { flex: 1; min-width: 0; } #gnf button { flex: none; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line, #3a3935); background: transparent; color: inherit; cursor: pointer; }
+  #menu .mh:has(+ #shotb[hidden]) { display: none !important; }   /* 「画面」の 見出し だけ のこらない よう (2026-12-17) */
   body.nogame:not(.t-make) #player > .bar, body.nogame:not(.t-make) #cv, body.nogame:not(.t-make) #pad, body.nogame:not(.t-make) #tapgo, body.nogame:not(.t-make) #pausemsg, body.nogame:not(.t-make) #st { display: none !important; }
   .logo a.home { color: inherit; text-decoration: none; display: block; }
   .logo b { color: #ffd23f; } .logo small { display: block; font: 600 11px/1.4 system-ui, sans-serif; letter-spacing: .08em; color: #cfc8b8; margin: 4px 0 0; }
@@ -270,6 +273,36 @@
   #learn a.lbtn { display: inline-block; margin-top: 6px; padding: 8px 14px; border-radius: 8px; background: #ffd23f; color: #000; text-decoration: none; font-weight: 700; }
   .mcpurl { display: flex; gap: 6px; align-items: center; margin: 8px 0; } .mcpurl code { flex: 1; background: #10131a; border: 1px solid #5a554b; border-radius: 8px; padding: 8px 10px; color: #9fe870; font-size: 14px; -webkit-user-select: all; user-select: all; }
   @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } .mtabs button { flex: 1; } }
+  /* 2 人で 遊べる ゲーム (2026-12-17): 説明書の 箱・一覧の 2P 札・ジャンルの「2P ゲーム」 */
+  #howto .m2p { display: flex; gap: 10px; align-items: center; margin: 12px 0 4px; padding: 8px 10px; border: 1px solid var(--line, #3a3935); border-left: 3px solid var(--acc, #d9825b); border-radius: 8px; background: var(--panel2, #2d2c29); }
+  #howto .m2p p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--ink, #ecebe7); }
+  #howto .m2p .m2pi { display: flex; gap: 6px; flex: none; } #howto .m2p .m2pi span { display: flex; flex-direction: column; align-items: center; gap: 1px; font: 800 10px/1 system-ui, sans-serif; color: var(--ink, #ecebe7); }
+  #howto .m2p .m2pi svg { width: 24px; height: 24px; color: var(--acc, #d9825b); } #howto .m2p .m2pi span + span svg { color: var(--ink2, #a9a59d); }
+  #howto .m2p :is(a.m2ph, a.m2pn) { color: var(--acc, #d9825b); font-weight: 700; text-decoration: underline; }
+  #games button > .p2b, #kgames button > .p2b { position: absolute; z-index: 3; top: 21px; right: 4px; padding: 0 2px; border-radius: 2px; background: #2b2520; color: #f4eedd; font: 800 8px/11px system-ui, sans-serif; font-style: normal; box-shadow: 0 0 0 1px #f4eedd, 0 1px 2px #0006; pointer-events: none; }
+  #gtabs button[data-g="p2"] .gi, #sgen button[data-g="p2"] .gi, #gcat[data-g="p2"] .gi { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%201%2011%2010%22%20shape-rendering%3D%22crispEdges%22%20fill%3D%22%23f4eedd%22%3E%3Crect%20x%3D%221%22%20y%3D%222%22%20width%3D%229%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%223%22%20width%3D%2211%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%224%22%20width%3D%225%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%229%22%20y%3D%224%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%225%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%225%22%20width%3D%221%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%223%22%20y%3D%226%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%226%22%20width%3D%223%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%227%22%20width%3D%2211%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%220%22%20y%3D%228%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%228%22%20width%3D%224%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%221%22%20y%3D%229%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3Crect%20x%3D%228%22%20y%3D%229%22%20width%3D%222%22%20height%3D%221%22%2F%3E%3C%2Fsvg%3E") !important; background-size: 10px 9px !important; }
+  /* 入門の「遊び方」 (2026-12-17): ボタンの 表・画面の ボタン・2 人で 遊ぶ */
+  :is(#learn, #helpdlg) table.lkeys { margin: 6px 0 8px; } :is(#learn, #helpdlg) table.lkeys th { text-align: left; font-size: 12px; font-weight: 700; color: var(--ink2, #a9a59d); padding: 4px; border-bottom: 1px solid var(--line, #3a3935); }
+  :is(#learn, #helpdlg) table.lkeys td:first-child { font-family: inherit; font-size: 13px; font-weight: 700; color: var(--ink, #ecebe7); white-space: nowrap; }
+  :is(#learn, #helpdlg) .lkeys kbd { display: inline-block; min-width: 1.6em; text-align: center; padding: 1px 6px; border: 1px solid var(--line, #3a3935); border-bottom-width: 2px; border-radius: 5px; background: var(--panel2, #2d2c29); color: var(--ink, #ecebe7); font: 700 12px ui-monospace, Menlo, monospace; }
+  :is(#learn, #helpdlg) ul.lui { list-style: none; padding: 0; margin: 6px 0; } :is(#learn, #helpdlg) ul.lui li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--line, #3a3935); }
+  :is(#learn, #helpdlg) .lic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line, #3a3935); border-radius: 8px; background: var(--panel2, #2d2c29); color: var(--ink, #ecebe7); font-size: 18px; line-height: 1; }
+  :is(#learn, #helpdlg) ul.lui b { color: var(--ink, #ecebe7); }
+  :is(#learn, #helpdlg) .l2p { display: flex; gap: 22px; align-items: center; margin: 10px 0 4px; } :is(#learn, #helpdlg) .l2p span { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 14px system-ui, sans-serif; color: var(--ink, #ecebe7); } :is(#learn, #helpdlg) .l2p svg { color: var(--acc, #d9825b); }
+  :is(#learn, #helpdlg) .l2p span + span svg { color: var(--ink2, #a9a59d); }
+  @media (max-width: 640px) { :is(#learn, #helpdlg) table.lkeys { display: table; width: 100%; } :is(#learn, #helpdlg) table.lkeys tbody { display: table-row-group; } :is(#learn, #helpdlg) table.lkeys tr { display: table-row; } :is(#learn, #helpdlg) table.lkeys td, :is(#learn, #helpdlg) table.lkeys th { display: table-cell; width: auto; border-top: 1px solid #3d3a34; padding: 5px 4px !important; font-size: 12px; } :is(#learn, #helpdlg) table.lkeys thead { display: table-header-group; } }
+  /* ゲームの ≡ の「ヘルプ」: 入門の 遊び方を 浮いた 窓で 出す。開いて いる 間は 一時停止 (2026-12-17) */
+  #helpdlg { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); padding: 12px; }
+  #helpdlg[hidden] { display: none; }
+  #helpdlg .hbox { position: relative; width: min(680px, 100%); max-height: calc(100dvh - 24px); display: flex; flex-direction: column; background: var(--panel, #262523); color: var(--ink, #ecebe7); border: 1px solid var(--line, #3a3935); border-radius: 14px; box-shadow: 0 12px 40px #000a; }
+  #helpdlg .hhead { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line, #3a3935); font-weight: 800; font-size: 16px; } #helpdlg .hhead span { flex: 1; }
+  #helpdlg .hx { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--selring, #55524c); background: var(--panel2, #2d2c29); color: var(--ink, #ecebe7); font: 700 20px/1 system-ui, sans-serif; cursor: pointer; padding: 0; }
+  #helpdlg .hbody { overflow-y: auto; padding: 4px 16px 16px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+  #helpdlg h2 { font-size: 16px; margin: 16px 0 6px; color: var(--ink, #ecebe7); } #helpdlg p, #helpdlg li, #helpdlg td { color: var(--ink2, #a9a59d); font-size: 14px; } #helpdlg ul { padding-left: 1.4em; }
+  #helpdlg table { border-collapse: collapse; width: 100%; } #helpdlg td { border-top: 1px solid var(--line, #3a3935); padding: 5px 4px; vertical-align: top; }
+  #helpdlg td:first-child { font-size: 13px; font-weight: 700; color: var(--ink, #ecebe7); white-space: nowrap; }
+  #helpdlg .hback { display: block; margin: 16px auto 0; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--acc, #d9825b); color: var(--accink, #1b120d); font: 800 15px system-ui, sans-serif; cursor: pointer; }
+  @media (max-width: 640px) { #helpdlg { padding: 0; align-items: stretch; } #helpdlg .hbox { width: 100%; max-height: 100dvh; border-radius: 0; } #helpdlg td { font-size: 12px; } }
   /* スマホの 入門: 字の 自動拡大を 止め、表は 2 段に、コードは 小さめの 字で 横に スクロール */
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #learn, #learn * { min-width: 0; max-width: 100%; box-sizing: border-box; overflow-wrap: anywhere; } #learn pre, #learn pre * { overflow-wrap: normal; }
@@ -314,7 +347,7 @@
 </style>
 <link rel="stylesheet" href="/theme-fc.css?v=3bf92c00">
 <link rel="stylesheet" href="/themes.css?v=7b483da8">
-<link rel="stylesheet" href="/theme-dk.css?v=3578b075">
+<link rel="stylesheet" href="/theme-dk.css?v=52a1c82c">
 <!-- テーマの 切りかえ (ホワイト・ダーク・ピンク・ターミナル) は 2026-12-11 に やめた。ダーク 1 つ -->
 </head>
 <body>
@@ -325,7 +358,7 @@
 <div class="wrap">
 <div id="player">
   <div id="mktabs" class="mk" role="tablist"><button type="button" role="tab" data-m="ed" aria-selected="true"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="8" y="0" width="2" height="1"/><rect x="7" y="1" width="4" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="3" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="1" y="7" width="2" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="1" y="8" width="3" height="1"/><rect x="0" y="9" width="4" height="1"/></svg><span>編集</span></button><button type="button" role="tab" data-m="run" aria-selected="false"><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="0" width="1" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="2" y="2" width="4" height="1"/><rect x="2" y="3" width="5" height="1"/><rect x="2" y="4" width="7" height="1"/><rect x="2" y="5" width="8" height="1"/><rect x="2" y="6" width="7" height="1"/><rect x="2" y="7" width="5" height="1"/><rect x="2" y="8" width="4" height="1"/><rect x="2" y="9" width="2" height="1"/><rect x="2" y="10" width="1" height="1"/></svg><span>実行</span></button></div>
-  <div id="gtitle" hidden><h2></h2><div class="gm"></div></div>
+  <div id="gtitle" hidden><h2></h2><div class="gm"></div><button type="button" id="gtclose" aria-label="ゲームを とじる" title="ゲームを とじる">×</button></div>
   <div class="bar"><button id="go">▶ 実行</button><button id="shareb" type="button" aria-label="共有" title="共有" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11.5V2.5M5.5 6 9 2.5 12.5 6"/><path d="M6 8.5H4v7h10v-7h-2"/></svg></button><button id="menub" aria-label="メニュー" aria-haspopup="true" aria-expanded="false">≡</button><input id="rom" type="file" accept="image/*" hidden><span id="st"></span></div>
   <canvas id="cv" width="256" height="224" style="aspect-ratio: 256 / 224"></canvas>
   <button type="button" id="pausemsg" hidden><span></span></button>
@@ -359,6 +392,7 @@
     <tr><td>touch.down() .x() .y()</td><td data-en="Touch or mouse on the screen">画面の タッチ・マウス</td></tr>
     <tr><td>touch.lock(n) / touch.lock()</td><td data-en="Lock the screen on phones: 0 off, 1 one player, 2 two players (left and right halves). The page stops scrolling and the game fills the screen. touch.lock() reads the state (0 after the player presses ✕)">スマホで 画面を 固定: 0 しない、1 1 人用、2 2 人用 (左右に 分ける)。ページが うごかず、ゲームが 画面 いっぱいに。touch.lock() で いまの 固定 (✕ を おすと 0)</td></tr>
     <tr><td>touch.ly() .ry() / touch.ltap() .rtap()</td><td data-en="Finger on the left / right half: y (0–239, -1 if none) / number of taps. Two people can touch at once. With touch.lock(1) the whole screen is the left side">左・右 半分の 指: y (0〜239、いなければ -1) / さわった 回数。2 人 同時に さわれる。touch.lock(1) の ときは 画面 全部が 左</td></tr>
+    <tr><td>net.on()</td><td data-en="1 during 2P online play, 0 otherwise (both players get the same answer). For example, start in 2-player mode online. Spec for asm: /netplay-detect.html">2P ネット対戦の 中なら 1、ふだんは 0 (2 人とも 同じ 答え)。ネット対戦の ときは はじめから「2 にん」に する など。asm の 仕様: <a href="/netplay-detect.html">/netplay-detect.html</a></td></tr>
     <tr><td>rnd(n)</td><td data-en="Random number from 0 to n-1">0〜n-1 の 乱数</td></tr>
     <tr><td>vsync()</td><td data-en="Wait for the next frame">次の コマまで 待つ</td></tr>
     <tr><td>beep(n)</td><td data-en="Sound effect (bigger n = lower)">効果音 (n が 大きいほど 低い)</td></tr>
@@ -379,7 +413,7 @@
   <details class="snd"><summary>音だけ 試す (MML)</summary>
     <p>ここに 書いた 曲は この 画面の 中だけで 鳴ります。サーバーには 送りません。</p>
     <input id="m0" placeholder="パート 1 (矩形波)" value="T120L8V10O5CDEFGAB>C"><input id="m1" placeholder="パート 2 (三角波)" value="T120L2O3CGCG"><input id="m2" placeholder="パート 3 (矩形波)" value=""><input id="m3" placeholder="パート 4 (N163)" value=""><input id="m4" placeholder="パート 5 (N163)" value=""><input id="m5" placeholder="パート 6 (N163)" value="">
-    <p data-en="Parts 4 and up play on the sound chip inside the cartridge (expansion audio): &lt;select id=&quot;mchip&quot;&gt;&lt;option value=&quot;n163&quot;&gt;N163 (Namco)&lt;/option&gt;&lt;option value=&quot;vrc6&quot;&gt;VRC6 (Konami)&lt;/option&gt;&lt;option value=&quot;vrc7&quot;&gt;VRC7 (Konami FM)&lt;/option&gt;&lt;option value=&quot;fds&quot;&gt;Famicom Disk System&lt;/option&gt;&lt;/select&gt; In a program: &lt;code&gt;sound.chip(&quot;vrc7&quot;)&lt;/code&gt;. The @ number is the wave shape for N163, VRC6 and Disk (@0–@3), and the instrument for VRC7 (@1–@15, @0 = custom).">パート 4 から 先は、カセットの 中の 音の 部品 (拡張音源) で 鳴ります: <select id="mchip"><option value="n163">N163 (ナムコ)</option><option value="vrc6">VRC6 (コナミ)</option><option value="vrc7">VRC7 (コナミ FM)</option><option value="fds">ディスクシステム</option></select> プログラムでは <code>sound.chip("vrc7")</code>。@ の 番号は、N163・VRC6・ディスクは 波の 形 (@0〜@3)、VRC7 は 音色 (@1〜@15、@0 は 自前)。</p>
+    <p data-en="Parts 4 and up play on the sound chip inside the cartridge (expansion audio): &lt;select id=&quot;mchip&quot;&gt;&lt;option value=&quot;n163&quot;&gt;N163&lt;/option&gt;&lt;option value=&quot;vrc6&quot;&gt;VRC6&lt;/option&gt;&lt;option value=&quot;vrc7&quot;&gt;VRC7 (FM)&lt;/option&gt;&lt;option value=&quot;fds&quot;&gt;Disk&lt;/option&gt;&lt;/select&gt; In a program: &lt;code&gt;sound.chip(&quot;vrc7&quot;)&lt;/code&gt;. The @ number is the wave shape for N163, VRC6 and Disk (@0–@3), and the instrument for VRC7 (@1–@15, @0 = custom).">パート 4 から 先は、カセットの 中の 音の 部品 (拡張音源) で 鳴ります: <select id="mchip"><option value="n163">N163</option><option value="vrc6">VRC6</option><option value="vrc7">VRC7 (FM)</option><option value="fds">ディスク音源</option></select> プログラムでは <code>sound.chip("vrc7")</code>。@ の 番号は、N163・VRC6・ディスクは 波の 形 (@0〜@3)、VRC7 は 音色 (@1〜@15、@0 は 自前)。</p>
     <div class="bar"><button id="mgo">♪ 鳴らす</button></div>
   </details>
   </section>
@@ -387,15 +421,50 @@
 <div id="playlist">
   <h2 class="gh">公開ゲーム (<span id="gcount">0</span><span class="u"> 本</span>)</h2>
   <div id="gqw"><button type="button" id="gqchip" hidden></button><input id="gq" type="search" placeholder="ゲームを 探す (例: パズル、Sarah)" aria-label="ゲームを 探す" autocomplete="off"></div>
-  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="1" aria-selected="false"><i class="gi" aria-hidden="true"></i>シューティング <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">日本語版 <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">サンプル <small>0</small></button></div>
+  <div id="gtabs" role="tablist"><button role="tab" data-g="all" aria-selected="true">ぜんぶ <small>0</small></button><button role="tab" data-g="0" aria-selected="false"><i class="gi" aria-hidden="true"></i>アクション <small>0</small></button><button role="tab" data-g="1" aria-selected="false"><i class="gi" aria-hidden="true"></i>シューティング <small>0</small></button><button role="tab" data-g="2" aria-selected="false"><i class="gi" aria-hidden="true"></i>パズル <small>0</small></button><button role="tab" data-g="3" aria-selected="false"><i class="gi" aria-hidden="true"></i>RPG <small>0</small></button><button role="tab" data-g="4" aria-selected="false"><i class="gi" aria-hidden="true"></i>スポーツ <small>0</small></button><button role="tab" data-g="6" aria-selected="false"><i class="gi" aria-hidden="true"></i>音楽 <small>0</small></button><button role="tab" data-g="ja" class="tag" aria-selected="false">日本語版 <small>0</small></button><button role="tab" data-g="p2" class="tag" aria-selected="false"><i class="gi" aria-hidden="true"></i>2P ゲーム <small>0</small></button><button role="tab" data-g="own" class="tag" aria-selected="false">サンプル <small>0</small></button></div>
   <div id="gsort">ならび: <button data-s="i" aria-pressed="true">ジャンル順</button><button data-s="n" aria-pressed="false">新着順</button><button data-s="d" aria-pressed="false">公開日順</button></div>
   <div id="games" class="gl"></div>
   <p id="gqnone" hidden>見つかりません。</p>
   <p id="gnone" hidden>ほかの 方の ゲームは、いま 作者の 方に 掲載の 同意を いただいて いる ところです。同意を いただいた ゲームから 順に 出します。</p>
 </div>
 <div id="learn">
-  <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="code" aria-selected="true" ><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="11" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="5" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="0" y="8" width="11" height="1"/><rect x="4" y="9" width="3" height="1"/><rect x="2" y="10" width="7" height="1"/></svg><span data-en="Code">コード</span></button><button type="button" role="tab" data-p="editor" aria-selected="false" ><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="3" height="1"/><rect x="2" y="1" width="7" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="4" y="2" width="3" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="3" y="4" width="4" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="0" y="5" width="7" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="8" height="1"/><rect x="0" y="7" width="2" height="1"/><rect x="3" y="7" width="5" height="1"/><rect x="1" y="8" width="6" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="2" y="9" width="7" height="1"/><rect x="3" y="10" width="5" height="1"/></svg><span data-en="Editor">エディタ</span></button></div>
-  <div class="lpane" data-p="code">
+  <div class="mtabs" role="tablist" id="ltabs"><button type="button" role="tab" data-p="play" aria-selected="true" ><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="9" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="3" y="6" width="4" height="1"/><rect x="8" y="6" width="3" height="1"/><rect x="0" y="7" width="11" height="1"/><rect x="0" y="8" width="4" height="1"/><rect x="7" y="8" width="4" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg><span data-en="How to play">遊び方</span></button><button type="button" role="tab" data-p="code" aria-selected="false" ><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="0" y="0" width="11" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="5" y="6" width="3" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="0" y="8" width="11" height="1"/><rect x="4" y="9" width="3" height="1"/><rect x="2" y="10" width="7" height="1"/></svg><span data-en="Code">コード</span></button><button type="button" role="tab" data-p="editor" aria-selected="false" ><svg class="pxi" width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="4" y="0" width="3" height="1"/><rect x="2" y="1" width="7" height="1"/><rect x="1" y="2" width="2" height="1"/><rect x="4" y="2" width="3" height="1"/><rect x="8" y="2" width="2" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="3" y="4" width="4" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="0" y="5" width="7" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="0" y="6" width="8" height="1"/><rect x="0" y="7" width="2" height="1"/><rect x="3" y="7" width="5" height="1"/><rect x="1" y="8" width="6" height="1"/><rect x="9" y="8" width="1" height="1"/><rect x="2" y="9" width="7" height="1"/><rect x="3" y="10" width="5" height="1"/></svg><span data-en="Editor">エディタ</span></button></div>
+  <div class="lpane" data-p="play">
+  <h2 data-en="Play a game">ゲームを 遊ぶ</h2>
+  <ol class="steps"><li><b data-en="Choose">えらぶ</b><span data-en="On the Play tab, tap a cartridge. You can also look by genre or search.">「遊ぶ」の 一覧で カセットの 絵を タップ。ジャンルや 検索 でも さがせます。</span></li><li><b data-en="Start">はじめる</b><span data-en="Press “▶ Tap to start” on the screen. Many games then want Start on the title screen. The button to press may light up.">画面の「▶ タップで スタート」を おします。タイトルで スタート ボタンを おす ゲームが 多いです。おす ボタンが 光る ことも あります。</span></li><li><b data-en="Read the manual">説明書を 読む</b><span data-en="The manual is next to the screen (below it on phones). “Controls” tells you what each button does.">説明書は 画面の 横 (スマホは 下) に あります。「操作方法」に ボタンの 使い方が 書いて あります。</span></li><li><b data-en="Close">とじる</b><span data-en="✕ closes the game and takes you back to the list.">✕ で ゲームを とじて、一覧に もどります。</span></li></ol>
+  <h2 data-en="Buttons">ボタン</h2>
+  <p data-en="On phones, use the buttons under the screen. On a computer, use the keyboard. A game controller also works.">スマホは 画面の 下の ボタン、パソコンは キーボードで 遊べます。コントローラー (ゲームパッド) も 使えます。</p>
+  <table class="lkeys"><thead><tr><th data-en="Button">ボタン</th><th data-en="Keyboard">キーボード</th><th data-en="Controller">コントローラー</th></tr></thead><tbody>
+    <tr><td data-en="D-pad">十字キー</td><td data-en="Arrow keys">矢印キー</td><td data-en="D-pad or left stick">十字キー か 左スティック</td></tr>
+    <tr><td>A</td><td><kbd>Z</kbd> <span data-en="or">か</span> <kbd>Space</kbd></td><td data-en="Bottom or top button">下 か 上の ボタン</td></tr>
+    <tr><td>B</td><td><kbd>X</kbd></td><td data-en="Right or left button">右 か 左の ボタン</td></tr>
+    <tr><td data-en="Start">スタート</td><td><kbd>Enter</kbd></td><td data-en="Small button, center right">まん中の 右の 小さい ボタン</td></tr>
+    <tr><td data-en="Select">セレクト</td><td><kbd>Shift</kbd></td><td data-en="Small button, center left">まん中の 左の 小さい ボタン</td></tr>
+  </tbody></table>
+  <p data-en="What A and B do is different in each game: see Controls in the manual. Start usually starts the game, and Select usually chooses.">A・B で なにを するかは ゲームごとに ちがいます。説明書の「操作方法」を 見てね。スタートは「はじめる」、セレクトは「えらぶ」に 使う ことが 多いです。</p>
+  <h2 data-en="Buttons under the screen">画面の 下の ボタン</h2>
+  <ul class="lui">
+    <li><span class="lic" aria-hidden="true">☆</span><span data-en="&lt;b&gt;Favorite&lt;/b&gt;: games you star go to My List (the left menu on computers, the top of the list on phones), next to Played games."><b>お気に入り</b>: ★ に した ゲームは「マイ リスト」に 入ります (パソコンは 左の メニュー、スマホは 一覧の 上)。遊んだ ゲームも そこに 出ます。</span></li>
+    <li><span class="lic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="1"/><path d="M5 7V4.8a3 3 0 0 1 6 0V7"/></svg></span><span data-en="&lt;b&gt;Lock&lt;/b&gt;: on phones, keeps the page from moving while you play. Press again to unlock."><b>ロック</b>: スマホで 遊ぶ あいだ、ページが ずれない ように します。もう 一度 おすと はずれます。</span></li>
+    <li><span class="lic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg></span><span data-en="&lt;b&gt;Full screen&lt;/b&gt;: fills the screen with the game. Press again (or Esc on a computer) to go back."><b>全画面</b>: ゲームを 画面 いっぱいに します。もう 一度 おす (パソコンは Esc でも) と もどります。</span></li>
+    <li><span class="lic" aria-hidden="true">≡</span><span data-en="&lt;b&gt;Menu&lt;/b&gt;: Save and Load. Keep up to 5 save points in this browser."><b>メニュー</b>: セーブ と ロード。いまの ところを 5 つまで、この ブラウザに のこせます。</span></li>
+  </ul>
+  <p data-en="If you go to another tab or app, the game pauses by itself. When you come back it goes on (if it stays paused, tap the screen). In the games made on this site, Start also pauses.">ほかの タブや アプリに 行くと、ゲームは 自動で 止まります。もどると つづきます (止まった ままなら 画面を タップ)。この サイトで 作った ゲームは、スタートでも 一時停止 できます。</p>
+  <h2 data-en="Play with 2 players">2 人で 遊ぶ</h2>
+  <div class="l2p" aria-hidden="true"><span><svg class="pxi" width="44" height="44" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="9" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="3" y="6" width="4" height="1"/><rect x="8" y="6" width="3" height="1"/><rect x="0" y="7" width="11" height="1"/><rect x="0" y="8" width="4" height="1"/><rect x="7" y="8" width="4" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>1P</span><span><svg class="pxi" width="44" height="44" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="2" width="9" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="2" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="9" y="4" width="2" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="2" height="1"/><rect x="3" y="6" width="4" height="1"/><rect x="8" y="6" width="3" height="1"/><rect x="0" y="7" width="11" height="1"/><rect x="0" y="8" width="4" height="1"/><rect x="7" y="8" width="4" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>2P</span></div>
+  <p data-en="Connect two controllers (gamepads) and two people can play.">コントローラー (ゲームパッド) を 2 つ つなぐと、2 人で 遊べます。</p>
+  <ol class="steps"><li><b data-en="Connect">つなぐ</b><span data-en="In the Bluetooth settings of your phone, tablet or computer, pair two controllers (for example a PlayStation, Xbox or Switch Pro controller).">スマホ・タブレット・パソコンの 設定 (Bluetooth) で、コントローラーを 2 つ つなぎます (PlayStation・Xbox・Switch Pro コントローラー など)。</span></li><li><b data-en="Open the game">ゲームを ひらく</b><span data-en="Choose a game and press “▶ Tap to start”.">ゲームを えらんで「▶ タップで スタート」。</span></li><li><b data-en="Press a button">ボタンを おす</b><span data-en="Press any button on each controller. The browser does not see a controller until you press a button.">それぞれの コントローラーで、どれか ボタンを おします。ボタンを おすまで、ブラウザは コントローラーに 気づきません。</span></li><li><b data-en="1P and 2P">1P と 2P</b><span data-en="The first one you press is 1P and the next is 2P. “🎮 1P ・ 2P connected” appears at the top.">先に おした ほうが 1P、つぎが 2P です。上に「🎮 1P ・ 2P つながりました」と 出ます。</span></li></ol>
+  <ul>
+    <li data-en="Only games made for 2 players can be played by two. The manual says so (for example “2 players” or “1 or 2 players”). In some games you choose 2 PLAYERS on the title screen.">2 人で 遊べるのは、2 人用の ゲーム だけ です。説明書に「2 人用」「2 人でも あそべます」などと 書いて あります。タイトルで 2 PLAYERS を えらぶ ゲームも あります。</li>
+    <li data-en="The keyboard and the buttons on the screen are always 1P. For 2 players, use two controllers.">キーボードと 画面の ボタンは いつも 1P です。2 人で 遊ぶ ときは、コントローラーを 2 つ 使ってね。</li>
+    <li data-en="A few games let two people play with their fingers on a phone (left half and right half of the screen). The manual tells you.">スマホの 指で 2 人 遊べる ゲームも 少し あります (画面の 左半分と 右半分)。説明書を 見てね。</li>
+  </ul>
+  <h2 data-en="2P Online (with a friend far away)">2P ネット対戦 (はなれた 友だちと)</h2>
+  <p data-en="Two people can play one game over the internet, each on their own phone or computer.">はなれた 友だちと、インターネットで 1 つの ゲームを 2 人で 遊べます。それぞれ 自分の スマホや パソコンで 遊びます。</p>
+  <ol class="steps"><li><b data-en="Make a room">部屋を 作る</b><span data-en="Open a game and choose ≡ → “2P Online” → “Make a room”.">ゲームを ひらいて、≡ →「2P ネット対戦」→「部屋を 作る」。</span></li><li><b data-en="Send the URL">URL を 送る</b><span data-en="Send the URL to your friend (or let them read the QR code).">出て きた URL を 友だちに 送ります (QR コードを 読んで もらっても いい)。</span></li><li><b data-en="Play">遊ぶ</b><span data-en="When your friend opens it and presses “Join as 2P”, the game starts from the beginning.">友だちが ひらいて「2P で 入る」を おすと、はじめから スタートします。</span></li><li><b data-en="Quick match">クイック 対戦</b><span data-en="Or press “Quick match” to play with someone who is waiting.">「クイック 対戦」を おすと、まって いる だれかと 遊べます。</span></li></ol>
+  <a class="go" href="/" data-t="play" data-en="▶ Choose a game">▶ ゲームを えらぶ</a>
+  </div>
+  <div class="lpane" data-p="code" hidden>
   <h2 data-en="What you can make">どんな 作品が できる?</h2>
   <p data-en="All of these are written in JavaScript on this site. Tap one to play; the source is under How to play.">ぜんぶ この サイトで JavaScript で 書いた ゲームです。タップで 遊べます。ソースは 遊び方の 下に あります。</p>
   <div class="lgal"><a class="lg" href="/run/re8_catch"><img src="/thumb/re8_catch.png" alt="" loading="lazy" width="256" height="240"><span data-en="Star Catch">ほし キャッチ</span></a><a class="lg" href="/run/re8_breakout"><img src="/thumb/re8_breakout.png" alt="" loading="lazy" width="256" height="240"><span data-en="Breakout">ブロック くずし</span></a><a class="lg" href="/run/re8_invader"><img src="/thumb/re8_invader.png" alt="" loading="lazy" width="256" height="240"><span data-en="Space Invasion">うちゅうじん しんりゃく</span></a><a class="lg" href="/run/re8_jumpcoin"><img src="/thumb/re8_jumpcoin.png" alt="" loading="lazy" width="256" height="240"><span data-en="Jump Coin">ジャンプ コイン</span></a><a class="lg" href="/run/re8_snake"><img src="/thumb/re8_snake.png" alt="" loading="lazy" width="256" height="240"><span data-en="Snake">へび ゲーム</span></a><a class="lg" href="/run/re8_reversi"><img src="/thumb/re8_reversi.png" alt="" loading="lazy" width="256" height="240"><span data-en="Reversi">リバーシ</span></a><a class="lg" href="/run/re8_mole"><img src="/thumb/re8_mole.png" alt="" loading="lazy" width="256" height="240"><span data-en="Whack-a-mole">もぐら たたき</span></a><a class="lg" href="/run/re8_chick"><img src="/thumb/re8_chick.png" alt="" loading="lazy" width="256" height="240"><span data-en="Chick Crossing">ひよこの かわわたり</span></a></div>
@@ -614,6 +683,7 @@ while (true) {
     <tr><td>touch.down() .x() .y()</td><td data-en="Touch or mouse on the screen">画面の タッチ・マウス</td></tr>
     <tr><td>touch.lock(n) / touch.lock()</td><td data-en="Lock the screen on phones: 0 off, 1 one player, 2 two players (left and right halves). The page stops scrolling and the game fills the screen. touch.lock() reads the state (0 after the player presses ✕)">スマホで 画面を 固定: 0 しない、1 1 人用、2 2 人用 (左右に 分ける)。ページが うごかず、ゲームが 画面 いっぱいに。touch.lock() で いまの 固定 (✕ を おすと 0)</td></tr>
     <tr><td>touch.ly() .ry() / touch.ltap() .rtap()</td><td data-en="Finger on the left / right half: y (0–239, -1 if none) / number of taps. Two people can touch at once. With touch.lock(1) the whole screen is the left side">左・右 半分の 指: y (0〜239、いなければ -1) / さわった 回数。2 人 同時に さわれる。touch.lock(1) の ときは 画面 全部が 左</td></tr>
+    <tr><td>net.on()</td><td data-en="1 during 2P online play, 0 otherwise (both players get the same answer). For example, start in 2-player mode online. Spec for asm: /netplay-detect.html">2P ネット対戦の 中なら 1、ふだんは 0 (2 人とも 同じ 答え)。ネット対戦の ときは はじめから「2 にん」に する など。asm の 仕様: <a href="/netplay-detect.html">/netplay-detect.html</a></td></tr>
     <tr><td>rnd(n)</td><td data-en="Random number from 0 to n-1">0〜n-1 の 乱数</td></tr>
     <tr><td>vsync()</td><td data-en="Wait for the next frame">次の コマまで 待つ</td></tr>
     <tr><td>beep(n)</td><td data-en="Sound effect (bigger n = lower)">効果音 (n が 大きいほど 低い)</td></tr>
@@ -644,22 +714,38 @@ while (true) {
   <div class="ft-about"><a class="ft-logo" href="/"><span class="ft-mark"><span>8<b>BIT</b></span></span><span><b>8BIT-HUB</b><small>8bit-hub.satoru.net</small></span></a>
     <p data-en="Retro games, forever. With respect to every 8-bit creator around the world.">レトロな ゲームを、いつまでも。世界中の 8 ビットの 作り手に、敬意と 感謝を こめて。</p>
     <p data-en="A place to play and make games on an 8-bit game console in your browser. Games written in a small part of JavaScript become 6502 machine code and run on the console. Made by the same author as &lt;a href=&quot;https://basic-hub.satoru.net/&quot;&gt;BASIC-HUB&lt;/a&gt;.">ブラウザの 中の 8 ビットの ゲーム機で 遊んだり 作ったり できる 場所です。JavaScript の 小さな 部分で 書いた ゲームが、6502 の 機械語に なって 動きます。<a href="https://basic-hub.satoru.net/">BASIC-HUB</a> の なかまです。</p></div>
-  <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/annalog"><img src="thumb/annalog.png?v=f4188ace" alt="" width="34" height="32" loading="lazy"><span data-en="Annalog">アナログ ― 地下の機械と遺跡</span></a><a href="/run/ghostsgraves"><img src="thumb/ghostsgraves.png?v=b49bcf02" alt="" width="34" height="32" loading="lazy"><span data-en="Ghosts And Graves">おばけとお墓</span></a><a href="/run/twindragons"><img src="thumb/twindragons.png?v=fe5c673c" alt="" width="34" height="32" loading="lazy"><span data-en="Twin Dragons Alpha">ツインドラゴンズ α版</span></a><a href="/run/rainfall"><img src="thumb/rainfall.png?v=6ee13302" alt="" width="34" height="32" loading="lazy"><span data-en="Rainfall">レインフォール 〜雨ふり雲〜</span></a><a href="/run/depths"><img src="thumb/depths.png?v=dd51fb6c" alt="" width="34" height="32" loading="lazy"><span data-en="Depths">デプス 〜海のまんなか〜</span></a><a href="/run/stallar"><img src="thumb/stallar.png?v=34411661" alt="" width="34" height="32" loading="lazy"><span data-en="Stallar">スタラー</span></a></nav>
+  <nav class="ft-col" aria-label="games"><h3 data-en="Popular games">人気の ゲーム</h3><a href="/run/annalog"><img src="thumb/annalog.png?v=f4188ace" alt="" width="34" height="32" loading="lazy"><span data-en="Annalog">アナログ ― 地下の機械と遺跡</span></a><a href="/run/ghostsgraves"><img src="thumb/ghostsgraves.png?v=b49bcf02" alt="" width="34" height="32" loading="lazy"><span data-en="Ghosts And Graves">おばけとお墓</span></a><a href="/run/twindragons"><img src="thumb/twindragons.png?v=fe5c673c" alt="" width="34" height="32" loading="lazy"><span data-en="Twin Dragons Alpha">ツインドラゴンズ α版</span></a><a href="/run/depths"><img src="thumb/depths.png?v=dd51fb6c" alt="" width="34" height="32" loading="lazy"><span data-en="Depths">デプス 〜海のまんなか〜</span></a><a href="/run/table_tennis"><img src="thumb/table_tennis_cpu.png?v=d0ff352f" alt="" width="34" height="32" loading="lazy"><span data-en="8-Bit Table Tennis">8ビット卓球</span></a><a href="/run/caludekodo"><img src="thumb/caludekodo.png?v=efeb7023" alt="" width="34" height="32" loading="lazy"><span data-en="Calude Kodo">狩人行動 〜カリュード〜</span></a></nav>
   <nav class="ft-col" aria-label="links"><h3 data-en="Links">リンク</h3><a href="/" data-en="Play">遊ぶ</a><a href="/#learn" data-en="Learn">入門</a><a href="/#make" data-en="Make">作る</a><a href="https://git.satoru.net/8bit-hub/source/" data-en="Source code">ソース</a><a href="/credits.html" data-en="Credits">クレジット</a><a href="https://basic-hub.satoru.net/">BASIC-HUB</a><a href="https://x.com/satorunet" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>@satorunet</a></nav>
 </div><div class="ft-btm"><ul><li data-en="Each game is copyright of its author.">各ゲームの 著作権は、それぞれの ゲームの 作者に あります</li><li data-en="No programs, graphics or sound from console makers are included.">ゲーム機メーカーの プログラム・絵・音は 入って いません</li><li data-en="Emulator, voices, Live2D and fonts: &lt;a href=&quot;/credits.html&quot;&gt;Credits&lt;/a&gt;">エミュレータ・声・Live2D・字形: <a href="/credits.html">クレジット</a></li><li>© 2026 <a href="https://satoru.net/">satoru.net</a></li></ul></div></footer>
-<div id="sharem" role="menu" hidden><!-- 独自の ドット絵 アイコン (2026-12-16) --><button type="button" data-sh="url"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="3" width="3" height="1"/><rect x="7" y="3" width="3" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="5" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="1" y="7" width="3" height="1"/><rect x="7" y="7" width="3" height="1"/></svg>URL をコピー</button><button type="button" data-sh="x"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="2" y="8" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>X に投稿</button><button type="button" data-sh="shotx"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="2" y="8" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>スクショつきで X に投稿</button><button type="button" data-sh="shot"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="3" y="2" width="3" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="3" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="4" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="0" y="8" width="11" height="1"/></svg>スクショを撮る</button><button type="button" data-sh="copy"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="0" y="6" width="4" height="1"/><rect x="4" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/></svg>画像を コピー</button></div><div id="menu" hidden><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><button id="scrb" type="button" aria-pressed="false">画面を 大きく (枠なし) に する</button><div class="mh mh2">音</div><button id="sndb" type="button" aria-pressed="false">♪ 音: レトロ</button><div class="mh mh2" id="sramh" hidden>ゲームの セーブ</div><button id="sramx" type="button" hidden><!-- 独自の ドット絵 アイコン (2026-12-16) --><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="5" y="0" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="0" y="10" width="11" height="1"/></svg>書き出す</button><button id="sramin" type="button" hidden><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="5" y="0" width="1" height="1"/><rect x="4" y="1" width="3" height="1"/><rect x="3" y="2" width="5" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="0" y="10" width="11" height="1"/></svg>読みこむ…</button><input id="sramf" type="file" accept=".sav,.srm,application/octet-stream" hidden><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
-<script src="en.js?v=2199f355"></script>
-<script src="lang.js?v=b7a00eeb"></script>
-<script src="acorn.js?v=ab4da577"></script>
+<div id="sharem" role="menu" hidden><!-- 独自の ドット絵 アイコン (2026-12-16) --><button type="button" data-sh="url"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="3" width="3" height="1"/><rect x="7" y="3" width="3" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="5" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="1" y="7" width="3" height="1"/><rect x="7" y="7" width="3" height="1"/></svg>URL をコピー</button><button type="button" data-sh="x"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="2" y="8" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>X に投稿</button><button type="button" data-sh="shotx"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="1" y="1" width="2" height="1"/><rect x="8" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="3" y="3" width="2" height="1"/><rect x="6" y="3" width="2" height="1"/><rect x="4" y="4" width="2" height="1"/><rect x="5" y="4" width="2" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="5" y="6" width="2" height="1"/><rect x="3" y="7" width="2" height="1"/><rect x="6" y="7" width="2" height="1"/><rect x="2" y="8" width="2" height="1"/><rect x="7" y="8" width="2" height="1"/><rect x="1" y="9" width="2" height="1"/><rect x="8" y="9" width="2" height="1"/></svg>スクショつきで X に投稿</button><button type="button" data-sh="shot"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="3" y="2" width="3" height="1"/><rect x="0" y="3" width="11" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="4" y="4" width="3" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="4" y="7" width="3" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="0" y="8" width="11" height="1"/></svg>スクショを撮る</button><button type="button" data-sh="copy"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="0" y="0" width="7" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="0" y="6" width="4" height="1"/><rect x="4" y="4" width="7" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="4" y="10" width="7" height="1"/></svg>画像を コピー</button></div><div id="menu" hidden><button id="helpb" type="button"><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="3" y="0" width="5" height="1"/><rect x="2" y="1" width="2" height="1"/><rect x="7" y="1" width="2" height="1"/><rect x="2" y="2" width="2" height="1"/><rect x="7" y="2" width="2" height="1"/><rect x="7" y="3" width="2" height="1"/><rect x="6" y="4" width="2" height="1"/><rect x="5" y="5" width="2" height="1"/><rect x="4" y="6" width="2" height="1"/><rect x="4" y="7" width="2" height="1"/><rect x="4" y="9" width="2" height="1"/><rect x="4" y="10" width="2" height="1"/></svg>ヘルプ</button><button id="npb" type="button" hidden>2P ネット対戦</button><button data-rom="*" id="toprog" hidden>プログラムに もどる</button><div id="byinfo" hidden></div><button id="manb" type="button" hidden>説明書 (ゲームの 詳細)</button><a id="bugb" href="#" target="_blank" rel="noopener noreferrer" hidden>不具合報告</a><a id="siteb" href="#" target="_blank" rel="noopener noreferrer" hidden>作者の サイト</a><a id="srcb" href="#" target="_blank" rel="noopener noreferrer" hidden>元の ソース</a><div class="mh">画面</div><button id="shotb" type="button" hidden>📷 スクリーンショット</button><div class="mh mh2" id="sramh" hidden>ゲームの セーブ</div><button id="sramx" type="button" hidden><!-- 独自の ドット絵 アイコン (2026-12-16) --><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="5" y="0" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="3" y="4" width="5" height="1"/><rect x="4" y="5" width="3" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="0" y="10" width="11" height="1"/></svg>書き出す</button><button id="sramin" type="button" hidden><svg width="11" height="11" viewBox="0 0 11 11" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true" style="vertical-align:-1px;margin-right:8px"><rect x="5" y="0" width="1" height="1"/><rect x="4" y="1" width="3" height="1"/><rect x="3" y="2" width="5" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="0" y="10" width="11" height="1"/></svg>読みこむ…</button><input id="sramf" type="file" accept=".sav,.srm,application/octet-stream" hidden><div class="mh">ROM</div><button data-rom="">カセットの 絵を 開く…</button><button data-rom="~cart">いまの ROM を カセットの 絵で 保存</button><button id="rstb" type="button" hidden>↺ リセット</button></div>
+<script src="en.js?v=e9badbd6"></script>
+<script src="lang.js?v=47a8eba0"></script>
 <script src="jsnes.min.js?v=9c6003a1"></script>
+<script src="netplay.js?v=31c6db7e"></script>
 <script src="font8.js?v=ba1bb1a4"></script>
-<script src="asm.js?v=ccd60ea8"></script>
-<script src="fcjs.js?v=99cdf3ea"></script>
-<script src="midi.js?v=125648c7"></script>
-<script src="chip.js?v=dbe6591d"></script>
-<script src="tour.js?v=ba33830e"></script>
+<!-- コンパイラ (JS → 6502) は 後で 読む (2026-12-17)。公開ゲームは できた ROM なので 遊ぶ だけなら 要らない。
+     作る タブを 開いた とき、または コンパイルする 直前に needCompiler() が この 順に 読む。?v= は bust.sh が ここを 書きかえる。font8.js は hint.js も 使うので 先に 読む -->
+<template id="compiler-js"><script src="acorn.js?v=ab4da577"></script><script src="asm.js?v=ccd60ea8"></script><script src="js_to_6502.js?v=741e64e0"></script><script src="js_to_6502-8bithub.js?v=a48ce926"></script><script src="fcjs.js?v=cc8afbda"></script></template>
+<script>
+/* needCompiler(): コンパイラを 読んで Promise を かえす。読むのは 1 回だけ (2 回目からは 同じ Promise)。失敗したら 次に また ためす */
+{ let p = null;
+  window.needCompiler = () => p || (p = new Promise((ok, ng) => {
+    if (window.fcjs) return ok();
+    const srcs = [...document.getElementById('compiler-js').content.querySelectorAll('script')].map(e => e.getAttribute('src'));
+    let left = srcs.length; const bad = src => { p = null; ng(new Error('コンパイラを 読みこめません (' + src.split('?')[0] + ')')); };
+    for (const src of srcs) { const e = document.createElement('script'); e.src = src; e.async = false;   // async = false: 並べて 取りに いき、書いた 順に 動かす
+      e.onload = () => { if (--left === 0) window.fcjs ? ok() : bad(src); }; e.onerror = () => bad(src); document.head.appendChild(e); }
+  }));
+  /* withCompiler(f): 読んで あれば すぐ f() (前と 同じく その場で)、まだ なら 読んでから f()。時間が かかる ときは msg(文) で「よみこみ中…」を 出す */
+  window.withCompiler = (f, msg) => { if (window.fcjs) return f(); const t = msg ? setTimeout(() => msg((window.T ? T : x => x)('よみこみ中…')), 150) : 0;
+    return needCompiler().then(() => { clearTimeout(t); if (msg) msg(''); return f(); }, e => { clearTimeout(t); if (msg) msg(e.message); }); };
+}
+</script>
+<script src="midi.js?v=d927c6dc"></script>
+<script src="chip.js?v=f2f4a5f5"></script>
+<script src="tour.js?v=382aa882"></script>
 <script src="howto.js?v=ef8b72ee"></script>
-<script src="fit.js?v=07c74edc"></script>
+<script src="fit.js?v=21775801"></script>
 <script src="hint.js?v=db39bca6"></script>
 <script>
 'use strict';
@@ -789,26 +875,25 @@ function audio() { if (ac) { ac.resume(); return; } try { ac = new (window.Audio
   ac.onstatechange = acState; node.onaudioprocess = e => { acTick++; const o = e.outputBuffer.getChannelData(0); if (window.RE8CHIP && RE8CHIP.muted) { o.fill(0); rr = rw; return; } for (let i = 0; i < o.length; i++) { if (rr !== rw) { o[i] = ring[rr]; rr = (rr + 1) % RING; } else o[i] = 0; } }; node.connect(ac.destination); } catch (_) { ac = null; } }
 let nes = null, run = 0, frames = 0;
 function start(code) {
+  if (!window.fcjs) return withCompiler(() => start(code), m => { $('err').textContent = m; });   // コンパイラを 読んでから (読んで あれば 前と 同じく その場で)
   document.body.classList.remove('nogame');
   $('err').textContent = ''; let r;
   try { r = fcjs.build(typeof code === 'string' ? code : $('src').value, { acorn, asm: asm6502, font: FONT8 }); } catch (e) { $('err').textContent = e.message; showErr(e.message); if (window.edSub) edSub('ed'); return; }
   showErr('');
   window.re8runs = (window.re8runs || 0) + 1; runRom(r.rom, 'プログラム ' + r.code + ' バイト', true);
 }
-const RV = '467216';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
+const RV = '538281';   // ROM の 読み直し用の 番号 (bust.sh が 書きかえる)
 let curRom = null, lastRom = null, lastLabel = '';
 // 画面の 上下 8 ドットを かくす (NES の 仕様: 昔の テレビでは 見えない ところ。JSNES も そこは 黒で ぬる)。ぜんぶの ゲームで かくす。出したい ゲームだけ 説明書に ovs: 0
 // スマホを 横に したら、遊んで いる ときは 自動で 全画面 (横向きの 配置) に する。縦に もどしたら もとに もどす
 const LAND = matchMedia('(orientation: landscape) and (pointer: coarse) and (max-height: 520px)'); let autoFull = false;
 const landFit = () => { if (!window.LAB || !LAB.setFull) return; if (LAND.matches && nes && !LAB.isFull()) { autoFull = true; LAB.setFull(true); } else if (!LAND.matches && autoFull) { autoFull = false; if (LAB.isFull()) LAB.setFull(false); } };
 (LAND.addEventListener ? LAND.addEventListener('change', landFit) : LAND.addListener(landFit));
-// 画面の 大きさ: 大きく (枠なし・はしまで) か、前の 大きさ (太い 枠つき) か。くらべる ため ≡ で 切りかえ、この 端末に おぼえる
-{ const de = document.documentElement, b = $('scrb'), set = old => { de.classList.toggle('scr-old', old); b.textContent = (window.T ? T : x => x)(old ? '画面を 大きく (枠なし) に する' : '画面を 枠つきに する'); b.setAttribute('aria-pressed', old); };
-  let old = true; try { old = localStorage.getItem('re8-scr') !== 'big'; } catch (_) {} set(old);   // ふだんは 枠つき (2026-12-10 持ち主の 指示)
-  // 全画面の ときは はじめ 枠なし (2026-12-11)。全画面で 切りかえても、ふだんの 設定は 変えない
-  let full = de.classList.contains('lab-full'), fOld = false;
-  new MutationObserver(() => { const f = de.classList.contains('lab-full'); if (f === full) return; full = f; if (f) { fOld = false; set(false); } else set(old); dispatchEvent(new Event('resize')); }).observe(de, { attributes: true, attributeFilter: ['class'] });
-  b.onclick = () => { if (full) { fOld = !fOld; set(fOld); dispatchEvent(new Event('resize')); return; } old = !old; try { localStorage.setItem('re8-scr', old ? 'old' : 'big'); } catch (_) {} set(old); if (window.LAB && LAB.fit) LAB.fit(); dispatchEvent(new Event('resize')); }; }
+// 画面の 枠: ふだんは 枠あり、拡大 (全画面) の ときは 枠なし (2026-12-17。≡ の 切りかえは 消した、前の 設定も 消す)
+{ const de = document.documentElement, set = old => de.classList.toggle('scr-old', old);
+  try { localStorage.removeItem('re8-scr'); } catch (_) {} set(true);
+  let full = de.classList.contains('lab-full');
+  new MutationObserver(() => { const f = de.classList.contains('lab-full'); if (f === full) return; full = f; set(!f); dispatchEvent(new Event('resize')); }).observe(de, { attributes: true, attributeFilter: ['class'] }); }
 // スクリーンショット: いまの ゲーム画面 (256×224) を 3 倍の PNG に して 保存。スマホは 共有 (写真に 保存 など)、パソコンは ダウンロード
 $('shotb').onclick = async () => { $('menu').hidden = true; $('sharem').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
   const c = $('cv'), K = 3, o = document.createElement('canvas'); o.width = c.width * K; o.height = c.height * K; const og = o.getContext('2d'); og.imageSmoothingEnabled = false; og.drawImage(c, 0, 0, o.width, o.height);
@@ -837,7 +922,7 @@ function runRom(rom, label, isProg) {
   try { nes.loadROM(s); } catch (e) { run++; nes = null; LAB.stop(); $('err').textContent = 'この ROM は 動かせません: ' + e.message; return; }
   { const cb = isProg ? null : document.querySelector('#games > button.cur'); sramOpen(isProg ? null : cb && cb.dataset.rom ? 'g:' + gameId(cb.dataset.rom) : 'h:' + LAB.stateKey(s)); }
   RE8CHIP.attach(nes, LAB.stateKey(s), () => ac); gpWas[0] = {}; gpWas[1] = {};
-  curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s)); setTimeout(sndAvail, 0);
+  curRomStr = s; LAB.stateOpen((isProg ? 'p' : 'g') + LAB.stateKey(s));
   nes.ppu.clipToTvSize = false;   // 画面の はし 8 ドットを かくさない (はしに ある ラケットなどが 見える ように)。ROM を 読んだ あとに 入れる (読みこみで 元に もどる ため)
   $('st').textContent = label;
   const id = ++run; let last = performance.now(), acc = 0;
@@ -982,13 +1067,14 @@ window.qsrc = (code, o = {}) => { const box = $('qsrc'); if (code == null) { box
     `<p class="qs-msg" role="status"></p><p class="qs-hint">${esc(Tq('書きかえて「この コードで 動かす」を 押すと、すぐ 上の ゲーム機で 動きます。元の ゲームは 変わりません。'))}</p></div>`;
   const ta = box.querySelector('.qs-ta'), tg = box.querySelector('.qs-tg'), inn = box.querySelector('.qs-in'), msg = box.querySelector('.qs-msg');
   ta.value = code; ta.rows = Math.min(22, Math.max(8, n));
-  tg.onclick = () => { inn.hidden = !inn.hidden; tg.setAttribute('aria-expanded', String(!inn.hidden)); };
+  tg.onclick = () => { if (inn.hidden) needCompiler().catch(() => {});   // ソースを 開いたら コンパイラを 先に 読んで おく
+    inn.hidden = !inn.hidden; tg.setAttribute('aria-expanded', String(!inn.hidden)); };
   ta.onkeydown = e => { if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); ta.setRangeText('  ', ta.selectionStart, ta.selectionEnd, 'end'); }
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); box.querySelector('.qs-run').click(); } };
-  box.querySelector('.qs-run').onclick = () => { const hw = $('howto'), keep = !hw.hidden, cur = document.querySelector('#games > button.cur, #ugames button.cur');
+  box.querySelector('.qs-run').onclick = () => withCompiler(() => { const hw = $('howto'), keep = !hw.hidden, cur = document.querySelector('#games > button.cur, #ugames button.cur');
     window._qsRun = true; try { start(ta.value); } finally { window._qsRun = false; } hw.hidden = !keep; box.hidden = false; if (cur) cur.classList.add('cur');
     const er = $('err').textContent; msg.textContent = er ? '⚠ ' + er : Tq('動かしました。'); msg.classList.toggle('bad', !!er);
-    if (!er) { const pl = $('player'); if (pl && pl.getBoundingClientRect().top < 0) pl.scrollIntoView({ behavior: 'smooth' }); } };
+    if (!er) { const pl = $('player'); if (pl && pl.getBoundingClientRect().top < 0) pl.scrollIntoView({ behavior: 'smooth' }); } }, m => { msg.textContent = m; msg.classList.remove('bad'); });
   box.querySelector('.qs-reset').onclick = () => { ta.value = code; msg.textContent = Tq('元に もどしました。'); msg.classList.remove('bad'); };
   box.querySelector('.qs-copy').onclick = async () => { try { await navigator.clipboard.writeText(ta.value); msg.textContent = Tq('コピーしました。'); } catch (_) { ta.select(); } msg.classList.remove('bad'); };
   if (o.open) box.querySelector('.qs-open').onclick = () => o.open(ta.value);
@@ -1045,6 +1131,12 @@ const areaMap = m => '<svg viewBox="-4 -4 368 233" role="img" aria-label="' + es
   m.map(v => v.split('|')).map(v => { const w = /M.*M/.test(v[4]) ? T2(v[0]).split(' ') : [T2(v[0])], y = +v[3] + 4 - (w.length - 1) * 6.5; return '<text text-anchor="middle" font-size="12" font-weight="700" fill="#fff" stroke="#14130f" stroke-width="3" stroke-linejoin="round" paint-order="stroke" style="font-family:system-ui,sans-serif">' + w.map((t, i) => '<tspan x="' + esc(v[2]) + '" y="' + (y + i * 13) + '">' + esc(t) + '</tspan>').join('') + '</text>'; }).join('') +
   '</svg><p class="n">' + esc(T2('おおまかな 図です。細かい 道は、ゲームの 中で スタートを おすと 見られます。')) + '</p>';
 // 説明書の「メモ」: 文字なら 1 つの 章。ならび なら「# 見出し」で 章を 分け、「- 」で 始まる 行は 箇条書き (2026-12-16)
+// 2 人で 遊べる ゲームの 説明書に 出す 小さな 箱 (2026-12-17)。「ヘルプ」は ≡ の ヘルプと 同じ 窓 (window.helpOpen)。絵は 入門の 遊び方の 1P・2P
+const P2TXT = '2 人で 遊べます: コントローラーを 2 つ つないで、それぞれ ボタンを おすと、先に おした ほうが 1P、つぎが 2P です (キーボードと 画面の ボタンは 1P)。くわしくは ヘルプ';
+const p2Box = d => { if (!(d && d.players >= 2)) return ''; const pic = document.querySelector('#learn .l2p'), hl = esc(T2('ヘルプ')); let t = esc(T2(P2TXT)); const i = t.lastIndexOf(hl);
+  if (i >= 0) t = t.slice(0, i) + '<a href="#" class="m2ph" role="button">' + hl + '</a>' + t.slice(i + hl.length);
+  return '<div class="m2p">' + (pic ? '<div class="m2pi" aria-hidden="true">' + pic.innerHTML + '</div>' : '') + '<p>' + t + '<br><a href="#" class="m2pn" role="button">' + esc(T2('2P ネット対戦で 遊ぶ')) + '</a></p></div>'; };   // ネット対戦 (netplay.js) 2026-12-17
+document.addEventListener('click', e => { const a = e.target.closest('#howto .m2ph'); if (!a) return; e.preventDefault(); e.stopPropagation(); if (window.helpOpen) helpOpen(); });
 const noteCh = (note, ch) => { if (!Array.isArray(note)) return ch('メモ', 'NOTE', '<p class="n">' + esc(note) + '</p>');
   const secs = []; let cur = null;
   note.forEach(x => { const t = String(x).trim(); if (/^#\s*/.test(t)) { cur = { h: t.replace(/^#\s*/, ''), b: [] }; secs.push(cur); } else { if (!cur) { cur = { h: 'メモ', b: [] }; secs.push(cur); } cur.b.push(t); } });
@@ -1055,7 +1147,7 @@ const showHowto = b => { if (b && 'own' in b.dataset) ownSrc(b); else if ((!b ||
   box.classList.add('man'); const nm = b.querySelector('span') ? b.querySelector('span').textContent : b.textContent, gt = document.querySelector('#gtabs [data-g="' + b.dataset.g + '"]'), im = b.querySelector('img');
   let n = 0; const ch = (t, en, body) => '<section class="mch"><h4><b>' + (++n) + '</b>' + esc(T2(t)) + (window.T ? '' : '<small>' + en + '</small>') + '</h4>' + body + '</section>';
   box.innerHTML = '<div class="mcover">' + (im ? '<img src="' + esc(im.getAttribute('src')) + '" alt="" width="256" height="240">' : '') + '<div><div class="kind">8BIT-HUB GAME MANUAL</div><h3>' + esc((d.orig && window.LANG !== 'en' ? nm.replace(/ 日本語版$/, '') : nm).replace(/ \([^)]*\)/, '')) + '</h3>' +
-    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + (d.orig && window.LANG !== 'en' ? '<p class="orig">原題: ' + esc(d.orig.replace(/ \([^()]*\)$/, '')) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' +
+    (d.sub ? '<p class="sub">' + esc(d.sub) + '</p>' : '') + (d.orig && window.LANG !== 'en' ? '<p class="orig">原題: ' + esc(d.orig.replace(/ \([^()]*\)$/, '')) + '</p>' : '') + '<div class="tags">' + (gt ? '<span>' + esc([...gt.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim()) + '</span>' : '') + (d.lic ? '<span>' + esc(d.lic) + '</span>' : '') + '</div></div></div><div class="mbody">' + p2Box(d) +
     (d.goal ? ch('ものがたり', 'STORY', '<p>' + esc(d.goal) + '</p>') : '') + (d.how && d.how.length ? ch('あそびかた', 'HOW TO PLAY', '<ol>' + d.how.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>') : '') +
     (d.keys ? ch('操作方法', 'CONTROLS', padFig(d.keys, innerWidth < 560)) : '') + (d.map ? ch('全体の 地図', 'MAP', areaMap(d.map)) : '') + (d.note ? noteCh(d.note, ch) : '') +
     (d.src ? (() => { const L = (t, v) => '<tr><th>' + esc(T2(t)) + '</th><td>' + v + '</td></tr>', U = u => '<a class="url" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + esc(u.replace(/^https?:\/\//, '').replace(/\/$/, '')) + '</a>';
@@ -1110,7 +1202,7 @@ function manMini(box, b) { const c = box.querySelector('.mcover'); if (!c) retur
 const COL = ['#c8412f', '#d98a1f', '#d9b52a', '#3f9a4a', '#2f8fb5', '#3b5fc0', '#7a4bb8', '#b8478f', '#6b6f78', '#2b2f38', '#e3ddcf', '#8a5a34'], colorCart = b => { let n = 0; for (const ch of b.dataset.rom) n = (n * 31 + ch.charCodeAt(0)) >>> 0; b.style.setProperty('--c', COL[n % COL.length]); };
 document.querySelectorAll('#games > button').forEach(colorCart);
 let curGenre = 'all';
-const countTabs = () => { const all = [...document.querySelectorAll('#games > button'), ...document.querySelectorAll('#ugames button')]; $('gcount').textContent = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : g === 'mod' ? 'mod' in x.dataset : g === 'fav' ? 'fav' in x.dataset : g === 'hist' ? 'hist' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; });
+const countTabs = () => { const all = [...document.querySelectorAll('#games > button'), ...document.querySelectorAll('#ugames button')]; $('gcount').textContent = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).length; document.querySelectorAll('#gtabs button').forEach(t => { const g = t.dataset.g, n = all.filter(x => !dupHidden(x) && !('unlisted' in x.dataset)).filter(x => g === 'all' || (g === 'ja' ? 'ja' in x.dataset : g === 'own' ? 'own' in x.dataset : g === 'p2' ? 'p2' in x.dataset : g === 'mod' ? 'mod' in x.dataset : g === 'fav' ? 'fav' in x.dataset : g === 'hist' ? 'hist' in x.dataset : x.dataset.g === g)).length; t.querySelector('small').textContent = n; t.hidden = g !== 'all' && !n; });
   // ジャンルは 本数の 多い 順 (ぜんぶ は 先頭、タグ (サンプル・日本語版 など) は うしろ。2026-12-11)
   { const gt = $('gtabs'), bs = [...gt.querySelectorAll(':scope > button')], key = b => b.dataset.g === 'all' ? -1e9 : b.classList.contains('tag') ? 1e9 + bs.indexOf(b) : -(+b.querySelector('small').textContent || 0) * 100 + (+b.dataset.g || 0);
     const sorted = [...bs].sort((a, b) => key(a) - key(b)); if (sorted.some((b, i) => b !== bs[i])) gt.append(...sorted); } };
@@ -1119,14 +1211,15 @@ const countTabs = () => { const all = [...document.querySelectorAll('#games > bu
 const dupHidden = x => { if (!x.dataset.rom) return false; const id = gameId(x.dataset.rom), ja = /_ja$/.test(id), other = ja ? id.replace(/_ja$/, '') : id + '_ja';
   if (!document.querySelector('#games > button[data-rom$="/' + other + '.nes"]')) return false; return window.LANG === 'en' ? ja : !ja; };
 // ジャンルは 5 つに まとめる (2026-12-10): シューティング・ヘビ/ブロックくずし → アクション、ボードゲーム → パズル・ボード。日本語版・サンプル・改造版は タグ
-const G5 = { 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja)\.nes$/;
-const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; if (!x.querySelector(':scope > .gi')) x.insertAdjacentHTML('beforeend', '<i class="gi" aria-hidden="true"></i>'); if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1'; });
+const G5 = { 5: '0', 7: '2' }, MODS = /\/(table_tennis|airhockey|airhockey_ja|farmersdash)\.nes$/;
+const g5 = root => root.querySelectorAll('button[data-g]').forEach(x => { if (G5[x.dataset.g]) x.dataset.g = G5[x.dataset.g]; if (!x.querySelector(':scope > .gi')) x.insertAdjacentHTML('beforeend', '<i class="gi" aria-hidden="true"></i>'); if (MODS.test(x.dataset.rom || '')) x.dataset.mod = '1';
+  { const h = x.dataset.rom && HOWTO[gameId(x.dataset.rom)]; if (h && h.players >= 2) { x.dataset.p2 = '1'; if (!x.querySelector(':scope > .p2b')) x.insertAdjacentHTML('beforeend', '<i class="p2b" aria-hidden="true">2P</i>'); } } });   // 2 人で 遊べる ゲーム (catalog の howto.players。2026-12-17)
 // さがす: 題名・作者・説明 (遊び方の goal) に ふくまれて いれば 出す。かな/カナ・大文字/小文字は 同じ あつかい
 const fold = v => (v || '').normalize('NFKC').toLowerCase().replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/\s+/g, '');
 const gtext = x => { if (x._q != null) return x._q; const h = (typeof HOWTO !== 'undefined' ? HOWTO : {})[gameId(x.dataset.rom || '')] || {}; return x._q = fold([x.textContent, x.dataset.tags, h.orig, h.by, h.goal, h.lic, window.T ? T(h.goal || '') : ''].join(' ')); };
 const qok = x => { const q = fold($('gq').value.replace(/[＃#]\s*/g, ' #')); return !q || q.split(/[,、]/).every(w => !w || w.split(/(?=#)/).every(t => !t || gtext(x).includes(t))); };   /* 「#AI #muse」は タグを 全部 ふくむ もの */
 const uIn = x => qok(x) && (curGenre === 'all' || curGenre === x.dataset.g || (curGenre === 'fav' && 'fav' in x.dataset) || (curGenre === 'hist' && 'hist' in x.dataset));   // 投稿された ゲーム: タグ (サンプル・日本語版・改造版) では 出さない
-const inGenre = x => !('unlisted' in x.dataset) && !dupHidden(x) && qok(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : curGenre === 'mod' ? 'mod' in x.dataset : curGenre === 'fav' ? 'fav' in x.dataset : curGenre === 'hist' ? 'hist' in x.dataset : x.dataset.g === curGenre));
+const inGenre = x => !('unlisted' in x.dataset) && !dupHidden(x) && qok(x) && (curGenre === 'all' || (curGenre === 'ja' ? 'ja' in x.dataset : curGenre === 'own' ? 'own' in x.dataset : curGenre === 'p2' ? 'p2' in x.dataset : curGenre === 'mod' ? 'mod' in x.dataset : curGenre === 'fav' ? 'fav' in x.dataset : curGenre === 'hist' ? 'hist' in x.dataset : x.dataset.g === curGenre));
 const showGenre = g => { curGenre = String(g); document.body.classList.toggle('g-hist', curGenre === 'hist'); { const c = $('gqchip'), t = document.querySelector('#gtabs button[data-g="' + curGenre + '"]'); c.hidden = curGenre === 'all' || !t; if (t && !c.hidden) { c.textContent = [...t.childNodes].filter(x => x.nodeType === 3).map(x => x.textContent).join('').trim(); c.className = t.classList.contains('tag') ? 'tag' : ''; c.title = window.T ? T('外す') : '外す'; } } document.querySelectorAll('#gtabs button').forEach(x => x.setAttribute('aria-selected', x.dataset.g === curGenre)); document.querySelectorAll('#games > button').forEach(x => { x.hidden = !inGenre(x); }); document.querySelectorAll('#ugames button').forEach(x => { x.hidden = !uIn(x); }); if (window.secHeads) secHeads(); if (window.h8favSec) h8favSec(); };
 $('gqchip').onclick = () => { showGenre('all'); $('gq').oninput(); $('gq').focus(); };
 $('gq').onkeydown = e => { if (e.key === 'Backspace' && !e.target.value && curGenre !== 'all') $('gqchip').click(); };
@@ -1333,23 +1426,32 @@ async function openLink() { const h = location.hash; let code = null;
 function route() { const pm = /^\/run\/([\w.-]+)$/.exec(location.pathname), m = pm ? [0, 'g', pm[1]] : /^#([gs])=([\w.-]+)$/.exec(location.hash);
   if (m && m[1] === 's' && SAMPLES[m[2]]) pickSample(m[2]);
   else if (m && m[1] === 'g') { const bs = [...document.querySelectorAll('#games > button')], f = id => bs.find(x => x.dataset.rom && gameId(x.dataset.rom) === id);
-    const b = f(m[2]) || (/_ja$/.test(m[2]) && f(m[2].slice(0, -3))); if (b) pickGame(b); } }   // 外した 日本語版の #g=ID_ja は 元の 版へ
+    const b = f(m[2]) || (/_ja$/.test(m[2]) && f(m[2].slice(0, -3))); if (b) pickGame(b); else gameNotFound(); }   // 外した 日本語版の #g=ID_ja は 元の 版へ
+  else if (m && m[1] === 's') gameNotFound(); }
+/* ゲームが 見つからない (/run/ちがう名前 など): 中身の ない プレイヤーを 出さず、トップと 同じに して 1 行 しらせる (2026-12-17) */
+function gameNotFound() {
+  if (curRom || tabOf() !== 'play') return;
+  document.body.classList.add('nogame'); try { history.replaceState(null, '', '/' + sortQ()); } catch (_) {}
+  const old = $('gnf'); if (old) old.remove(); const gl = $('games'); if (!gl || !gl.parentNode) return;
+  const n = document.createElement('div'); n.id = 'gnf'; n.setAttribute('role', 'status');
+  n.innerHTML = '<span></span><button type="button" aria-label="">×</button>'; n.firstChild.textContent = window.T ? T('ゲームが 見つかりませんでした') : 'ゲームが 見つかりませんでした';
+  const x = n.lastChild; x.setAttribute('aria-label', window.T ? T('とじる') : 'とじる'); x.onclick = () => n.remove();
+  gl.parentNode.insertBefore(n, gl); setTimeout(() => { n.classList.add('out'); setTimeout(() => n.remove(), 600); }, 6000);
+}
 // 上の タブ: 遊ぶ (/)・入門 (#learn)・作る (#make)。ゲームを えらぶと 遊ぶ に なる
 function tab(t, push) {
   if (t !== 'learn' && window.miniClose) miniClose();   // 入門を はなれたら 小さな 画面を 止める
   ['play', 'make', 'learn'].forEach(k => document.body.classList.toggle('t-' + k, k === t));
   document.querySelectorAll('#tabs a').forEach(a => a.dataset.t === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); }
+  if (t === 'make') { if (ready) { tapHide(); px.fill(0xFF000000); g.putImageData(img, 0, OY); $('st').textContent = ''; } if (curRom) { reset(); curRom = null; markGame(null); document.body.classList.remove('rom-mode'); $('toprog').hidden = true; } srcOpen(true); needCompiler().catch(() => {}); }   // 作る を 開いたら コンパイラを 先に 読む (はじめの ▶ 実行を すぐに)
   if (push) { try { history.pushState(null, '', '/' + sortQ() + (t === 'play' ? '' : '#' + t)); } catch (_) {} }
   if (push) scrollTo(0, 0);
 }
-const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : /^#learn(-(code|editor|ai))?$/.test(location.hash) ? 'learn' : 'play';
+const tabOf = () => location.hash === '#make' || /^#[sct]=/.test(location.hash) ? 'make' : /^#learn(-(play|code|editor|ai))?$/.test(location.hash) ? 'learn' : 'play';
 document.querySelectorAll('#tabs a:not(#tabq), #learn a.go').forEach(a => a.onclick = e => { e.preventDefault(); tab(a.dataset.t || 'make', true); });
 addEventListener('popstate', () => { tab(tabOf()); sortPress(); document.querySelector('#gsort button[aria-pressed=true]').click(); });
 tab(tabOf());
-// ♪ 音: レトロ (ゲーム機の 音) と MIDI (楽器の 録音) を 切りかえる。保存は しない (BASIC-HUB と 同じ)。プログラムの sound.midi() でも かわる
-RE8MIDI.onChange = on => { $('sndb').textContent = on ? '♪ 音: MIDI (楽器の 録音)' : '♪ 音: レトロ'; $('sndb').setAttribute('aria-pressed', on); };
-// 「♪ 音: レトロ / MIDI」は 自作の ゲーム (サンプル・みんなのゲーム・作るの プログラム) だけの オプション。ほかの ゲームでは 出さず、いつも レトロで 鳴らす
+// 音の 切りかえ (レトロ / MIDI) の ボタンは 2026-12-17 に 消した。MIDI は プログラムの sound.midi() だけ
 // ≡ の「説明書」: 説明書を 開いて (小さく して いれば ひらいて) そこまで 動く
 $('manb').onclick = () => { const h = $('howto'); $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');
   if (h.classList.contains('mini')) { const x = h.querySelector('.mmin'); if (x) x.click(); }
@@ -1366,15 +1468,10 @@ $('menub').addEventListener('click', () => { $('manb').hidden = $('howto').hidde
   const v = d && d.src; $('srcb').hidden = !v || !/^https?:/.test(v); if (v) $('srcb').href = v; }, true);
 $('menub').addEventListener('click', () => { const m = $('menu'), l = $('ldb'); if (l && l.parentNode === m && l.nextElementSibling !== $('siteb')) { l.after($('siteb')); $('siteb').after($('srcb')); } }, true);   // 作者の サイト・元の ソースは セーブ・ロードの 下
 ['siteb', 'srcb', 'bugb'].forEach(k => $(k).addEventListener('click', () => { $('menu').hidden = true; $('menub').setAttribute('aria-expanded', 'false');  }));
-function sndAvail() { const own = !curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur');
-  $('sndb').hidden = !own; const h = $('sndb').previousElementSibling; if (h && h.classList.contains('mh')) h.hidden = !own;   /* 音の 見出し (#menu .mh2 だと 共有の 見出しを つかむ) */
-  if (!own) { if (RE8MIDI.on) RE8MIDI.set(false); } else if (RE8MIDI.on !== RE8MIDI.pref) RE8MIDI.set(RE8MIDI.pref); }
-$('menub').addEventListener('click', sndAvail, true);
-$('sndb').onclick = e => { e.stopPropagation(); audio(); RE8MIDI.pref = !RE8MIDI.on; RE8MIDI.set(RE8MIDI.pref); };
 // 作る の 道具: スマホは「編集 / 画面」を 切りかえ、▶ 実行は いつも はじめから うごかす
 window.edSub = m => { document.body.classList.toggle('ed-run', m === 'run'); document.querySelectorAll('#mktabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m)); };
 $('mktabs').onclick = e => { const b = e.target.closest('[data-m]'); if (b) edSub(b.dataset.m); };
-$('go2').onclick = () => { if (LAB.started) reset(); setHash(''); start(); if (!$('err2').textContent && matchMedia('(max-width: 979px)').matches) { edSub('run'); scrollTo(0, 0); } };
+$('go2').onclick = () => withCompiler(() => { if (LAB.started) reset(); setHash(''); start(); if (!$('err2').textContent && matchMedia('(max-width: 979px)').matches) { edSub('run'); scrollTo(0, 0); } }, m => { $('err2').textContent = m; });
 const tgl = (id, btn, on) => { $(id).hidden = !on; $(btn).setAttribute($(btn).hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-expanded', on); };
 $('refbtn').onclick = () => tgl('ref', 'refbtn', $('ref').hidden); $('refx').onclick = () => tgl('ref', 'refbtn', false);
 $('tourbtn').onclick = () => { tgl('tourmenu', 'tourbtn', $('tourmenu').hidden); tgl('samplemenu', 'samplebtn', false); };
@@ -1395,10 +1492,30 @@ $('samplemenu').onclick = async e => { const b = e.target.closest('button'); if 
   if (!code) return; $('src').value = lastLoaded = code; showErr(''); $('src').scrollTop = 0; srcN(); tgl('samplemenu', 'samplebtn', false); };
 let lastLoaded = $('src').value;
 // 入門の ガイド:「作る で 開く」で その 段階の プログラムを 作る に 入れる
-// 入門の 2 つの 作り方: コードで 書く・エディタで 作る (えらんだ ものを おぼえる。#learn-editor でも ひらける)。AI の タブは 2026-12-12 に 外した (古い #learn-ai は コードを 出す)
+// 入門の 遊び方・コードで 書く・エディタで 作る (えらんだ ものを おぼえる。#learn-play・#learn-code・#learn-editor でも ひらける。はじめての 人は 遊び方 2026-12-17)。AI の タブは 2026-12-12 に 外した (古い #learn-ai は コードを 出す)
 const lpane = k => { document.querySelectorAll('#ltabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.p === k))); document.querySelectorAll('#learn .lpane').forEach(d => { d.hidden = d.dataset.p !== k; }); try { localStorage.setItem('re8-lpane', k); } catch (_) {} };
 document.querySelectorAll('#ltabs button').forEach(b => b.onclick = () => { lpane(b.dataset.p); const t = $('ltabs'); if (t.getBoundingClientRect().top <= 0) t.parentNode.scrollIntoView(); });
-{ const h = /^#learn-(code|editor)$/.exec(location.hash); let k = h ? h[1] : ''; try { k = k || localStorage.getItem('re8-lpane') || ''; } catch (_) {} if (/^(code|editor)$/.test(k)) lpane(k); }
+{ const h = /^#learn-(play|code|editor)$/.exec(location.hash); let k = h ? h[1] : ''; try { k = k || localStorage.getItem('re8-lpane') || ''; } catch (_) {} if (/^(play|code|editor)$/.test(k)) lpane(k); }
+// #learn-play などに ページの 中で 移った とき (戻る・進む など)、入門の その タブを 出す (2026-12-17)
+addEventListener('hashchange', () => { const h = /^#learn-(play|code|editor)$/.exec(location.hash); if (h) { tab('learn'); lpane(h[1]); } });
+// ゲームの ≡ の「ヘルプ」(2026-12-17): セーブ・ロードの すぐ 下。入門の 遊び方 (操作方法・2 人で 遊ぶ) を 浮いた 窓で 出し、その 間は 一時停止。とじると つづき
+{ const hb = $('helpb'), m = $('menu'), place = () => { if (hb && m && m.lastElementChild !== hb) m.appendChild(hb); };   /* ヘルプは いつも ≡ の いちばん 下 (2026-12-17) */
+  place(); addEventListener('load', place); $('menub').addEventListener('click', place, true);
+  let dlg = null, wasRun = false;
+  const close = () => { if (!dlg || dlg.hidden) return; dlg.hidden = true; document.documentElement.classList.remove('help-open'); if (wasRun && paused) pauseSet(false); wasRun = false; try { $('menub').focus(); } catch (_) {} };
+  const open = () => { m.hidden = true; $('menub').setAttribute('aria-expanded', 'false');
+    if (!dlg) { dlg = document.createElement('div'); dlg.id = 'helpdlg'; dlg.hidden = true; dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', T2('ヘルプ'));
+      dlg.innerHTML = '<div class="hbox"><div class="hhead"><span></span><button type="button" class="hx">×</button></div><div class="hbody"></div></div>';
+      dlg.querySelector('.hhead span').textContent = T2('ヘルプ'); dlg.querySelector('.hx').setAttribute('aria-label', T2('とじる'));
+      const body = dlg.querySelector('.hbody'), src = document.querySelector('#learn .lpane[data-p="play"]');
+      if (src) [...src.children].forEach(x => { if (!x.matches('a.go')) body.appendChild(x.cloneNode(true)); });
+      const back = document.createElement('button'); back.type = 'button'; back.className = 'hback'; back.textContent = T2('▶ ゲームに もどる'); body.appendChild(back);
+      dlg.addEventListener('click', e => { if (e.target === dlg || e.target.closest('.hx, .hback')) close(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && dlg && !dlg.hidden) { e.stopPropagation(); close(); } }, true);
+      document.body.appendChild(dlg); }
+    wasRun = !!nes && !paused; if (wasRun) pauseSet(true);
+    dlg.querySelector('.hbody').scrollTop = 0; dlg.hidden = false; document.documentElement.classList.add('help-open'); dlg.querySelector('.hx').focus(); };
+  hb.onclick = e => { e.stopPropagation(); open(); }; window.helpOpen = open; }
 if (window.LANG === 'en') document.querySelectorAll('#learn img[data-en-src]').forEach(i => { i.src = i.dataset.enSrc; });
 document.querySelectorAll('#learn [data-open]').forEach(b => b.onclick = () => { const code = b.previousElementSibling.textContent; tab('make', true); $('src').value = lastLoaded = code; showErr(''); srcN(); });
 // 検索の ページ (/search?q=…): 一覧を その ことばで しぼって 出す
@@ -1462,7 +1579,7 @@ addEventListener('gamepadconnected', e => { delete gpRest[e.gamepad.index]; dele
 addEventListener('gamepaddisconnected', e => { const pl = gpSlot.indexOf(e.gamepad.index); if (pl >= 0 && nes) { for (const k of ['A', 'B', 'SELECT', 'START', 'UP', 'DOWN', 'LEFT', 'RIGHT']) if (gpWas[pl][k] && k !== 'START') nes.buttonUp(pl + 1, jsnes.Controller['BUTTON_' + k]); gpWas[pl] = {}; }
   gpList(); if (pl >= 0) gpNote('🎮 ' + (pl + 1) + 'P ' + T2('はずれました')); });
 function padPoll() {
-  if (!nes || !navigator.getGamepads) return;
+  if (!nes || !navigator.getGamepads || document.documentElement.classList.contains('help-open')) return;   // ヘルプの 窓の 間は パッドを ゲームに わたさない
   let gs; try { gs = gpList(); } catch (_) { return; }
   gs.forEach((g, pl) => { if (!g) return;
     const now = {}, std = g.mapping === 'standard', M = std ? GPK : GPX;
@@ -1483,7 +1600,7 @@ function padPoll() {
 // 自動の 一時停止 (2026-12-14): ほかの アプリや タブに 行った とき・スクロールで 画面が 見えなく なった とき・音を 止められた とき。
 // もどったら 音を 再開して みて、音の 処理が 動いたら 自動で つづき。動かない とき (iPhone は タップの 中で ないと 音を 出せない ことが ある) だけ タップ (か スタート) を 待つ
 let paused = false, autoP = false;
-function autoPause() { if (nes && !paused) { autoP = true; pauseSet(true); } }
+function autoPause() { if (document.documentElement.classList.contains('np-on')) return; if (nes && !paused) { autoP = true; pauseSet(true); } }
 const cvOut = () => { const b = cv.getBoundingClientRect(), v = Math.min(b.bottom, innerHeight) - Math.max(b.top, 0); return !b.height || v < b.height * .1; };
 let backT = 0;
 function autoBack() { if (!autoP || backT || document.hidden || cvOut()) return;
@@ -1495,7 +1612,7 @@ function autoBack() { if (!autoP || backT || document.hidden || cvOut()) return;
     if (c.state === 'running' && acTick > n + 1) { stop(); pauseSet(false); } }, 50); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) autoPause(); else autoBack(); }); addEventListener('pagehide', autoPause); addEventListener('pageshow', autoBack); addEventListener('focus', autoBack);
 if (window.IntersectionObserver) { let t = 0; new IntersectionObserver(() => { clearTimeout(t); t = setTimeout(() => { if (cvOut()) autoPause(); else autoBack(); }, 300); }, { threshold: [0, .1] }).observe(cv); }
-const pausable = () => !!nes && (!curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur'));   // みんなの ゲーム (8BIT-HUB の JS で 作った もの) も スタートで 止まる
+const pausable = () => !document.documentElement.classList.contains('np-on') && !!nes && (!curRom || !!document.querySelector('#games > button.cur[data-own], #ugames button.cur'));   // みんなの ゲーム (8BIT-HUB の JS で 作った もの) も スタートで 止まる
 function pauseSet(p) { const au = autoP; if (!p) autoP = false; paused = !!p; cv.classList.toggle('paused', paused); const m = $('pausemsg');
   if (paused) { m.firstChild.textContent = T2(autoP ? '⏸ 一時停止中 (タップで つづき)' : '⏸ 一時停止中 (スタートで つづき)'); Object.assign(m.style, { left: cv.offsetLeft + 'px', top: cv.offsetTop + 'px', width: cv.offsetWidth + 'px', height: cv.offsetHeight + 'px' }); }
   m.hidden = !paused; if (ac) { try { if (paused) { ac.ran = false; ac.suspend(); } else ac.resume(); } catch (_) {} } if (au && !paused) { rr = rw; acCheck(); } }
@@ -1529,9 +1646,22 @@ if (TAPSTART) { let t0 = null; const tapStart = () => { btn('START', 1); lit('ST
 // 画面の「スタートで はじめる」「PRESS START」「A か タップで スタート」などを 読んで、その ボタンを 光らせる (2026-12-12)
 RE8HINT.drive({ pad: $('pad'), px, nes: () => nes, paused: () => paused, pausable, id: () => { const b = curRom && document.querySelector('#games > button.cur'); return b && b.dataset.rom ? gameId(b.dataset.rom) : ''; } });
 const typing = e => e.target.closest && e.target.closest('textarea, input, select');
-addEventListener('keydown', e => { if (typing(e)) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
+addEventListener('keydown', e => { if (typing(e) || document.documentElement.classList.contains('help-open')) return; const k = KM[e.code]; if (k) { btn(k, 1); lit(k, 1); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = KM[e.code]; if (k) { btn(k, 0); lit(k, 0); } });
 addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { btn(k, 0); lit(k, 0); } });
+// ネット対戦 (netplay.js、2026-12-17) との つなぎ。ネット対戦の 間は netplay.js が ゲーム機を まわし、ふだんの まわす しくみ (runRom の loop) は 止める。
+// 入力は ゲーム機の buttonDown を netplay.js が 横取りする (キー・画面の ボタン・パッドの 処理は そのまま)。使わない ときは 何も しない
+window.NPGLUE = {
+  rv: RV, audio: () => audio(),
+  info: () => { const b = curRom && document.querySelector('#games > button.cur'); if (!b || !b.dataset.rom) return null; const id = gameId(b.dataset.rom), h = HOWTO[id] || {};
+    return { rom: b.dataset.rom, id, name: (b.querySelector('span') || b).textContent.trim(), two: h.players >= 2, bytes: curRom[0] }; },
+  begin: u => { if (window.miniClose) miniClose(); tapHide(); pauseSet(false); run++; document.body.classList.remove('nogame'); $('err').textContent = ''; audio(); LAB.fit(); RE8CHIP.reset();
+    sramOpen(null); LAB.stateOpen(null); $('menub').hidden = false;   // 電池の セーブ・セーブ/ロードは 使わない (2 人の 画面が ずれる ため)
+    const n = nesNew(px); n.loadROM(romStr(u)); n.ppu.clipToTvSize = false; nes = n; RE8CHIP.attach(n, 'np', () => ac); RE8CHIP.np(true); /* 見本の タッチ・とっておき なども 動く (ネット対戦では いつも「なし」) */ gpWas[0] = {}; gpWas[1] = {}; setTimeout(landFit, 0); return n; },
+  cur: () => nes, draw: () => g.putImageData(img, 0, OY), poll: () => padPoll(), label: t => { $('st').textContent = t; },
+  end: (u, label, j, hold) => { RE8CHIP.np(false); runRom(u, label); if (j) try { j.romData = curRomStr; nes.fromJSON(j); nes.ppu.clipToTvSize = false; } catch (_) {} if (hold) pauseSet(true); },   /* ネット対戦の おわり: 読みなおさず、同じ ところから ひとり遊び (2026-12-17) */
+  resume: () => pauseSet(false),
+};
 </script>
 <script>
 'use strict';
@@ -1540,12 +1670,12 @@ addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { b
    小さな 画面は じぶんの JSNES と じぶんの ループを 持つ。本体の nes・curRom・一時停止 (paused) は 使わない。
    ただし 音 (ac・ring) と RE8CHIP (タッチ・拡張音源・MIDI) は ページに 1 つ なので、動かす 前に 本体の 画面を reset() で 止める
    (curRom は のこる ので、遊ぶ に もどって ▶ で また 始まる)。とじる ときは RE8CHIP を 本体の 画面 (cv) に もどす。
-   エミュレータ (jsnes・fcjs) は ページで もう 読んで いる ので、あとから 読む ものは ない */
+   エミュレータ (jsnes) は ページで もう 読んで いる。コンパイラ (fcjs) は 見本を 動かす とき needCompiler() で 読む (2026-12-17) */
 (() => {
-  let mini = null, mrun = 0;
+  let mini = null, mrun = 0, wait = 0;   // wait: コンパイラを 待って いる 見本の 番号 (とじたら 取り消し)
   const press = (k, d) => { if (!mini || !mini.nes) return; const b = jsnes.Controller['BUTTON_' + k]; if (b === undefined) return; d ? mini.nes.buttonDown(1, b) : mini.nes.buttonUp(1, b);
     const p = mini.host.querySelector('.pad [data-k="' + k + '"]'); if (p) p.classList.toggle('on', !!d); };
-  const close = () => { if (!mini) return; const m = mini; mini = null; mrun++;
+  const close = () => { wait++; if (!mini) return; const m = mini; mini = null; mrun++;
     m.box.classList.remove('live'); m.tryB.textContent = T2('▶ ここで実行'); m.host.remove();
     if (m.nes) { RE8CHIP.reset(); RE8CHIP.bindCanvas(cv); rr = rw; } };
   window.miniClose = close;
@@ -1553,6 +1683,11 @@ addEventListener('blur', () => { for (const k of new Set(Object.values(KM))) { b
   const PAD = '<div class="pad"><div class="dp"><span></span><button type="button" data-k="UP">▲</button><span></span><button type="button" data-k="LEFT">◀</button><span></span><button type="button" data-k="RIGHT">▶</button><span></span><button type="button" data-k="DOWN">▼</button><span></span></div>' +
     '<div class="ab"><button type="button" data-k="B">B</button><button type="button" data-k="A">A</button></div></div>';
   const play = (box, code, tryB) => {
+    if (!window.fcjs) { const id = ++wait; tryB.textContent = T2('よみこみ中…');   // コンパイラを 読んでから (2026-12-17)
+      needCompiler().then(() => { if (tryB.textContent === T2('よみこみ中…')) tryB.textContent = T2('▶ ここで実行'); if (id === wait) play(box, code, tryB); }, e => { if (tryB.textContent === T2('よみこみ中…')) tryB.textContent = T2('▶ ここで実行'); if (id === wait) { close();
+        const host = document.createElement('div'); host.className = 'exrun'; host.innerHTML = '<p class="xerr"></p>'; host.firstChild.textContent = e.message; box.append(host);
+        mini = { box, host, tryB, nes: null }; box.classList.add('live'); tryB.textContent = T2('× 閉じる'); } });
+      return; }
     close();
     const host = document.createElement('div'); host.className = 'exrun';
     mini = { box, host, tryB, nes: null }; box.classList.add('live'); tryB.textContent = T2('× 閉じる'); box.append(host);
@@ -1808,13 +1943,14 @@ async function closeGame() { if (window.LAB && LAB.isFull && LAB.isFull()) LAB.s
   $('howto').hidden = true; $('howto').classList.remove('big'); document.documentElement.classList.remove('man-big');
   setHash(''); document.body.classList.add('nogame');
   scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+{ const gt = $('gtclose'); if (gt) { if (window.T) { gt.title = T(gt.title); gt.setAttribute('aria-label', gt.title); } gt.onclick = () => $('gclose').click(); } }   /* 題の 右はしの × (2026-12-17) */
 { const x = $('gclose'), c = $('cv'); if (x) { if (window.T) { x.title = T(x.title); x.setAttribute('aria-label', x.title); } x.onclick = async () => { if (!$('tapgo').hidden) return closeGame();   /* まだ タップで スタート する 前なら きかずに とじる */
     if (await ask('ゲームを とじますか?\nいまの とちゅうの ようすは 消えます。', '× とじる')) closeGame(); };   /* たしかめて から とじる */
   const place = () => { if (!c.offsetParent) return; const b = c.clientTop || 0; const sp = matchMedia('(max-width: 640px)').matches;   /* スマホは 画面の 中に おさめる (はしで 横に ずれない ように。2026-12-12) */
     x.style.left = (c.offsetLeft + c.offsetWidth - (sp ? b + 30 : Math.max(b, 6) / 2 + 20)) + 'px'; x.style.top = (c.offsetTop + (sp ? b + 4 : Math.max(b, 6) / 2 - 6)) + 'px'; };   /* 枠の 右上の かどに のせる */   // ゲーム画面の 右上 (内がわ。上に はみ出すと 画面の 外に 切れる ため)
   new ResizeObserver(place).observe(c); addEventListener('resize', place); new MutationObserver(place).observe(document.body, { attributes: true, attributeFilter: ['class'] }); place(); } }
 </script>
-<script src="hub.js?v=1483c9a8"></script>
+<script src="hub.js?v=a9234d59"></script>
 <script>/* スマホの 下タブ: スクロールで 出て、2.5 秒 さわらなければ しまう (theme-dk.css の navon) */
 (() => { const h = document.documentElement; let t = 0;
   let held = false;
