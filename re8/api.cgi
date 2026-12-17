@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# RE-8 の AI 用 API (2026-12-09)。ログインは いらない。
+# 8BIT-HUB の AI 用 API (2026-12-09)。ログインは いらない。
 #   POST /api?a=check  本文 = プログラム → {"ok": true, "bytes": 機械語の バイト数} か {"ok": false, "error": "…", "line": 行}
 #   POST /api?a=tmp    本文 = プログラム (text/plain か JSON {"code": "..."}) → 変換できたら 24 時間 あずかって {"url": "https://8bit-hub.satoru.net/#t=ID", ...}
 #   GET  /api?a=tmp&id=ID → {"code": "..."} (ページが #t= を 開く ときに 使う)

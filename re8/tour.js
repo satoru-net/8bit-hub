@@ -1,4 +1,4 @@
-/* RE-8 の 入門ツアー (BASIC-HUB の tour.js と 同じ 形)。キャラクターが 作る 画面の 上で 1 歩ずつ 案内する。
+/* 8BIT-HUB の 入門ツアー (BASIC-HUB の tour.js と 同じ 形)。キャラクターが 作る 画面の 上で 1 歩ずつ 案内する。
    書く → ▶ 実行 → 画面で 見る。コースは 3 つ (BASIC-HUB と 同じ): basic 初級 (字・絵)、mid 中級 (うごかす・ひろう)、adv 上級 (ゲームに しあげる)。
    index.html の tab()・edSub()・#src・#go2 を 使う。せりふは 英語の ときは en を 出す */
 (() => {
@@ -21,7 +21,7 @@ sprite.set(2, ["00033000","00033000","33333333","03333330",
   if (x < 8) x = 8;
   if (x > 240) x = 240;`;
   // 初級: 字・タイル・くりかえし・色
-  const B1 = `print(10, 12, "HELLO RE-8");`;
+  const B1 = `print(10, 12, "HELLO 8BIT-HUB");`;
   const B2 = B1 + `
 tile.set(1, ["22222222","21212121","11111111","11111111",
              "11011111","11111111","11111011","11111111"]);
@@ -202,11 +202,11 @@ while (true) {
   const SCR = (t, en, pose) => ({ t, en, at: '#cv', pose: pose || 'jump' });
   const MINE = (t, en, k) => ({ t, en, at: '#edwrap', wait: 'run', mine: 1, k });
   const BASIC = [
-    { t: 'やあ！ RE-8 入門ツアーの 初級へ ようこそ。\nJavaScript で 8 ビットの ゲーム機に 字と 絵を 出すよ。3 分で おわるよ。', en: 'Hi! Welcome to the RE-8 Beginner tour.\nYou will put text and pictures on an 8-bit game console with JavaScript. It takes 3 minutes.', pose: 'wave' },
-    ED('ここが プログラムを 書く ところ。\nまず HELLO RE-8 と 出す 1 行を、ぼくが 書いてみるね。', 'This is where you write the program.\nLet me write a line that shows HELLO RE-8.', B1, ['HELLO RE-8']),
+    { t: 'やあ！ 8BIT-HUB 入門ツアーの 初級へ ようこそ。\nJavaScript で 8 ビットの ゲーム機に 字と 絵を 出すよ。3 分で おわるよ。', en: 'Hi! Welcome to the 8BIT-HUB Beginner tour.\nYou will put text and pictures on an 8-bit game console with JavaScript. It takes 3 minutes.', pose: 'wave' },
+    ED('ここが プログラムを 書く ところ。\nまず HELLO 8BIT-HUB と 出す 1 行を、ぼくが 書いてみるね。', 'This is where you write the program.\nLet me write a line that shows HELLO 8BIT-HUB.', B1, ['HELLO 8BIT-HUB']),
     ED('print(よこ, たて, 字) は 画面に 字を 出す 命令。\n画面は よこ 32 ます、たて 30 ます だよ。', 'print(x, y, text) shows text on the screen.\nThe screen is 32 squares across and 30 down.', undefined, ['print']),
     RUN(),
-    SCR('HELLO RE-8 と 出たね！\nきみの プログラムが、ゲーム機の 機械語に なって うごいたんだ。', 'There it is: HELLO RE-8!\nYour program became machine code and ran inside the console.'),
+    SCR('HELLO 8BIT-HUB と 出たね！\nきみの プログラムが、ゲーム機の 機械語に なって うごいたんだ。', 'There it is: HELLO 8BIT-HUB!\nYour program became machine code and ran inside the console.'),
     ED('つぎは 背景の 絵。tile.set で 8×8 の 絵を 作って、tile.put で ならべるよ。\n数字の 0〜3 が 色だよ。', 'Next, a background picture. tile.set makes an 8×8 picture and tile.put places it.\nThe digits 0–3 are colors.', B2, ['tile.set', 'tile.put']),
     ED('for は くりかえし。i を 0 から 31 まで かえながら、よこ 1 列に じめんを ならべるよ。', 'for repeats. i goes from 0 to 31, placing ground all along the row.', undefined, ['for']),
     RUN('「▶ 実行」で 見てみよう！', 'Press “▶ Run” to see it!'),
@@ -214,7 +214,7 @@ while (true) {
     ED('色も かえられるよ。palette.bg に 色の 番号を 4 つ ならべる。\n0x0F は 黒、0x27 は オレンジ、0x30 は 白。', 'You can change colors too. palette.bg takes 4 color numbers.\n0x0F is black, 0x27 is orange, 0x30 is white.', B3, ['palette.bg', '0x0F', '0x27']),
     RUN('「▶ 実行」で 見てみよう！', 'Press “▶ Run” to see it!'),
     SCR('夜の 景色に なったね。\n番号を かえると、ちがう 色に なるよ。', 'Now it looks like night.\nChange the numbers to get other colors.'),
-    MINE('こんどは きみの 番！\nHELLO RE-8 を すきな ことば (英字か かな) に かえて、「▶ 実行」を おしてみて。', 'Your turn!\nChange HELLO RE-8 to any words (letters or kana) and press “▶ Run”.', ['HELLO RE-8']),
+    MINE('こんどは きみの 番！\nHELLO 8BIT-HUB を すきな ことば (英字か かな) に かえて、「▶ 実行」を おしてみて。', 'Your turn!\nChange HELLO 8BIT-HUB to any words (letters or kana) and press “▶ Run”.', ['HELLO 8BIT-HUB']),
     SCR('できたね！ じぶんで かえて ためす。\nこれが いちばんの 近道だよ。', 'You did it! Change things and try.\nThat is the fastest way to learn.'),
     { t: 'サンプルの ゲームの プログラムも 開けるよ。\n中を 見て まねしよう。', en: 'You can open the programs of the sample games here.\nLook inside and copy ideas.', at: '#samplebtn' },
     { t: '命令を わすれたら「命令一覧」を 見てね。', en: 'If you forget a command, check “Commands”.', at: '#refbtn' },

@@ -1,7 +1,7 @@
-# RE-8 game-making manual (for AI)
+# 8BIT-HUB game-making manual (for AI)
 
-This document helps an AI write games that run correctly on RE-8.
-RE-8 is an 8-bit game console emulator. A program written in a small part of JavaScript is compiled to 6502 machine code (a ROM) and runs inside the console.
+This document helps an AI write games that run correctly on 8BIT-HUB.
+8BIT-HUB is an 8-bit game console emulator. A program written in a small part of JavaScript is compiled to 6502 machine code (a ROM) and runs inside the console.
 The JavaScript itself is never executed. Browser and Node.js features are not available. Only what is written here can be used.
 Where to run: https://8bit-hub.satoru.net/#make (paste into the editor and press "▶ Run")
 Japanese version: https://8bit-hub.satoru.net/ai.txt

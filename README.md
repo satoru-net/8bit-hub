@@ -1,14 +1,14 @@
-# 8BIT-HUB / RE-8
+# 8BIT-HUB
 
 日本語: [README.ja.md](README.ja.md)
 
-Source code of **RE-8**, the 8-bit game console that runs on [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/), and sample games that run on it.
+Source code of **8BIT-HUB**, the 8-bit game console that runs on [8BIT-HUB (8bit-hub.satoru.net)](https://8bit-hub.satoru.net/), and sample games that run on it.
 
 > **The main repository is on gitcode**: https://git.satoru.net/8bit-hub/source/
 > The GitHub repository (https://github.com/satoru-net/8bit-hub) is an automatic mirror of it.
 
-RE-8 is an experiment: an 8-bit game console runs in an emulator inside the browser, and our own small OS runs on top of it.
-You write programs in JavaScript (a limited subset), and the RE-8 compiler turns them into a 6502 machine-code ROM.
+8BIT-HUB is an experiment: an 8-bit game console runs in an emulator inside the browser, and our own small OS runs on top of it.
+You write programs in JavaScript (a limited subset), and the 8BIT-HUB compiler turns them into a 6502 machine-code ROM.
 Programs always run inside the console. The page never runs your JavaScript directly.
 
 ## Folders
@@ -48,7 +48,7 @@ The singing voice (`/utau.js` and so on), speech (`/voice.mp3`) and the Zundamon
 | `music.js` | Music Box: 3 classical pieces (public-domain melodies, 3-part arrangements by this site) |
 | `song.js` | Star Lullaby: Tsukuyomi-chan sings with the "song chip" (music and lyrics by this site) |
 | `quiz.js` | Talking Quiz: Zundamon reads the questions. Answer by menu, touch or voice; the best score is saved |
-| `demo.js` | RE-8 demo: a port of the BASIC-HUB top-page demo |
+| `demo.js` | 8BIT-HUB demo: a port of the BASIC-HUB top-page demo |
 | `gymno.js` | Gymnopédie No. 1 (Satie): a port of a BASIC-HUB work, arranged in 3 parts |
 | `suzume.js` | Suzume no Gakkō: a port of a BASIC-HUB work. Tsukuyomi-chan sings with karaoke lyrics |
 
@@ -81,7 +81,7 @@ The ROM you get is the same as the one served on the site.
   - Others: `rumble(frames)` `menu(x, y, "A,B,C")` `listen("yes,no", seconds)` (seconds defaults to 10)
   - Zundamon: `zunda(0)` hidden, `zunda(1)` only while speaking (default), `zunda(2)` always. She moves her mouth and arms in the bottom-right while singing or talking
 
-The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voice is VOICEVOX: Zundamon. Both are used on the RE-8 page side and are not in this repository.
+The singing voice is Tsukuyomi-chan UTAU (CV: Rei Yumesaki), and the speech voice is VOICEVOX: Zundamon. Both are used on the 8BIT-HUB page side and are not in this repository.
 
 ## License
 

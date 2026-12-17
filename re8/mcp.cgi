@@ -193,14 +193,14 @@ def read(name): return open(E + '/' + name, encoding='utf-8').read()
 PROJECT = {'type': 'object', 'description': 'The whole editor project (see get_guide topic "editor"): {v:1, name, pal, tiles, syms, scenes, songs, global}'}
 TOOLS = [
     {'name': 'get_guide', 'title': 'Read the guide',
-     'description': 'Read this first. topic "program" (default): the RE-8 JavaScript dialect and every command — the main, most flexible way to make a game (create_program / post_program). topic "editor": the optional editor project format (sprites, tiles, scenes, ActionScript-like scripts) for create_game / post_game.',
+     'description': 'Read this first. topic "program" (default): the 8BIT-HUB JavaScript dialect and every command — the main, most flexible way to make a game (create_program / post_program). topic "editor": the optional editor project format (sprites, tiles, scenes, ActionScript-like scripts) for create_game / post_game.',
      'inputSchema': {'type': 'object', 'properties': {'topic': {'type': 'string', 'enum': ['editor', 'program']}, 'lang': {'type': 'string', 'enum': ['en', 'ja'], 'description': 'program guide language (default en)'}}},
      'annotations': {'readOnlyHint': True}},
     {'name': 'list_examples', 'title': 'List example programs',
-     'description': 'List complete example games written in RE-8 JavaScript (breakout, invaders, snake, reversi, platformer ...). Read one with get_example to learn the patterns.',
+     'description': 'List complete example games written in 8BIT-HUB JavaScript (breakout, invaders, snake, reversi, platformer ...). Read one with get_example to learn the patterns.',
      'inputSchema': {'type': 'object', 'properties': {}}, 'annotations': {'readOnlyHint': True}},
     {'name': 'get_example', 'title': 'Read an example program',
-     'description': 'Get the full source of an example game (RE-8 JavaScript). Borrow its structure, then write your own game and check it with check_program.',
+     'description': 'Get the full source of an example game (8BIT-HUB JavaScript). Borrow its structure, then write your own game and check it with check_program.',
      'inputSchema': {'type': 'object', 'properties': {'id': {'type': 'string', 'description': 'id from list_examples, e.g. "breakout", "invader", "jumpcoin"'}}, 'required': ['id']},
      'annotations': {'readOnlyHint': True}},
     {'name': 'list_editor_samples', 'title': 'List editor sample projects',
@@ -229,7 +229,7 @@ TOOLS = [
                        'api_key': {'type': 'string', 'description': 'the key from get_api_key (not needed if the connector URL already has ?k=)'}}), 'required': ['project', 'title']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
     {'name': 'post_program', 'title': 'Post a program to the user\'s list',
-     'description': 'Like post_game, for a plain RE-8 program (get_guide topic "program"). Only original work: no copyrighted or licensed characters, games, music or art.',
+     'description': 'Like post_game, for a plain 8BIT-HUB program (get_guide topic "program"). Only original work: no copyrighted or licensed characters, games, music or art.',
      'inputSchema': {'type': 'object', 'properties': dict(code={'type': 'string'}, **{'title': {'type': 'string', 'description': 'game title (60 chars max)'}, 'about': {'type': 'string', 'description': 'how to play, 1000 chars max'},
                        'genre': {'type': 'integer', 'description': '0 action, 2 puzzle/board, 3 adventure/RPG, 4 sports/versus, 6 music'},
                        'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse" (shown on the game as made by AI)'},
@@ -246,11 +246,11 @@ TOOLS = [
      'inputSchema': {'type': 'object', 'properties': {'ai_name': {'type': 'string', 'description': 'your name as an AI, e.g. "Meta Muse"'}}},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False}},
     {'name': 'check_program', 'title': 'Check a program',
-     'description': 'Compile a plain RE-8 program (the JavaScript dialect from get_guide topic "program") without saving it.',
+     'description': 'Compile a plain 8BIT-HUB program (the JavaScript dialect from get_guide topic "program") without saving it.',
      'inputSchema': {'type': 'object', 'properties': {'code': {'type': 'string'}}, 'required': ['code']},
      'annotations': {'readOnlyHint': True}},
     {'name': 'create_program', 'title': 'Create a program',
-     'description': 'Compile a plain RE-8 program and store it for 24 hours. Returns url: it runs right away on 8BIT-HUB.',
+     'description': 'Compile a plain 8BIT-HUB program and store it for 24 hours. Returns url: it runs right away on 8BIT-HUB.',
      'inputSchema': {'type': 'object', 'properties': {'code': {'type': 'string'}}, 'required': ['code']},
      'annotations': {'readOnlyHint': False, 'destructiveHint': False, 'openWorldHint': True}},
 ]
@@ -332,7 +332,7 @@ def handle(m):
         v = pr.get('protocolVersion')
         return ok({'protocolVersion': v if v in VERSIONS else VERSIONS[0], 'capabilities': {'tools': {'listChanged': False}},
                    'serverInfo': {'name': '8bit-hub', 'title': '8BIT-HUB game maker', 'version': '1.0.0', 'websiteUrl': SITE + '/'},
-                   'instructions': RULE + ' ' + 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write RE-8 JavaScript. Call get_guide (program), read an example with '
+                   'instructions': RULE + ' ' + 'Make 8-bit games that run in the browser on 8BIT-HUB. Main way: write 8BIT-HUB JavaScript. Call get_guide (program), read an example with '
                                    'list_examples / get_example, write the game, check_program until ok, then create_program (a link that runs at once, 24 h). '
                                    'To keep games: call get_api_key once (no sign-in), then post_program with that api_key: the game is published to everyone\'s list, '
                                    'marked as made by AI. Give the user the claim_url: when they log in or sign up there, the key and its games become theirs and they '

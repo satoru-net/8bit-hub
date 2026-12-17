@@ -76,7 +76,7 @@
     [/the 3 NES voices/g, 'the 3 built-in voices'], [/of the NES itself/g, 'of the console itself'],
     [/JezNES/g, 'Jez'], [/NESert Golfing/g, 'Golfing'], [/NESMaze/g, 'Maze'], [/NESnake/g, 'Snake'], [/openNES[ -]?/g, ''],
     [/NES(?=[迷へ])/g, ''], [/オープンネス\s*/g, ''], [/ジェズネス/g, 'ジェズ'], [/\s*ネス(?=[)）])/g, ''],
-    [/[ -]NES\b/g, ''], [/\bNES[ -]/g, ''], [/\bNES\b/g, 'RE-8'],
+    [/[ -]NES\b/g, ''], [/\bNES[ -]/g, ''], [/\bNES\b/g, '8BIT-HUB'],
     [/任天堂|ニンテンドー|Nintendo/g, ''],
   ];
   const Q = /NES|Famicom|FAMICOM|ファミコン|任天堂|ニンテンドー|Nintendo|ネス/;

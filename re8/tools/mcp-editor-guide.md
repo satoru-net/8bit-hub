@@ -1,6 +1,6 @@
 # 8BIT-HUB editor project format (for AI)
 
-8BIT-HUB (https://8bit-hub.satoru.net/) runs games on RE-8, an 8-bit game console in the browser.
+8BIT-HUB (https://8bit-hub.satoru.net/) runs games on its own 8-bit game console in the browser.
 The editor (https://8bit-hub.satoru.net/editor.html) is like the old Flash builder: characters (sprites),
 background tiles, scenes (stages), songs and short scripts. A project is one JSON object.
 `create_game` turns it into a ROM, stores it and gives back a link that opens it in the editor
@@ -108,7 +108,7 @@ Anywhere:
 - `spawn("name", x, y)`, `count("name")`, `gotoScene("name")`, `nextScene()`, `sceneIs("name")`
 - `isWall(x, y)` 1 if that pixel is a wall tile, `camera(x)` fixes the scroll position
 - `playSong("name")`, `stopSong()`
-- all RE-8 commands: `print(x, y, "TEXT")`, `print(x, y, number)`, `beep(n)`, `rnd(n)`, `bgm(...)`, `tile.put(x, y, n)`, `keep.save/load`, `frame()` ...
+- all 8BIT-HUB commands: `print(x, y, "TEXT")`, `print(x, y, number)`, `beep(n)`, `rnd(n)`, `bgm(...)`, `tile.put(x, y, n)`, `keep.save/load`, `frame()` ...
   (call `get_guide` with topic "program" for the full list and rules)
 
 Rules (the compiler refuses anything else):

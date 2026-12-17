@@ -1,4 +1,4 @@
-/* RE-8 の MIDI 音源 (仮想の 部品、2026-12-09)。BASIC-HUB の「♪ 音 MIDI」と 同じ 考え方:
+/* 8BIT-HUB の MIDI 音源 (仮想の 部品、2026-12-09)。BASIC-HUB の「♪ 音 MIDI」と 同じ 考え方:
    ゲーム機の 中の 音楽の しくみ (ROM) が 音の 部品 ($4000〜$400B) に 書く 内容を 横から 読んで、
    同じ 高さ・同じ 長さ・同じ 強さの 音を、楽器の 録音 (サウンドフォント) で 鳴らす。曲 (いつ、どの 高さで 鳴らすか) は ROM が 決めた まま。
    楽器の 録音: FluidR3_GM (Frank Wen ほか、MIT License)。WebAudioFont (surikov) が まとめた ものを BASIC-HUB の /sf/ に JSON で 置いて あり、それを 使う。

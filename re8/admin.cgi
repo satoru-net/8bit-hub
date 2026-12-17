@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-# RE-8 (8bit-hub.satoru.net) の 同意 管理 (2026-12-09)。/admin/api で 呼ばれる (nginx が id/pw を 確かめて から 来る)
+# 8BIT-HUB (8bit-hub.satoru.net) の 同意 管理 (2026-12-09)。/admin/api で 呼ばれる (nginx が id/pw を 確かめて から 来る)
 #   GET  … 台帳 (data/catalog.json) と 同意の 記録 (data/consent.json) を 返す
 #   POST … 1 本の 同意の 記録を 書きかえ、公開する ファイルを pub/ に 作り直す
 # 公開するのは 同意が「ok」の ゲームだけ。nginx は /roms/・/thumb/・/card/ を まず pub/ から 探し、なければ id/pw を 求める

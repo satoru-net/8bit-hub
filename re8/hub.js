@@ -55,7 +55,7 @@
   // ───── 遊ぶ: みんなの ゲーム ─────
   const up = document.createElement('div'); up.id = 'uplay';
   up.innerHTML = '<div id="uhead" hidden></div><h2 class="gh"><span id="utitle">みんなのゲーム</span> <small class="ucount"></small></h2>' +
-    '<p class="usub"><span>RE-8 で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
+    '<p class="usub"><span>8BIT-HUB で 作って 投稿された ゲームです。</span> <a href="/#make" class="upost"><span>＋ 作って 投稿する</span></a></p>' +
     '<p id="ufilt" role="tablist"></p><div id="ugames" class="gl"></div><p id="unone" hidden><span>まだ ありません。</span></p><p class="umore" hidden><button type="button" id="umore"><span>もっと 見る</span></button></p>';
   const pl = document.getElementById('playlist'); pl.appendChild(up);   // みんなの ゲームは 一覧の いちばん 下 (2026-12-10 持ち主の 指示)
   up.querySelector('.upost').onclick = e => { e.preventDefault(); tab('make', true); };
