@@ -11,7 +11,7 @@ tile.set(6, ["20200202","02022020","20222202","02200220","22000022","02222220","
 const m0 = new Array(30).fill(0);
 const m1 = new Array(30).fill(0);
 const px = [0, 0], py = [0, 0], dx = [0, 0], dy = [0, 0], dead = [0, 0], win = [0, 0], nx = [0, 0], ny = [0, 0];
-let i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, sp = 0, fc = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, a = 0, b = 0, c = 0, q = 0;
+let ns = 0, i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, sp = 0, fc = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, a = 0, b = 0, c = 0, q = 0;
 function get(cx, cy) { if (cx < 16) return (m0[cy] & (1 << cx)) !== 0; return (m1[cy] & (1 << (cx - 16))) !== 0; }
 function put(cx, cy) { if (cx < 16) m0[cy] = m0[cy] | (1 << cx); else m1[cy] = m1[cy] | (1 << (cx - 16)); }
 function cls() { for (j = 0; j < 30; j++) { m0[j] = 0; m1[j] = 0; for (k = 0; k < 32; k++) tile.put(k, j, 0); } }
@@ -34,9 +34,11 @@ function title() {
   print(5, 24, "うえ したで えらんで A");
   for (i = 0; i < 6; i++) { tile.put(8 + i, 13, 2); tile.put(23 - i, 13, 3); }
   tile.put(14, 13, 4); tile.put(17, 13, 5);
-  if (net.on()) sel = 1;
+  ns = 0; if (net.on()) { sel = 1; ns = 1; }
   mdraw(); was = 1;
   while (true) {
+    // ネット対戦が とちゅうから はじまっても「2 にん」に する
+    if (net.on() && ns === 0) { ns = 1; sel = 1; mdraw(); }
     k = pad() | pad(1);
     if (k & 8) { if (sel) { sel = 0; mdraw(); beep(300); } }
     else if (k & 4) { if (sel === 0) { sel = 1; mdraw(); beep(300); } }

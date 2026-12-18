@@ -26,7 +26,7 @@ const w = new Array(14).fill(0), kb = new Array(14).fill(0);
 const mp = bytes([0,0,0,0,0,0,0,0, 0,0,0,2,0,0,0,0, 0,1,0,2,0,0,1,0, 0,1,0,0,0,2,2,0, 0,0,0,2,0,0,0,0, 0,2,2,2,0,1,0,2, 0,0,0,0,0,1,0,0, 0,1,0,2,0,0,0,0, 0,1,0,2,0,2,2,0, 0,0,0,0,0,0,1,0, 0,2,2,0,1,0,0,0, 0,0,0,0,0,0,0,0]);
 const tx = [0, 0], ty = [0, 0], td = [0, 0], mv = [0, 0], ox = [0, 0], oy = [0, 0], ba = [0, 0], bx = [0, 0], by = [0, 0], bd = [0, 0], pf = [0, 0], ht = [0, 0], win = [0, 0];
 const ddx = [0, 1, 0, -1], ddy = [-1, 0, 1, 0];
-let i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, nx = 0, ny = 0, q = 0, e = 0, cx = 0, cy = 0, f = 0, c = 0;
+let ns = 0, i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, nx = 0, ny = 0, q = 0, e = 0, cx = 0, cy = 0, f = 0, c = 0;
 function isw(cx, cy) { return (w[cy] & (1 << cx)) !== 0; }
 function isk(cx, cy) { return (kb[cy] & (1 << cx)) !== 0; }
 function cell(cx, cy, n) { tile.put(cx * 2, cy * 2 + 2, n); tile.put(cx * 2 + 1, cy * 2 + 2, n ? n + 1 : 0); tile.put(cx * 2, cy * 2 + 3, n ? n + 2 : 0); tile.put(cx * 2 + 1, cy * 2 + 3, n ? n + 3 : 0); }
@@ -54,9 +54,11 @@ function title() {
   print(7, 19, "2 にん (ふたりで)");
   print(4, 23, "うえ したで えらんで A");
   ox[0] = 88; oy[0] = 104; td[0] = 1; ox[1] = 152; oy[1] = 104; td[1] = 3; drawt(0); drawt(1);
-  if (net.on()) sel = 1;
+  ns = 0; if (net.on()) { sel = 1; ns = 1; }
   mdraw(); was = 1;
   while (true) {
+    // ネット対戦が とちゅうから はじまっても「2 にん」に する
+    if (net.on() && ns === 0) { ns = 1; sel = 1; mdraw(); }
     k = pad() | pad(1);
     if (k & 8) { if (sel) { sel = 0; mdraw(); beep(300); } }
     else if (k & 4) { if (sel === 0) { sel = 1; mdraw(); beep(300); } }

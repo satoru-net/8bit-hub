@@ -12,7 +12,7 @@ sprite.set(2, ["00011000","00011000","11111111","01111110","00111100","01100110"
 const a0 = new Array(30).fill(0), a1 = new Array(30).fill(0), b0 = new Array(30).fill(0), b1 = new Array(30).fill(0);
 const px = [0, 0], py = [0, 0], mc = [0, 0], cnt = [0, 0], win = [0, 0], cd = [0, 0];
 const ddx = [0, 1, 0, -1], ddy = [-1, 0, 1, 0];
-let i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, tm = 0, fc = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, nx = 0, ny = 0, q = 0, sx = 0, sy = 0, it = 0, m = 0, e = 0;
+let ns = 0, i = 0, j = 0, k = 0, p = 0, d = 0, t = 0, tm = 0, fc = 0, now = 0, was = 0, two = 0, sel = 0, hd = 0, nx = 0, ny = 0, q = 0, sx = 0, sy = 0, it = 0, m = 0, e = 0;
 function bit(cx) { if (cx < 16) return 1 << cx; return 1 << (cx - 16); }
 function own(cx, cy) {   // 0 なし 1 1P 2 2P
   if (cx < 16) { if (a0[cy] & bit(cx)) return 1; if (b0[cy] & bit(cx)) return 2; return 0; }
@@ -49,9 +49,11 @@ function title() {
   print(7, 18, "2 にん (ふたりで)");
   print(4, 22, "うえ したで えらんで A");
   for (i = 0; i < 5; i++) { tile.put(9 + i, 13, 2); tile.put(18 + i, 13, 3); }
-  if (net.on()) sel = 1;
+  ns = 0; if (net.on()) { sel = 1; ns = 1; }
   mdraw(); was = 1;
   while (true) {
+    // ネット対戦が とちゅうから はじまっても「2 にん」に する
+    if (net.on() && ns === 0) { ns = 1; sel = 1; mdraw(); }
     k = pad() | pad(1);
     if (k & 8) { if (sel) { sel = 0; mdraw(); beep(300); } }
     else if (k & 4) { if (sel === 0) { sel = 1; mdraw(); beep(300); } }
