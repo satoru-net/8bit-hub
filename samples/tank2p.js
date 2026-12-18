@@ -92,6 +92,7 @@ function round() {
   for (p = 0; p < 2; p++) { mv[p] = 0; ba[p] = 0; ht[p] = 0; pf[p] = 1; ox[p] = tx[p] * 16; oy[p] = ty[p] * 16; drawt(p); sprite.hide(10 + p); }
   for (k = 3; k > 0; k--) { print(22, 1, k); beep(200); waitf(40); }
   print(22, 1, " "); hud(); beep(100);
+  bgm("T132V10L8[O5C4E4G4E4FGAFG4E4C4E4G4>C4<BAGFE4D4C4E4G4E4FGAFG4E4DEFDE4C4C4<G4>C2]0", "T132L8[O3C4>C4<C4>C4<F4>F4<F4>F4<C4>C4<C4>C4<G4>G4<G4>G4<C4>C4<C4>C4<F4>F4<F4>F4<G4>G4<G4>G4<C4>C4<C4>C4<]0", "T132V5L8[O4RERERERERARARARARERERERERBRBRBRBRERERERERARARARARBRBRBRBRERERERE]0");
   while (ht[0] === 0 && ht[1] === 0) {
     for (p = 0; p < 2; p++) {
       // うごき
@@ -117,7 +118,7 @@ function round() {
   }
   // ばくはつ
   for (p = 0; p < 2; p++) if (ht[p]) { for (k = 0; k < 4; k++) sprite.put(p * 5 + k, 8, ox[p] + (k & 1) * 8, oy[p] + 15 + (k >> 1) * 8, 3); }
-  beep(900); rumble(30); waitf(60);
+  bgm.stop(); beep(900); rumble(30); waitf(60);
   if (ht[0] && ht[1]) print(11, 12, " ひきわけ ");
   else if (ht[1]) { win[0]++; print(10, 12, " 1P の かち! "); }
   else { win[1]++; if (two) print(10, 12, " 2P の かち! "); else print(9, 12, " CPU の かち! "); }

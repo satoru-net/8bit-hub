@@ -118,6 +118,7 @@ function round() {
   hud();
   for (n = 3; n > 0; n--) { print(15, 1, n); beep(200); waitf(40); }
   print(15, 1, " "); beep(100);
+  bgm("T150V10L8[O5FRAR>C<AFRGRA+R>D<A+GRAR>CR<A4F4G4C4G2FRAR>C<AFRGRA+R>D<A+GRAGFGA4>C4<F4C4F2]0", "T150L8[O3F>F<F>F<F>F<F>F<G>G<G>G<G>G<G>G<F>F<F>F<F>F<F>F<C>C<C>C<C>C<C>C<F>F<F>F<F>F<F>F<G>G<G>G<G>G<G>G<C>C<C>C<C>C<C>C<F>F<F>F<F>F<F>F<]0", "T150V5L8[O4RARARARARA+RA+RA+RA+RARARARARERERERERARARARARA+RA+RA+RA+RERERERERARARARA]0");
   while (dead[0] === 0 && dead[1] === 0) {
     gf++;
     for (p = 0; p < 2; p++) {
@@ -146,7 +147,7 @@ function round() {
     vsync();
   }
   for (p = 0; p < 2; p++) if (dead[p]) { e = p * 4; sprite.put(e, 1, ox[p] + 8, oy[p] + 23, 2); sprite.put(e + 1, 2, ox[p] + 16, oy[p] + 23, 2); sprite.put(e + 2, 3, ox[p] + 8, oy[p] + 31, 2); sprite.put(e + 3, 4, ox[p] + 16, oy[p] + 31, 2); }
-  beep(900); rumble(30); waitf(60);
+  bgm.stop(); beep(900); rumble(30); waitf(60);
   if (dead[0] && dead[1]) print(11, 12, " ひきわけ ");
   else if (dead[1]) { win[0]++; print(10, 12, " 1P の かち! "); }
   else { win[1]++; if (two) print(10, 12, " 2P の かち! "); else print(9, 12, " CPU の かち! "); }

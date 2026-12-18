@@ -58,6 +58,7 @@ function round() {
   for (p = 0; p < 2; p++) { dead[p] = 0; put(px[p], py[p]); tile.put(px[p], py[p], 4 + p); }
   for (k = 3; k > 0; k--) { print(15, 9, k); beep(200); waitf(40); }
   print(15, 9, " "); beep(100);
+  bgm("T156V10L8[O5ARA>C<BAGAE4REGAGEFRFA>C<BAFE4R4EG+B4ARA>C<BAGAE4REGAGEFRFA>C4<B4A4E4A2]0", "T156L8[O3A>A<A>A<A>A<A>A<E>E<E>E<E>E<E>E<F>F<F>F<F>F<F>F<E>E<E>E<E>E<E>E<A>A<A>A<A>A<A>A<E>E<E>E<E>E<E>E<F>F<F>F<F>F<F>F<A>A<A>A<A>A<A>A<]0", "T156V5L8[O4RCRCRCRCRG+RG+RG+RG+RARARARARG+RG+RG+RG+RCRCRCRCRG+RG+RG+RG+RARARARARCRCRCRC]0");
   sp = 7; fc = 0; t = 0;
   while (true) {
     // むきを かえる (うしろには まがれない)
@@ -80,7 +81,7 @@ function round() {
     beep(1500);
     vsync();
   }
-  beep(900); rumble(20); waitf(50);
+  bgm.stop(); beep(900); rumble(20); waitf(50);
   if (dead[0] && dead[1]) print(11, 12, " ひきわけ ");
   else if (dead[1]) { win[0]++; print(10, 12, " 1P の かち! "); }
   else { win[1]++; if (two) print(10, 12, " 2P の かち! "); else print(9, 12, " CPU の かち! "); }

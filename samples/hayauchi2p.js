@@ -57,6 +57,7 @@ function title() {
   print(7, 12, "1 にん (コンピュータと)");
   print(7, 14, "2 にん (ふたりで)");
   fig(0, 0); fig(1, 0);
+  bgm("T112V10L8[O5D4EEF4A4G4F4E4C4D4EEF4A4>D2<A4R4A+4A4G4F4E4FFG4E4D4F4E4C+4D2R2]0", "T112L8[O3D4>D4<D4>D4<C4>C4<C4>C4<D4>D4<D4>D4<D4>D4<D4>D4<G4>G4<G4>G4<C4>C4<C4>C4<A4>A4<A4>A4<D4>D4<D4>D4<]0", "T112V5L8[O4RFRFRFRFRERERERERFRFRFRFRFRFRFRFRA+RA+RA+RA+RERERERERC+RC+RC+RC+RFRFRFRF]0");
   ns = 0; if (net.on()) { sel = 1; ns = 1; }
   mdraw(); was = 1;
   while (true) {
@@ -69,7 +70,7 @@ function title() {
     if (now && was === 0) { if (touch.down()) { t = touch.y(); if (t >= 88 && t < 104) sel = 0; else if (t >= 104 && t < 120) sel = 1; } break; }
     was = now; rnd(2); vsync();
   }
-  two = sel; win[0] = 0; win[1] = 0;
+  two = sel; win[0] = 0; win[1] = 0; bgm.stop();
 }
 function msg() { print(4, 6, "                        "); }
 // 1 かい しょうぶ
