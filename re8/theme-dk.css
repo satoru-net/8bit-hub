@@ -204,17 +204,15 @@ html.fc.th-dk.dk #howto.man .mcover { grid-template-columns: 1fr !important; }
   html.fc.th-dk.dk #howto.man.mini .mcover .mmin:hover { background-color: #ffffff14; }
   html.fc.th-dk.dk #howto.man.mini .mcover .mmin i { display: none; }
 }
-/* スマホ: とじた 説明書は「説明書を 開く」の 横いっぱいの ボタンに する。日本語版・シリーズへの ボタンは とじても 出す (2026-12-22) */
+/* スマホ: とじた 説明書は、題名の カードの 下に「説明書を 開く」の 横いっぱいの ボタンを 足す。日本語版・シリーズへの ボタンは とじても 出す (2026-12-22) */
 html.fc.th-dk.dk #howto.man .mopen { display: none; }
 @media (max-width: 959.98px) {
-  html.fc.th-dk.dk #howto.man.mini { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
-  html.fc.th-dk.dk #howto.man.mini .mcover { display: block; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
-  html.fc.th-dk.dk #howto.man.mini .mcover > :not(.mopen) { display: none !important; }
-  html.fc.th-dk.dk #howto.man.mini .mopen { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px; border: 1px solid var(--acc); border-radius: 12px; background: var(--panel2); color: var(--ink); font: 700 16px/1.3 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+  html.fc.th-dk.dk #howto.man.mini .mcover { padding-bottom: 14px; gap: 10px; }
+  html.fc.th-dk.dk #howto.man.mini .mopen { display: flex; align-items: center; justify-content: center; gap: 10px; box-sizing: border-box; width: 100%; min-height: 52px; margin: 0; padding: 10px 16px; border: 1px solid var(--acc); border-radius: 12px; background: var(--panel); color: var(--ink); font: 700 16px/1.3 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
   html.fc.th-dk.dk #howto.man.mini .mopen svg { flex: none; color: var(--acc); }
   html.fc.th-dk.dk #howto.man.mini .mopen:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
-  html.fc.th-dk.dk #howto.man.mini > .vswap { display: inline-block !important; margin: 10px 0 0; }
-  html.fc.th-dk.dk #howto.man.mini > .series { display: flex !important; margin: 10px 0 0; }
+  html.fc.th-dk.dk #howto.man.mini > .vswap { display: inline-block !important; margin: 10px 14px 12px; }
+  html.fc.th-dk.dk #howto.man.mini > .series { display: flex !important; margin: 10px 14px 12px; }
 }
 /* PC: 説明書を 本の アイコンに した ときは、その 分 ゲーム画面を 大きく (画面の 高さに 入る まで。2026-12-11) */
 @media (min-width: 960px) {
