@@ -55,6 +55,9 @@
 ;;; menu.
 kOpcodeMenuLeftCol  = 0
 kOpcodeMenuRightCol = 5
+;;; (Easy version) The column for the RET item when it's to the right of
+;;; "delete" and has its Japanese name, which is four tiles wide.
+kOpcodeMenuWideRetCol = 4
 
 ;;;=========================================================================;;;
 
@@ -74,7 +77,7 @@ kOpcodeMenuRightCol = 5
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2  ; (Japanese version)
+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 3  ; (Japanese version)
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, _LabelEmpty
@@ -129,6 +132,9 @@ _OnRight:
     bne _UpFromCol  ; unconditional
 _OnUp:
     lda Zp_MenuNominalCol_u8  ; param: menu col
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq _UpFromCol
+    lda #kOpcodeMenuRightCol  ; (Easy version) RET may be in its own column
     fall _UpFromCol
 _UpFromCol:
     sta T1  ; current menu col
@@ -225,6 +231,10 @@ _OnDown:
     jmp _SetItemToT3OrRet
 _WrapAroundToTop:
     lda Zp_MenuNominalCol_u8
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq @setCol
+    lda #kOpcodeMenuRightCol  ; (Easy version) RET may be in its own column
+    @setCol:
     sta T1  ; nominal menu col
     lda #eOpcode::Empty
     sta T3  ; best new item so far
@@ -294,7 +304,7 @@ _OnLeft:
     d_addr Rest,  DataA_Console_RestName_u8_arr + 5
     d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
     d_addr End,   DataA_Console_EndName_u8_arr + 3
-    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
+    d_addr Nop,   DataA_Console_RetName_u8_arr + 5
     D_END
     d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
     d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -331,7 +341,7 @@ _LabelMul:   .byte "MUL"
     d_addr Rest,  DataA_Console_RestName_u8_arr + 5
     d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
     d_addr End,   DataA_Console_EndName_u8_arr + 3
-    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
+    d_addr Nop,   DataA_Console_RetName_u8_arr + 5
     D_END
     d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
     d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -346,7 +356,7 @@ _LabelEmpty: .byte $88, $8c  ; "けす"
     D_STRUCT sMenu
     d_byte Type_eField, eField::Opcode
     d_byte WidthsMinusOne_u8_arr
-    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2
+    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 3
     d_addr Labels_u8_arr_ptr_arr
     D_ARRAY .enum, eOpcode, kSizeofAddr
     d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
@@ -498,13 +508,20 @@ _SetRowForRetOpcode:
     ldy Zp_ConsoleNumInstRows_u8
     dey
     cpx Zp_ConsoleNumInstRows_u8
-    blt @setRetRow
+    blt @setRetCol
     ;; If the right column is full, then use the left column instead.  If that's
     ;; full too, then there's no room for the RET opcode.
     cpy T0  ; num rows used in the left column, not counting "delete"
     beq @noRetOpcode
     ldy T0  ; num rows used in the left column, not counting "delete"
     lda #kOpcodeMenuLeftCol
+    .assert kOpcodeMenuLeftCol = 0, error
+    beq @storeRetCol  ; unconditional
+    @setRetCol:
+    bit Zp_LangCode_u8
+    bmi @setRetRow  ; the original name is three tiles wide
+    lda #kOpcodeMenuWideRetCol
+    @storeRetCol:
     sta Ram_MenuCols_u8_arr + eOpcode::Nop
     @setRetRow:
     sty Ram_MenuRows_u8_arr + eOpcode::Nop

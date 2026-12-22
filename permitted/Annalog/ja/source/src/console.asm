@@ -830,8 +830,8 @@ _OpNop:
     and #$0f
     beq _OpEmpty
     ldya #DataA_Console_RetName_u8_arr
-    jsr _WriteString3
-    jmp _Write4Spaces
+    jsr _WriteString5
+    jmp _Write2Spaces
 _OpEmpty:
     ldya #@string
     jsr _WriteString5
@@ -1114,11 +1114,11 @@ _WriteComparisonOperator:
 .ENDPROC
 
 ;;; (Easy version) The Japanese name of the RET instruction, followed by the
-;;; English one, three bytes each.
+;;; English one, five bytes each.
 .EXPORT DataA_Console_RetName_u8_arr
 .PROC DataA_Console_RetName_u8_arr
-    .byte $85, $83, $a8
-    .byte "RET"
+    .byte $a2, $93, $b2, $a8, " "  ; "もどる" (2026-12-22: it used to be "かえる")
+    .byte "RET  "
 .ENDPROC
 
 ;;; Determines if the current instruction number is beyond the first empty

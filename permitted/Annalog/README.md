@@ -40,7 +40,7 @@ ROM files (`*.nes`) are not kept in this repository. The Japanese ROM can be bui
 | [`ja/source/`](ja/source/) | The complete source of the Japanese version ([`original/`](original/) plus the Japanese changes) |
 | [`ja/annalog-ja.patch`](ja/annalog-ja.patch) | The difference between [`original/`](original/) and [`ja/source/`](ja/source/) (`diff -ruN`) |
 | [`ja/annalog_ja.py`](ja/annalog_ja.py) | The build script |
-| `ja/annalog_ja.nes` | The Japanese ROM (md5 `8f702626ad9a6e0e6b0dece6c653dbf4`) |
+| `ja/annalog_ja.nes` | The Japanese ROM (md5 `4f7766772d092bba3e3bf3fd055d8db9`) |
 | [`ja/kana8.json`](ja/kana8.json) | Kana glyphs (8×8), from Misaki Gothic 2nd by Num Kadoma. The same as [`ja/source/build/misaki8.json`](ja/source/build/misaki8.json) |
 
 ## How to build
@@ -52,7 +52,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. It builds [`original/`](original/) with `GIT_REV=v1.0.0` and checks that the result is byte-for-byte the same as the original ROM.
-2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `8f702626…`).
+2. It builds [`ja/source/`](ja/source/) to make the Japanese ROM (and checks that the md5 is `4f776677…`).
 3. With [`build/ja_check.py`](ja/source/build/ja_check.py), it checks that the 495 messages in the ROM match the translation.
 
 Both are built in a temporary folder, so this folder stays clean. If cc65 is not in your PATH, set `CC65_BIN=/path/to/cc65/bin`.
@@ -92,7 +92,7 @@ With Easy rules ([`src/machine.asm`](ja/source/src/machine.asm)):
 
 - A MOVE or ACT that a machine cannot do is skipped instead of stopping the machine with an error.
 - An IF applies to every instruction up to the next IF (or the end of the program). IFs in a row work as "and".
-- A new instruction, **かえる (RET)**: the machine goes back to its starting position and then goes on to the next instruction. If it is already there (nothing has run since it started or came back), it just goes on. Put it on the first line to start every loop from the same place. Levers, damaged walls and bosses are not reset. It is stored as a NOP with a nonzero low nibble ($f1) and appears in the instruction menu only under Easy rules.
+- A new instruction, **もどる (RET)**: the machine goes back to its starting position and then goes on to the next instruction. If it is already there (nothing has run since it started or came back), it just goes on. Put it on the first line to start every loop from the same place. Levers, damaged walls and bosses are not reset. It is stored as a NOP with a nonzero low nibble ($f1) and appears in the instruction menu only under Easy rules.
 - A MOVE directly followed by a TIL checks the TIL condition first and skips both if it is already true. A TIL gives up after 10 tries in a row and goes on to the next instruction.
 
 ## Translated text (main lines)

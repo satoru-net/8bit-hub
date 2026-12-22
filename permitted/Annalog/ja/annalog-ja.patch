@@ -5099,7 +5099,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/chr.asm ja/source/src/ch
  ;;;=========================================================================;;;
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/src/console.asm
 --- original/src/console.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/console.asm	2026-12-16 12:45:18.289935552 +0900
++++ ja/source/src/console.asm	2026-12-22 12:51:44.207078519 +0900
 @@ -84,6 +84,8 @@
  .IMPORTZP Zp_Current_sMachine_ptr
  .IMPORTZP Zp_Current_sProgram_ptr
@@ -5133,8 +5133,8 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
 +    and #$0f
 +    beq _OpEmpty
 +    ldya #DataA_Console_RetName_u8_arr
-+    jsr _WriteString3
-+    jmp _Write4Spaces
++    jsr _WriteString5
++    jmp _Write2Spaces
 +_OpEmpty:
      ldya #@string
      jsr _WriteString5
@@ -5371,11 +5371,11 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/console.asm ja/source/sr
 +.ENDPROC
 +
 +;;; (Easy version) The Japanese name of the RET instruction, followed by the
-+;;; English one, three bytes each.
++;;; English one, five bytes each.
 +.EXPORT DataA_Console_RetName_u8_arr
 +.PROC DataA_Console_RetName_u8_arr
-+    .byte $85, $83, $a8
-+    .byte "RET"
++    .byte $a2, $93, $b2, $a8, " "  ; "もどる" (2026-12-22: it used to be "かえる")
++    .byte "RET  "
 +.ENDPROC
 +
  ;;; Determines if the current instruction number is beyond the first empty
@@ -6492,7 +6492,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/fake.asm ja/source/src/f
      .addr _CoreDump3_u8_arr19
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/field.asm ja/source/src/field.asm
 --- original/src/field.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/field.asm	2026-12-16 12:45:18.293906873 +0900
++++ ja/source/src/field.asm	2026-12-22 12:51:57.916102457 +0900
 @@ -91,8 +91,9 @@
      OPCODE_TABLE _WidthTable_u8_arr
  _WidthTable_u8_arr:
@@ -6500,7 +6500,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/field.asm ja/source/src/
 -_OpNop:
      .byte 5
 +_OpNop:
-+    .byte 2  ; (Easy version) "RET"
++    .byte 3  ; (Easy version) "もどる" / "RET"
  _OpCopy:
      .byte 0, 0, 0
  _OpAdd:
@@ -7360,7 +7360,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/erase.asm ja/sourc
  .ENDPROC
 diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/source/src/menus/opcode.asm
 --- original/src/menus/opcode.asm	2026-11-28 11:37:37.000000000 +0900
-+++ ja/source/src/menus/opcode.asm	2026-12-16 12:45:18.299493989 +0900
++++ ja/source/src/menus/opcode.asm	2026-12-22 12:51:57.915896295 +0900
 @@ -25,12 +25,27 @@
  .INCLUDE "../menu.inc"
  .INCLUDE "../program.inc"
@@ -7389,12 +7389,22 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
  .IMPORTZP Zp_MenuItem_u8
  .IMPORTZP Zp_MenuNominalCol_u8
  
-@@ -59,47 +74,36 @@
+@@ -40,6 +55,9 @@
+ ;;; menu.
+ kOpcodeMenuLeftCol  = 0
+ kOpcodeMenuRightCol = 5
++;;; (Easy version) The column for the RET item when it's to the right of
++;;; "delete" and has its Japanese name, which is four tiles wide.
++kOpcodeMenuWideRetCol = 4
+ 
+ ;;;=========================================================================;;;
+ 
+@@ -59,47 +77,36 @@
      D_STRUCT sMenu
      d_byte Type_eField, eField::Opcode
      d_byte WidthsMinusOne_u8_arr
 -    .byte 5, 3, 3, 2, 2, 2, 3, 3, 1, 2, 2, 3, 3, 3, 2, 2
-+    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2  ; (Japanese version)
++    .byte 1, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 3  ; (Japanese version)
      d_addr Labels_u8_arr_ptr_arr
      D_ARRAY .enum, eOpcode, kSizeofAddr
      d_addr Empty, _LabelEmpty
@@ -7454,7 +7464,17 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
  _OnRight:
      ldx Zp_MenuItem_u8
      lda Ram_MenuRows_u8_arr, x
-@@ -156,10 +160,30 @@
+@@ -125,6 +132,9 @@
+     bne _UpFromCol  ; unconditional
+ _OnUp:
+     lda Zp_MenuNominalCol_u8  ; param: menu col
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq _UpFromCol
++    lda #kOpcodeMenuRightCol  ; (Easy version) RET may be in its own column
+     fall _UpFromCol
+ _UpFromCol:
+     sta T1  ; current menu col
+@@ -156,10 +166,30 @@
      ;; If we found any such item, set it as the new selected item.
      lda T3  ; best new item so far
      bmi @doNotSet
@@ -7486,7 +7506,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
  _OnDown:
      ldx Zp_MenuItem_u8
      .assert eOpcode::Empty = 0, error
-@@ -168,6 +192,11 @@
+@@ -168,6 +198,11 @@
      sta T0  ; current menu row
      lda Ram_MenuCols_u8_arr, x
      sta T1  ; current menu col
@@ -7498,7 +7518,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
      ;; If we don't find anything else, default to the "delete" option at the
      ;; bottom.
      ldy Zp_ConsoleNumInstRows_u8
-@@ -193,10 +222,10 @@
+@@ -193,10 +228,14 @@
      dex
      bpl @loop
      ;; Set whatever we found as the new selected item.
@@ -7508,11 +7528,15 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    jmp _SetItemToT3OrRet
  _WrapAroundToTop:
 +    lda Zp_MenuNominalCol_u8
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq @setCol
++    lda #kOpcodeMenuRightCol  ; (Easy version) RET may be in its own column
++    @setCol:
 +    sta T1  ; nominal menu col
      lda #eOpcode::Empty
      sta T3  ; best new item so far
      ;; Check all menu items, and pick one in the top row (there are at most two
-@@ -207,7 +236,7 @@
+@@ -207,7 +246,7 @@
      lda Ram_MenuRows_u8_arr, x
      bne @continue  ; not in top row
      lda Ram_MenuCols_u8_arr, x
@@ -7521,7 +7545,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
      beq @isBest
      stx T3  ; best new item so far
      @continue:
-@@ -242,21 +271,128 @@
+@@ -242,21 +281,128 @@
      rts
  .ENDPROC
  
@@ -7548,7 +7572,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
 +    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
 +    d_addr End,   DataA_Console_EndName_u8_arr + 3
-+    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
++    d_addr Nop,   DataA_Console_RetName_u8_arr + 5
 +    D_END
 +    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
 +    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -7585,7 +7609,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    d_addr Rest,  DataA_Console_RestName_u8_arr + 5
 +    d_addr Beep,  DataA_Console_BeepName_u8_arr + 5
 +    d_addr End,   DataA_Console_EndName_u8_arr + 3
-+    d_addr Nop,   DataA_Console_RetName_u8_arr + 3
++    d_addr Nop,   DataA_Console_RetName_u8_arr + 5
 +    D_END
 +    d_addr OnUp_func_ptr,    DataA_Console_Opcode_sMenu::_OnUp
 +    d_addr OnDown_func_ptr,  DataA_Console_Opcode_sMenu::_OnDown
@@ -7600,7 +7624,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    D_STRUCT sMenu
 +    d_byte Type_eField, eField::Opcode
 +    d_byte WidthsMinusOne_u8_arr
-+    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 2
++    .byte 2, 2, 3, 1, 1, 2, 2, 3, 1, 2, 2, 3, 2, 2, 2, 3
 +    d_addr Labels_u8_arr_ptr_arr
 +    D_ARRAY .enum, eOpcode, kSizeofAddr
 +    d_addr Empty, DataA_Console_OpcodeEn_sMenu::_LabelEmpty
@@ -7657,7 +7681,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
  _SetColumnsForAllMenuItems:
      ldx #kMaxMenuItems - 1
      @loop:
-@@ -308,7 +444,9 @@
+@@ -308,7 +454,9 @@
      and #bMachine::MoveH | bMachine::MoveV
      beq @noMoveOpcode
      stx Ram_MenuRows_u8_arr + eOpcode::Move
@@ -7667,7 +7691,7 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
      ;; Put an entry for the EMPTY opcode on the last row of the menu.
      ldx Zp_ConsoleNumInstRows_u8
      dex
-@@ -350,7 +488,41 @@
+@@ -350,7 +498,48 @@
      .assert bMachine::Act = $80, error
      bpl @noActOpcode
      stx Ram_MenuRows_u8_arr + eOpcode::Act
@@ -7681,13 +7705,20 @@ diff -ruN -x __pycache__ -x '*.nes' -x out original/src/menus/opcode.asm ja/sour
 +    ldy Zp_ConsoleNumInstRows_u8
 +    dey
 +    cpx Zp_ConsoleNumInstRows_u8
-+    blt @setRetRow
++    blt @setRetCol
 +    ;; If the right column is full, then use the left column instead.  If that's
 +    ;; full too, then there's no room for the RET opcode.
 +    cpy T0  ; num rows used in the left column, not counting "delete"
 +    beq @noRetOpcode
 +    ldy T0  ; num rows used in the left column, not counting "delete"
 +    lda #kOpcodeMenuLeftCol
++    .assert kOpcodeMenuLeftCol = 0, error
++    beq @storeRetCol  ; unconditional
++    @setRetCol:
++    bit Zp_LangCode_u8
++    bmi @setRetRow  ; the original name is three tiles wide
++    lda #kOpcodeMenuWideRetCol
++    @storeRetCol:
 +    sta Ram_MenuCols_u8_arr + eOpcode::Nop
 +    @setRetRow:
 +    sty Ram_MenuRows_u8_arr + eOpcode::Nop

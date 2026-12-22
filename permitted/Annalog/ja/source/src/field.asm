@@ -93,7 +93,7 @@ _WidthTable_u8_arr:
 _OpEmpty:
     .byte 5
 _OpNop:
-    .byte 2  ; (Easy version) "RET"
+    .byte 3  ; (Easy version) "もどる" / "RET"
 _OpCopy:
     .byte 0, 0, 0
 _OpAdd:

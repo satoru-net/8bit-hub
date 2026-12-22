@@ -39,7 +39,7 @@ ROM の ファイル (`*.nes`) は この リポジトリに 入れて いませ
 | [`ja/source/`](ja/source/) | 日本語版の ソース 全部 ([`original/`](original/) に 日本語の 変更を 足した もの) |
 | [`ja/annalog-ja.patch`](ja/annalog-ja.patch) | [`original/`](original/) と [`ja/source/`](ja/source/) の ちがい (`diff -ruN`) |
 | [`ja/annalog_ja.py`](ja/annalog_ja.py) | 組み立てる スクリプト |
-| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `246c7f8d7eeabc7892d2527cfac36054`) |
+| `ja/annalog_ja.nes` | 日本語版の ROM (md5 `4f7766772d092bba3e3bf3fd055d8db9`) |
 | [`ja/kana8.json`](ja/kana8.json) | かなの 字形 (8×8)。美咲ゴシック第2 (門真なむ氏)。[`ja/source/build/misaki8.json`](ja/source/build/misaki8.json) と 同じ |
 
 ## 作り方
@@ -51,7 +51,7 @@ python3 ja/annalog_ja.py ja/annalog_ja.nes
 ```
 
 1. [`original/`](original/) を `GIT_REV=v1.0.0` で 組み立て、元の ROM と 1 バイトも ちがわない ことを 確かめます。
-2. [`ja/source/`](ja/source/) を 組み立てて、日本語版の ROM を 作ります (md5 `246c7f8d…` に なる ことを 確かめます)。
+2. [`ja/source/`](ja/source/) を 組み立てて、日本語版の ROM を 作ります (md5 `4f776677…` に なる ことを 確かめます)。
 3. [`build/ja_check.py`](ja/source/build/ja_check.py) で、ROM の 中の 495 の 文が 訳と 合うか 調べます。
 
 どちらも 一時 フォルダで 組み立てるので、この フォルダは よごれません。cc65 が PATH に ない ときは `CC65_BIN=/path/to/cc65/bin` を つけます。
