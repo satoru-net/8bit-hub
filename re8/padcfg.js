@@ -12,7 +12,7 @@
   var ok = function (m) { return m && typeof m === 'object' && Object.values(m).every(function (v) { return NAMES.includes(v); }); };
   var setKeys = function (m) { Object.keys(KM).forEach(function (k) { delete KM[k]; }); Object.assign(KM, m); };
   var k0 = read('re8-keys'); if (ok(k0)) setKeys(k0); var K2 = read('re8-keys2'); if (!ok(K2)) K2 = {};   /* 2P の キー (はじめは なし) */
-  var rum = read('re8-rumble'); if (!Array.isArray(rum)) rum = [0, 0];
+  var rum = read('re8-rumble'); if (!Array.isArray(rum)) rum = [1, 1];   /* はじめは「弱い」で オン (持ち主 2026-12-22)。オフも [0, 0] と 覚える */
   var stdOf = function (g) { return g.mapping === 'standard'; }, base = function (g) { return stdOf(g) ? GPK : GPX; };
   var pk = function (g) { return (gpSlot.indexOf(g.index) + 1) + '|' + g.id; };
   window.PADCFG = { map: function (g, def) { var m = pads[pk(g)] || pads[g.id]; return ok(m) ? m : def; } };
@@ -29,7 +29,7 @@
   var el = function (t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (t === 'button') e.type = 'button'; return e; };
   var list = function () { try { return gpList(); } catch (_) { return [null, null]; } }, pad = function () { return list()[sel]; };
   var keysOf = function () { return sel ? K2 : KM; }, nameOf = function (g) { return g.id.replace(/\s*\((?:STANDARD GAMEPAD\s*)?(?:Vendor|STANDARD)[^)]*\)\s*$/i, '').replace(/^[0-9a-f]{4}-[0-9a-f]{4}-/i, '').trim() || J('ゲームパッド', 'Gamepad'); };
-  var canRum = function (g) { var v = g && g.vibrationActuator; return !!(v && v.playEffect); }, phone = !!navigator.vibrate && matchMedia('(pointer: coarse)').matches;
+  var canRum = function (g) { var v = g && g.vibrationActuator; return !!(v && v.playEffect); };   /* ふるえるのは パッドだけ。スマホ本体は ふるわせない (持ち主 2026-12-22) */
   function draw() { var l = list(), g = pad(), b = dlg.querySelector('.pb'), top = dlg.firstChild.scrollTop; b.textContent = '';
     var pt = el('div', 'pt'); [0, 1].forEach(function (i) { var x = el('button', '', (i + 1) + 'P' + (l[i] ? ' 🎮' : '')); x.dataset.c = 'tab' + i; x.setAttribute('aria-pressed', sel === i); x.onclick = function () { sel = i; wait = null; said = ''; draw(); focusOn('tab' + i); }; pt.appendChild(x); }); b.appendChild(pt);
     var st = el('div', 'st' + (g ? ' ok' : '')); st.append(el('i'), g ? el('b', '', nameOf(g)) : el('span', '', J('ゲームパッドは つながって いません', 'No gamepad connected'))); b.appendChild(st);
@@ -49,8 +49,8 @@
       else r.appendChild(el('td', 'off', J('十字キー', 'D-pad')));
       t.appendChild(r); }); b.appendChild(t);
     var rl = el('div', 'rl'); rl.appendChild(el('span', '', J('音に 合わせて 振動', 'Rumble with the sound')));
-    [J('オフ', 'Off'), J('弱い', 'Low'), J('ふつう', 'Medium'), J('強い', 'High')].forEach(function (x, i) { var q = el('button', '', x); q.dataset.c = 'rum' + i; q.setAttribute('aria-pressed', (rum[sel] || 0) === i); q.onclick = function () { rum[sel] = i; write('re8-rumble', rum[0] || rum[1] ? rum : null); draw(); focusOn('rum' + i); if (i) buzz(sel, 1, .6, 260); }; rl.appendChild(q); }); b.appendChild(rl);
-    var note = g ? (canRum(g) ? J('えらぶと 1 回 ふるえます。', 'It shakes once when you choose.') : J('この コントローラーか ブラウザは 振動に 対応して いません。', 'This controller or browser does not support rumble.')) : !sel && phone ? J('ゲームパッドが ない ときは、スマホが ふるえます。', 'Without a gamepad, the phone shakes.') : J('振動の ある ゲームパッドを つなぐと ふるえます。', 'Works with a gamepad that has rumble.');
+    [J('オフ', 'Off'), J('弱い', 'Low'), J('ふつう', 'Medium'), J('強い', 'High')].forEach(function (x, i) { var q = el('button', '', x); q.dataset.c = 'rum' + i; q.setAttribute('aria-pressed', (rum[sel] || 0) === i); q.onclick = function () { rum[sel] = i; write('re8-rumble', rum); draw(); focusOn('rum' + i); if (i) buzz(sel, 1, .6, 260); }; rl.appendChild(q); }); b.appendChild(rl);
+    var note = g ? (canRum(g) ? J('えらぶと 1 回 ふるえます。', 'It shakes once when you choose.') : J('この コントローラーか ブラウザは 振動に 対応して いません。', 'This controller or browser does not support rumble.')) : J('振動の ある ゲームパッドを つなぐと ふるえます。', 'Works with a gamepad that has rumble.');
     b.appendChild(el('p', 'nt', note));
     dlg.querySelector('.sw').hidden = !(l[0] || l[1]); sig = sigOf(l); dlg.firstChild.scrollTop = top; light(); }
   var sigOf = function (l) { return l.map(function (x) { return x ? x.index + x.id : '-'; }).join(); }, focusOn = function (c) { var f = kbd ? dlg.querySelector('[data-c="' + c + '"]') : dlg.firstChild;   /* マウス・指の ときは 窓に もどす (チェックで Enter・Space を おしても ボタンが 動かない ように) */ if (f) f.focus({ preventScroll: true }); };
@@ -72,7 +72,7 @@
       var x = el('div', 'pbox'), h = el('div', 'ph'), c = el('button', 'px', '×'), f = el('div', 'pf'), r = el('button', 'pr', J('はじめの 設定に もどす', 'Reset to default')), d = el('button', 'pd', J('とじる', 'Close'));
       c.setAttribute('aria-label', J('とじる', 'Close')); h.append(el('h2', '', J('コントローラー設定', 'Controller settings')), c);
       var w = el('button', 'sw', J('1P ⇄ 2P 入れかえ', 'Swap 1P ⇄ 2P')); w.onclick = swap; f.append(r, w, d); x.append(h, el('p', '', J('かえたい ところを おしてから、使いたい キーか ボタンを おします。この ブラウザに 保存します。', 'Choose a box, then press the key or button you want. Saved in this browser.')), el('div', 'pb'), f); dlg.appendChild(x);
-      c.onclick = d.onclick = close; r.onclick = function () { setKeys(KEY0); K2 = {}; pads = {}; rum = [0, 0]; ['re8-keys', 're8-keys2', 're8-pads', 're8-rumble'].forEach(function (k) { write(k, null); }); wait = null; draw(); };
+      c.onclick = d.onclick = close; r.onclick = function () { setKeys(KEY0); K2 = {}; pads = {}; rum = [1, 1]; ['re8-keys', 're8-keys2', 're8-pads', 're8-rumble'].forEach(function (k) { write(k, null); }); wait = null; draw(); };
       dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); document.body.appendChild(dlg); x.tabIndex = -1; dlg.addEventListener('pointerdown', function () { kbd = false; }); }
     wasRun = !!nes && !paused; if (wasRun) pauseSet(true); wait = null; prev = {}; lastPad = null; heldKeys = {};
     document.documentElement.classList.add('help-open'); dlg.hidden = false; said = ''; kbd = false; draw(); dlg.firstChild.scrollTop = 0; dlg.firstChild.focus(); raf = requestAnimationFrame(tick); }
@@ -102,11 +102,10 @@
     me.s = Math.max(s, me.s * .72); me.w = Math.max(w, me.w * .68); if (me.s < .06) me.s = 0; if (me.w < .06) me.w = 0; return me; };
   PADCFG.Rum = Rum;
   var LV = [0, .4, .7, 1];
-  function buzz(pl, s, w, ms) { var k = LV[rum[pl] || 0], g = list()[pl]; if (!k) return; if (canRum(g)) { try { var p = g.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: Math.min(1, s * k), weakMagnitude: Math.min(1, w * k) }); if (p && p.catch) p.catch(function () {}); } catch (_) {} }
-    else if (!g && !pl && phone && s > .3) { try { navigator.vibrate(Math.round(12 + 40 * s * k)); } catch (_) {} } }
-  var R = new Rum(), Rn = null, lastT = 0, was = false, phoneT = 0;
+  function buzz(pl, s, w, ms) { var k = LV[rum[pl] || 0], g = list()[pl]; if (!k) return; if (canRum(g)) { try { var p = g.vibrationActuator.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: Math.min(1, s * k), weakMagnitude: Math.min(1, w * k) }); if (p && p.catch) p.catch(function () {}); } catch (_) {} } }
+  var R = new Rum(), Rn = null, lastT = 0, was = false;
   (function loop(t) { requestAnimationFrame(loop); if (!rum[0] && !rum[1]) return; var on = nes && !paused && nes.papu && !document.hidden && !(window.RE8CHIP && RE8CHIP.muted); if (nes !== Rn) { Rn = nes; R = new Rum(); }
     if (on) try { R.step(nes.papu); } catch (_) { return; } else R.s = R.w = 0;
-    if (t - lastT < 70) return; var act = R.s || R.w; if (!act && !was) return; lastT = t; was = !!act; [0, 1].forEach(function (pl) { if (!pl && !list()[0]) { if (R.s > .3 && t - phoneT > 140) { phoneT = t; buzz(0, R.s, R.w, 0); } return; } buzz(pl, R.s, R.w, act ? 130 : 1); }); })(0);
+    if (t - lastT < 70) return; var act = R.s || R.w; if (!act && !was) return; lastT = t; was = !!act; [0, 1].forEach(function (pl) { buzz(pl, R.s, R.w, act ? 130 : 1); }); })(0);
   var b = $('cfgb'); if (b) { if (en) { b.lastChild.textContent = 'Controller settings'; $('cfgh').textContent = 'Controls'; } b.onclick = function (e) { e.stopPropagation(); open(); }; }
 })();
